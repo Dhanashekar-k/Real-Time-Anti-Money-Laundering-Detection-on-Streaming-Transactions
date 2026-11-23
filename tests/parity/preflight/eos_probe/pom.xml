@@ -28,6 +28,14 @@
       <version>${flink.version}</version>
       <scope>provided</scope>
     </dependency>
+    <!-- DeliveryGuarantee lives here; the cluster's flink-dist-1.20.5.jar ships it (checked with unzip
+         -l on the image's jar) and flink-connector-kafka declares it `provided`, so it is not shaded. -->
+    <dependency>
+      <groupId>org.apache.flink</groupId>
+      <artifactId>flink-connector-base</artifactId>
+      <version>${flink.version}</version>
+      <scope>provided</scope>
+    </dependency>
     <dependency>
       <groupId>org.apache.flink</groupId>
       <artifactId>flink-connector-kafka</artifactId>
