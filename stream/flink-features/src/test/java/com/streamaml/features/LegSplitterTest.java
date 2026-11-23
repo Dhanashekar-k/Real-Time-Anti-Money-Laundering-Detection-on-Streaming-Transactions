@@ -1,6 +1,7 @@
 package com.streamaml.features;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.streamaml.avro.CanonicalTx;
@@ -59,6 +60,23 @@ class LegSplitterTest {
         assertEquals("001:A", legs.get(1).accountKey);
         assertEquals(FeatureLayout.OUT, legs.get(0).direction);
         assertEquals(FeatureLayout.IN, legs.get(1).direction);
+    }
+
+    @Test
+    void bothLegsCarryTheOriginatingTransactionForTxLate() {
+        CanonicalTx tx = TestData.tx(7, 1662033600000L, "070:S", "001:R", 1000, 900);
+        for (Leg leg : split(tx)) {
+            assertEquals(tx, leg.tx); // the whole record, so a late leg can be written as a CanonicalTx
+        }
+    }
+
+    @Test
+    void thePartialDoesNotCarryTheTransaction() {
+        Leg leg = split(TestData.tx(7, 1662033600000L, "070:S", "001:R", 1000, 900)).get(0);
+        for (java.lang.reflect.Field f : Partial.class.getFields()) {
+            assertFalse(f.getType().equals(CanonicalTx.class), "Partial must not hold a CanonicalTx: " + f.getName());
+        }
+        assertEquals(FeatureLayout.PARTIAL_SIZE, Partial.of(leg).values.length);
     }
 
     @Test

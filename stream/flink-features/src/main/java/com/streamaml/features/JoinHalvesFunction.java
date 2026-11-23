@@ -20,22 +20,17 @@ import org.apache.flink.util.Collector;
  * emission); emit, clear the state, delete the orphan timer. A self-transfer produces both halves on
  * the same account in the same callback; both still go through the join.
  *
- * <p>ORPHAN TIMER (decision for you, my recommendation in docs/decisions.md D18). The manual registers
- * a PROCESSING-time timer of 5 minutes when the first half arrives and, if it fires, counts an orphan
- * and drops the half (it should never happen: a leg was late or lost). A processing-time timer restored
- * from a checkpoint is overdue after downtime and fires at once, so a restart could drop a half whose
- * partner the source rewind would have regenerated, and the restart test would show it as lost. The
- * alternative is an EVENT-time timer at the transaction's own timestamp: both partials are emitted when
- * the upstream watermark reaches that timestamp, so once the watermark here passes it, the partner has
- * arrived or never will. Pick one, say why, and keep {@link #orphanHalves()} honest: it must be 0 in a
- * parity run.
+ * <p>ORPHAN TIMER: EVENT time (decided, D18). Register an event-time timer at the transaction's own
+ * timestamp when the first half arrives. Both partials are emitted when the upstream watermark reaches that
+ * timestamp, so once the watermark here passes it the partner has arrived or never will: if the timer fires
+ * with a half still stored, count an orphan and drop it (it should never happen: a leg was late or lost;
+ * it must be 0 in a parity run). When the second half arrives, delete the timer. A processing-time timer
+ * is NOT used: restored after downtime it fires at once and would drop a half the source rewind would have
+ * completed ({@code JoinHalvesFunctionTest} has the 10-minute processing-time jump).
  */
 public class JoinHalvesFunction extends KeyedProcessFunction<Long, Partial, FeatureVector> {
 
     private static final long serialVersionUID = 1L;
-
-    /** The manual's processing-time orphan timeout, if you keep that design. */
-    public static final long ORPHAN_PROCESSING_TIMEOUT_MS = 5L * 60_000L;
 
     protected transient ValueState<Partial> first;
     private transient Counter orphanHalves;
@@ -48,7 +43,8 @@ public class JoinHalvesFunction extends KeyedProcessFunction<Long, Partial, Feat
 
     @Override
     public void processElement(Partial half, Context ctx, Collector<FeatureVector> out) throws Exception {
-        // TODO(human): store the first half and register the orphan timer; on the second half merge,
+        // TODO(human): store the first half and register the EVENT-time orphan timer at half.eventTsMs;
+        // on the second half merge,
         // emit the FeatureVector, clear the state and delete the timer.
         throw new UnsupportedOperationException("TODO(human): JoinHalvesFunction.processElement");
     }

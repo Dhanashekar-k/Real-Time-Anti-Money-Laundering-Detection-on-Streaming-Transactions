@@ -1,5 +1,7 @@
 package com.streamaml.features;
 
+import com.streamaml.avro.CanonicalTx;
+
 /**
  * One side of a transaction as seen by one account (spec.yaml {@code legs}). A transaction yields an
  * OUT leg on the sender and an IN leg on the receiver. A plain POJO (public fields, no-arg
@@ -29,6 +31,15 @@ public class Leg {
     public long amountPaidUsdCents;
     public Long replayEmitTsMs; // nullable
     public long connectorTsMs;
+
+    /**
+     * TRANSIT field, not part of the account's view: the transaction this leg came from, carried only so
+     * that a late leg can be written to {@code tx.late} as the {@link CanonicalTx} the contract asks for
+     * (D18). Lateness is decided in {@code AccountFeatureFunction.processElement} before buffering, so a
+     * late leg never reaches the state. The retained {@code AccountLog} must NOT keep this field (nor
+     * any CanonicalTx): only feature-relevant values, or the HI-Small state budget of D55 no longer holds.
+     */
+    public CanonicalTx tx;
 
     public Leg() {}
 

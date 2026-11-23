@@ -40,7 +40,9 @@ class AccountLateLegTest {
         harness.processWatermark(TS);
         harness.processElement(leg(1, TS), TS); // equal to the watermark: late
         harness.processElement(leg(2, TS - 1), TS - 1);
+        // the side output is the originating CanonicalTx (contract of tx.late), one record per late leg
         assertEquals(2, harness.getSideOutput(AccountFeatureFunction.LATE).size());
+        assertEquals(1L, harness.getSideOutput(AccountFeatureFunction.LATE).peek().getValue().getTxId());
         assertEquals(2, fn.lateLegs());
         assertTrue(harness.extractOutputValues().isEmpty());
     }

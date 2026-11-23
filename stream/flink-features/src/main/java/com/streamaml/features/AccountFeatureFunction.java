@@ -1,5 +1,6 @@
 package com.streamaml.features;
 
+import com.streamaml.avro.CanonicalTx;
 import java.util.List;
 import org.apache.flink.api.common.state.MapState;
 import org.apache.flink.api.common.state.MapStateDescriptor;
@@ -23,9 +24,16 @@ import org.apache.flink.util.OutputTag;
  * order, whatever order Kafka delivered them in. Be ready to explain that, and why a receiver's
  * features need this buffering while a sender's mostly do not.
  *
- * <p>{@code processElement(leg)}: if {@code leg.eventTsMs <= ctx.timerService().currentWatermark()} the
- * leg is late: send it to {@link #LATE}, count it, return. Otherwise add it to {@code pending[ts]} and
- * register an event-time timer at {@code ts} (Flink deduplicates timers per key and timestamp).
+ * <p>{@code processElement(leg)}: FIRST, before anything is buffered, if {@code leg.eventTsMs <=
+ * ctx.timerService().currentWatermark()} the leg is late: send {@code leg.tx} (the originating
+ * {@link CanonicalTx}, carried on the leg for exactly this, D18) to {@link #LATE}, count it, return.
+ * Otherwise add the leg to {@code pending[ts]} and register an event-time timer at {@code ts} (Flink
+ * deduplicates timers per key and timestamp).
+ *
+ * <p><b>Do not let the CanonicalTx into the retained state.</b> {@code Leg.tx} is a transit field: it
+ * may sit in {@code pending} until the watermark passes, but the entries you append to
+ * {@link AccountLog} must hold only the feature-relevant values (spec.yaml legs.entry_fields), never the
+ * transaction record, or the 31% to 38% heap figure of the P1(c) state budget (D55) no longer holds.
  *
  * <p>{@code onTimer(ts)}: take {@code pending[ts]}, sort by {@code (tx_id, direction)} (OUT before IN),
  * remove the entry. For each group with the same tx_id: for every leg evict the log to that leg's time
@@ -47,8 +55,13 @@ public class AccountFeatureFunction extends KeyedProcessFunction<String, Leg, Pa
 
     private static final long serialVersionUID = 1L;
 
-    /** Legs that arrived at or below the watermark. */
-    public static final OutputTag<Leg> LATE = new OutputTag<>("late-legs", TypeInformation.of(Leg.class));
+    /**
+     * The originating transaction of every leg that arrived at or below the watermark (D18). One record per
+     * late leg: a transaction whose OUT and IN legs are both late appears twice (they are on two accounts
+     * and are late independently), so a consumer of {@code tx.late} must not assume one record per tx_id.
+     */
+    public static final OutputTag<CanonicalTx> LATE =
+            new OutputTag<>("late-transactions", TypeInformation.of(CanonicalTx.class));
 
     /** The longest window, in event time: entries older than this are evicted. */
     public static final long STATE_RETENTION_MS = 72L * 3_600_000L;

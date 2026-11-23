@@ -38,6 +38,7 @@ public class LegSplitter implements FlatMapFunction<CanonicalTx, Leg> {
         leg.amountPaidUsdCents = tx.getAmountPaidUsdCents();
         leg.replayEmitTsMs = tx.getReplayEmitTsMs();
         leg.connectorTsMs = tx.getConnectorTsMs();
+        leg.tx = tx; // transit only, for tx.late (see Leg.tx)
         return leg;
     }
 }

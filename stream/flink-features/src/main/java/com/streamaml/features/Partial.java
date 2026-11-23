@@ -26,7 +26,10 @@ public class Partial {
 
     public Partial() {}
 
-    /** A partial for {@code leg} with every value null; the caller fills the ones it computes. */
+    /**
+     * A partial for {@code leg} with every value null; the caller fills the ones it computes. The
+     * leg's transit {@code tx} is deliberately not copied: a partial stays small.
+     */
     public static Partial of(Leg leg) {
         Partial p = new Partial();
         p.txId = leg.txId;

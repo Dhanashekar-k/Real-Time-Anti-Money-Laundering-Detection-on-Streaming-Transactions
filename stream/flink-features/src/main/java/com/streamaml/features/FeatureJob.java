@@ -14,7 +14,7 @@ import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 
 /**
  * The M04 feature job: {@code tx.canonical} -> dedupe by tx_id -> OUT/IN legs -> per-account
- * event-time sort and features -> join halves -> {@code tx.features} (late legs -> {@code tx.late}).
+ * event-time sort and features -> join halves -> {@code tx.features} (the transactions of late legs -> {@code tx.late}).
  *
  * <pre>
  * flink run -d -c com.streamaml.features.FeatureJob flink-features-0.1.0.jar \
@@ -51,7 +51,7 @@ public final class FeatureJob {
                 .process(new AccountFeatureFunction())
                 .name("account-features");
 
-        DataStream<Leg> lateLegs = partials.getSideOutput(AccountFeatureFunction.LATE);
+        DataStream<CanonicalTx> lateTransactions = partials.getSideOutput(AccountFeatureFunction.LATE);
 
         DataStream<FeatureVector> vectors = partials
                 .keyBy(p -> p.txId)
@@ -59,7 +59,7 @@ public final class FeatureJob {
                 .name("join-halves");
 
         // ===== OWNER: human BEGIN (sinks: delivery guarantee, transactions) =================
-        attachSinks(cfg, vectors, lateLegs);
+        attachSinks(cfg, vectors, lateTransactions);
         // ===== OWNER: human END =============================================================
 
         env.execute("aml-features-" + cfg.runId);
@@ -114,10 +114,12 @@ public final class FeatureJob {
      * OWNER: human. KafkaSink for {@code tx.features} (key = tx_id, value = Confluent Avro
      * FeatureVector) with {@code cfg.exactlyOnce()} choosing EXACTLY_ONCE or AT_LEAST_ONCE, a
      * transactional-id prefix unique per deployment ({@code cfg.runId}), {@code transaction.timeout.ms}
-     * at or below the broker's 900000 ms cap (measured: preflight_eos.json), and a sink for the late legs
-     * ({@code cfg.lateTopic()}; the contract says CanonicalTx, a Leg cannot rebuild one, see D18).
+     * at or below the broker's 900000 ms cap (measured: preflight_eos.json), and a sink for the late
+     * transactions ({@code cfg.lateTopic()}, Confluent Avro {@code CanonicalTx} under the subject
+     * {@code tx.canonical-value}'s schema: no contract change, D18; one record per late leg).
      */
-    static void attachSinks(JobConfig cfg, DataStream<FeatureVector> vectors, DataStream<Leg> lateLegs) {
+    static void attachSinks(
+            JobConfig cfg, DataStream<FeatureVector> vectors, DataStream<CanonicalTx> lateTransactions) {
         // TODO(human): the sinks.
         throw new UnsupportedOperationException("TODO(human): FeatureJob.attachSinks");
     }

@@ -111,8 +111,7 @@ class JoinHalvesFunctionTest {
 
     @Test
     void aHalfWhosePartnerNeverArrivesIsCountedAndDroppedOnceTheWatermarkPassesIt() throws Exception {
-        // Written for the recommended EVENT-time orphan timer at the transaction's own timestamp
-        // (D18). If you choose the processing-time design, replace this with its 5-minute equivalent.
+        // The EVENT-time orphan timer at the transaction's own timestamp (decided, D18).
         harness.processElement(half(tx(), FeatureLayout.OUT, 100), TS);
         harness.processWatermark(TS);
         assertEquals(1, fn.orphanHalves());
