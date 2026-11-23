@@ -145,6 +145,7 @@ services:
         # of the Flink memory, 1.44 GB at 4g) would sit idle. 0 gives it to the task heap: Flink's own
         # calculation (BashJavaUtils GET_TM_RESOURCE_PARAMS) goes from -Xmx 1,664,299,798 to 3,103,113,861.
         # A RocksDB run needs managed memory back: FLINK_TM_MANAGED_SIZE=1g make up
+        # The network share is left at the default; revisit at Phase 5 scale (D55).
         taskmanager.memory.managed.size: ${FLINK_TM_MANAGED_SIZE:-0}
         state.checkpoints.dir: file:///flink-checkpoints
         state.savepoints.dir: file:///flink-checkpoints/savepoints
