@@ -37,6 +37,7 @@ import platform
 import subprocess
 import sys
 import time
+from array import array
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
@@ -166,16 +167,20 @@ def lag_by_event_hour(
     span is zero. Connector lag is connector_ts_ms - replay_emit_ts_ms (rows without an emit time
     are left out of it).
     """
-    groups: dict[tuple[str, int], list[tuple[int | None, int]]] = defaultdict(list)
+    # compact per-group arrays (the full-range run has 5 million rows)
+    groups: dict[tuple[str, int], tuple[array, array, array]] = {}
     for ts, bank, emit, conn in rows:
-        groups[(bank, (ts - origin_ms) // HOUR_MS)].append((emit, conn))
+        group = groups.setdefault(
+            (bank, (ts - origin_ms) // HOUR_MS), (array("q"), array("q"), array("q"))
+        )
+        group[1].append(conn)
+        if emit is not None:
+            group[0].append(emit)
+            group[2].append(conn - emit)
     out: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
-    for (bank, hour), items in sorted(groups.items()):
-        emits = [e for e, _ in items if e is not None]
-        conns = [c for _, c in items]
-        lags = [c - e for e, c in items if e is not None]
+    for (bank, hour), (emits, conns, lags) in sorted(groups.items()):
         out[bank][str(hour)] = {
-            "messages": len(items),
+            "messages": len(conns),
             "replay_msgs_per_s": _rate(emits),
             "connector_msgs_per_s": _rate(conns),
             "connector_lag_ms_p50": percentile_nearest_rank(lags, 0.5),
@@ -197,12 +202,19 @@ def _rate(stamps: Sequence[int]) -> float | None:
 
 DAY_FROM, DAY_TO = "2022-09-01", "2022-09-02"
 DAY1_START_MS = 1_661_990_400_000  # 2022-09-01T00:00:00Z (eda.json)
-PACINGS: dict[str, list[str]] = {
-    "asap": ["--asap"],
-    "speedup20000": ["--speedup", "20000"],
-    "speedup1440": ["--speedup", "1440"],
-    "rate60k": ["--rate", "60000"],  # TOTAL msgs/s over both banks (one replayer stream)
+FULL_FROM, FULL_TO = "2022-09-01", "2022-09-19"  # all 18 days of HI-Small (eda.json per_day)
+# name -> (replayer pacing arguments, first day, last day exclusive)
+PACINGS: dict[str, tuple[list[str], str, str]] = {
+    "asap": (["--asap"], DAY_FROM, DAY_TO),
+    "speedup20000": (["--speedup", "20000"], DAY_FROM, DAY_TO),
+    "speedup1440": (["--speedup", "1440"], DAY_FROM, DAY_TO),
+    # --rate is the TOTAL msgs/s over both banks (one replayer stream)
+    "rate60k": (["--rate", "60000"], DAY_FROM, DAY_TO),
+    # the whole dataset, as a parity run would replay it (sparse tail days included)
+    "rate60k_full": (["--rate", "60000"], FULL_FROM, FULL_TO),
 }
+BANK_CODES = {"A": 0, "B": 1, "C": 2}
+BANK_NAMES = {v: k for k, v in BANK_CODES.items()}
 RAW_PARTITIONS, CANONICAL_PARTITIONS = 6, 12
 CONNECTOR_IDLE_EXIT_S = 30
 
@@ -219,8 +231,11 @@ def _running_containers() -> list[str]:
     return sorted(out.stdout.split())
 
 
-def read_canonical(topic: str, schema: Any) -> dict[int, list[tuple[int, str, int | None, int]]]:
-    """Every record of `topic`, per partition in offset order: (event_ts_ms, bank, emit, conn)."""
+def read_canonical(topic: str, schema: Any) -> dict[int, dict[str, array]]:
+    """Every record of `topic`, per partition in offset order, as compact arrays.
+
+    Keys: ts (event_ts_ms), bank (0=A, 1=B, 2=C), emit (replay_emit_ts_ms, -1 if absent), conn.
+    """
     import fastavro
     from confluent_kafka import OFFSET_BEGINNING, Consumer, KafkaError, TopicPartition
 
@@ -236,13 +251,13 @@ def read_canonical(topic: str, schema: Any) -> dict[int, list[tuple[int, str, in
             "auto.offset.reset": "earliest",
         }
     )
-    out: dict[int, list[tuple[int, str, int | None, int]]] = defaultdict(list)
+    out: dict[int, dict[str, array]] = {}
     try:
         parts = list(consumer.list_topics(topic, timeout=30).topics[topic].partitions)
         consumer.assign([TopicPartition(topic, p, OFFSET_BEGINNING) for p in parts])
         pending = set(parts)
         for p in parts:
-            out[p] = []
+            out[p] = {"ts": array("q"), "bank": array("b"), "emit": array("q"), "conn": array("q")}
         while pending:
             for msg in consumer.consume(5000, 2.0):
                 error = msg.error()
@@ -251,25 +266,26 @@ def read_canonical(topic: str, schema: Any) -> dict[int, list[tuple[int, str, in
                     if raw[0] != 0:
                         raise RuntimeError("not Confluent-framed Avro")
                     rec = fastavro.schemaless_reader(io.BytesIO(raw[5:]), schema)
-                    out[msg.partition()].append(
-                        (
-                            rec["event_ts_ms"],
-                            rec["bank_id"],
-                            rec["replay_emit_ts_ms"],
-                            rec["connector_ts_ms"],
-                        )
+                    cols = out[msg.partition()]
+                    cols["ts"].append(rec["event_ts_ms"])
+                    cols["bank"].append(BANK_CODES[rec["bank_id"]])
+                    cols["emit"].append(
+                        -1 if rec["replay_emit_ts_ms"] is None else rec["replay_emit_ts_ms"]
                     )
+                    cols["conn"].append(rec["connector_ts_ms"])
                 elif error.code() == KafkaError._PARTITION_EOF:
                     pending.discard(msg.partition())
                 else:
                     raise RuntimeError(str(error))
-        return dict(out)
+        return out
     finally:
         consumer.close()
 
 
-def run_pacing(name: str, pace: list[str], root: Path) -> dict[str, Any]:
-    """Replay day 1 into scratch topics with two live connectors; measure `tx.canonical`."""
+def run_pacing(
+    name: str, pace: list[str], first_day: str, last_day: str, root: Path
+) -> dict[str, Any]:
+    """Replay a day range into scratch topics with two live connectors; measure `tx.canonical`."""
     import fastavro
     from confluent_kafka.admin import AdminClient, NewTopic
 
@@ -310,7 +326,7 @@ def run_pacing(name: str, pace: list[str], root: Path) -> dict[str, Any]:
         subprocess.run(
             [
                 sys.executable, "-m", "stream.replayer.replayer", "--ds", "hi_small",
-                "--from", DAY_FROM, "--to", DAY_TO, *pace, "--topic-prefix", prefix,
+                "--from", first_day, "--to", last_day, *pace, "--topic-prefix", prefix,
                 "--run", "sk", "--out-dir", str(scratch),
             ],  # fmt: skip
             cwd=root, check=True, capture_output=True, text=True, timeout=1800,
@@ -328,13 +344,24 @@ def run_pacing(name: str, pace: list[str], root: Path) -> dict[str, Any]:
         data = read_canonical(f"{prefix}tx.canonical", schema)
         machine["load_average_1m_after"] = os.getloadavg()[0]
         machine["swap_after"] = _swap()
-        rows = [r for records in data.values() for r in records]
-        skew = skew_over_partitions({p: [(r[0], r[1]) for r in recs] for p, recs in data.items()})
+        messages_read = sum(len(c["ts"]) for c in data.values())
+        skew = skew_over_partitions(
+            {
+                p: zip(c["ts"], (BANK_NAMES[b] for b in c["bank"]), strict=True)
+                for p, c in data.items()
+            }
+        )
+        rows = (
+            (t, BANK_NAMES[b], None if e < 0 else e, k)
+            for c in data.values()
+            for t, b, e, k in zip(c["ts"], c["bank"], c["emit"], c["conn"], strict=True)
+        )
         return {
             "pacing": name,
             "replayer_args": pace,
             "scratch_topic_prefix": prefix,
-            "messages_read": len(rows),
+            "range": {"from": first_day, "to": last_day},
+            "messages_read": messages_read,
             "replay": {
                 k: replay[k]
                 for k in (
@@ -377,10 +404,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     names = args.pacing or list(PACINGS)
     if "connector-a" in " ".join(_running_containers()):
         parser.error("stop the compose connectors first (make down, or docker stop connector-a/b)")
-    runs = [run_pacing(n, PACINGS[n], common.ROOT) for n in names]
+    runs = [run_pacing(n, *PACINGS[n], common.ROOT) for n in names]
     doc = {
         "dataset": args.ds,
-        "range": {"from": DAY_FROM, "to": DAY_TO},
         "config": {
             "thresholds_ms": list(THRESHOLDS_MS),
             "connector_batch_size": 2000,
