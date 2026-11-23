@@ -41,15 +41,18 @@ public class DedupeFunction extends KeyedProcessFunction<Long, CanonicalTx, Cano
 
     @Override
     public void processElement(CanonicalTx tx, Context ctx, Collector<CanonicalTx> out) throws Exception {
-        // TODO(human): drop a repeat (count it in duplicatesDropped), otherwise remember it, register the
-        // event-time cleanup timer at tx.getEventTsMs() + RETENTION_MS, and emit tx.
-        throw new UnsupportedOperationException("TODO(human): DedupeFunction.processElement");
+        if (Boolean.TRUE.equals(seen.value())) {
+            duplicatesDropped.inc();
+            return;
+        }
+        seen.update(true);
+        ctx.timerService().registerEventTimeTimer(tx.getEventTsMs() + RETENTION_MS);
+        out.collect(tx);
     }
 
     @Override
     public void onTimer(long timestamp, OnTimerContext ctx, Collector<CanonicalTx> out) throws Exception {
-        // TODO(human): forget the tx_id.
-        throw new UnsupportedOperationException("TODO(human): DedupeFunction.onTimer");
+        seen.clear();
     }
 
     /** Duplicates dropped so far by this parallel instance (the metric's value). */
