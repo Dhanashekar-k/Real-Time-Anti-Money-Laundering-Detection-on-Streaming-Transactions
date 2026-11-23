@@ -34,7 +34,7 @@ help: ## list targets
 
 # ------------------------------------------------------------------ local stack (M00)
 dirs:
-	@mkdir -p var/warehouse var/flink-checkpoints var/mlflow
+	@mkdir -p var/warehouse var/flink-checkpoints var/mlflow stream/flink-features/target
 
 # Every build of the local MLflow image gets a new image ID even with all layers cached, and
 # compose recreates the container when the ID changes. So `up` never builds; the image is built

@@ -105,6 +105,12 @@ services:
     <<: *flink-common
     profiles: [stream]
     command: jobmanager
+    volumes:
+      # `volumes` replaces the anchor's list, so the shared mounts are repeated. The job jar is built on the
+      # host (make flink-build) and submitted from here by `flink run`: read-only, the JobManager only reads it.
+      - ${AML_ROOT:?AML_ROOT is not set - run through make}/var/flink-checkpoints:/flink-checkpoints
+      - ${AML_ROOT}/var/warehouse:${AML_ROOT}/var/warehouse
+      - ${AML_ROOT}/stream/flink-features/target:/jobs:ro
     environment:
       FLINK_PROPERTIES: |
         jobmanager.rpc.address: flink-jobmanager
@@ -124,11 +130,22 @@ services:
     <<: *flink-common
     profiles: [stream]
     command: taskmanager
+    # The restart test kills this container (`docker kill`) and expects the job to recover. Bounded like
+    # the connectors' policy (a crash loop must end, not flap forever; cost-guard, M04). Whether this policy
+    # restarts a container that was `docker kill`ed was not confirmed, so the test does not rely on it: it
+    # starts the container itself if it is not running again after a few seconds and records which of the
+    # two happened, plus RestartCount, OOMKilled and the real downtime (tests/parity/run_restart.py).
+    restart: on-failure:5
     environment:
       FLINK_PROPERTIES: |
         jobmanager.rpc.address: flink-jobmanager
         taskmanager.numberOfTaskSlots: 4
         taskmanager.memory.process.size: 4g
+        # The feature job keeps its state on the JVM heap (HashMapStateBackend, D55), so managed memory (40%
+        # of the Flink memory, 1.44 GB at 4g) would sit idle. 0 gives it to the task heap: Flink's own
+        # calculation (BashJavaUtils GET_TM_RESOURCE_PARAMS) goes from -Xmx 1,664,299,798 to 3,103,113,861.
+        # A RocksDB run needs managed memory back: FLINK_TM_MANAGED_SIZE=1g make up
+        taskmanager.memory.managed.size: ${FLINK_TM_MANAGED_SIZE:-0}
         state.checkpoints.dir: file:///flink-checkpoints
         state.savepoints.dir: file:///flink-checkpoints/savepoints
     depends_on:
