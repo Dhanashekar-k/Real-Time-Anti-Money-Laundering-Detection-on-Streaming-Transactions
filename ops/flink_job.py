@@ -25,7 +25,9 @@ import argparse
 import re
 import subprocess
 import sys
+import threading
 import time
+import urllib.parse
 import urllib.request
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -208,6 +210,119 @@ def stop(rest: Rest = _rest, run: Run = _run, savepoint_dir: str = SAVEPOINT_DIR
         run(cmd)
         stopped.append(job["jid"])
     return stopped
+
+
+def metric_sums(job_id: str, names: Sequence[str], rest: Rest = _rest) -> dict[str, int | None]:
+    """Sum over all subtasks of the operator counters `names` (ids end in `.<name>`).
+
+    None for a counter that is not exposed (or whose value Flink no longer serves, as for a job that
+    has finished): a missing number is never turned into 0. NOT yet checked against a live job.
+    """
+    totals: dict[str, int | None] = dict.fromkeys(names)
+    for vertex in rest(f"/jobs/{job_id}")["vertices"]:
+        available = [m["id"] for m in rest(f"/jobs/{job_id}/vertices/{vertex['id']}/metrics")]
+        for name in names:
+            for metric_id in (m for m in available if m.endswith("." + name)):
+                query = urllib.parse.quote(metric_id, safe="")
+                got = rest(
+                    f"/jobs/{job_id}/vertices/{vertex['id']}/subtasks/metrics?get={query}&agg=sum"
+                )
+                if got and "sum" in got[0]:
+                    totals[name] = (totals[name] or 0) + int(got[0]["sum"])
+    return totals
+
+
+class MetricsPoller:
+    """Reads the counters every few seconds while the job runs and keeps the largest value of each.
+
+    A finished job's metrics are not reliably served, so the run polls DURING the job and the last
+    readable maximum is what is reported (with how many samples were readable).
+    """
+
+    def __init__(
+        self,
+        job_id: str,
+        names: Sequence[str],
+        fetch: Callable[[str, Sequence[str]], dict[str, int | None]] | None = None,
+        every_s: float = 2.0,
+    ) -> None:
+        self.job_id, self.names, self.every_s = job_id, tuple(names), every_s
+        self.fetch = fetch or (lambda job, ns: metric_sums(job, ns))
+        self.best: dict[str, int | None] = dict.fromkeys(self.names)
+        self.samples = 0
+        self.readable = 0
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+
+    def step(self) -> None:
+        self.samples += 1
+        try:
+            got = self.fetch(self.job_id, self.names)
+        except Exception:  # noqa: BLE001 - the job may be restarting; try again next time
+            return
+        if any(v is not None for v in got.values()):
+            self.readable += 1
+        for name, value in got.items():
+            if value is not None and (self.best[name] is None or value > self.best[name]):
+                self.best[name] = value
+
+    def _loop(self) -> None:
+        while not self._stop.is_set():
+            self.step()
+            self._stop.wait(self.every_s)
+
+    def start(self) -> MetricsPoller:
+        self._thread.start()
+        return self
+
+    def stop(self) -> None:
+        self._stop.set()
+        self._thread.join(timeout=10)
+
+
+def taskmanager_memory(rest: Rest = _rest) -> dict[str, Any]:
+    """The first TaskManager's memory configuration as the REST API reports it (for results)."""
+    tms = rest("/taskmanagers")["taskmanagers"]
+    if not tms:
+        return {"error": "no TaskManager registered"}
+    return rest(f"/taskmanagers/{tms[0]['id']}").get("memoryConfiguration", {})
+
+
+def taskmanager_ids(rest: Rest = _rest) -> set[str]:
+    """Resource ids of the registered TaskManagers (empty if the JobManager is unreachable)."""
+    try:
+        return {t["id"] for t in rest("/taskmanagers")["taskmanagers"]}
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def wait_new_taskmanager(
+    known: set[str],
+    timeout_s: float,
+    rest: Rest = _rest,
+    sleep: Callable[[float], None] = time.sleep,
+    now: Callable[[], float] = time.monotonic,
+) -> float | None:
+    """Seconds until a TaskManager whose id is not in `known` registers (None on timeout).
+
+    A killed TaskManager can stay listed until its heartbeat times out, so a count would report the
+    restart too early; a NEW resource id cannot.
+    """
+    start = now()
+    while now() - start < timeout_s:
+        if taskmanager_ids(rest) - known:
+            return now() - start
+        sleep(0.5)
+    return None
+
+
+def checkpoint_counts(job_id: str, rest: Rest = _rest) -> dict[str, int] | None:
+    """completed / failed / restored / total checkpoints of the job, or None if unreadable."""
+    try:
+        counts = rest(f"/jobs/{job_id}/checkpoints")["counts"]
+        return {k: int(counts[k]) for k in ("completed", "failed", "restored", "total")}
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def main(argv: Sequence[str] | None = None) -> int:

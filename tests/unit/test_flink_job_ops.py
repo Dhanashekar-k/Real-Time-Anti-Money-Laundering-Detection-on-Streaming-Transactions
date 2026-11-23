@@ -322,3 +322,116 @@ def test_stop_with_nothing_running_does_nothing() -> None:
 def test_stop_leaves_foreign_jobs_alone() -> None:
     cluster = FakeCluster([_job(OTHER_ID, "RUNNING", name="someone-elses-job")])
     assert stop(rest=cluster.rest, run=cluster.run) == []
+
+
+# --- metrics (the counters the operators register) ---------------------------------------------
+
+
+class FakeMetrics:
+    """REST of a running job with one vertex per operator and operator-scoped metric ids."""
+
+    def __init__(self, sums: dict[str, int]) -> None:
+        self.sums = sums  # metric id -> sum over subtasks
+
+    def rest(self, path: str) -> Any:
+        if path == f"/jobs/{JOB_ID}":
+            return {"vertices": [{"id": "v1", "name": "x"}, {"id": "v2", "name": "y"}]}
+        if path == f"/jobs/{JOB_ID}/vertices/v1/metrics":
+            return [{"id": "account-features.late_legs"}, {"id": "numRecordsIn"}]
+        if path == f"/jobs/{JOB_ID}/vertices/v2/metrics":
+            return [
+                {"id": "join-halves.orphan_halves"},
+                {"id": "dedupe-by-tx-id.duplicates_dropped"},
+            ]
+        if "/subtasks/metrics?get=" in path:
+            mid = path.split("get=")[1].split("&")[0].replace("%2E", ".")
+            return [{"id": mid, "sum": self.sums[mid]}]
+        raise AssertionError(path)
+
+
+def test_metric_sums_finds_the_operator_counters_by_suffix() -> None:
+    fake = FakeMetrics(
+        {
+            "account-features.late_legs": 3,
+            "join-halves.orphan_halves": 0,
+            "dedupe-by-tx-id.duplicates_dropped": 12,
+        }
+    )
+    got = flink_job.metric_sums(
+        JOB_ID, ("late_legs", "orphan_halves", "duplicates_dropped"), fake.rest
+    )
+    assert got == {"late_legs": 3, "orphan_halves": 0, "duplicates_dropped": 12}
+
+
+def test_a_counter_the_job_does_not_expose_is_none_not_zero() -> None:
+    fake = FakeMetrics({"account-features.late_legs": 1})
+    got = flink_job.metric_sums(JOB_ID, ("late_legs", "nonexistent"), fake.rest)
+    assert got["late_legs"] == 1 and got["nonexistent"] is None
+
+
+def test_the_poller_keeps_the_largest_value_it_saw() -> None:
+    values = iter([{"late_legs": 0}, {"late_legs": 5}, {"late_legs": None}, {"late_legs": 2}])
+    poller = flink_job.MetricsPoller(JOB_ID, ("late_legs",), fetch=lambda *_: next(values))
+    for _ in range(4):
+        poller.step()
+    assert poller.best == {"late_legs": 5}
+    assert poller.samples == 4 and poller.readable == 3
+
+
+def test_a_poller_that_never_read_anything_says_so() -> None:
+    poller = flink_job.MetricsPoller(JOB_ID, ("late_legs",), fetch=lambda *_: {"late_legs": None})
+    poller.step()
+    assert poller.best == {"late_legs": None} and poller.readable == 0
+
+
+# --- TaskManager re-registration and checkpoint counts ---------------------------------------
+
+
+def test_a_new_taskmanager_id_ends_the_wait_but_the_old_one_does_not() -> None:
+    clock = iter(float(i) for i in range(100))
+    seen = iter(
+        [
+            {"taskmanagers": [{"id": "old"}]},
+            {"taskmanagers": [{"id": "old"}]},
+            {"taskmanagers": [{"id": "old"}, {"id": "new"}]},
+        ]
+    )
+    waited = flink_job.wait_new_taskmanager(
+        {"old"},
+        timeout_s=50,
+        rest=lambda _p: next(seen),
+        sleep=lambda _s: None,
+        now=lambda: next(clock),
+    )
+    assert waited is not None and waited >= 2
+
+
+def test_waiting_for_a_taskmanager_times_out_with_none() -> None:
+    clock = iter(float(i) for i in range(1000))
+    waited = flink_job.wait_new_taskmanager(
+        {"old"}, timeout_s=5, rest=lambda _p: {"taskmanagers": [{"id": "old"}]},
+        sleep=lambda _s: None, now=lambda: next(clock),
+    )  # fmt: skip
+    assert waited is None
+
+
+def test_an_unreachable_jobmanager_counts_as_no_taskmanagers() -> None:
+    def broken(_p: str) -> Any:
+        raise OSError("connection refused")
+
+    assert flink_job.taskmanager_ids(broken) == set()
+
+
+def test_checkpoint_counts_are_read_or_none() -> None:
+    ok = flink_job.checkpoint_counts(
+        JOB_ID,
+        lambda _p: {
+            "counts": {"completed": 9, "failed": 1, "restored": 1, "total": 10, "in_progress": 0}
+        },
+    )
+    assert ok == {"completed": 9, "failed": 1, "restored": 1, "total": 10}
+
+    def broken(_p: str) -> Any:
+        raise OSError("gone")
+
+    assert flink_job.checkpoint_counts(JOB_ID, broken) is None
