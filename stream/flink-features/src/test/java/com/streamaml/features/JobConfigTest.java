@@ -39,6 +39,21 @@ class JobConfigTest {
     }
 
     @Test
+    void outputsCanGoToTheirOwnPrefixWhileTheInputStaysShared() {
+        // The restart test reads one filled input topic several times and needs a fresh output per run.
+        JobConfig c = JobConfig.parse(with("--topic-prefix", "rs.", "--output-prefix", "rs.run3."));
+        assertEquals("rs.tx.canonical", c.canonicalTopic());
+        assertEquals("rs.run3.tx.features", c.featuresTopic());
+        assertEquals("rs.run3.tx.late", c.lateTopic());
+    }
+
+    @Test
+    void theOutputPrefixDefaultsToTheTopicPrefix() {
+        JobConfig c = JobConfig.parse(with("--topic-prefix", "it1."));
+        assertEquals(c.topicPrefix, c.outputPrefix);
+    }
+
+    @Test
     void correctnessRunSettings() {
         JobConfig c = JobConfig.parse(with("--bounded", "true", "--idleness-ms", "0", "--mode", "alo"));
         assertTrue(c.bounded);

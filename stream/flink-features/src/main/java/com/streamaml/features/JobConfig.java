@@ -11,6 +11,9 @@ import java.util.Set;
  * tested. Every setting that a run records in its results file is here: nothing is read from the
  * environment.
  *
+ * <p>{@code --topic-prefix} names the input topic's prefix; {@code --output-prefix} (default: the same)
+ * the output topics, so several runs can read one filled input and each write to its own outputs.
+ *
  * <p>Correctness runs (parity, restart) use {@code --bounded true --idleness-ms 0}: the source stops
  * at the topic's latest offsets and each source subtask then emits the final MAX watermark, so sparse
  * tail days are flushed instead of dropped as late (D18). A real-time run is unbounded and keeps
@@ -20,12 +23,14 @@ public final class JobConfig implements Serializable {
 
     private static final long serialVersionUID = 1L;
     private static final Set<String> KNOWN = Set.of(
-            "bootstrap", "registry", "topic-prefix", "ooo-ms", "idleness-ms", "bounded", "mode",
+            "bootstrap", "registry", "topic-prefix", "output-prefix", "ooo-ms", "idleness-ms", "bounded", "mode",
             "checkpoint-ms", "checkpoint-dir", "parallelism", "run-id");
 
     public final String bootstrap;
     public final String registryUrl;
     public final String topicPrefix;
+    /** Prefix of the output topics (tx.features, tx.late); defaults to {@link #topicPrefix}. */
+    public final String outputPrefix;
     /** Out-of-orderness bound in EVENT time, milliseconds. */
     public final long oooMs;
     /** Source idleness timeout in wall-clock milliseconds; 0 = idleness off. */
@@ -43,6 +48,7 @@ public final class JobConfig implements Serializable {
         this.bootstrap = require(a, "bootstrap");
         this.registryUrl = require(a, "registry");
         this.topicPrefix = a.getOrDefault("topic-prefix", "");
+        this.outputPrefix = a.getOrDefault("output-prefix", this.topicPrefix);
         this.oooMs = Long.parseLong(a.getOrDefault("ooo-ms", "120000"));
         this.idlenessMs = Long.parseLong(a.getOrDefault("idleness-ms", "0"));
         this.bounded = Boolean.parseBoolean(a.getOrDefault("bounded", "false"));
@@ -90,11 +96,11 @@ public final class JobConfig implements Serializable {
     }
 
     public String featuresTopic() {
-        return topicPrefix + "tx.features";
+        return outputPrefix + "tx.features";
     }
 
     public String lateTopic() {
-        return topicPrefix + "tx.late";
+        return outputPrefix + "tx.late";
     }
 
     private static String require(Map<String, String> a, String name) {
