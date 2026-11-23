@@ -4,20 +4,59 @@
     "A": 583441,
     "B": 531480
   },
+  "canonical_partition_banks": {
+    "0": {
+      "A": 87745
+    },
+    "1": {
+      "A": 95481
+    },
+    "10": {
+      "B": 88315
+    },
+    "11": {
+      "B": 89341
+    },
+    "2": {
+      "A": 92349
+    },
+    "3": {
+      "A": 112488
+    },
+    "4": {
+      "A": 104498
+    },
+    "5": {
+      "A": 90880
+    },
+    "6": {
+      "B": 88573
+    },
+    "7": {
+      "B": 89058
+    },
+    "8": {
+      "B": 88012
+    },
+    "9": {
+      "B": 88181
+    }
+  },
+  "canonical_partitions_single_bank": true,
   "connectors": {
     "A": {
       "dlq": {},
       "mapping_version": "a-1",
       "records_in": 583441,
       "records_out": 583441,
-      "seconds": 19.458
+      "seconds": 19.439
     },
     "B": {
       "dlq": {},
       "mapping_version": "b-1",
       "records_in": 531480,
       "records_out": 531480,
-      "seconds": 19.084
+      "seconds": 19.123
     }
   },
   "dataset": "hi_small",
@@ -26,7 +65,7 @@
   "duplicates": 0,
   "field_mismatches_examples": [],
   "git_dirty": false,
-  "git_sha": "9874ba81bd5c68553b712ed6411212ff1beb8928",
+  "git_sha": "dadb6e434420e3ca27f310036cc8dd090b40ffad",
   "lake_rows": 1114921,
   "lake_rows_by_bank": {
     "A": 583441,
@@ -50,8 +89,8 @@
     "to": "2022-09-02"
   },
   "replay": {
-    "achieved_messages_per_second": 167766.8,
-    "duration_seconds": 6.646,
+    "achieved_messages_per_second": 166621.9,
+    "duration_seconds": 6.691,
     "messages": {
       "A": 583441,
       "B": 531480
@@ -59,6 +98,6 @@
     "total_messages": 1114921
   },
   "schema_registry_compatible": true,
-  "scratch_topic_prefix": "it1795423799.",
-  "timestamp": "2026-11-23T08:50:50+00:00"
+  "scratch_topic_prefix": "it1795430473.",
+  "timestamp": "2026-11-23T10:42:04+00:00"
 }
