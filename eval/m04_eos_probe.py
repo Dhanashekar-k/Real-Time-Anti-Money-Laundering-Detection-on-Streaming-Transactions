@@ -70,6 +70,14 @@ def taskmanagers() -> int:
         return -1
 
 
+def tm_ids() -> set[str]:
+    """Resource ids of the registered TaskManagers (empty if the JobManager is unreachable)."""
+    try:
+        return {t["id"] for t in rest("/taskmanagers")["taskmanagers"]}
+    except Exception:  # noqa: BLE001
+        return set()
+
+
 def wait_for(predicate: Any, timeout: float, every: float = 1.0) -> float | None:
     """Seconds until predicate() is true, or None on timeout."""
     start = time.time()
@@ -229,6 +237,7 @@ def one_run(
         monitor.start()
         producer = Producer({"bootstrap.servers": BROKERS, **CLIENT_CONFIG, "linger.ms": 5})
         events: dict[str, float] = {}
+        ids_before_kill = tm_ids()
 
         def restart_tm() -> None:
             time.sleep(args.restart_delay_s)
@@ -256,7 +265,10 @@ def one_run(
 
         # Wait for the TaskManager, then for every id to be visible, then a few more checkpoints
         # for any late duplicate commit.
-        registered = wait_for(lambda: taskmanagers() >= 1 and "tm_started" in events, 120)
+        # a NEW TaskManager id (the killed one can stay listed until the heartbeat times out)
+        registered = wait_for(
+            lambda: "tm_started" in events and bool(tm_ids() - ids_before_kill), 120
+        )
         run["tm_reregistered_s_after_kill"] = (
             None if registered is None else round(time.time() - events["kill"], 3)
         )
