@@ -201,10 +201,20 @@ onboard-check: ## dry-run a bank's mapping on a sample file, no Kafka: make onbo
 	$(if $(SAMPLE),,$(error SAMPLE is required, e.g. make $@ BANK=b SAMPLE=tests/fixtures/bank_b_sample.jsonl))
 	uv run python -m stream.connectors.onboard_check --bank $(BANK) --sample $(SAMPLE) $(if $(JSON),--json $(JSON))
 
-flink-deploy flink-stop parity restart-test: ; $(call stub,M4)
+parity restart-test: ; $(call stub,M4)
 
 flink-build: ## build the Flink feature job's fat jar (skips the human-tagged tests; see the pom)
 	mvn -B -f stream/flink-features/pom.xml package
+
+flink-deploy: ## submit the job: MODE=eos|alo [CKPT=5s BOUNDED=1 PREFIX= OUT_PREFIX= IDLE= OOO= RUN=] (needs make up and flink-build)
+	$(if $(MODE),,$(error MODE=eos|alo is required, e.g. make $@ MODE=eos CKPT=5s))
+	uv run python -m ops.flink_job deploy --mode $(MODE) --ckpt $(or $(CKPT),5s) \
+		$(if $(filter 1,$(BOUNDED)),--bounded) $(if $(PREFIX),--topic-prefix $(PREFIX)) \
+		$(if $(OUT_PREFIX),--output-prefix $(OUT_PREFIX)) $(if $(IDLE),--idleness-ms $(IDLE)) \
+		$(if $(OOO),--ooo-ms $(OOO)) $(if $(RUN),--run-id $(RUN))
+
+flink-stop: ## stop the feature job with a savepoint and --drain (a BOUNDED job needs no stop: it finishes)
+	uv run python -m ops.flink_job stop
 
 flink-test: ## ALL Flink job tests incl. the human-tagged ones (red until the human-owned bodies are written)
 	mvn -B -f stream/flink-features/pom.xml verify -DexcludedGroups=
