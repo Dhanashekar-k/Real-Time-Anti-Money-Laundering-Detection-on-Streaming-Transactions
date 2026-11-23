@@ -201,7 +201,15 @@ onboard-check: ## dry-run a bank's mapping on a sample file, no Kafka: make onbo
 	$(if $(SAMPLE),,$(error SAMPLE is required, e.g. make $@ BANK=b SAMPLE=tests/fixtures/bank_b_sample.jsonl))
 	uv run python -m stream.connectors.onboard_check --bank $(BANK) --sample $(SAMPLE) $(if $(JSON),--json $(JSON))
 
-parity restart-test: ; $(call stub,M4)
+parity: ## Spark vs Flink parity of the feature vectors -> results/M04/<ds>/parity.json (needs up, SSD, flink-build; stop the compose connectors)
+	$(require_ds)
+	$(ssd_check)
+	uv run python tests/parity/run_parity.py --ds $(DS) $(if $(PACING),--pacing $(PACING)) $(if $(IDLE_ABLATION),--idleness-ablation-ms $(IDLE_ABLATION))
+
+restart-test: ## kill the TaskManager mid-job, 5 EOS runs + ALO -> results/M04/<ds>/restart.json (same needs as parity)
+	$(require_ds)
+	$(ssd_check)
+	uv run python tests/parity/run_restart.py --ds $(DS) $(if $(PACING),--pacing $(PACING)) $(if $(RUNS),--runs $(RUNS))
 
 flink-build: ## build the Flink feature job's fat jar (skips the human-tagged tests; see the pom)
 	mvn -B -f stream/flink-features/pom.xml package
