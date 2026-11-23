@@ -124,12 +124,12 @@ def main(argv: list[str] | None = None) -> int:
             "topic_prefix": prefix,
         }
         base_prefix = f"{prefix}base."
+        created += list(scratch.output_topics(base_prefix))  # before the call: see run_parity.py
         base = bounded_run.run_bounded(
             label="base", prefix=prefix, out_prefix=base_prefix, mode="eos", checkpoint=args.ckpt,
             idleness_ms=0, ooo_ms=None, parallelism=None, n_features=nf, out_dir=work / "base",
             brokers=BROKERS, timeout_s=args.timeout,
         )  # fmt: skip
-        created += list(scratch.output_topics(base_prefix))
         doc["baseline"] = base
         if base["job_state"] != "FINISHED":
             raise RuntimeError(
@@ -162,13 +162,13 @@ def main(argv: list[str] | None = None) -> int:
                 box["kill"]["seconds_after_job_start"] = round(time.monotonic() - started, 3)
                 return box["kill"]
 
+            created += list(scratch.output_topics(out_prefix))
             run = bounded_run.run_bounded(
                 label=f"{mode}{index}", prefix=prefix, out_prefix=out_prefix, mode=mode,
                 checkpoint=args.ckpt, idleness_ms=0, ooo_ms=None, parallelism=None, n_features=nf,
                 out_dir=work / f"{mode}{index}", brokers=BROKERS, timeout_s=args.timeout,
                 on_running=on_running,
             )  # fmt: skip
-            created += list(scratch.output_topics(out_prefix))
             record = {"planned_kill_s": round(kill_at, 3), **run}
             if run["job_state"] == "FINISHED":
                 directory = work / f"{mode}{index}"

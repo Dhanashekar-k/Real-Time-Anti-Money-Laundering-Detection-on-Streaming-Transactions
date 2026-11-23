@@ -137,13 +137,15 @@ def main(argv: list[str] | None = None) -> int:
             "topic_prefix": prefix,
             "n_features": len(FEATURE_NAMES),
         }
+        # registered BEFORE the call: run_bounded creates them before it deploys, so a failure at or
+        # after deploy must still delete them (found by the first smoke run)
+        created += list(scratch.output_topics(prefix))
         run = bounded_run.run_bounded(
             label="main", prefix=prefix, out_prefix=prefix, mode=args.mode, checkpoint=args.ckpt,
             idleness_ms=0, ooo_ms=args.ooo_ms, parallelism=args.parallelism,
             n_features=len(FEATURE_NAMES), out_dir=work / "main", brokers=BROKERS,
             timeout_s=args.timeout,
         )  # fmt: skip
-        created += list(scratch.output_topics(prefix))
         doc["job"] = run
         comparison = None
         if run["job_state"] == "FINISHED":
@@ -151,13 +153,13 @@ def main(argv: list[str] | None = None) -> int:
         doc["comparison"] = comparison
         if args.idleness_ablation_ms:
             abl_prefix = f"{prefix}abl."
+            created += list(scratch.output_topics(abl_prefix))
             abl = bounded_run.run_bounded(
                 label="abl", prefix=prefix, out_prefix=abl_prefix, mode=args.mode,
                 checkpoint=args.ckpt, idleness_ms=args.idleness_ablation_ms, ooo_ms=args.ooo_ms,
                 parallelism=args.parallelism, n_features=len(FEATURE_NAMES),
                 out_dir=work / "abl", brokers=BROKERS, timeout_s=args.timeout,
             )  # fmt: skip
-            created += list(scratch.output_topics(abl_prefix))
             abl_cmp = None
             if abl["job_state"] == "FINISHED":
                 abl_cmp = compare_run(args.ds, work / "abl", lo, hi, abl["consumed"]["messages"])
