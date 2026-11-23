@@ -1,0 +1,300 @@
+{
+  "config": {
+    "checkpoint_ms": 5000,
+    "duration_s": 60.0,
+    "flink_image": "flink:1.20.5-java17",
+    "how_the_tm_is_killed": "docker kill, then docker start after restart_delay_s",
+    "ids_per_second": 2000.0,
+    "jar_sha256": "48b4994f64ea6f39dc6c3ca69b5e65dfc4c5d94dcf322951902a9e99c2e7407b",
+    "kafka_connector": "3.4.0-1.20",
+    "kill_window_s": [
+      12.0,
+      40.0
+    ],
+    "parallelism": 4,
+    "partitions_in_out": 4,
+    "redpanda": {
+      "enable_idempotence": "true",
+      "enable_transactions": "true",
+      "transaction_max_timeout_ms": "900000"
+    },
+    "restart_delay_s": 3.0,
+    "seed": 4
+  },
+  "git_dirty": false,
+  "git_sha": "bd0c6772dc611cef34d112c56ee7c19b530eb1fb",
+  "runs": [
+    {
+      "docker_start_s_after_kill": 3.307,
+      "first_new_visible_record_s_after_kill": 17.183,
+      "ids_produced": 120000,
+      "index": 1,
+      "job": {
+        "checkpoints": {
+          "completed": 13,
+          "failed": 2,
+          "restored": 4,
+          "total": 15
+        },
+        "exception_count": 1,
+        "exceptions": [
+          {
+            "name": "org.apache.flink.runtime.resourcemanager.exceptions.ResourceManagerException",
+            "text": "org.apache.flink.runtime.resourcemanager.exceptions.ResourceManagerException: TaskManager with id 172.20.0.7:33693-6752c0 is no longer reachable.\n\tat org.apache.flink.runtime.resourcemanager.ResourceManager$TaskManagerHeartbeatListener.notifyTargetUnreachable(ResourceManager.java:1484)\n\tat org.apach"
+          }
+        ],
+        "state": "RUNNING"
+      },
+      "job_id": "03d4a7ca08052017cc438af87670ef06",
+      "kill_at_s_after_first_record": 18.609,
+      "mode": "eos",
+      "read_committed": {
+        "distinct_seen": 120000,
+        "duplicate_examples": [],
+        "duplicates": 0,
+        "exactly_once": true,
+        "expected": 120000,
+        "ids_duplicated": 0,
+        "missing": 0,
+        "missing_examples": [],
+        "seen": 120000,
+        "unexpected": 0,
+        "unexpected_examples": []
+      },
+      "read_uncommitted": {
+        "distinct_seen": 120000,
+        "duplicate_examples": [
+          36140,
+          36142,
+          36143,
+          36144,
+          36146,
+          36148,
+          36149,
+          36150,
+          36152,
+          36153
+        ],
+        "duplicates": 1075,
+        "exactly_once": false,
+        "expected": 120000,
+        "ids_duplicated": 1075,
+        "missing": 0,
+        "missing_examples": [],
+        "seen": 121075,
+        "unexpected": 0,
+        "unexpected_examples": []
+      },
+      "records_visible_at_kill": 36144,
+      "scratch_prefix": "m04eos1795428537eos1",
+      "tm_reregistered_s_after_kill": 41.393
+    },
+    {
+      "docker_start_s_after_kill": 3.31,
+      "first_new_visible_record_s_after_kill": 17.493,
+      "ids_produced": 120000,
+      "index": 2,
+      "job": {
+        "checkpoints": {
+          "completed": 13,
+          "failed": 2,
+          "restored": 4,
+          "total": 15
+        },
+        "exception_count": 1,
+        "exceptions": [
+          {
+            "name": "org.apache.flink.runtime.resourcemanager.exceptions.ResourceManagerException",
+            "text": "org.apache.flink.runtime.resourcemanager.exceptions.ResourceManagerException: TaskManager with id 172.20.0.7:35271-98b62b is no longer reachable.\n\tat org.apache.flink.runtime.resourcemanager.ResourceManager$TaskManagerHeartbeatListener.notifyTargetUnreachable(ResourceManager.java:1484)\n\tat org.apach"
+          }
+        ],
+        "state": "RUNNING"
+      },
+      "job_id": "d41531ef2619093e8e9ede5612617d70",
+      "kill_at_s_after_first_record": 14.889,
+      "mode": "eos",
+      "read_committed": {
+        "distinct_seen": 120000,
+        "duplicate_examples": [],
+        "duplicates": 0,
+        "exactly_once": true,
+        "expected": 120000,
+        "ids_duplicated": 0,
+        "missing": 0,
+        "missing_examples": [],
+        "seen": 120000,
+        "unexpected": 0,
+        "unexpected_examples": []
+      },
+      "read_uncommitted": {
+        "distinct_seen": 120000,
+        "duplicate_examples": [
+          28426,
+          28428,
+          28429,
+          28430,
+          28431,
+          28432,
+          28433,
+          28434,
+          28435,
+          28436
+        ],
+        "duplicates": 1351,
+        "exactly_once": false,
+        "expected": 120000,
+        "ids_duplicated": 1351,
+        "missing": 0,
+        "missing_examples": [],
+        "seen": 121351,
+        "unexpected": 0,
+        "unexpected_examples": []
+      },
+      "records_visible_at_kill": 28427,
+      "scratch_prefix": "m04eos1795428621eos2",
+      "tm_reregistered_s_after_kill": 45.113
+    },
+    {
+      "docker_start_s_after_kill": 3.391,
+      "first_new_visible_record_s_after_kill": 0.037,
+      "ids_produced": 120000,
+      "index": 3,
+      "job": {
+        "checkpoints": {
+          "completed": 13,
+          "failed": 3,
+          "restored": 4,
+          "total": 16
+        },
+        "exception_count": 1,
+        "exceptions": [
+          {
+            "name": "org.apache.flink.runtime.jobmaster.JobMasterException",
+            "text": "org.apache.flink.runtime.jobmaster.JobMasterException: TaskManager with id 172.20.0.7:42305-85a218 is no longer reachable.\n\tat org.apache.flink.runtime.jobmaster.JobMaster$TaskManagerHeartbeatListener.notifyTargetUnreachable(JobMaster.java:1640)\n\tat org.apache.flink.runtime.heartbeat.DefaultHeartbea"
+          }
+        ],
+        "state": "RUNNING"
+      },
+      "job_id": "b54a5ae1b32c04250536753c7ed63cf1",
+      "kill_at_s_after_first_record": 23.09,
+      "mode": "eos",
+      "read_committed": {
+        "distinct_seen": 120000,
+        "duplicate_examples": [],
+        "duplicates": 0,
+        "exactly_once": true,
+        "expected": 120000,
+        "ids_duplicated": 0,
+        "missing": 0,
+        "missing_examples": [],
+        "seen": 120000,
+        "unexpected": 0,
+        "unexpected_examples": []
+      },
+      "read_uncommitted": {
+        "distinct_seen": 120000,
+        "duplicate_examples": [
+          45755,
+          45757,
+          45758,
+          45760,
+          45762,
+          45763,
+          45764,
+          45765,
+          45766,
+          45767
+        ],
+        "duplicates": 423,
+        "exactly_once": false,
+        "expected": 120000,
+        "ids_duplicated": 423,
+        "missing": 0,
+        "missing_examples": [],
+        "seen": 120423,
+        "unexpected": 0,
+        "unexpected_examples": []
+      },
+      "records_visible_at_kill": 45757,
+      "scratch_prefix": "m04eos1795428706eos3",
+      "tm_reregistered_s_after_kill": 36.913
+    },
+    {
+      "docker_start_s_after_kill": 3.259,
+      "first_new_visible_record_s_after_kill": 0.166,
+      "ids_produced": 120000,
+      "index": 1,
+      "job": {
+        "checkpoints": {
+          "completed": 12,
+          "failed": 3,
+          "restored": 4,
+          "total": 15
+        },
+        "exception_count": 1,
+        "exceptions": [
+          {
+            "name": "org.apache.flink.runtime.jobmaster.JobMasterException",
+            "text": "org.apache.flink.runtime.jobmaster.JobMasterException: TaskManager with id 172.20.0.7:41067-bff917 is no longer reachable.\n\tat org.apache.flink.runtime.jobmaster.JobMaster$TaskManagerHeartbeatListener.notifyTargetUnreachable(JobMaster.java:1640)\n\tat org.apache.flink.runtime.heartbeat.DefaultHeartbea"
+          }
+        ],
+        "state": "RUNNING"
+      },
+      "job_id": "46050eea5f837f18faa5795bdb91a3db",
+      "kill_at_s_after_first_record": 16.339,
+      "mode": "alo",
+      "read_committed": {
+        "distinct_seen": 120000,
+        "duplicate_examples": [
+          26407,
+          26411,
+          26413,
+          26414,
+          26415,
+          26416,
+          26417,
+          26418,
+          26419,
+          26420
+        ],
+        "duplicates": 6269,
+        "exactly_once": false,
+        "expected": 120000,
+        "ids_duplicated": 6269,
+        "missing": 0,
+        "missing_examples": [],
+        "seen": 126269,
+        "unexpected": 0,
+        "unexpected_examples": []
+      },
+      "read_uncommitted": {
+        "distinct_seen": 120000,
+        "duplicate_examples": [
+          26407,
+          26411,
+          26413,
+          26414,
+          26415,
+          26416,
+          26417,
+          26418,
+          26419,
+          26420
+        ],
+        "duplicates": 6269,
+        "exactly_once": false,
+        "expected": 120000,
+        "ids_duplicated": 6269,
+        "missing": 0,
+        "missing_examples": [],
+        "seen": 126269,
+        "unexpected": 0,
+        "unexpected_examples": []
+      },
+      "records_visible_at_kill": 32596,
+      "scratch_prefix": "m04eos1795428795alo1",
+      "tm_reregistered_s_after_kill": 43.663
+    }
+  ],
+  "timestamp": "2026-11-23T10:14:38+00:00"
+}
