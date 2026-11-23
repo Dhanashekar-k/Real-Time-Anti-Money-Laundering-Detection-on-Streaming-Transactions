@@ -30,6 +30,8 @@ fields:                    # processed IN THIS ORDER; later fields may refer to 
   <canonical_name>: {<selector>, <operations>}
 derive: [sender_key, ...]
 validate: {...}
+output:                    # optional; every real bank sets it (D57)
+  canonical_partitions: {first: 0, count: 6}   # this bank writes only tx.canonical partitions 0..5
 value_maps: {<name>: {<bank value>: <canonical value>}}
 ```
 
@@ -69,6 +71,10 @@ Operations run in this order inside one field, and every one is optional except 
 ## validate
 
 Run after all fields, in this order: `required: [..]`, `allowed_currencies: spec` (payment and receiving currency must be in `features/spec.yaml`), `non_negative: [..]` (**zero is valid**, D53; this replaces the manual's `positive`, which is not accepted), `event_ts_range: [low, high]` (ISO 8601, both ends inclusive).
+
+## output (D57)
+
+`output.canonical_partitions: {first, count}` makes the connector write each record to partition `first + crc32(sender_key) % count` of `tx.canonical`, so a partition only ever holds one bank. The ranges of two banks must not overlap and must fit the topic (`tests/unit/test_canonical_partitions.py` checks every bank file against `topics.sh`). `count` must be a multiple of the input topic's partition count (the connector refuses to start otherwise), because the replayer keys the raw topics by `sender_key` with the same CRC32: that keeps each output partition fed by one input partition and so in event-time order. A bank whose feed is partitioned differently needs `m04_skew` run on it before it is trusted (`eval/m04_skew.py`). Adding a third bank means choosing a free range, and `tx.canonical` has 12 partitions (a topic can only grow).
 
 ## Error codes
 

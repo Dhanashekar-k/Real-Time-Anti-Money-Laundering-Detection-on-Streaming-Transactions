@@ -1,0 +1,7 @@
+# Which features GoldenVectorTest compares. The walking skeleton (manual section 2) computes only the
+# two one-hour counts per role; widen this list as AccountFeatureFunction grows, and replace it with the
+# single word ALL when the full feature set is written (step 7). Lines starting with # are ignored.
+s_out_count_1h
+s_in_count_1h
+r_out_count_1h
+r_in_count_1h

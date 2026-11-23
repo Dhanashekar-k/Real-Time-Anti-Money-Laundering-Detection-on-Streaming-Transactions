@@ -24,7 +24,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 
 .PHONY: help up up-all rebuild down ps logs nuke-local dirs bootstrap fmt lint tf-check test itest test-rls topics \
 	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench \
-	flink-build flink-deploy flink-stop parity restart-test apps latency-matrix seed-thresholds \
+	flink-build flink-test flink-deploy flink-stop parity restart-test apps latency-matrix seed-thresholds \
 	agent agent-eval api ui retrain airflow chaos reconcile drift-experiment results demo \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-glue-run cloud-replay \
 	cloud-down
@@ -201,7 +201,13 @@ onboard-check: ## dry-run a bank's mapping on a sample file, no Kafka: make onbo
 	$(if $(SAMPLE),,$(error SAMPLE is required, e.g. make $@ BANK=b SAMPLE=tests/fixtures/bank_b_sample.jsonl))
 	uv run python -m stream.connectors.onboard_check --bank $(BANK) --sample $(SAMPLE) $(if $(JSON),--json $(JSON))
 
-flink-build flink-deploy flink-stop parity restart-test: ; $(call stub,M4)
+flink-deploy flink-stop parity restart-test: ; $(call stub,M4)
+
+flink-build: ## build the Flink feature job's fat jar (skips the human-tagged tests; see the pom)
+	mvn -B -f stream/flink-features/pom.xml package
+
+flink-test: ## ALL Flink job tests incl. the human-tagged ones (red until the human-owned bodies are written)
+	mvn -B -f stream/flink-features/pom.xml verify -DexcludedGroups=
 apps latency-matrix seed-thresholds: ; $(call stub,M5)
 agent agent-eval: ; $(call stub,M6)
 api ui retrain airflow: ; $(call stub,M7)

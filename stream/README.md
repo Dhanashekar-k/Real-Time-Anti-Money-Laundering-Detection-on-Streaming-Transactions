@@ -25,5 +25,5 @@ make ingest-bench DS=hi_small               # stage costs and msgs/s per connect
 
 - **Delivery is at least once.** A connector commits an input offset only after every output of the batch was acknowledged, so a crash can re-read a batch and put duplicates on `tx.canonical`. Flink removes them by `tx_id` (D15). A clean run has none (`results/M03/hi_small/ingest_reconcile.json`).
 - **Bad records go to `tx.dlq`**, with a code and the raw text. See `docs/runbook_dlq.md` for how to look at them and send them through again.
-- **Order.** Each bank's stream is emitted in `(event_ts_ms, tx_id)` order, but two connectors writing one topic interleave across partitions; Flink's watermark handles that (M4).
+- **Order.** Each bank's stream is emitted in `(event_ts_ms, tx_id)` order. Each connector writes only its own range of `tx.canonical` partitions (A: 0-5, B: 6-11, D57), so a partition never mixes banks and its event times are monotone (`results/M04/hi_small/skew_after_repartition.json`: 0 inversions in 5 pacings); Flink's per-partition watermarks and their minimum absorb the difference between banks (M4, D18).
 - **Zero amounts are valid** (D53): they exist in the data and the feature oracle keeps them.

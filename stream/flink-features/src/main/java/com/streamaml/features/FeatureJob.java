@@ -1,0 +1,124 @@
+package com.streamaml.features;
+
+import com.streamaml.avro.CanonicalTx;
+import com.streamaml.avro.FeatureVector;
+import java.time.Duration;
+import org.apache.flink.api.common.eventtime.WatermarkStrategy;
+import org.apache.flink.connector.kafka.source.KafkaSource;
+import org.apache.flink.connector.kafka.source.KafkaSourceBuilder;
+import org.apache.flink.connector.kafka.source.enumerator.initializer.OffsetsInitializer;
+import org.apache.flink.formats.avro.registry.confluent.ConfluentRegistryAvroDeserializationSchema;
+import org.apache.flink.streaming.api.datastream.DataStream;
+import org.apache.flink.streaming.api.datastream.SingleOutputStreamOperator;
+import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
+
+/**
+ * The M04 feature job: {@code tx.canonical} -> dedupe by tx_id -> OUT/IN legs -> per-account
+ * event-time sort and features -> join halves -> {@code tx.features} (late legs -> {@code tx.late}).
+ *
+ * <pre>
+ * flink run -d -c com.streamaml.features.FeatureJob flink-features-0.1.0.jar \
+ *   --bootstrap redpanda:9092 --registry http://redpanda:8081 --run-id r1 [--bounded true --idleness-ms 0]
+ * </pre>
+ *
+ * Source and operators are wired here; the two blocks marked OWNER: human (checkpoint configuration
+ * and the sinks) are written by you (CLAUDE.md rule 4).
+ */
+public final class FeatureJob {
+
+    private FeatureJob() {}
+
+    public static void main(String[] args) throws Exception {
+        JobConfig cfg = JobConfig.parse(args);
+        StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
+        env.setParallelism(cfg.parallelism);
+
+        // ===== OWNER: human BEGIN (checkpoint configuration) ================================
+        configureCheckpointing(env, cfg);
+        // ===== OWNER: human END =============================================================
+
+        DataStream<CanonicalTx> transactions =
+                env.fromSource(buildSource(cfg), watermarkStrategy(cfg), "tx.canonical");
+
+        SingleOutputStreamOperator<CanonicalTx> unique = transactions
+                .keyBy(CanonicalTx::getTxId)
+                .process(new DedupeFunction())
+                .name("dedupe-by-tx-id");
+
+        SingleOutputStreamOperator<Partial> partials = unique.flatMap(new LegSplitter())
+                .name("legs")
+                .keyBy(leg -> leg.accountKey)
+                .process(new AccountFeatureFunction())
+                .name("account-features");
+
+        DataStream<Leg> lateLegs = partials.getSideOutput(AccountFeatureFunction.LATE);
+
+        DataStream<FeatureVector> vectors = partials
+                .keyBy(p -> p.txId)
+                .process(new JoinHalvesFunction())
+                .name("join-halves");
+
+        // ===== OWNER: human BEGIN (sinks: delivery guarantee, transactions) =================
+        attachSinks(cfg, vectors, lateLegs);
+        // ===== OWNER: human END =============================================================
+
+        env.execute("aml-features-" + cfg.runId);
+    }
+
+    /**
+     * Event time = the transaction's event_ts_ms. The bound is in EVENT time. Idleness (wall clock) is a
+     * parameter: 0 = off, which parity and restart runs require (an idle partition would let the watermark
+     * run past legs that have not arrived).
+     */
+    static WatermarkStrategy<CanonicalTx> watermarkStrategy(JobConfig cfg) {
+        WatermarkStrategy<CanonicalTx> strategy = WatermarkStrategy
+                .<CanonicalTx>forBoundedOutOfOrderness(cfg.ooo())
+                .withTimestampAssigner((tx, recordTs) -> tx.getEventTsMs());
+        return cfg.idlenessMs > 0 ? strategy.withIdleness(Duration.ofMillis(cfg.idlenessMs)) : strategy;
+    }
+
+    /**
+     * Reads {@code tx.canonical} from the earliest offset. The Kafka source builds one watermark per
+     * split (partition) and its operator emits the minimum over its splits; a finished split of a
+     * bounded source is dropped from that minimum and the source ends with MAX_WATERMARK (checked in the
+     * Flink 1.20.5 sources, see D18).
+     */
+    static KafkaSource<CanonicalTx> buildSource(JobConfig cfg) {
+        KafkaSourceBuilder<CanonicalTx> builder = KafkaSource.<CanonicalTx>builder()
+                .setBootstrapServers(cfg.bootstrap)
+                .setTopics(cfg.canonicalTopic())
+                .setGroupId(cfg.topicPrefix + "aml-features-" + cfg.runId)
+                .setStartingOffsets(OffsetsInitializer.earliest())
+                .setValueOnlyDeserializer(
+                        ConfluentRegistryAvroDeserializationSchema.forSpecific(CanonicalTx.class, cfg.registryUrl))
+                .setProperty("isolation.level", "read_committed");
+        if (cfg.bounded) {
+            builder.setBounded(OffsetsInitializer.latest());
+        }
+        return builder.build();
+    }
+
+    /**
+     * OWNER: human. The checkpoint block of manual section 5: interval and mode, minimum pause,
+     * timeout, externalized checkpoints retained on cancellation, state backend, checkpoint storage.
+     * Names verified against Flink 1.20.5: {@code CheckpointConfig#setExternalizedCheckpointRetention(
+     * ExternalizedCheckpointRetention)} (the older setExternalizedCheckpointCleanup is deprecated).
+     */
+    static void configureCheckpointing(StreamExecutionEnvironment env, JobConfig cfg) {
+        // TODO(human): enableCheckpointing(cfg.checkpointMs, EXACTLY_ONCE), min pause, timeout,
+        // retention, HashMapStateBackend (D55), checkpoint storage cfg.checkpointDir.
+        throw new UnsupportedOperationException("TODO(human): FeatureJob.configureCheckpointing");
+    }
+
+    /**
+     * OWNER: human. KafkaSink for {@code tx.features} (key = tx_id, value = Confluent Avro
+     * FeatureVector) with {@code cfg.exactlyOnce()} choosing EXACTLY_ONCE or AT_LEAST_ONCE, a
+     * transactional-id prefix unique per deployment ({@code cfg.runId}), {@code transaction.timeout.ms}
+     * at or below the broker's 900000 ms cap (measured: preflight_eos.json), and a sink for the late legs
+     * ({@code cfg.lateTopic()}; the contract says CanonicalTx, a Leg cannot rebuild one, see D18).
+     */
+    static void attachSinks(JobConfig cfg, DataStream<FeatureVector> vectors, DataStream<Leg> lateLegs) {
+        // TODO(human): the sinks.
+        throw new UnsupportedOperationException("TODO(human): FeatureJob.attachSinks");
+    }
+}
