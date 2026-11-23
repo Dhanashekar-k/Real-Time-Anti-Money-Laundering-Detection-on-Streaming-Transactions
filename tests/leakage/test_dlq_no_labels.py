@@ -65,7 +65,9 @@ class _Producer:
         self.sent: list[tuple[str, bytes]] = []
         self._callbacks: list[Any] = []
 
-    def produce(self, topic: str, key: bytes, value: bytes, on_delivery: Any) -> None:
+    def produce(
+        self, topic: str, key: bytes, value: bytes, on_delivery: Any, **_: Any
+    ) -> None:  # partition=
         self.sent.append((topic, value))
         self._callbacks.append(on_delivery)
 

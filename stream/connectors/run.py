@@ -31,7 +31,13 @@ from typing import Any
 from confluent_kafka import KafkaError, KafkaException, TopicPartition
 from prometheus_client import REGISTRY, CollectorRegistry, Counter, Histogram
 
-from stream.connectors.engine import BankConfig, MappingError, load_config, map_record
+from stream.connectors.engine import (
+    BankConfig,
+    MappingError,
+    canonical_partition,
+    load_config,
+    map_record,
+)
 from stream.settings import (
     BROKERS,
     CANONICAL_TOPIC,
@@ -49,6 +55,26 @@ FLUSH_TIMEOUT_S = 120.0
 MAX_DLQ_BYTES = 900_000
 MAX_DLQ_DETAIL_CHARS = 2_000  # engine details are already short; this bounds any other caller
 COMMIT_RETRYABLE = ("REBALANCE_IN_PROGRESS", "ILLEGAL_GENERATION", "UNKNOWN_MEMBER_ID")
+
+
+def check_partition_layout(
+    canonical_range: tuple[int, int] | None, input_partitions: int, canonical_partitions: int
+) -> None:
+    """Refuse a partition range the topics cannot honour, before a record is read (D57)."""
+    if canonical_range is None:
+        return
+    first, count = canonical_range
+    if first + count > canonical_partitions:
+        raise RuntimeError(
+            f"the bank's range {first}..{first + count - 1} does not fit in tx.canonical's "
+            f"{canonical_partitions} partitions"
+        )
+    if count % input_partitions:
+        raise RuntimeError(
+            f"the range size {count} must be a multiple of the input topic's {input_partitions} "
+            "partitions, or one output partition would mix several input partitions and the "
+            "order within the bank would be lost"
+        )
 
 
 class DeliveryError(RuntimeError):
@@ -220,11 +246,19 @@ class BatchProcessor:
 
     max_produce_wait_s = 120.0
 
-    def _produce(self, topic: str, key: bytes | None, value: bytes, on_delivery: Callable) -> None:
+    def _produce(
+        self,
+        topic: str,
+        key: bytes | None,
+        value: bytes,
+        on_delivery: Callable,
+        partition: int | None = None,
+    ) -> None:
         waited_from = time.monotonic()
+        extra = {} if partition is None else {"partition": partition}
         while True:
             try:
-                self.producer.produce(topic, key=key, value=value, on_delivery=on_delivery)
+                self.producer.produce(topic, key=key, value=value, on_delivery=on_delivery, **extra)
                 return
             except BufferError:
                 if time.monotonic() - waited_from > self.max_produce_wait_s:
@@ -269,11 +303,14 @@ class BatchProcessor:
             else:
                 mapped["replay_emit_ts_ms"] = parse_emit_header(msg.headers())
                 mapped["connector_ts_ms"] = self.now_ms()
+                key = mapped["sender_key"].encode()
+                ranged = self.cfg.canonical_partitions
                 self._produce(
                     self.canonical_topic,
-                    mapped["sender_key"].encode(),
+                    key,
                     self.serialize(mapped),
                     on_delivery,
+                    partition=None if ranged is None else canonical_partition(key, *ranged),
                 )
                 result.records_out += 1
             where = (msg.topic(), msg.partition())
@@ -354,6 +391,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             "enable.auto.commit": False,
             "auto.offset.reset": "earliest",
         }
+    )
+    topics_meta = consumer.list_topics(timeout=30).topics
+    check_partition_layout(
+        cfg.canonical_partitions,
+        input_partitions=len(topics_meta[args.topic_prefix + cfg.topic].partitions),
+        canonical_partitions=len(topics_meta[canonical_topic].partitions),
     )
     idle = IdleClock(args.idle_exit)
 

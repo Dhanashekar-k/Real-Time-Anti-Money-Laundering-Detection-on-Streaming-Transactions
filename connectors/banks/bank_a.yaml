@@ -12,6 +12,10 @@ source:
     columns: [txn_ref, timestamp, from_bank, from_account, to_bank, to_account,
               amount_received, receiving_currency, amount_paid, payment_currency, payment_format]
 
+# D57: this bank writes only its own tx.canonical partitions, so a partition never mixes banks.
+output:
+  canonical_partitions: {first: 0, count: 6}
+
 fields:
   tx_id:              {from: txn_ref, type: long}
   event_ts_ms:        {from: timestamp, parse: {timestamp_format: "%Y/%m/%d %H:%M", timezone: UTC}}

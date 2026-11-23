@@ -6,6 +6,10 @@ source:
   topic: bank_b.raw
   format: json
 
+# D57: this bank writes only its own tx.canonical partitions, so a partition never mixes banks.
+output:
+  canonical_partitions: {first: 6, count: 6}
+
 fields:
   tx_id:              {path: transactionId, type: long}
   event_ts_ms:        {path: bookedAt, parse: {epoch: ms}}

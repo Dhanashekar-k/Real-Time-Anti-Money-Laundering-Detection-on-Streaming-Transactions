@@ -18,6 +18,7 @@ from __future__ import annotations
 import csv
 import json
 import re
+import zlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -103,6 +104,8 @@ class BankConfig:
     value_maps: dict[str, dict[str, str]] = field(default_factory=dict)
     columns: tuple[str, ...] = ()  # csv source columns, in order
     used_columns: tuple[str, ...] = ()  # csv columns some field reads
+    # (first, count): this bank writes only tx.canonical partitions first .. first+count-1 (D57)
+    canonical_partitions: tuple[int, int] | None = None
 
 
 # --- record parsing -------------------------------------------------------------------------------
@@ -564,6 +567,39 @@ def _compile_derivations(
     return result
 
 
+def _parse_output(output: Any) -> tuple[int, int] | None:
+    """`output: {canonical_partitions: {first: N, count: M}}` -> (N, M); absent -> None."""
+    if output is None:
+        return None
+    if not isinstance(output, Mapping) or set(output) - {"canonical_partitions"}:
+        raise ConfigError("output: only canonical_partitions is allowed")
+    spec = output.get("canonical_partitions")
+    ok = (
+        isinstance(spec, Mapping)
+        and set(spec) == {"first", "count"}
+        and all(isinstance(spec[k], int) and not isinstance(spec[k], bool) for k in spec)
+        and spec["first"] >= 0
+        and spec["count"] >= 1
+    )
+    if not ok:
+        raise ConfigError(
+            "output.canonical_partitions must be {first: int >= 0, count: int >= 1}, "
+            f"got {spec!r}"
+        )
+    return int(spec["first"]), int(spec["count"])
+
+
+def canonical_partition(key: bytes, first: int, count: int) -> int:
+    """The `tx.canonical` partition of a record: first + CRC32(key) % count.
+
+    CRC32 is the hash of librdkafka's default partitioner, which the replayer uses for the
+    `bank_<x>.raw` topics (keyed by sender_key), so when `count` is a multiple of the input
+    partition count each output partition is fed by exactly one input partition and the order
+    within a bank is kept (see tests/unit/test_canonical_partitions.py).
+    """
+    return first + zlib.crc32(key) % count
+
+
 def load_config(source: Path | str | Mapping[str, Any]) -> BankConfig:
     """Compile a bank YAML (a path, or the parsed dict) into a `BankConfig`. Raises ConfigError."""
     if isinstance(source, (str, Path)):
@@ -583,6 +619,7 @@ def load_config(source: Path | str | Mapping[str, Any]) -> BankConfig:
         "derive",
         "validate",
         "value_maps",
+        "output",
     }
     if unknown:
         raise ConfigError(f"unknown top-level key(s) {sorted(unknown)}")
@@ -628,6 +665,7 @@ def load_config(source: Path | str | Mapping[str, Any]) -> BankConfig:
         earlier.add(name)
         ordered.append(name)
 
+    canonical_partitions = _parse_output(doc.get("output"))
     checks = _compile_checks(doc.get("validate") or {}, earlier)
     derivations = _compile_derivations(list(doc.get("derive") or []), earlier, fx)
     return BankConfig(
@@ -647,6 +685,7 @@ def load_config(source: Path | str | Mapping[str, Any]) -> BankConfig:
         used_columns=tuple(
             spec["from"] for spec in doc["fields"].values() if fmt == "csv" and "from" in spec
         ),
+        canonical_partitions=canonical_partitions,
     )
 
 

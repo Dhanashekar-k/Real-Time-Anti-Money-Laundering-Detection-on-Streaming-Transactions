@@ -206,6 +206,7 @@ def test_replayed_day_reconciles_with_the_lake(scratch: str, tmp_path: Path) -> 
     context = SerializationContext(f"{prefix}tx.canonical", MessageField.VALUE)
     seen = [0] * total
     per_bank: Counter[str] = Counter()
+    partition_banks: dict[int, Counter[str]] = {}
     mismatches: list[dict[str, Any]] = []
     stats = {"outside_day": 0, "key_not_sender_key": 0, "emit_after_connector": 0, "no_emit_ts": 0}
 
@@ -217,6 +218,7 @@ def test_replayed_day_reconciles_with_the_lake(scratch: str, tmp_path: Path) -> 
             return
         seen[i] += 1
         per_bank[rec["bank_id"]] += 1
+        partition_banks.setdefault(msg.partition(), Counter())[rec["bank_id"]] += 1
         if msg.key() != rec["sender_key"].encode():
             stats["key_not_sender_key"] += 1
         emit = rec["replay_emit_ts_ms"]
@@ -262,6 +264,9 @@ def test_replayed_day_reconciles_with_the_lake(scratch: str, tmp_path: Path) -> 
         "lake_rows_with_a_zero_minor_amount": zero_rows,
         "canonical_messages": canonical_messages,
         "canonical_messages_by_bank": dict(per_bank),
+        # D57: each bank writes only its own range of tx.canonical partitions (A 0-5, B 6-11)
+        "canonical_partition_banks": {str(p): dict(c) for p, c in sorted(partition_banks.items())},
+        "canonical_partitions_single_bank": all(len(c) == 1 for c in partition_banks.values()),
         "distinct_tx_ids": distinct,
         "duplicates": duplicates,
         "missing_tx_ids": missing,
@@ -292,6 +297,11 @@ def test_replayed_day_reconciles_with_the_lake(scratch: str, tmp_path: Path) -> 
     assert canonical_messages == total, doc
     assert dict(per_bank) == dict(lake_rows)
     assert missing == 0 and distinct == total
+    ranges = {"A": range(0, 6), "B": range(6, 12)}
+    for part, banks in partition_banks.items():
+        assert len(banks) == 1, f"partition {part} mixes banks: {dict(banks)}"
+        (bank,) = banks
+        assert part in ranges[bank], f"bank {bank} wrote partition {part}, outside its range"
     assert duplicates == 0, "a clean run must not produce duplicates"
     assert dlq_messages == 0
     assert not mismatches and not stats["outside_day"] and not stats["key_not_sender_key"]
