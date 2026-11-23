@@ -1,0 +1,136 @@
+{
+  "accounts_ever_seen": 515088,
+  "caveats": [
+    "The stand-in is not the production AccountLog; its bytes per leg is an estimate.",
+    "Flink's own per-key state-table entries are not included.",
+    "Maxima are over event-time samples, not every transaction (the strict peak is exact).",
+    "Pending (not yet watermarked) legs are not counted; they are a small fraction."
+  ],
+  "dataset": "hi_small",
+  "flink_taskmanager_memory_bytes": {
+    "frameworkHeap": 134217728,
+    "frameworkOffHeap": 134217728,
+    "jvmMetaspace": 268435456,
+    "jvmOverhead": 429496736,
+    "managedMemory": 1438814063,
+    "networkMemory": 359703515,
+    "taskHeap": 1530082070,
+    "taskOffHeap": 0,
+    "totalFlinkMemory": 3597035104,
+    "totalProcessMemory": 4294967296
+  },
+  "git_dirty": false,
+  "git_sha": "3ffc34d60f3c4d0012980ebd935b2117dd555c88",
+  "lazy": {
+    "sample_with_most_legs": {
+      "active_accounts": 510778,
+      "distinct_triples": 1027265,
+      "event_ts_ms": 1662249600000,
+      "legs": 4154538,
+      "max_entries_one_account": 57083,
+      "multiset_elements": 3100102,
+      "tx_index": 2077378
+    },
+    "sampled_max_per_metric": {
+      "active_accounts": 510778,
+      "distinct_triples": 1027265,
+      "legs": 4154538,
+      "max_entries_one_account": 60390,
+      "multiset_elements": 3421416
+    }
+  },
+  "sampling": {
+    "every_event_hours": 4,
+    "samples": 107
+  },
+  "stand_in": [
+    {
+      "accounts_built": 510778,
+      "accounts_ever": 515088,
+      "bytes_per_leg": 124.9,
+      "gc_ms_while_building": 78,
+      "legs_built": 4154538,
+      "max_heap_mb": 1592,
+      "oom": false,
+      "retained_bytes": 518750320,
+      "retained_mb": 494.7,
+      "variant": "shared",
+      "xmx_mb": 1587
+    },
+    {
+      "accounts_built": 510778,
+      "accounts_ever": 515088,
+      "bytes_per_leg": 126.5,
+      "gc_ms_while_building": 53,
+      "legs_built": 4154538,
+      "max_heap_mb": 6144,
+      "oom": false,
+      "retained_bytes": 525551664,
+      "retained_mb": 501.2,
+      "variant": "shared",
+      "xmx_mb": 6144
+    },
+    {
+      "accounts_built": 510778,
+      "accounts_ever": 515088,
+      "bytes_per_leg": 148.9,
+      "gc_ms_while_building": 88,
+      "legs_built": 4154538,
+      "max_heap_mb": 1592,
+      "oom": false,
+      "retained_bytes": 618545112,
+      "retained_mb": 589.9,
+      "variant": "fresh",
+      "xmx_mb": 1587
+    },
+    {
+      "accounts_built": 510778,
+      "accounts_ever": 515088,
+      "bytes_per_leg": 150.6,
+      "gc_ms_while_building": 68,
+      "legs_built": 4154538,
+      "max_heap_mb": 6144,
+      "oom": false,
+      "retained_bytes": 625546040,
+      "retained_mb": 596.6,
+      "variant": "fresh",
+      "xmx_mb": 6144
+    }
+  ],
+  "stand_in_heap_budget_mb": 1587,
+  "stand_in_input": {
+    "accounts_in_shape": 510778,
+    "shape_file": "var/m04_state_shape/hi_small_lazy_peak.csv"
+  },
+  "strict": {
+    "exact_peak_window": {
+      "active_accounts": 510772,
+      "distinct_triples": 1026586,
+      "event_ts_ms": 1662249540000,
+      "legs": 4153504,
+      "max_entries_one_account": 57151,
+      "multiset_elements": 3099060,
+      "transactions_in_window": 2076752,
+      "tx_index": 2076751
+    },
+    "sample_with_most_legs": {
+      "active_accounts": 510772,
+      "distinct_triples": 1026586,
+      "event_ts_ms": 1662249540000,
+      "legs": 4153504,
+      "max_entries_one_account": 57151,
+      "multiset_elements": 3099060,
+      "tx_index": 2076751
+    },
+    "sampled_max_per_metric": {
+      "active_accounts": 510772,
+      "distinct_triples": 1026586,
+      "legs": 4153504,
+      "max_entries_one_account": 60390,
+      "multiset_elements": 3171592
+    }
+  },
+  "timestamp": "2026-11-23T10:15:28+00:00",
+  "transactions": 5078345,
+  "window_ms": 259200000
+}
