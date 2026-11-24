@@ -45,10 +45,12 @@ import org.apache.flink.util.OutputTag;
  * cleanup fires with nothing pending, clear the window entries and aggregates but KEEP
  * {@code first_seen_ts} and {@code last_in_ts}.
  *
- * <p>WALKING SKELETON: compute only {@code out_count_1h} and {@code in_count_1h} (partial slots
- * 0 and 3 of the role: the vector is ordered by feature and then window, so out_count_{1h,24h,72h}
- * come before in_count_{1h,24h,72h}; see {@link FeatureLayout}); leave every other slot null. The structure
- * (buffer, sort, evict, append) is the final one.
+ * <p>FEATURES: every account and relational feature of spec.yaml is computed (the 36 account features
+ * and the role's two relational features of each {@link Partial}, see {@link FeatureLayout}): counts, sums,
+ * distinct counterparties, pass-through ratio, average hold, cross-currency share, format shares, account
+ * age, {@code log_empty}, and the new-counterparty, returned-funds and amount-vs-average features. The
+ * windowed values are read from {@link AccountLog}'s running aggregates; the two relational features that
+ * are 0 for a self-transfer (D43) get their 0 here.
  *
  * <p>Arithmetic goes through {@link FeatureMath} (null rules, one division, D42). The state layout is
  * {@link AccountLog}; read its brief (single evictable structure).
