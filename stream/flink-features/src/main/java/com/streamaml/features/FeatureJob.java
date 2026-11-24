@@ -2,12 +2,22 @@ package com.streamaml.features;
 
 import com.streamaml.avro.CanonicalTx;
 import com.streamaml.avro.FeatureVector;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import org.apache.flink.api.common.eventtime.WatermarkStrategy;
+import org.apache.flink.api.common.serialization.SerializationSchema;
+import org.apache.flink.configuration.ExternalizedCheckpointRetention;
+import org.apache.flink.connector.base.DeliveryGuarantee;
+import org.apache.flink.connector.kafka.sink.KafkaRecordSerializationSchema;
+import org.apache.flink.connector.kafka.sink.KafkaSink;
+import org.apache.flink.core.execution.CheckpointingMode;
 import org.apache.flink.connector.kafka.source.KafkaSource;
 import org.apache.flink.connector.kafka.source.KafkaSourceBuilder;
 import org.apache.flink.connector.kafka.source.enumerator.initializer.OffsetsInitializer;
 import org.apache.flink.formats.avro.registry.confluent.ConfluentRegistryAvroDeserializationSchema;
+import org.apache.flink.formats.avro.registry.confluent.ConfluentRegistryAvroSerializationSchema;
+import org.apache.flink.runtime.state.hashmap.HashMapStateBackend;
+import org.apache.flink.streaming.api.environment.CheckpointConfig;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.datastream.SingleOutputStreamOperator;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
@@ -25,6 +35,20 @@ import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
  * and the sinks) are written by you (CLAUDE.md rule 4).
  */
 public final class FeatureJob {
+
+    /**
+     * Registry subjects of the output values. Fixed names, whatever the topic prefix: the schemas are the
+     * contracts' (a prefixed scratch topic must not create a subject of its own).
+     */
+    static final String FEATURES_SUBJECT = "tx.features-value";
+
+    static final String CANONICAL_SUBJECT = "tx.canonical-value";
+
+    /**
+     * Kafka transaction timeout of the sinks: below the broker's transaction.max.timeout.ms of 900000
+     * (read from Redpanda by results/M04/hi_small/preflight_eos.json) and the value the EOS probe ran with.
+     */
+    private static final String TRANSACTION_TIMEOUT_MS = "600000";
 
     private FeatureJob() {}
 
@@ -105,9 +129,13 @@ public final class FeatureJob {
      * ExternalizedCheckpointRetention)} (the older setExternalizedCheckpointCleanup is deprecated).
      */
     static void configureCheckpointing(StreamExecutionEnvironment env, JobConfig cfg) {
-        // TODO(human): enableCheckpointing(cfg.checkpointMs, EXACTLY_ONCE), min pause, timeout,
-        // retention, HashMapStateBackend (D55), checkpoint storage cfg.checkpointDir.
-        throw new UnsupportedOperationException("TODO(human): FeatureJob.configureCheckpointing");
+        env.enableCheckpointing(cfg.checkpointMs, CheckpointingMode.EXACTLY_ONCE);
+        CheckpointConfig checkpoints = env.getCheckpointConfig();
+        checkpoints.setMinPauseBetweenCheckpoints(cfg.checkpointMs / 2);
+        checkpoints.setCheckpointTimeout(120_000);
+        checkpoints.setExternalizedCheckpointRetention(ExternalizedCheckpointRetention.RETAIN_ON_CANCELLATION);
+        env.setStateBackend(new HashMapStateBackend()); // D55: heap state on HI-Small, RocksDB reserved for Medium+
+        checkpoints.setCheckpointStorage(cfg.checkpointDir);
     }
 
     /**
@@ -120,7 +148,44 @@ public final class FeatureJob {
      */
     static void attachSinks(
             JobConfig cfg, DataStream<FeatureVector> vectors, DataStream<CanonicalTx> lateTransactions) {
-        // TODO(human): the sinks.
-        throw new UnsupportedOperationException("TODO(human): FeatureJob.attachSinks");
+        DeliveryGuarantee guarantee =
+                cfg.exactlyOnce() ? DeliveryGuarantee.EXACTLY_ONCE : DeliveryGuarantee.AT_LEAST_ONCE;
+
+        SerializationSchema<FeatureVector> featureKey = v -> txIdKey(v.getTxId());
+        KafkaSink<FeatureVector> featuresSink = KafkaSink.<FeatureVector>builder()
+                .setBootstrapServers(cfg.bootstrap)
+                .setRecordSerializer(KafkaRecordSerializationSchema.<FeatureVector>builder()
+                        .setTopic(cfg.featuresTopic())
+                        .setKeySerializationSchema(featureKey)
+                        .setValueSerializationSchema(ConfluentRegistryAvroSerializationSchema.forSpecific(
+                                FeatureVector.class, FEATURES_SUBJECT, cfg.registryUrl))
+                        .build())
+                .setDeliveryGuarantee(guarantee)
+                .setTransactionalIdPrefix(cfg.runId + "-features")
+                .setProperty("transaction.timeout.ms", TRANSACTION_TIMEOUT_MS)
+                .build();
+        vectors.sinkTo(featuresSink).name("tx.features");
+
+        // A second sink in the same job needs its own transactional-id prefix: ids are
+        // prefix-subtaskId-checkpointId (TransactionalIdFactory), so equal prefixes would fence each other.
+        SerializationSchema<CanonicalTx> lateKey = tx -> txIdKey(tx.getTxId());
+        KafkaSink<CanonicalTx> lateSink = KafkaSink.<CanonicalTx>builder()
+                .setBootstrapServers(cfg.bootstrap)
+                .setRecordSerializer(KafkaRecordSerializationSchema.<CanonicalTx>builder()
+                        .setTopic(cfg.lateTopic())
+                        .setKeySerializationSchema(lateKey)
+                        .setValueSerializationSchema(ConfluentRegistryAvroSerializationSchema.forSpecific(
+                                CanonicalTx.class, CANONICAL_SUBJECT, cfg.registryUrl))
+                        .build())
+                .setDeliveryGuarantee(guarantee)
+                .setTransactionalIdPrefix(cfg.runId + "-late")
+                .setProperty("transaction.timeout.ms", TRANSACTION_TIMEOUT_MS)
+                .build();
+        lateTransactions.sinkTo(lateSink).name("tx.late");
+    }
+
+    /** The record key of both output topics: the tx_id as decimal text (UTF-8). */
+    private static byte[] txIdKey(long txId) {
+        return Long.toString(txId).getBytes(StandardCharsets.UTF_8);
     }
 }
