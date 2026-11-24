@@ -1,6 +1,8 @@
 package com.streamaml.features;
 
 import com.streamaml.avro.CanonicalTx;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import org.apache.flink.api.common.state.MapState;
 import org.apache.flink.api.common.state.MapStateDescriptor;
@@ -73,6 +75,14 @@ public class AccountFeatureFunction extends KeyedProcessFunction<String, Leg, Pa
     /** The event time at which the cleanup timer is registered (so it can be deleted and re-armed). */
     protected transient ValueState<Long> cleanupTimer;
 
+    // Walking skeleton: the partial slot of out_count_1h / in_count_1h for each role (index = direction).
+    private static final int[] OUT_COUNT_1H = {
+        FeatureLayout.slotOf(FeatureLayout.OUT, "s_out_count_1h"), FeatureLayout.slotOf(FeatureLayout.IN, "r_out_count_1h")
+    };
+    private static final int[] IN_COUNT_1H = {
+        FeatureLayout.slotOf(FeatureLayout.OUT, "s_in_count_1h"), FeatureLayout.slotOf(FeatureLayout.IN, "r_in_count_1h")
+    };
+
     private transient Counter lateLegs;
 
     @Override
@@ -86,16 +96,84 @@ public class AccountFeatureFunction extends KeyedProcessFunction<String, Leg, Pa
 
     @Override
     public void processElement(Leg leg, Context ctx, Collector<Partial> out) throws Exception {
-        // TODO(human): late check -> LATE side output + lateLegs.inc(); else buffer in `pending` and
-        // register the event-time timer at leg.eventTsMs.
-        throw new UnsupportedOperationException("TODO(human): AccountFeatureFunction.processElement");
+        long ts = leg.eventTsMs;
+        if (ts <= ctx.timerService().currentWatermark()) {
+            ctx.output(LATE, leg.tx);
+            lateLegs.inc();
+            return;
+        }
+        List<Leg> legs = pending.get(ts);
+        if (legs == null) {
+            legs = new ArrayList<>();
+        }
+        legs.add(leg);
+        pending.put(ts, legs);
+        ctx.timerService().registerEventTimeTimer(ts);
     }
 
     @Override
     public void onTimer(long timestamp, OnTimerContext ctx, Collector<Partial> out) throws Exception {
-        // TODO(human): sort pending[timestamp], emit partials from the pre-transaction state, append,
-        // evict, re-arm cleanup; a cleanup timer clears the window but keeps first_seen and last_in.
-        throw new UnsupportedOperationException("TODO(human): AccountFeatureFunction.onTimer");
+        List<Leg> legs = pending.get(timestamp);
+        if (legs != null) {
+            AccountLog accountLog = log.value();
+            if (accountLog == null) {
+                accountLog = new AccountLog();
+            }
+            legs.sort(Comparator.comparingLong((Leg l) -> l.txId).thenComparingInt(l -> l.direction));
+            int from = 0;
+            while (from < legs.size()) {
+                int to = from + 1;
+                while (to < legs.size() && legs.get(to).txId == legs.get(from).txId) {
+                    to++;
+                }
+                // every leg of the transaction sees the log as of just before it ...
+                for (int i = from; i < to; i++) {
+                    Leg leg = legs.get(i);
+                    accountLog.evictTo(leg.eventTsMs);
+                    Partial partial = Partial.of(leg);
+                    partial.values[OUT_COUNT_1H[leg.direction]] = (double) accountLog.count(AccountLog.W1H, FeatureLayout.OUT);
+                    partial.values[IN_COUNT_1H[leg.direction]] = (double) accountLog.count(AccountLog.W1H, FeatureLayout.IN);
+                    out.collect(partial);
+                }
+                // ... and only then do they enter it (both legs of a self-transfer, D43)
+                boolean self = to - from == 2;
+                for (int i = from; i < to; i++) {
+                    Leg leg = legs.get(i);
+                    accountLog.append(
+                            leg.txId,
+                            leg.eventTsMs,
+                            leg.direction,
+                            leg.counterpartyKey,
+                            leg.amountUsdCents,
+                            FeatureMath.currencyCode(leg.paymentCurrency),
+                            FeatureMath.currencyCode(leg.receivingCurrency),
+                            FeatureMath.paymentFormatCode(leg.paymentFormat),
+                            self);
+                }
+                from = to;
+            }
+            log.update(accountLog);
+            pending.remove(timestamp);
+
+            Long armed = cleanupTimer.value();
+            if (armed != null && !pending.contains(armed)) {
+                ctx.timerService().deleteEventTimeTimer(armed);
+            }
+            long next = timestamp + STATE_RETENTION_MS + 1;
+            ctx.timerService().registerEventTimeTimer(next);
+            cleanupTimer.update(next);
+            return;
+        }
+
+        Long armed = cleanupTimer.value();
+        if (armed != null && armed == timestamp && pending.isEmpty()) {
+            AccountLog accountLog = log.value();
+            if (accountLog != null) {
+                accountLog.clearWindows();
+                log.update(accountLog);
+            }
+            cleanupTimer.clear();
+        }
     }
 
     /** Late legs counted so far by this parallel instance. */

@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -92,7 +93,7 @@ class GoldenVectorTest {
             } else {
                 assertEquals(firstRun.keySet(), partials.keySet(), "seed " + seed + " produced other partials");
                 for (String key : firstRun.keySet()) {
-                    assertEquals(List.of(firstRun.get(key)), List.of(partials.get(key)), "seed " + seed + " " + key);
+                    assertEquals(Arrays.asList(firstRun.get(key)), Arrays.asList(partials.get(key)), "seed " + seed + " " + key);
                 }
             }
         }
