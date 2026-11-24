@@ -147,6 +147,10 @@ services:
         # A RocksDB run needs managed memory back: FLINK_TM_MANAGED_SIZE=1g make up
         # The network share is left at the default; revisit at Phase 5 scale (D55).
         taskmanager.memory.managed.size: ${FLINK_TM_MANAGED_SIZE:-0}
+        # An OOM leaves a heap dump in the container (docker cp it out before the container is recreated).
+        # FLINK_TM_DIAG_OPTS adds JVM flags for one run (e.g. localhost-only JMX for a class histogram: the
+        # image is a JRE, it has no jmap/jcmd); empty by default.
+        env.java.opts.taskmanager: -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp/tm_oom.hprof ${FLINK_TM_DIAG_OPTS:-}
         state.checkpoints.dir: file:///flink-checkpoints
         state.savepoints.dir: file:///flink-checkpoints/savepoints
     depends_on:
