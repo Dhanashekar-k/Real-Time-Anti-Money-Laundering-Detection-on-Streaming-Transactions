@@ -137,6 +137,13 @@ services:
     # two happened, plus RestartCount, OOMKilled and the real downtime (tests/parity/run_restart.py).
     restart: on-failure:5
     environment:
+      # JVM flags for the TaskManager. NOT env.java.opts.taskmanager in FLINK_PROPERTIES: the image's
+      # entrypoint splits that variable on whitespace and strips it, which glues several flags into one
+      # invalid token that -XX:+IgnoreUnrecognizedVMOptions then drops silently. JVM_ARGS goes to the
+      # java command line unchanged (flink-console.sh). An OOM leaves a heap dump in the container
+      # (docker cp it out before the container is recreated). FLINK_TM_DIAG_OPTS adds flags for one run,
+      # e.g. localhost-only JMX for a class histogram (the image is a JRE: no jmap, no jcmd).
+      JVM_ARGS: -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp/tm_oom.hprof ${FLINK_TM_DIAG_OPTS:-}
       FLINK_PROPERTIES: |
         jobmanager.rpc.address: flink-jobmanager
         taskmanager.numberOfTaskSlots: 4
@@ -147,10 +154,6 @@ services:
         # A RocksDB run needs managed memory back: FLINK_TM_MANAGED_SIZE=1g make up
         # The network share is left at the default; revisit at Phase 5 scale (D55).
         taskmanager.memory.managed.size: ${FLINK_TM_MANAGED_SIZE:-0}
-        # An OOM leaves a heap dump in the container (docker cp it out before the container is recreated).
-        # FLINK_TM_DIAG_OPTS adds JVM flags for one run (e.g. localhost-only JMX for a class histogram: the
-        # image is a JRE, it has no jmap/jcmd); empty by default.
-        env.java.opts.taskmanager: -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp/tm_oom.hprof ${FLINK_TM_DIAG_OPTS:-}
         state.checkpoints.dir: file:///flink-checkpoints
         state.savepoints.dir: file:///flink-checkpoints/savepoints
     depends_on:
