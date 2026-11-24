@@ -1,6 +1,7 @@
 package com.streamaml.features;
 
 import com.streamaml.avro.FeatureVector;
+import java.util.Arrays;
 import org.apache.flink.api.common.state.ValueState;
 import org.apache.flink.api.common.state.ValueStateDescriptor;
 import org.apache.flink.api.common.typeinfo.TypeInformation;
@@ -43,16 +44,57 @@ public class JoinHalvesFunction extends KeyedProcessFunction<Long, Partial, Feat
 
     @Override
     public void processElement(Partial half, Context ctx, Collector<FeatureVector> out) throws Exception {
-        // TODO(human): store the first half and register the EVENT-time orphan timer at half.eventTsMs;
-        // on the second half merge,
-        // emit the FeatureVector, clear the state and delete the timer.
-        throw new UnsupportedOperationException("TODO(human): JoinHalvesFunction.processElement");
+        Partial stored = first.value();
+        if (stored == null) {
+            first.update(half);
+            ctx.timerService().registerEventTimeTimer(half.eventTsMs);
+            return;
+        }
+
+        Partial outHalf = half.role == FeatureLayout.OUT ? half : stored;
+        Partial inHalf = half.role == FeatureLayout.OUT ? stored : half;
+
+        Double[] v = new Double[FeatureLayout.TOTAL];
+        double[] tx = FeatureMath.txFeatures(
+                half.eventTsMs,
+                half.amountPaidUsdCents,
+                half.paymentCurrency,
+                half.receivingCurrency,
+                half.paymentFormat,
+                half.senderKey,
+                half.receiverKey);
+        for (int i = 0; i < FeatureLayout.TX_COUNT; i++) {
+            v[i] = tx[i];
+        }
+        for (int slot = 0; slot < FeatureLayout.PARTIAL_SIZE; slot++) {
+            v[FeatureLayout.vectorIndex(FeatureLayout.OUT, slot)] = outHalf.values[slot];
+            v[FeatureLayout.vectorIndex(FeatureLayout.IN, slot)] = inHalf.values[slot];
+        }
+
+        out.collect(FeatureVector.newBuilder()
+                .setTxId(half.txId)
+                .setBankId(half.bankId)
+                .setEventTsMs(half.eventTsMs)
+                .setSenderKey(half.senderKey)
+                .setReceiverKey(half.receiverKey)
+                .setAmountPaidUsdCents(half.amountPaidUsdCents)
+                .setSpecVersion(FeatureNames.SPEC_VERSION)
+                .setValues(Arrays.asList(v))
+                .setReplayEmitTsMs(half.replayEmitTsMs)
+                .setConnectorTsMs(half.connectorTsMs)
+                .setFeaturesTsMs(System.currentTimeMillis())
+                .build());
+
+        first.clear();
+        ctx.timerService().deleteEventTimeTimer(half.eventTsMs);
     }
 
     @Override
     public void onTimer(long timestamp, OnTimerContext ctx, Collector<FeatureVector> out) throws Exception {
-        // TODO(human): the orphan timer: count it in orphanHalves, drop the stored half.
-        throw new UnsupportedOperationException("TODO(human): JoinHalvesFunction.onTimer");
+        if (first.value() != null) {
+            orphanHalves.inc();
+            first.clear();
+        }
     }
 
     /** Orphan halves dropped so far by this parallel instance. */
