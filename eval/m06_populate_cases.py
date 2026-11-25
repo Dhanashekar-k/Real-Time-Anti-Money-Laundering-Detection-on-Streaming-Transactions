@@ -1,6 +1,6 @@
 """M06 step 9: alerts and cases for the hi_small TEST period, by offline scoring (D61).
 
-    uv run python -m eval.m06_populate_cases --ds hi_small [--recreate]
+    uv run python -m eval.m06_populate_cases --ds hi_small [--split test|val] [--recreate]
 
 The live replay of the test period needs warmed Flink state that this laptop does not sustain
 (D59), so the cases are produced the batch way: Spark's `features_tx` (the training-time values;
@@ -13,6 +13,12 @@ SHAP top-5 the agent's profiles and prompt need.
 Proof written to results/M06/<ds>/offline_volume.json: the alert set in Postgres equals the set of
 an independent `booster.predict` on trees 0..best_iteration at the YAML thresholds (by tx_id, not
 by count). Reading the test period is logged in results/M02/<ds>/test_access_log.txt.
+
+`--split val` does the same for the VALIDATION period [t1, t2) into `aml_m06_<ds>_val` and writes
+`offline_volume_val.json`: the smoke and any prompt tuning use those cases, so the test period stays
+a clean hold-out. It is not a test access and is not logged there. Caution: the champion's early
+stopping and the F1-optimal thresholds were chosen on this period, so its alert counts are
+optimistic; it is for prompt work, never for a reported number.
 """
 
 from __future__ import annotations
@@ -94,22 +100,24 @@ def create_case_database(name: str, *, recreate: bool) -> None:
         conn.execute((common.ROOT / "contracts" / "postgres_schema.sql").read_text())
 
 
-def test_range(ds: str, t2_ms: int) -> tuple[int, int]:
-    """[lo, hi) of the tx_ids with `event_ts_ms >= t2` (tx_id follows (event_ts_ms, source row))."""
+def period_range(ds: str, lo_ms: int, hi_ms: int | None) -> tuple[int, int]:
+    """[lo, hi) of the tx_ids with lo_ms <= `event_ts_ms` (< hi_ms when given). tx_id follows
+    (event_ts_ms, source row), so a time range is a contiguous tx_id range (checked)."""
     from pyiceberg.catalog.sql import SqlCatalog
 
     from batch.spark import common
 
     cat = SqlCatalog("lake", uri=common.pyiceberg_uri(), warehouse=f"file://{common.WAREHOUSE}")
+    flt = f"event_ts_ms >= {lo_ms}" + (f" AND event_ts_ms < {hi_ms}" if hi_ms is not None else "")
     ids = (
         cat.load_table(f"aml_{ds}.raw_transactions")
-        .scan(row_filter=f"event_ts_ms >= {t2_ms}", selected_fields=("tx_id",))
+        .scan(row_filter=flt, selected_fields=("tx_id",))
         .to_arrow()["tx_id"]
         .to_pylist()
     )
     lo, hi = min(ids), max(ids) + 1
     if hi - lo != len(ids):
-        raise SystemExit(f"the test tx_ids are not contiguous: {len(ids)} rows in [{lo}, {hi})")
+        raise SystemExit(f"the period tx_ids are not contiguous: {len(ids)} rows in [{lo}, {hi})")
     return lo, hi
 
 
@@ -126,6 +134,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--ds", default="hi_small")
+    p.add_argument("--split", choices=m06_common.SPLITS, default="test")
     p.add_argument("--recreate", action="store_true", help="drop and rebuild the case database")
     p.add_argument("--allow-dirty", action="store_true")
     args = p.parse_args(argv)
@@ -143,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
     attestation = provenance.attest(args.ds, version, settings.MLFLOW_URI)  # refuses a dirty model
     bundle = load(version)
 
-    name = m06_common.case_db_name(args.ds)
+    name = m06_common.case_db_name(args.ds, args.split)
     create_case_database(name, recreate=args.recreate)
     pool = db.service_pool(dbname=name)
     try:
@@ -153,10 +162,12 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("the seeded thresholds differ from the YAML")
         if any(t.model_version != bundle.version for t in thr.values()):
             raise SystemExit("a threshold was tuned for another model than the champion")
-        lo, hi = test_range(args.ds, int(split["t2_ms"]))
-        line = m06_common.log_test_access(
-            args.ds, f"M06 step 9: offline scoring of the test period tx_id [{lo}, {hi})", prov
-        )
+        lo, hi = period_range(args.ds, *m06_common.period_bounds_ms(split, args.split))
+        line = None
+        if args.split == "test":
+            line = m06_common.log_test_access(
+                args.ds, f"M06 step 9: offline scoring of the test period tx_id [{lo}, {hi})", prov
+            )
         now_ms = int(__import__("time").time() * 1000)
         offline_ids: list[int] = []
         totals: dict[str, int] = {}
@@ -186,23 +197,28 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         pool.close()
 
-    metrics = json.loads((common.ROOT / "results" / "M02" / args.ds / "metrics.json").read_text())
-    m02_alerts = metrics["at_f1_optimal_threshold"]["all_test"]["model"]["alerts"]
+    m02_alerts = None  # the M02 final evaluation counts the test period only
+    if args.split == "test":
+        metrics = json.loads(
+            (common.ROOT / "results" / "M02" / args.ds / "metrics.json").read_text()
+        )
+        m02_alerts = metrics["at_f1_optimal_threshold"]["all_test"]["model"]["alerts"]
     doc = {
         **prov,
         "dataset": args.ds,
+        "split": args.split,
         "database": name,
         "model_version": version,
         "attestation": attestation,
         "thresholds_f1_optimal": thr_yaml,
-        "test_tx_id_range": [lo, hi],
-        "test_rows_scored": hi - lo,
-        "test_access_log_line": line,
+        f"{args.split}_tx_id_range": [lo, hi],
+        f"{args.split}_rows_scored": hi - lo,
+        "test_access_log_line": line,  # None for val: not a test access
         "offline_alerts": len(offline_ids),
         "postgres_alerts": len(db_ids),
         "equality": compare_sets(offline_ids, db_ids),
         "m02_final_eval_alerts_all_test": m02_alerts,
-        "same_count_as_m02_final_eval": len(db_ids) == m02_alerts,
+        "same_count_as_m02_final_eval": None if m02_alerts is None else len(db_ids) == m02_alerts,
         "table_counts": counts,
         "alerts_by_bank": per_bank,
         "populate_totals": totals,
@@ -213,7 +229,13 @@ def main(argv: list[str] | None = None) -> int:
             "are NULL (never replayed); connector/features timestamps are the run's clock."
         ),
     }
-    dst = common.ROOT / "results" / "M06" / args.ds / "offline_volume.json"
+    dst = (
+        common.ROOT
+        / "results"
+        / "M06"
+        / args.ds
+        / m06_common.result_name("offline_volume", args.split)
+    )
     common.write_json(dst, doc)
     print(json.dumps({k: doc[k] for k in ("offline_alerts", "postgres_alerts", "equality")}))
     print(f"wrote {dst}")

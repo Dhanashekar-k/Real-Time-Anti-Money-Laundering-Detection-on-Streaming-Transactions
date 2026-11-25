@@ -243,15 +243,15 @@ latency-matrix: ## M5 T5: latency per Flink mode, checkpoint and offered rate ->
 agent: ## M6 draft worker (config/agent.yaml `enabled: false` by default; the PAID API is called only with SPEND=1) [DB= WORKERS=]
 	uv run python -m services.agent.worker $(if $(DB),--db $(DB)) $(if $(WORKERS),--workers $(WORKERS)) $(if $(SPEND),--spend)
 
-agent-cases: ## M6 step 9: score the test period offline into the case database aml_m06_<ds> (needs make up, the SSD; logs a test-period read) [RECREATE=1]
+agent-cases: ## M6 step 9: score the test period offline into the case database aml_m06_<ds> (needs make up, the SSD; logs a test-period read) [SPLIT=val] [RECREATE=1]
 	$(require_ds)
 	$(ssd_check)
-	uv run python -m eval.m06_populate_cases --ds $(DS) $(if $(RECREATE),--recreate)
+	uv run python -m eval.m06_populate_cases --ds $(DS) $(if $(SPLIT),--split $(SPLIT)) $(if $(RECREATE),--recreate)
 
-agent-truth: ## M6 step 9: eval-only ground truth of those cases -> results/M06/<ds>/case_truth.json (logs a test-period read)
+agent-truth: ## M6 step 9: eval-only ground truth of those cases -> results/M06/<ds>/case_truth.json (logs a test-period read) [SPLIT=val]
 	$(require_ds)
 	$(ssd_check)
-	uv run python -m eval.m06_case_truth --ds $(DS)
+	uv run python -m eval.m06_case_truth --ds $(DS) $(if $(SPLIT),--split $(SPLIT))
 
 agent-eval: ; $(call stub,M6)
 api ui retrain airflow: ; $(call stub,M7)

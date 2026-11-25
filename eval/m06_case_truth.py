@@ -1,12 +1,15 @@
 """Ground truth of the M06 eval cases, from the IBM pattern files (D12, D61). EVAL ONLY.
 
-    uv run python -m eval.m06_case_truth --ds hi_small
+    uv run python -m eval.m06_case_truth --ds hi_small [--split test|val]
 
 This module reads `is_laundering` and the pattern type, so it lives in `eval/` and must never be
 imported by `services/`. For each case in the eval database it joins the case's alerted
 transactions to the labels and the patterns, assigns the case's kind and label, and writes the
 per-type counts that replace the feasibility upper bounds (`results/M06/<ds>/feasibility.json`):
 results/M06/<ds>/case_truth.json.
+
+`--split val` labels the cases of the validation database (`aml_m06_<ds>_val`) and writes
+`case_truth_val.json`; it is not a test access and is not logged as one.
 
 The kinds (D61): clean (one pattern type among the alerted laundering transactions), mixed (more
 than one: scored against the plurality type, in a separate bucket), tied (the top type is shared:
@@ -101,16 +104,20 @@ def main(argv: list[str] | None = None) -> int:
 
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--ds", default="hi_small")
+    p.add_argument("--split", choices=m06_common.SPLITS, default="test")
     p.add_argument("--allow-dirty", action="store_true")
     args = p.parse_args(argv)
     common.require_data_root()
     prov = common.provenance()
     if prov["git_dirty"] and not args.allow_dirty:
         p.error("the working tree has uncommitted code changes: commit, or --allow-dirty")
-    line = m06_common.log_test_access(
-        args.ds, "M06 step 9: ground truth of the eval cases (labels of the alerted tx)", prov
-    )
-    pool = db.service_pool(dbname=m06_common.case_db_name(args.ds))
+    line = None
+    if args.split == "test":
+        line = m06_common.log_test_access(
+            args.ds, "M06 step 9: ground truth of the eval cases (labels of the alerted tx)", prov
+        )
+    name = m06_common.case_db_name(args.ds, args.split)
+    pool = db.service_pool(dbname=name)
     try:
         with pool.connection() as conn:
             rows = conn.execute(
@@ -156,7 +163,8 @@ def main(argv: list[str] | None = None) -> int:
     doc = {
         **prov,
         "dataset": args.ds,
-        "database": m06_common.case_db_name(args.ds),
+        "split": args.split,
+        "database": name,
         "test_access_log_line": line,
         "tail_start": TAIL_START.isoformat(),
         "alerted_transactions": len(rows),
@@ -169,7 +177,9 @@ def main(argv: list[str] | None = None) -> int:
         },
         "cases": cases,
     }
-    dst = common.ROOT / "results" / "M06" / args.ds / "case_truth.json"
+    dst = (
+        common.ROOT / "results" / "M06" / args.ds / m06_common.result_name("case_truth", args.split)
+    )
     common.write_json(dst, doc)
     print(json.dumps(doc["summary"], indent=1))
     print(f"wrote {dst}")
