@@ -1,0 +1,198 @@
+{
+  "alo_no_kill": {
+    "checkpoint": "5s",
+    "checkpoints": {
+      "completed": 21,
+      "failed": 1,
+      "restored": 0,
+      "total": 22
+    },
+    "consumed": {
+      "dir": "/Users/shekar/code/stream-aml/var/m04_d58/d581795583479/alo",
+      "messages": 1869370,
+      "parquet_files": 38,
+      "topic": "d581795583479.alo.tx.features"
+    },
+    "exactly_once": {
+      "distinct_seen": 1869370,
+      "duplicate_examples": [],
+      "duplicates": 0,
+      "exactly_once": true,
+      "expected": 1869370,
+      "ids_duplicated": 0,
+      "missing": 0,
+      "missing_examples": [],
+      "seen": 1869370,
+      "unexpected": 0,
+      "unexpected_examples": []
+    },
+    "idleness_ms": 0,
+    "job_arguments": [
+      "--bootstrap",
+      "redpanda:9092",
+      "--registry",
+      "http://redpanda:8081",
+      "--mode",
+      "alo",
+      "--checkpoint-ms",
+      "5000",
+      "--checkpoint-dir",
+      "file:///flink-checkpoints",
+      "--bounded",
+      "true",
+      "--idleness-ms",
+      "0",
+      "--run-id",
+      "d581795583479-alo-alo",
+      "--topic-prefix",
+      "d581795583479.",
+      "--output-prefix",
+      "d581795583479.alo."
+    ],
+    "job_id": "779dc590fe0958cf355359abea271754",
+    "job_seconds": 306.122,
+    "job_state": "FINISHED",
+    "label": "alo",
+    "metrics": {
+      "counters": {
+        "duplicates_dropped": 0,
+        "late_legs": 0,
+        "orphan_halves": 0
+      },
+      "readable_samples": 147,
+      "samples": 152,
+      "source": "flink REST, polled every 2 s while the job ran (largest value seen)"
+    },
+    "mode": "alo",
+    "output_prefix": "d581795583479.alo.",
+    "output_topics": [
+      "d581795583479.alo.tx.features",
+      "d581795583479.alo.tx.late"
+    ],
+    "started_at_epoch_s": 1795583535.413887,
+    "tx_late_messages": 0
+  },
+  "dataset": "hi_small",
+  "eos_no_kill": {
+    "checkpoint": "5s",
+    "checkpoints": {
+      "completed": 21,
+      "failed": 1,
+      "restored": 0,
+      "total": 22
+    },
+    "consumed": {
+      "dir": "/Users/shekar/code/stream-aml/var/m04_d58/d581795583479/eos",
+      "messages": 1869370,
+      "parquet_files": 38,
+      "topic": "d581795583479.eos.tx.features"
+    },
+    "exactly_once": {
+      "distinct_seen": 1869370,
+      "duplicate_examples": [],
+      "duplicates": 0,
+      "exactly_once": true,
+      "expected": 1869370,
+      "ids_duplicated": 0,
+      "missing": 0,
+      "missing_examples": [],
+      "seen": 1869370,
+      "unexpected": 0,
+      "unexpected_examples": []
+    },
+    "idleness_ms": 0,
+    "job_arguments": [
+      "--bootstrap",
+      "redpanda:9092",
+      "--registry",
+      "http://redpanda:8081",
+      "--mode",
+      "eos",
+      "--checkpoint-ms",
+      "5000",
+      "--checkpoint-dir",
+      "file:///flink-checkpoints",
+      "--bounded",
+      "true",
+      "--idleness-ms",
+      "0",
+      "--run-id",
+      "d581795583479-eos-eos",
+      "--topic-prefix",
+      "d581795583479.",
+      "--output-prefix",
+      "d581795583479.eos."
+    ],
+    "job_id": "2f835c515222c8184b4ee3409ea2a8ae",
+    "job_seconds": 213.819,
+    "job_state": "FINISHED",
+    "label": "eos",
+    "metrics": {
+      "counters": {
+        "duplicates_dropped": 0,
+        "late_legs": 0,
+        "orphan_halves": 0
+      },
+      "readable_samples": 101,
+      "samples": 106,
+      "source": "flink REST, polled every 2 s while the job ran (largest value seen)"
+    },
+    "mode": "eos",
+    "output_prefix": "d581795583479.eos.",
+    "output_topics": [
+      "d581795583479.eos.tx.features",
+      "d581795583479.eos.tx.late"
+    ],
+    "started_at_epoch_s": 1795583901.665408,
+    "tx_late_messages": 0
+  },
+  "finding": {
+    "alo_duplicates_without_kill": 0,
+    "alo_missing_without_kill": 0,
+    "eos_missing_without_kill": 0,
+    "loss_needs_the_kill": true
+  },
+  "git_dirty": false,
+  "git_sha": "731b4233e1db5c5554b601a66c143b10edad5d38",
+  "ingest": {
+    "connector_idle_exit_s_included": 30,
+    "connectors": {
+      "A": {
+        "dlq": {},
+        "records_in": 991960,
+        "records_out": 991960,
+        "seconds": 55.634
+      },
+      "B": {
+        "dlq": {},
+        "records_in": 877410,
+        "records_out": 877410,
+        "seconds": 54.545
+      }
+    },
+    "pacing": "asap",
+    "range": {
+      "from": "2022-09-01",
+      "to": "2022-09-03"
+    },
+    "replay": {
+      "achieved_messages_per_second": 166551.9,
+      "duration_seconds": 11.224,
+      "messages": {
+        "A": 991960,
+        "B": 877410
+      },
+      "total_messages": 1869370
+    },
+    "replayer_wall_seconds": 12.01,
+    "seconds_until_connectors_idle": 49.997
+  },
+  "range": {
+    "days": [
+      "2022-09-01",
+      "2022-09-03"
+    ],
+    "rows": 1869370
+  },
+  "timestamp": "2026-11-25T05:22:55+00:00"
+}
