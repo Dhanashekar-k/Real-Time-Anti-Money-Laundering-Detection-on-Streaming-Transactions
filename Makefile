@@ -24,7 +24,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 
 .PHONY: help up up-all rebuild down ps logs nuke-local dirs bootstrap fmt lint tf-check test itest test-rls topics \
 	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench \
-	flink-build flink-test flink-deploy flink-stop parity restart-test apps latency-matrix seed-thresholds \
+	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
 	agent agent-eval api ui retrain airflow chaos reconcile drift-experiment results demo \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-glue-run cloud-replay \
 	cloud-down
@@ -226,7 +226,19 @@ flink-stop: ## stop the feature job with a savepoint and --drain (a BOUNDED job 
 
 flink-test: ## ALL Flink job tests incl. the human-tagged ones (red until the human-owned bodies are written)
 	mvn -B -f stream/flink-features/pom.xml verify -DexcludedGroups=
-apps latency-matrix seed-thresholds: ; $(call stub,M5)
+apps: ## scorer + alert service as host processes (provenance gate first; needs make up, topics, seed-thresholds)
+	uv run python -m ops.apps start $(if $(PREFIX),--prefix $(PREFIX))
+
+apps-stop: ## stop the scorer and the alert service
+	uv run python -m ops.apps stop
+
+seed-thresholds: ## copy config/thresholds_hi_small.yaml into bank_thresholds once (MODE=f1_optimal|budget; as aml_service)
+	uv run python -m services.common.thresholds seed --ds hi_small --mode $(or $(MODE),f1_optimal)
+
+latency-matrix: ## M5 T5: latency per Flink mode, checkpoint and offered rate -> results/M05/<ds>/latency_matrix.json (needs make up, SSD, flink-build, local_bench.json)
+	$(require_ds)
+	$(ssd_check)
+	uv run python -m eval.m05_latency_matrix --ds $(DS) $(if $(CELLS),--cells $(CELLS))
 agent agent-eval: ; $(call stub,M6)
 api ui retrain airflow: ; $(call stub,M7)
 chaos reconcile drift-experiment: ; $(call stub,M8)

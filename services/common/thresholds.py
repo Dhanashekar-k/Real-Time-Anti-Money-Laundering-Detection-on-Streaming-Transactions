@@ -100,3 +100,30 @@ def seed_from_yaml(pool: Any, ds: str, *, mode: str, version: str | None = None)
             )
             inserted += cur.rowcount
     return inserted
+
+
+def main(argv: list[str] | None = None) -> int:
+    """`python -m services.common.thresholds seed --ds hi_small [--mode f1_optimal]`."""
+    import argparse
+
+    from services.common import db
+
+    p = argparse.ArgumentParser(description=main.__doc__.splitlines()[0])
+    p.add_argument("command", choices=["seed"])
+    p.add_argument("--ds", default="hi_small")
+    p.add_argument("--mode", default="f1_optimal", choices=["f1_optimal", "budget"])
+    p.add_argument("--dbname", default=None)
+    args = p.parse_args(argv)
+    pool = db.service_pool(dbname=args.dbname)
+    try:
+        n = seed_from_yaml(pool, args.ds, mode=args.mode)
+        print(f"seeded {n} threshold row(s) from config/thresholds_{args.ds}.yaml ({args.mode})")
+        for bank, t in sorted(load(pool).items()):
+            print(f"  bank {bank}: {t.value:.6f} ({t.version})")
+    finally:
+        pool.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
