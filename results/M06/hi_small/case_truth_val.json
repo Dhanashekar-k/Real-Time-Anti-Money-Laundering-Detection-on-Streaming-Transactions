@@ -1,0 +1,6551 @@
+{
+  "alerted_transactions": 682,
+  "cases": [
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 1,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 2,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 3,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 4,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 5,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 6,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 7,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 2
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 9,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 10,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 11,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 12,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 13,
+      "kind": "tied",
+      "label": "TIED",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "CYCLE": 1,
+        "GATHER-SCATTER": 1,
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 15,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 2
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 16,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 17,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 18,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 19,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 2
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 20,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 21,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 22,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 23,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 24,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 25,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 26,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 27,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 28,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 29,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 30,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 31,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 33,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 34,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 35,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 37,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 38,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 39,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 3
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 42,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 43,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 44,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 45,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 46,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 47,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 48,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 50,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 2
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 51,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 52,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 53,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 54,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 55,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 56,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 57,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 58,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 59,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 60,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 61,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 62,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 63,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 64,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 66,
+      "kind": "tied",
+      "label": "TIED",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "CYCLE": 1,
+        "SCATTER-GATHER": 1,
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 69,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 70,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 71,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 72,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 73,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 74,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 75,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 76,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 5,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 5
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 79,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 80,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 82,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 83,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 84,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 85,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 86,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 87,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 88,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 89,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 90,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 91,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 92,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 93,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 94,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 95,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 96,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 97,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 98,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 99,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 2
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 101,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 102,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 103,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 105,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 108,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 109,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 110,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 111,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 112,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 113,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 114,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-06",
+      "case_id": 115,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 117,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 118,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 119,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 120,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 121,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 122,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 123,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 124,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 125,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 126,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 129,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 130,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 131,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 132,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 133,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 134,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 135,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 136,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 137,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 138,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 139,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 140,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 141,
+      "kind": "unpatterned",
+      "label": "UNPATTERNED",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 142,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-06",
+      "case_id": 143,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 144,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 145,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 146,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 147,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 148,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 3
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 149,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 150,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 151,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 152,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 153,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 154,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 155,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 156,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 157,
+      "kind": "unpatterned",
+      "label": "UNPATTERNED",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 158,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 4,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 4
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 159,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 160,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 161,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 5,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 5
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 163,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 164,
+      "kind": "mixed",
+      "label": "STACK",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1,
+        "STACK": 2
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 166,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 167,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 168,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 169,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 170,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 2
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 171,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 172,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 173,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 174,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 175,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 176,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 3
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 177,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 178,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 179,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 180,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 181,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 182,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 2
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 183,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 3
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 185,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 186,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 187,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 2
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 190,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 191,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 192,
+      "kind": "tied",
+      "label": "TIED",
+      "n_alerts": 4,
+      "tail": false,
+      "types": {
+        "CYCLE": 1,
+        "FAN-IN": 1,
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 194,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 195,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 196,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 7,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 7
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 198,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 199,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 200,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 201,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 202,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 3
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 205,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 3
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 207,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 209,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 210,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 211,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 212,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 213,
+      "kind": "mixed",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 4,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1,
+        "GATHER-SCATTER": 3
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 215,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 216,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 217,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 8,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 8
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 218,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 3
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 219,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 220,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 221,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 222,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 223,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 4,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 4
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 225,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 3
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 226,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 227,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 228,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 229,
+      "kind": "tied",
+      "label": "TIED",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1,
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 230,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 231,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 232,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 2
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 233,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 234,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 236,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 237,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 238,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 239,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 240,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 241,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 242,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 243,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 244,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 245,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 246,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 2
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 247,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 249,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 250,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 251,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 252,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 253,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 254,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 255,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 256,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 258,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 259,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 260,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 261,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 263,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 265,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 267,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 8,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 8
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 274,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 275,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 276,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 277,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 279,
+      "kind": "tied",
+      "label": "TIED",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "CYCLE": 1,
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 280,
+      "kind": "tied",
+      "label": "TIED",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1,
+        "GATHER-SCATTER": 1,
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 282,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 283,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 286,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 288,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 291,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 292,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 293,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 294,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 296,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 297,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 298,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 299,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 300,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 301,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 302,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 303,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 306,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 307,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 308,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 309,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 310,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 311,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 312,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 313,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 314,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 315,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 316,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 317,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 318,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 321,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 323,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 324,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 325,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 326,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 327,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 328,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 329,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 330,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 331,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 333,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 334,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 335,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 336,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 337,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 338,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 340,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 341,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 342,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 3
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 344,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 346,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 347,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 348,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 349,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 3
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 353,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 354,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 355,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 356,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 357,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 358,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 359,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 360,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 361,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 367,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 368,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 370,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 371,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 372,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 373,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 374,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 375,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 377,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 378,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 380,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 382,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 383,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 384,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 385,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 386,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 387,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 388,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 389,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 391,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 392,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 393,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 394,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 395,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 401,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 403,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 404,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 405,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 406,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 407,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 408,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 409,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 410,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 411,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 414,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 415,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 416,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 417,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 418,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 421,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 422,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 424,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 425,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 426,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 427,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 428,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 429,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 430,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 432,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 433,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 434,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 435,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 438,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 439,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 441,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-07",
+      "case_id": 442,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 443,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 445,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 446,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 447,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 448,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 449,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 450,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 451,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 452,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 453,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 454,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 455,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 456,
+      "kind": "tied",
+      "label": "TIED",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "CYCLE": 1,
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 457,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 458,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 459,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 460,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-07",
+      "case_id": 461,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 462,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 463,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 464,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 465,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 466,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 467,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 468,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 2
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 469,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 470,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 471,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 2
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 472,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 473,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 474,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 475,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 476,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 477,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 478,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 479,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 480,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 4,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 4
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 481,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 482,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 483,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 484,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 485,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 486,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 487,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 488,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 489,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 490,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 491,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 492,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 2
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 493,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 495,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 496,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 497,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 498,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 499,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 500,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 3
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 501,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 502,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 503,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 504,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 505,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 506,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 507,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 508,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 510,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 511,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 512,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 513,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 514,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 515,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 516,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 517,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 518,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 519,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 520,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 521,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 4,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 4
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 523,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 524,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 525,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 527,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 2
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 528,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 529,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 530,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 531,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 5,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 5
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 533,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 536,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 2
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 538,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 539,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 540,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 4,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 4
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 542,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 543,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 544,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 545,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 547,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 548,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 549,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 550,
+      "kind": "mixed",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 2,
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 551,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 552,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 2
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 553,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 554,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 555,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 556,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 557,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 558,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 559,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 560,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 561,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 562,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 564,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 565,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 566,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 4,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 4
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 569,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 570,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 571,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 572,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 573,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 574,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 575,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 576,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 577,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 578,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 579,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 580,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 581,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 582,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 583,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 584,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 585,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 586,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 587,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 588,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 589,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 590,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 592,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 593,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 594,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 2
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 596,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 597,
+      "kind": "unpatterned",
+      "label": "UNPATTERNED",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 598,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 600,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 601,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 602,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 604,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 2
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 606,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 607,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 608,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 609,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 610,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 613,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 614,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 3,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 3
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 617,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 618,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 619,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 621,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 622,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 626,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 627,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 628,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 629,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 630,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 632,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 633,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 2
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 635,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 636,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 637,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 640,
+      "kind": "clean",
+      "label": "RANDOM",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "RANDOM": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 641,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 2
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 643,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 644,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 645,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 646,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 650,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 652,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 653,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 655,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 656,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 657,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 658,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 659,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 660,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 661,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 662,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 663,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 664,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 2,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 2
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 665,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 666,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 667,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 669,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 670,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 672,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 673,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 674,
+      "kind": "clean",
+      "label": "BIPARTITE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "BIPARTITE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 675,
+      "kind": "clean",
+      "label": "FAN-IN",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-IN": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 676,
+      "kind": "clean",
+      "label": "SCATTER-GATHER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "SCATTER-GATHER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 677,
+      "kind": "false_positive",
+      "label": "NONE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {}
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 678,
+      "kind": "clean",
+      "label": "CYCLE",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "CYCLE": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 679,
+      "kind": "clean",
+      "label": "FAN-OUT",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "FAN-OUT": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 680,
+      "kind": "clean",
+      "label": "GATHER-SCATTER",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "GATHER-SCATTER": 1
+      }
+    },
+    {
+      "bank_id": "B",
+      "case_day": "2022-09-08",
+      "case_id": 682,
+      "kind": "clean",
+      "label": "STACK",
+      "n_alerts": 1,
+      "tail": false,
+      "types": {
+        "STACK": 1
+      }
+    }
+  ],
+  "database": "aml_m06_hi_small_val",
+  "dataset": "hi_small",
+  "feasibility_upper_bound_all_days": {
+    "BIPARTITE": 68,
+    "CYCLE": 106,
+    "FAN-IN": 134,
+    "FAN-OUT": 58,
+    "GATHER-SCATTER": 264,
+    "RANDOM": 84,
+    "SCATTER-GATHER": 186,
+    "STACK": 137,
+    "UNPATTERNED": 357
+  },
+  "feasibility_upper_bound_without_tail": {
+    "BIPARTITE": 47,
+    "CYCLE": 63,
+    "FAN-IN": 70,
+    "FAN-OUT": 34,
+    "GATHER-SCATTER": 110,
+    "RANDOM": 44,
+    "SCATTER-GATHER": 84,
+    "STACK": 105,
+    "UNPATTERNED": 357
+  },
+  "git_dirty": false,
+  "git_sha": "ded370030cab713e12b9b01464422e2f1dbf6ed8",
+  "split": "val",
+  "summary": {
+    "all_days": {
+      "by_kind": {
+        "clean": 456,
+        "false_positive": 83,
+        "mixed": 3,
+        "tied": 7,
+        "unpatterned": 3
+      },
+      "cases": 552,
+      "clean_by_label": {
+        "BIPARTITE": 39,
+        "CYCLE": 46,
+        "FAN-IN": 54,
+        "FAN-OUT": 27,
+        "GATHER-SCATTER": 59,
+        "RANDOM": 34,
+        "SCATTER-GATHER": 82,
+        "STACK": 115
+      },
+      "mixed_by_plurality_label": {
+        "GATHER-SCATTER": 2,
+        "STACK": 1
+      }
+    },
+    "without_tail": {
+      "by_kind": {
+        "clean": 456,
+        "false_positive": 83,
+        "mixed": 3,
+        "tied": 7,
+        "unpatterned": 3
+      },
+      "cases": 552,
+      "clean_by_label": {
+        "BIPARTITE": 39,
+        "CYCLE": 46,
+        "FAN-IN": 54,
+        "FAN-OUT": 27,
+        "GATHER-SCATTER": 59,
+        "RANDOM": 34,
+        "SCATTER-GATHER": 82,
+        "STACK": 115
+      },
+      "mixed_by_plurality_label": {
+        "GATHER-SCATTER": 2,
+        "STACK": 1
+      }
+    }
+  },
+  "tail_start": "2022-09-11",
+  "test_access_log_line": null,
+  "timestamp": "2026-11-25T22:19:41+00:00"
+}
