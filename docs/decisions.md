@@ -167,6 +167,8 @@ Accepted (v2). D11 still holds (one structured call, ≤ 1 retry); the retry goe
 ## D28 — Tenant isolation with Postgres row-level security
 Accepted (v2). Policies on `bank_id` (directly or through `cases`); the API runs as `aml_api` with per-transaction `set_config`; services run as `aml_service` (BYPASSRLS). Fails closed when no tenant is set. Verified by `contracts/rls_isolation_test.sql`. Alternative: schema per bank (stronger, heavier to operate). Revisit if a bank requires physical separation.
 
+**Addendum (M05 close):** `contracts/rls_isolation_test.sql` = 11/11 checks passed on Postgres 17.12; both negative controls (deliberately broken policies: RLS off on `cases`, `aml_api` granted the outbox) caught. Evidence: `results/M05/hi_small/isolation.json`; `make test-rls` green locally at the M05 close (commit `5bcdee4`; CI does not run it, because it needs the compose stack). Cross-ref D59.
+
 ## D29 — Drift: PSI against a per-model-version baseline; no automatic retrain
 Accepted (v2). Baseline saved with each model version (M02 v2). Thresholds 0.1 watch / 0.25 act, calibrated by a false-alarm check on unshifted replay. A drift alert notifies; retraining still goes through labels, the label delay and the gate. TODO at M08: measured false-alarm level and the induced-shift results.
 
