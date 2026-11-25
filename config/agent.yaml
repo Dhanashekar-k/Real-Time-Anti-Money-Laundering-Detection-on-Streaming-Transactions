@@ -1,0 +1,29 @@
+# The case-draft agent (M06). Read by services/agent/client.py (AgentConfig) and the worker.
+
+# THE SWITCH. false = `make agent` claims no job and makes no API call. Set it to true only when
+# you mean to spend: a worker with a real key calls Claude for every queued case it claims.
+enabled: false
+sample_rate: 1.0         # share of cases that get a draft (hash of the case id; D14: the scale run uses a sample)
+workers: 4
+policy: cascade          # single_haiku_retry | sonnet_only | cascade (D27)
+prompt_version: v1       # services/agent/prompts/{system,user}_<version>
+frozen_prompt_sha: null  # set by the owner when system_v1.md is frozen; the eval refuses to read the
+                         # test period unless the file's git sha equals it (D61)
+
+# One explicit operating point for every model (D61): the effort is fixed, thinking stays at each
+# model's default, no temperature is sent.
+effort: low
+# PLACEHOLDER. Thinking tokens count as output, so this is generous. It is replaced by the value
+# measured on the 5-case smoke (about p95 x 1.5) BEFORE the full eval.
+max_tokens: 8000
+cache_ttl: 5m            # "5m" or "1h" (the 1 h TTL suits batches, which can outlast five minutes)
+
+models:
+  haiku: claude-haiku-5-5
+  sonnet: claude-sonnet-5-5
+  opus: claude-opus-5-5
+
+job:                     # the outbox worker (M06 §5)
+  max_attempts: 3        # then the job is `failed` and the case `needs_review`
+  backoff_base_s: 30     # a failed attempt is retried after base * 2^(attempts-1) seconds
+  stale_after_s: 300     # the reaper requeues a running job locked longer than this

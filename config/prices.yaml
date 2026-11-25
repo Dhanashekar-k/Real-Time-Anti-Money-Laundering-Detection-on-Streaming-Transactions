@@ -1,0 +1,39 @@
+# USD per million tokens (MTok). The only place prices live: services/agent/client.py reads this
+# file and never holds a number of its own (M06 §3).
+#
+# Source: https://platform.claude.com/docs/en/about-claude/pricing, read 2026-11-25 and recorded in
+# D61 (NOT measured by this repo). Re-read the page and update this file before a paid run if the
+# date is old; a price change is a one-file change.
+#
+# Strings, not floats: they become `Decimal`, so a cost is exact arithmetic.
+batch_multiplier: "0.5"   # the Message Batches API charges 50% of these on input and output
+
+models:
+  claude-haiku-5-5:
+    input: "0.10"
+    output: "0.50"
+    cache_write_5m: "0.125"
+    cache_write_1h: "0.20"
+    cache_read: "0.01"
+    # a request whose prompt (input + cache read + cache write tokens) exceeds the threshold is
+    # billed at these rates instead; evidence prompts are far below it, the rule is here so a
+    # cost is never silently low
+    long_prompt:
+      threshold_tokens: 100000
+      input: "0.50"
+      output: "2.50"
+      cache_write_5m: "0.625"
+      cache_write_1h: "1"
+      cache_read: "0.05"
+  claude-sonnet-5-5:
+    input: "2"
+    output: "10"
+    cache_write_5m: "2.50"
+    cache_write_1h: "4"
+    cache_read: "0.10"
+  claude-opus-5-5:
+    input: "4"
+    output: "20"
+    cache_write_5m: "5"
+    cache_write_1h: "8"
+    cache_read: "0.20"
