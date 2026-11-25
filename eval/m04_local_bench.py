@@ -36,12 +36,25 @@ def _ols_slope(xs: list[float], ys: list[float]) -> float:
     return sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / den
 
 
-def classify(samples: list[dict[str, Any]], offered: float) -> dict[str, Any]:
-    """Is the backlog flat over the second half of the samples? `flat` None = cannot be said."""
-    out: dict[str, Any] = {"offered": offered, "samples": len(samples), "flat": None}
-    if any(s.get("source") is None for s in samples):
-        out["why_undecided"] = "the Flink source metric was unreadable in some samples"
+def classify(
+    samples: list[dict[str, Any]], offered: float, consumed_key: str = "source"
+) -> dict[str, Any]:
+    """Is the backlog flat over the second half of the samples? `flat` None = cannot be said.
+
+    The backlog is `canonical - samples[consumed_key]`. Samples before the first readable value are
+    dropped (a job that has not read anything reports nothing); an unreadable value AFTER the first
+    readable one makes the rung undecided: a missing number is never read as 0.
+    """
+    out: dict[str, Any] = {"offered": offered, "n_samples": len(samples), "flat": None}
+    first = next((i for i, s in enumerate(samples) if s.get(consumed_key) is not None), None)
+    if first is None:
+        out["why_undecided"] = f"the {consumed_key} counter was never readable"
         return out
+    samples = samples[first:]
+    if any(s.get(consumed_key) is None for s in samples):
+        out["why_undecided"] = f"the {consumed_key} counter became unreadable during the run"
+        return out
+    samples = [{**s, "source": s[consumed_key], "t": s["t"] - samples[0]["t"]} for s in samples]
     if len(samples) < MIN_POINTS:
         out["why_undecided"] = f"fewer than {MIN_POINTS} samples"
         return out
@@ -100,6 +113,7 @@ def run_rung(ds: str, offered: int, seconds: int, brokers: str, work: Path) -> d
         )
         job_id = flink_job.deploy(args)
         rec["job_id"] = job_id
+        group = f"{prefix}aml-features-{prefix.replace('.', '-')}bench"
         deadline = time.monotonic() + 120
         while realtime.job_state(job_id) != "RUNNING":
             if time.monotonic() > deadline:
@@ -117,11 +131,11 @@ def run_rung(ds: str, offered: int, seconds: int, brokers: str, work: Path) -> d
             if realtime.job_state(job_id) != "RUNNING":
                 rec["job_state_at_end"] = realtime.job_state(job_id)
                 break
-            samples.append(realtime.sample_row(job_id, prefix, brokers, t0))
+            samples.append(realtime.sample_row(job_id, prefix, brokers, t0, group=group))
             time.sleep(max(0.0, 5 - (time.monotonic() - t0) % 5))
-        rec["samples"] = samples
+        rec["series"] = samples
         rec["checkpoints"] = flink_job.checkpoint_counts(job_id)
-        rec.update(classify(samples, float(offered)))
+        rec.update(classify(samples, float(offered), consumed_key="committed"))
         rec["job_state_at_end"] = rec.get("job_state_at_end", realtime.job_state(job_id))
         if rec["job_state_at_end"] != "RUNNING":
             rec["flat"] = None

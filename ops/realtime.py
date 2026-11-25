@@ -15,7 +15,6 @@ import sys
 import time
 import urllib.parse
 from pathlib import Path
-from typing import Any
 
 from ops import flink_job, scratch
 
@@ -128,11 +127,46 @@ def job_state(job_id: str, rest=flink_job._rest) -> str:
     return str(rest(f"/jobs/{job_id}")["state"])
 
 
-def sample_row(job_id: str, prefix: str, brokers: str, t0: float, extra: Any = None) -> dict:
-    """One sample: seconds since t0, messages on tx.canonical, records the source has emitted."""
+def committed_total(topic: str, group: str, brokers: str) -> int | None:
+    """The sum over partitions of `group`'s committed offsets, or None if it has none yet.
+
+    The Flink source commits on checkpoint completion, so this trails the real position by up to one
+    checkpoint interval of data; a constant offset, which does not change the slope of a backlog.
+    It reads the group's offsets without joining it.
+    """
+    from confluent_kafka import Consumer, TopicPartition
+
+    from stream.settings import CLIENT_CONFIG
+
+    consumer = Consumer(
+        {
+            "bootstrap.servers": brokers,
+            **CLIENT_CONFIG,
+            "group.id": group,
+            "enable.auto.commit": False,
+        }
+    )
+    try:
+        parts = sorted(consumer.list_topics(topic, timeout=30).topics[topic].partitions)
+        got = consumer.committed([TopicPartition(topic, p) for p in parts], timeout=30)
+        offsets = [tp.offset for tp in got]
+        if all(o < 0 for o in offsets):
+            return None
+        return sum(max(o, 0) for o in offsets)
+    finally:
+        consumer.close()
+
+
+def sample_row(job_id: str, prefix: str, brokers: str, t0: float, group: str | None = None) -> dict:
+    """One sample: seconds since t0, messages on tx.canonical, what the job has read so far.
+
+    `source` is the REST counter of the Kafka source (None while the job exposes nothing);
+    `committed` is the sum of the consumer group's committed offsets (needs `group`).
+    """
+    topic = f"{prefix}tx.canonical"
     return {
         "t": round(time.monotonic() - t0, 3),
-        "canonical": high_watermark_total(f"{prefix}tx.canonical", brokers),
+        "canonical": high_watermark_total(topic, brokers),
         "source": source_records(job_id),
-        **(extra or {}),
+        "committed": committed_total(topic, group, brokers) if group else None,
     }

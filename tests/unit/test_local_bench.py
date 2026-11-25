@@ -56,10 +56,28 @@ def test_a_generator_that_cannot_hold_the_offered_rate_makes_the_rung_invalid():
     assert r["generator_kept_up"] is False and r["flat"] is None
 
 
-def test_an_unreadable_source_metric_is_not_read_as_zero():
+def test_a_counter_that_is_never_readable_is_not_read_as_zero():
     pts = [{"t": float(t), "canonical": 2000 * t, "source": None} for t in range(0, 241, 5)]
     r = B.classify(pts, offered=2000)
-    assert r["flat"] is None and "source" in r["why_undecided"]
+    assert r["flat"] is None and "never readable" in r["why_undecided"]
+
+
+def test_leading_unreadable_samples_are_dropped_but_a_later_gap_makes_it_undecided():
+    good = samples(offered=2000, consumed=2500, seconds=300)
+    lead = [{**s, "source": None} for s in good[:4]] + good[4:]
+    assert B.classify(lead, offered=2000)["flat"] is True
+    gap = good[:30] + [{**good[30], "source": None}] + good[31:]
+    r = B.classify(gap, offered=2000)
+    assert r["flat"] is None and "unreadable during" in r["why_undecided"]
+
+
+def test_the_committed_offsets_can_be_the_consumed_counter():
+    pts = [
+        {"t": float(t), "canonical": 2000 * t, "source": None, "committed": int(2000 * t) - 9000}
+        for t in range(0, 241, 5)
+    ]
+    r = B.classify(pts, offered=2000, consumed_key="committed")
+    assert r["flat"] is True and r["lag_end"] == 9000
 
 
 def test_too_few_points_is_undecided_not_flat():
