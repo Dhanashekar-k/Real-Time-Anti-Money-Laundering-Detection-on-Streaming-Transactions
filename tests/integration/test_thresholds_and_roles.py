@@ -2,8 +2,8 @@
 
 import pytest
 
-from services.alerts import thresholds as T
 from services.common import db
+from services.common import thresholds as T
 
 pytestmark = pytest.mark.integration
 

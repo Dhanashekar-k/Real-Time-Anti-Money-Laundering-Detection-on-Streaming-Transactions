@@ -15,13 +15,9 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
+from services.common.thresholds import Threshold
+
 ACTOR = "system:alerts"
-
-
-@dataclass(frozen=True)
-class Threshold:
-    value: float
-    version: str
 
 
 @dataclass

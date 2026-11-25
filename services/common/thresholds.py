@@ -1,4 +1,5 @@
-"""Bank thresholds served from the `bank_thresholds` table (M05 v2, D28).
+"""Bank thresholds served from the `bank_thresholds` table (M05 v2, D28), shared by the scorer
+(the candidate rule needs the lowest one) and the alert service.
 
 The YAML of M02 only SEEDS the table (`seed_from_yaml`, `approval_id` NULL). After that a new row
 appears only by applying an approved change (M07, loop 4). The service reads the newest row per bank
@@ -11,15 +12,20 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-from services.alerts.core import Threshold
-
 ROOT = Path(__file__).resolve().parents[2]
 REFRESH_S = 30.0
+
+
+@dataclass(frozen=True)
+class Threshold:
+    value: float
+    version: str
 
 
 class NoThresholds(RuntimeError):

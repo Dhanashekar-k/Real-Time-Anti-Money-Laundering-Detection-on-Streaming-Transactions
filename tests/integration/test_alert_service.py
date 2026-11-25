@@ -11,11 +11,12 @@ from datetime import UTC, datetime
 import pytest
 
 from services.alerts import core, loop
+from services.common.thresholds import Threshold
 
 pytestmark = pytest.mark.integration
 
 NAMES = ["f0", "f1", "f2"]
-THR = {"A": core.Threshold(0.5, "v1"), "B": core.Threshold(0.7, "v1")}
+THR = {"A": Threshold(0.5, "v1"), "B": Threshold(0.7, "v1")}
 DAY1_MS = 1_661_990_400_000  # 2022-09-01T00:00:00Z
 
 
