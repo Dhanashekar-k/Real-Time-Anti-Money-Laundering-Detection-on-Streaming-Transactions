@@ -56,7 +56,7 @@ make fx DS= | fx-freeze DS= | iceberg DS=hi_small | eda DS= | split DS=   # M1 (
 make golden | features DS= | rules DS= | train DS= | eval DS= FINAL=1   # M2
 make replay DS= SPEEDUP=|RATE=|ASAP=1 [FROM= TO= BANK= DRY=1] | connectors | connector-local BANK= | register-schemas | onboard-check BANK= SAMPLE= | ingest-bench DS=   # M3 (connectors = compose apps profile; run make up and make topics first)
 make flink-build | flink-test | flink-deploy MODE=eos|alo CKPT=5s | flink-stop | parity DS= | restart-test   # M4 (flink-test runs the human-tagged tests too)
-make apps | latency-matrix | seed-thresholds   # M5 (test-rls already exists, see above)
+make apps | apps-stop | seed-thresholds [MODE=] | latency-matrix DS= [CELLS=]   # M5 (test-rls also writes isolation.json). Evidence scripts: python -m eval.m05_idempotency | eval.m05_hot_swap | eval.render_latency; local_bench: python -m eval.m04_local_bench
 make agent | agent-eval                              # M6 (v2: cascade, tool-use, injection, hallucination blocks)
 make api | ui | retrain AS_OF= | airflow             # M7
 make chaos RUNS=20 | reconcile RUN= | drift-experiment   # M8

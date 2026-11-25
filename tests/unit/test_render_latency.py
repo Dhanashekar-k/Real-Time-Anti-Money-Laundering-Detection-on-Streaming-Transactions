@@ -11,9 +11,16 @@ def stage(p50, p95, p99, mx=None):
     return {"p50": p50, "p95": p95, "p99": p99, "max": mx or p99}
 
 
+STAGE_KEYS = (
+    "replay_to_connector",
+    "connector_to_features",
+    "features_to_scored",
+    "scored_to_alert",
+)
+
+
 def cell(label, mode, ckpt, factor, rate, alerts, e2e, **extra):
-    s = {k: stage(1, 2, 3) for k in (
-        "replay_to_connector", "connector_to_features", "features_to_scored", "scored_to_alert")}  # fmt: skip
+    s = {k: stage(1, 2, 3) for k in STAGE_KEYS}
     s["end_to_end"] = e2e
     return {
         "label": label, "mode": mode, "ckpt": ckpt, "factor_of_sustained": factor, "rate": rate,
