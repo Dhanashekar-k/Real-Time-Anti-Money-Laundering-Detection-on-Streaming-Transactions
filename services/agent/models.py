@@ -65,7 +65,7 @@ class CaseDraft(_Strict):
 class Node(_Strict):
     account: str  # alias, e.g. "ACCT-3"
     bank: str  # alias, e.g. "BANK-2"
-    hop: int  # 0 = subject
+    hop: int  # 0 = the subject or the counterparty of an alerted tx; 1, 2 = rings outwards
     profile: dict[str, Any] | None = None  # from the alert's stored feature vector
 
 
