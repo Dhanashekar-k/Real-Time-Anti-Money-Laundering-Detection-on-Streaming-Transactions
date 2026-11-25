@@ -1,0 +1,128 @@
+"""M05 v2 evidence: the tenant-isolation test result -> results/M05/<ds>/isolation.json.
+
+    uv run python -m eval.m05_isolation [--ds hi_small]
+
+Applies `contracts/postgres_schema.sql` to a throwaway database and runs
+`contracts/rls_isolation_test.sql` (it raises on the first broken rule and prints "all N checks
+passed"). Records the number of checks in the file, the number the test reported, and the negative
+controls (RLS disabled on `cases`; `aml_api` granted the outbox) that the same test must catch.
+Nothing is typed in: the counts come from the SQL file and the database's own notice.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+import uuid
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+CONTRACTS = Path(__file__).resolve().parents[1] / "contracts"
+_NOTICE = re.compile(r"all (\d+) checks passed")
+_CHECK_ID = re.compile(r"'(T\d+)\b")
+
+
+def count_checks(sql_text: str) -> int:
+    """The number of distinct check ids (`'T1 ...'`) the test file can raise."""
+    return len(set(_CHECK_ID.findall(sql_text)))
+
+
+def parse_notice(text: str) -> int | None:
+    m = _NOTICE.search(text)
+    return int(m.group(1)) if m else None
+
+
+def run_isolation(admin: Any, make_db: Any, drop_db: Any) -> dict[str, Any]:
+    """Run the test and its negative controls; `admin(dbname)` opens an autocommit connection."""
+    import psycopg
+
+    test_sql = (CONTRACTS / "rls_isolation_test.sql").read_text()
+    schema = (CONTRACTS / "postgres_schema.sql").read_text()
+    result: dict[str, Any] = {"checks_in_file": count_checks(test_sql)}
+
+    def fresh() -> str:
+        name = f"aml_iso_{uuid.uuid4().hex[:8]}"
+        make_db(name)
+        with admin(name) as c:
+            c.execute(schema)
+        return name
+
+    name = fresh()
+    try:
+        notices: list[str] = []
+        with admin(name) as c:
+            c.add_notice_handler(lambda n: notices.append(n.message_primary or ""))
+            result["postgres_version"] = c.execute("SHOW server_version").fetchone()[0]
+            try:
+                c.execute(test_sql)
+                result["raised"] = None
+            except psycopg.errors.RaiseException as exc:
+                result["raised"] = str(exc).splitlines()[0]
+        result["checks_reported_passed"] = next(
+            (n for n in map(parse_notice, notices) if n is not None), None
+        )
+        result["passed"] = (
+            result["raised"] is None
+            and result["checks_reported_passed"] == result["checks_in_file"]
+        )
+    finally:
+        drop_db(name)
+
+    controls = {}
+    for label, breakage in {
+        "rls_disabled_on_cases": "ALTER TABLE cases DISABLE ROW LEVEL SECURITY",
+        "api_granted_the_outbox": "GRANT SELECT ON case_jobs TO aml_api",
+    }.items():
+        name = fresh()
+        try:
+            with admin(name) as c:
+                c.execute(breakage)
+                try:
+                    c.execute(test_sql)
+                    controls[label] = {"caught": False}
+                except psycopg.errors.RaiseException as exc:
+                    controls[label] = {"caught": True, "check": str(exc).split()[0]}
+        finally:
+            drop_db(name)
+    result["negative_controls"] = controls
+    result["passed"] = result["passed"] and all(v["caught"] for v in controls.values())
+    return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    from psycopg import sql
+
+    from batch.spark import common
+    from tests.integration.conftest import admin
+
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--ds", default="hi_small")
+    p.add_argument("--out", type=Path)
+    args = p.parse_args(argv)
+
+    def make_db(name: str) -> None:
+        with admin() as c:
+            c.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+
+    def drop_db(name: str) -> None:
+        with admin() as c:
+            c.execute(
+                sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name))
+            )
+
+    doc = run_isolation(admin, make_db, drop_db)
+    doc.update(common.provenance())
+    out = args.out or common.ROOT / "results" / "M05" / args.ds / "isolation.json"
+    common.write_json(out, doc)
+    print(
+        f"wrote {out}: {doc['checks_reported_passed']}/{doc['checks_in_file']} checks, "
+        f"passed={doc['passed']}"
+    )
+    return 0 if doc["passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

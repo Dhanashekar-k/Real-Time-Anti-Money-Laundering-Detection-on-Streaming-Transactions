@@ -99,6 +99,7 @@ itest: ## integration tests (need `make up`)
 
 test-rls: ## tenant-isolation tests on a throwaway database (need `make up`)
 	uv run pytest -m integration tests/integration/test_contracts_db.py -k "rls or schema"
+	uv run python -m eval.m05_isolation --ds hi_small
 
 topics: ## create Kafka topics (idempotent; fails on drift; needs `make up`)
 	@bash infra/compose/topics.sh
