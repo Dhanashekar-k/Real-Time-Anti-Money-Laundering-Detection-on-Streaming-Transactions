@@ -2853,16 +2853,17 @@
       "warmed": false
     },
     {
+      "alerts_whole_run_including_warm_up": 1013,
       "backlog": {
         "flat": false,
         "generator_kept_up": true,
-        "lag_end": 92482,
-        "lag_max": 97209,
-        "lag_slope_msgs_per_s2": 1487.429,
+        "lag_end": 73816,
+        "lag_max": 77679,
+        "lag_slope_msgs_per_s2": 1364.449,
         "n_samples": 12,
         "offered": 3600.0,
         "produced_msgs_per_s_second_half": 3635.3,
-        "source_msgs_per_s_second_half": 2556.1
+        "source_msgs_per_s_second_half": 2259.3
       },
       "canonical_messages": 2284182,
       "ckpt": "5s",
@@ -2877,15 +2878,15 @@
         "canonical": 2284182,
         "drained": true,
         "scores": 2283613,
-        "seconds": 102.0
+        "seconds": 83.5
       },
       "factor_of_sustained": 0.9,
       "flink": {
         "checkpoints": {
-          "completed": 143,
+          "completed": 145,
           "failed": 0,
           "restored": 0,
-          "total": 143
+          "total": 145
         },
         "counters": {
           "duplicates_dropped": 0,
@@ -2898,69 +2899,69 @@
       "label": "eos-5s-0.9x-warm",
       "latency": {
         "all_alerts": {
-          "alerts": 1013,
+          "alerts": 292,
           "connector_to_features": {
-            "max": 51807,
-            "p50": 7727.0,
-            "p95": 39999.0,
-            "p99": 48053.08
+            "max": 31088,
+            "p50": 19369.0,
+            "p95": 29432.149999999998,
+            "p99": 30663.599999999995
           },
           "end_to_end": {
-            "max": 72479,
-            "p50": 13727.0,
-            "p95": 68348.2,
-            "p99": 71200.56
+            "max": 50383,
+            "p50": 24860.0,
+            "p95": 49651.95,
+            "p99": 50200.219999999994
           },
           "features_to_scored": {
-            "max": 36743,
-            "p50": 5040.0,
-            "p95": 28184.599999999995,
-            "p99": 35589.76
+            "max": 24167,
+            "p50": 7684.0,
+            "p95": 23271.0,
+            "p99": 23746.799999999992
           },
           "replay_to_connector": {
-            "max": 1055,
-            "p50": 529.0,
-            "p95": 982.0,
-            "p99": 1026.76
+            "max": 1064,
+            "p50": 516.5,
+            "p95": 958.8,
+            "p99": 993.0799999999997
           },
           "scored_to_alert": {
-            "max": 77,
+            "max": 62,
             "p50": 12.0,
-            "p95": 41.0,
-            "p99": 50.0
+            "p95": 19.0,
+            "p99": 50.269999999999925
           }
         },
         "steady": {
-          "alerts": 848,
+          "alerts": 127,
           "connector_to_features": {
-            "max": 34968,
-            "p50": 1775.5,
-            "p95": 28316.3,
-            "p99": 33465.18
+            "max": 19216,
+            "p50": 10477.0,
+            "p95": 18441.899999999998,
+            "p99": 18819.74
           },
           "end_to_end": {
-            "max": 46029,
-            "p50": 7408.0,
-            "p95": 40221.55,
-            "p99": 44641.22
+            "max": 25696,
+            "p50": 19180.0,
+            "p95": 24459.1,
+            "p99": 25347.66
           },
           "features_to_scored": {
-            "max": 17727,
-            "p50": 4387.5,
-            "p95": 13818.9,
-            "p99": 16342.329999999998
+            "max": 13235,
+            "p50": 5953.0,
+            "p95": 11169.3,
+            "p99": 13187.96
           },
           "replay_to_connector": {
-            "max": 1055,
-            "p50": 524.5,
-            "p95": 981.3,
-            "p99": 1028.06
+            "max": 1011,
+            "p50": 457.0,
+            "p95": 947.6999999999996,
+            "p99": 996.9799999999999
           },
           "scored_to_alert": {
-            "max": 70,
+            "max": 62,
             "p50": 12.0,
-            "p95": 42.0,
-            "p99": 49.52999999999997
+            "p95": 39.69999999999999,
+            "p99": 55.219999999999985
           }
         }
       },
@@ -2969,8 +2970,8 @@
       "parallelism": null,
       "rate": 3600,
       "replay": {
-        "achieved_msgs_per_s": 3593.7,
-        "ended_wall_ms": 1795581141263,
+        "achieved_msgs_per_s": 3593.5,
+        "ended_wall_ms": 1795582136735,
         "first_tx_id": {
           "A": 2076753,
           "B": 2076752
@@ -2980,8 +2981,8 @@
           "B": 2284178
         },
         "messages": 207430,
-        "seconds": 57.72,
-        "started_wall_ms": 1795581081262,
+        "seconds": 57.724,
+        "started_wall_ms": 1795582076728,
         "tag": "measured"
       },
       "rows_missing_between_canonical_and_scores": 569,
@@ -2997,98 +2998,98 @@
           "tag": "measured"
         },
         {
-          "alerts_committed": 2076330,
-          "canonical": 2090437,
-          "flink_committed": 2076752,
-          "scores": 2076330,
-          "t": 5.009,
+          "alerts_committed": 2083331,
+          "canonical": 2090105,
+          "flink_committed": 2086318,
+          "scores": 2083331,
+          "t": 5.012,
           "tag": "measured"
         },
         {
-          "alerts_committed": 2076330,
-          "canonical": 2107174,
-          "flink_committed": 2076752,
-          "scores": 2076330,
-          "t": 10.018,
+          "alerts_committed": 2084684,
+          "canonical": 2108507,
+          "flink_committed": 2104862,
+          "scores": 2084684,
+          "t": 10.025,
           "tag": "measured"
         },
         {
-          "alerts_committed": 2088407,
-          "canonical": 2123688,
-          "flink_committed": 2090437,
-          "scores": 2088407,
-          "t": 15.009,
+          "alerts_committed": 2100761,
+          "canonical": 2125325,
+          "flink_committed": 2104862,
+          "scores": 2100761,
+          "t": 15.01,
           "tag": "measured"
         },
         {
-          "alerts_committed": 2088407,
-          "canonical": 2142073,
-          "flink_committed": 2090437,
-          "scores": 2088407,
-          "t": 20.016,
+          "alerts_committed": 2119066,
+          "canonical": 2141748,
+          "flink_committed": 2117235,
+          "scores": 2119066,
+          "t": 20.012,
           "tag": "measured"
         },
         {
-          "alerts_committed": 2104891,
-          "canonical": 2160506,
-          "flink_committed": 2113533,
-          "scores": 2104891,
-          "t": 25.009,
+          "alerts_committed": 2119066,
+          "canonical": 2160195,
+          "flink_committed": 2121623,
+          "scores": 2119066,
+          "t": 25.011,
           "tag": "measured"
         },
         {
-          "alerts_committed": 2104891,
-          "canonical": 2179039,
-          "flink_committed": 2113533,
-          "scores": 2104891,
-          "t": 30.015,
+          "alerts_committed": 2134399,
+          "canonical": 2178726,
+          "flink_committed": 2139305,
+          "scores": 2134399,
+          "t": 30.012,
           "tag": "measured"
         },
         {
-          "alerts_committed": 2123537,
-          "canonical": 2195837,
-          "flink_committed": 2134248,
-          "scores": 2123537,
-          "t": 35.011,
+          "alerts_committed": 2134399,
+          "canonical": 2196232,
+          "flink_committed": 2139305,
+          "scores": 2134399,
+          "t": 35.02,
           "tag": "measured"
         },
         {
-          "alerts_committed": 2138985,
-          "canonical": 2214512,
-          "flink_committed": 2154239,
-          "scores": 2138985,
+          "alerts_committed": 2150899,
+          "canonical": 2214274,
+          "flink_committed": 2153470,
+          "scores": 2150599,
           "t": 40.011,
           "tag": "measured"
         },
         {
-          "alerts_committed": 2138985,
-          "canonical": 2233034,
-          "flink_committed": 2154239,
-          "scores": 2138985,
-          "t": 45.01,
+          "alerts_committed": 2158662,
+          "canonical": 2232819,
+          "flink_committed": 2167544,
+          "scores": 2158662,
+          "t": 45.013,
           "tag": "measured"
         },
         {
-          "alerts_committed": 2138985,
-          "canonical": 2251448,
-          "flink_committed": 2154239,
-          "scores": 2138985,
-          "t": 50.026,
+          "alerts_committed": 2176204,
+          "canonical": 2251155,
+          "flink_committed": 2173476,
+          "scores": 2176204,
+          "t": 50.014,
           "tag": "measured"
         },
         {
-          "alerts_committed": 2166571,
-          "canonical": 2269908,
-          "flink_committed": 2177426,
-          "scores": 2166571,
-          "t": 55.011,
+          "alerts_committed": 2190716,
+          "canonical": 2269595,
+          "flink_committed": 2195779,
+          "scores": 2190716,
+          "t": 55.008,
           "tag": "measured"
         }
       ],
       "volume_note": "warmed with 72 h of event time",
       "warm_up": {
-        "achieved_msgs_per_s": 3597.0,
-        "ended_wall_ms": 1795581001624,
+        "achieved_msgs_per_s": 3597.5,
+        "ended_wall_ms": 1795581999061,
         "first_tx_id": {
           "A": 0,
           "B": 4
@@ -3098,22 +3099,345 @@
           "B": 2076751
         },
         "messages": 2076752,
-        "seconds": 577.364,
-        "started_wall_ms": 1795580421628,
+        "seconds": 577.283,
+        "started_wall_ms": 1795581418981,
         "tag": "warm"
       },
       "warm_up_drain": {
         "canonical": 2076752,
         "drained": true,
         "scores": 2076330,
-        "seconds": 79.6
+        "seconds": 77.7
+      },
+      "warmed": true
+    },
+    {
+      "alerts_whole_run_including_warm_up": 1013,
+      "backlog": {
+        "flat": false,
+        "generator_kept_up": true,
+        "lag_end": 58992,
+        "lag_max": 58992,
+        "lag_slope_msgs_per_s2": 80.532,
+        "n_samples": 20,
+        "offered": 2200.0,
+        "produced_msgs_per_s_second_half": 2208.9,
+        "source_msgs_per_s_second_half": 1934.8
+      },
+      "canonical_messages": 2284182,
+      "ckpt": "5s",
+      "counts": {
+        "alerts": 1013,
+        "audit_log": 1013,
+        "case_jobs": 852,
+        "cases": 852
+      },
+      "d58_open": false,
+      "drain": {
+        "canonical": 2284182,
+        "drained": true,
+        "scores": 2283782,
+        "seconds": 69.3
+      },
+      "factor_of_sustained": 0.55,
+      "flink": {
+        "checkpoints": {
+          "completed": 218,
+          "failed": 0,
+          "restored": 0,
+          "total": 218
+        },
+        "counters": {
+          "duplicates_dropped": 0,
+          "late_legs": 0,
+          "orphan_halves": 0
+        },
+        "job_state": "RUNNING",
+        "tx_late_messages": 0
+      },
+      "label": "eos-5s-0.55x-warm",
+      "latency": {
+        "all_alerts": {
+          "alerts": 292,
+          "connector_to_features": {
+            "max": 25119,
+            "p50": 20041.5,
+            "p95": 24319.25,
+            "p99": 24741.219999999998
+          },
+          "end_to_end": {
+            "max": 37743,
+            "p50": 28168.0,
+            "p95": 34032.1,
+            "p99": 35867.22999999999
+          },
+          "features_to_scored": {
+            "max": 16252,
+            "p50": 7490.0,
+            "p95": 13199.65,
+            "p99": 14888.559999999965
+          },
+          "replay_to_connector": {
+            "max": 1033,
+            "p50": 524.5,
+            "p95": 965.8,
+            "p99": 1022.3599999999999
+          },
+          "scored_to_alert": {
+            "max": 60,
+            "p50": 12.0,
+            "p95": 42.0,
+            "p99": 46.629999999999825
+          }
+        },
+        "steady": {
+          "alerts": 238,
+          "connector_to_features": {
+            "max": 24736,
+            "p50": 19613.0,
+            "p95": 24264.2,
+            "p99": 24563.71
+          },
+          "end_to_end": {
+            "max": 36425,
+            "p50": 27459.0,
+            "p95": 33603.399999999994,
+            "p99": 35395.18
+          },
+          "features_to_scored": {
+            "max": 16252,
+            "p50": 7457.5,
+            "p95": 13243.899999999996,
+            "p99": 15635.919999999995
+          },
+          "replay_to_connector": {
+            "max": 1028,
+            "p50": 524.5,
+            "p95": 964.5999999999999,
+            "p99": 1018.67
+          },
+          "scored_to_alert": {
+            "max": 60,
+            "p50": 12.0,
+            "p95": 41.14999999999998,
+            "p99": 50.40999999999997
+          }
+        }
+      },
+      "messages": 660000,
+      "mode": "eos",
+      "parallelism": null,
+      "rate": 2200,
+      "replay": {
+        "achieved_msgs_per_s": 2197.7,
+        "ended_wall_ms": 1795583342136,
+        "first_tx_id": {
+          "A": 2076753,
+          "B": 2076752
+        },
+        "last_tx_id": {
+          "A": 2284181,
+          "B": 2284178
+        },
+        "messages": 207430,
+        "seconds": 94.384,
+        "started_wall_ms": 1795583242130,
+        "tag": "measured"
+      },
+      "rows_missing_between_canonical_and_scores": 400,
+      "saturated_by_design": false,
+      "scores_on_topic": 2283782,
+      "series": [
+        {
+          "alerts_committed": 2076330,
+          "canonical": 2076752,
+          "flink_committed": 2076752,
+          "scores": 2076330,
+          "t": 0.009,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2076488,
+          "canonical": 2084035,
+          "flink_committed": 2077283,
+          "scores": 2076488,
+          "t": 5.014,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2076488,
+          "canonical": 2095335,
+          "flink_committed": 2077283,
+          "scores": 2076488,
+          "t": 10.011,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2076488,
+          "canonical": 2106647,
+          "flink_committed": 2077283,
+          "scores": 2076488,
+          "t": 15.011,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2086721,
+          "canonical": 2117948,
+          "flink_committed": 2088556,
+          "scores": 2086721,
+          "t": 20.011,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2086721,
+          "canonical": 2129254,
+          "flink_committed": 2088556,
+          "scores": 2086721,
+          "t": 25.014,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2086721,
+          "canonical": 2138292,
+          "flink_committed": 2088556,
+          "scores": 2086721,
+          "t": 30.011,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2102007,
+          "canonical": 2149582,
+          "flink_committed": 2106312,
+          "scores": 2102007,
+          "t": 35.016,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2102007,
+          "canonical": 2160892,
+          "flink_committed": 2106312,
+          "scores": 2102007,
+          "t": 40.011,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2124415,
+          "canonical": 2172163,
+          "flink_committed": 2136781,
+          "scores": 2124415,
+          "t": 45.014,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2124415,
+          "canonical": 2183439,
+          "flink_committed": 2136781,
+          "scores": 2124415,
+          "t": 50.011,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2145952,
+          "canonical": 2194730,
+          "flink_committed": 2152740,
+          "scores": 2145739,
+          "t": 55.013,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2146928,
+          "canonical": 2206016,
+          "flink_committed": 2152740,
+          "scores": 2146928,
+          "t": 60.011,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2166016,
+          "canonical": 2217328,
+          "flink_committed": 2172438,
+          "scores": 2166016,
+          "t": 65.012,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2166016,
+          "canonical": 2226371,
+          "flink_committed": 2178959,
+          "scores": 2166016,
+          "t": 70.009,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2189916,
+          "canonical": 2237674,
+          "flink_committed": 2200662,
+          "scores": 2189916,
+          "t": 75.013,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2189916,
+          "canonical": 2248958,
+          "flink_committed": 2200662,
+          "scores": 2189916,
+          "t": 80.008,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2207933,
+          "canonical": 2260265,
+          "flink_committed": 2223855,
+          "scores": 2207933,
+          "t": 85.01,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2207933,
+          "canonical": 2271551,
+          "flink_committed": 2223855,
+          "scores": 2207933,
+          "t": 90.014,
+          "tag": "measured"
+        },
+        {
+          "alerts_committed": 2207933,
+          "canonical": 2282847,
+          "flink_committed": 2223855,
+          "scores": 2207933,
+          "t": 95.014,
+          "tag": "measured"
+        }
+      ],
+      "volume_note": "warmed with 72 h of event time",
+      "warm_up": {
+        "achieved_msgs_per_s": 2198.7,
+        "ended_wall_ms": 1795583190983,
+        "first_tx_id": {
+          "A": 0,
+          "B": 4
+        },
+        "last_tx_id": {
+          "A": 2076750,
+          "B": 2076751
+        },
+        "messages": 2076752,
+        "seconds": 944.527,
+        "started_wall_ms": 1795582240972,
+        "tag": "warm"
+      },
+      "warm_up_drain": {
+        "canonical": 2076752,
+        "drained": true,
+        "scores": 2076330,
+        "seconds": 51.1
       },
       "warmed": true
     }
   ],
   "dataset": "hi_small",
   "git_dirty": false,
-  "git_sha": "3dbf27127928dd5a056c62acc067305689d627c8",
+  "git_sha": "52b28459c3e0e210f6577cb388884658934f7efd",
   "local_bench_resolution": "the ladder's step: the true limit lies between the last flat and first non-flat rung",
   "manual_columns": {
     "10000x": {
@@ -3132,9 +3456,10 @@
       "status": "not measured (time-boxed; laptop-bound; full-speed belongs to the M09 EKS run); unbounded rate"
     }
   },
+  "merged_runs_note": "cells were measured in more than one invocation; each cell records no commit of its own, so the commit below is the LAST invocation's",
   "model_version": "3",
   "not_run_cells": "not measured (time-boxed; laptop-bound; full-speed belongs to the M09 EKS run)",
   "seconds_per_cell": 300,
   "sustained_msgs_per_s_from_local_bench": 4000.0,
-  "timestamp": "2026-11-25T04:34:06+00:00"
+  "timestamp": "2026-11-25T05:10:14+00:00"
 }
