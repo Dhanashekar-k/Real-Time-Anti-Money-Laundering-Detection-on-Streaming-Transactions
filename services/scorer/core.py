@@ -1,7 +1,7 @@
 """Pure scoring logic of the scorer service (M05): feature vectors in, `Score` records out.
 
-No Kafka, no MLflow, no clock: the service loop passes the model, the thresholds and `now_ms`, so the
-behaviour that matters (exact scores, candidate rule, SHAP top-k, spec check) is testable without a
+No Kafka, no MLflow, no clock: the service loop passes the model, the thresholds and `now_ms`, so
+the behaviour that matters (exact scores, candidate rule, SHAP top-k, spec check) is testable without a
 broker. Scores are computed with `booster.inplace_predict` on a float32 matrix (NaN for null); the
 test `test_scores_equal_the_offline_booster_exactly` shows they equal `booster.predict`.
 """
@@ -33,7 +33,7 @@ class ModelBundle:
 
 
 def matrix(rows: Sequence[Mapping[str, Any]], n_features: int) -> np.ndarray:
-    """float32 matrix of the rows' `values`, NaN for null. A wrong length is an error, not padded."""
+    """float32 matrix of the rows' `values`, NaN for null; a wrong length is an error."""
     x = np.full((len(rows), n_features), np.nan, dtype=np.float32)
     for i, r in enumerate(rows):
         vals = r["values"]
