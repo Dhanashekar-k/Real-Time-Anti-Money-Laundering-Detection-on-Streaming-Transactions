@@ -1,0 +1,142 @@
+"""The provenance gate for a served model (D51 item 1, D59).
+
+"Reproducible from the SHA" has to be enforced by code. A model version may be served only if:
+  * `train.json` and `features.json` of its dataset exist and record `git_dirty: false`;
+  * no commit touched `features/ batch/ ml/` after the SHA in `train.json`, and none touched
+    `features/ batch/` after the SHA in `features.json`, unless the commit's full SHA is on the
+    reviewed list `config/provenance_accepted.yaml` (a commit that cannot change a fit);
+  * the working tree has no uncommitted change under those paths;
+  * the version equals the one `train.json` and the thresholds file were written for.
+
+It needs git, so it runs on the host (`make apps`, `make seed-thresholds`, the evaluation) and writes
+an attestation; the scorer container has no git and refuses any version the attestation does not
+name.
+Every problem is collected and reported together, so one run shows everything that is wrong.
+"""
+
+import json
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+MODEL_PATHS = ("features", "batch", "ml")
+FEATURE_PATHS = ("features", "batch")
+ACCEPTED_FILE = ROOT / "config" / "provenance_accepted.yaml"
+
+
+class ProvenanceError(RuntimeError):
+    """The model version is not provably reproducible from its recorded run."""
+
+
+def _git(repo: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=repo, capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
+def _load(path: Path, problems: list[str]) -> dict[str, Any] | None:
+    if not path.is_file():
+        problems.append(f"{path.name} is missing ({path})")
+        return None
+    return json.loads(path.read_text())
+
+
+def _run_record(doc: dict[str, Any] | None, name: str, problems: list[str]) -> str | None:
+    """The recorded SHA of a clean run, or None after adding what is wrong."""
+    if doc is None:
+        return None
+    if doc.get("git_dirty") is not False:
+        problems.append(f"{name}: git_dirty is {doc.get('git_dirty')!r}, a clean run is required")
+    sha = doc.get("git_sha")
+    if not isinstance(sha, str) or len(sha) != 40:
+        problems.append(f"{name}: no full git_sha recorded")
+        return None
+    return sha
+
+
+def _commits_since(repo: Path, sha: str, paths: tuple[str, ...]) -> list[str]:
+    out = _git(repo, "log", "--format=%H", f"{sha}..HEAD", "--", *paths)
+    return out.split() if out else []
+
+
+def check_provenance(
+    ds: str,
+    *,
+    version: str,
+    repo: Path = ROOT,
+    results_dir: Path | None = None,
+    thresholds_file: Path | None = None,
+    accepted_file: Path = ACCEPTED_FILE,
+) -> dict[str, Any]:
+    """Raise `ProvenanceError` listing every problem, or return the attestation for `version`."""
+    results_dir = results_dir or repo / "results" / "M02" / ds
+    thresholds_file = thresholds_file or repo / "config" / f"thresholds_{ds}.yaml"
+    problems: list[str] = []
+
+    train = _load(results_dir / "train.json", problems)
+    feats = _load(results_dir / "features.json", problems)
+    train_sha = _run_record(train, "train.json", problems)
+    feat_sha = _run_record(feats, "features.json", problems)
+
+    accepted: dict[str, str] = {}
+    if accepted_file.is_file():
+        for e in yaml.safe_load(accepted_file.read_text()).get("accepted") or []:
+            accepted[str(e["sha"])] = str(e["reason"])
+    else:
+        problems.append(f"{accepted_file.name} is missing")
+
+    used: list[dict[str, str]] = []
+    for label, sha, paths in (
+        ("train.json", train_sha, MODEL_PATHS),
+        ("features.json", feat_sha, FEATURE_PATHS),
+    ):
+        if sha is None:
+            continue
+        for c in _commits_since(repo, sha, paths):
+            if c in accepted:
+                if not any(u["sha"] == c for u in used):
+                    used.append({"sha": c, "reason": accepted[c]})
+            else:
+                problems.append(
+                    f"commit {c} changed {'/'.join(paths)} after the {label} SHA {sha[:10]} "
+                    f"and is not on {accepted_file.name}"
+                )
+
+    if _git(repo, "status", "--porcelain", "--", *MODEL_PATHS):
+        problems.append(f"uncommitted changes under {', '.join(MODEL_PATHS)}")
+
+    if train is not None:
+        recorded = str(train.get("selection", {}).get("model_version"))
+        if recorded != str(version):
+            problems.append(
+                f"version {version} was asked for, train.json was written for {recorded}"
+            )
+    if thresholds_file.is_file():
+        thr = str(yaml.safe_load(thresholds_file.read_text()).get("meta", {}).get("model_version"))
+        if thr != str(version):
+            problems.append(f"version {version} was asked for, {thresholds_file.name} is for {thr}")
+    else:
+        problems.append(f"{thresholds_file.name} is missing")
+
+    if problems:
+        raise ProvenanceError(
+            f"model aml-xgb v{version} ({ds}) is not provably reproducible:\n  - "
+            + "\n  - ".join(problems)
+        )
+    return {
+        "dataset": ds,
+        "model_version": str(version),
+        "train_git_sha": train_sha,
+        "feature_git_sha": feat_sha,
+        "head_git_sha": _git(repo, "rev-parse", "HEAD"),
+        "accepted_commits_used": used,
+    }
+
+
+def attested_versions(attestation_file: Path) -> set[str]:
+    """The versions a scorer may load, from the attestation the host gate wrote."""
+    doc = json.loads(attestation_file.read_text())
+    return {str(v["model_version"]) for v in doc["versions"]}

@@ -35,6 +35,7 @@ import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 
 from ml import metrics, registry
+from services.common.provenance import check_provenance
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS_ROOT = ROOT / "results" / "M02"
@@ -345,6 +346,8 @@ def load_verified_champion(
     registry.check_matches(ds, version, train_doc["selection"]["model_version"], "train.json")
     thr_version = yaml.safe_load(thr_file.read_text())["meta"]["model_version"]
     registry.check_matches(ds, version, thr_version, thr_file.name)
+    # D51 item 1: refuse a model whose recorded runs were dirty or whose code has moved since
+    check_provenance(ds, version=version, results_dir=out_dir, thresholds_file=thr_file)
     booster = mlflow.xgboost.load_model(f"models:/{registry.MODEL_NAME}/{version}")
     names = data.feature_names()
     best = int(booster.best_iteration)
