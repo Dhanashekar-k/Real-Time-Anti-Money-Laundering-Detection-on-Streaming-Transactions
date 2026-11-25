@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
@@ -28,6 +28,7 @@ class BatchResult:
     below_threshold: int = 0
     no_threshold: int = 0
     candidate_gap: int = 0  # alerts whose score was not a candidate: no features were attached
+    latencies_ms: list[int] = field(default_factory=list)  # of the alerts created in this batch
 
     def add(self, other: BatchResult) -> None:
         for f in self.__dataclass_fields__:
@@ -107,6 +108,8 @@ def process_batch(
             res.duplicates_suppressed += 1
             continue
         res.alerts_created += 1
+        if row["latency_ms"] is not None:
+            res.latencies_ms.append(row["latency_ms"])
         case_id, created = conn.execute(
             _UPSERT_CASE,
             (s["bank_id"], s["sender_key"], case_day(s["event_ts_ms"]), s["score"]),
