@@ -15,18 +15,22 @@ model on the one semantic retry (M06 §3), so each message must name the offendi
 
 Resolved in D61 (user, 2026-11-25): free-text tx ids ground against ALL evidence edges (rule 5
 amounts stay finding-scoped); an alias in free text that is not in the evidence is an error; dates
-and times match as whole tokens, never as bare components; the whitelist is {1, 2, 24, 72}.
-Still the owner's: the number-token grammar of rule 6 (thousands separators, decimals).
+and times match as whole tokens, never as bare components; rule 6(c) whitelists structural
+phrases ("2-hop", "72-hour"), not bare numbers, so NUMBER_WHITELIST is empty. Rules 5 and 6 were
+written by the owner on 2026-11-25.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from services.agent.models import PATTERN_TYPES, CaseDraft, Evidence
+from services.agent.timefmt import date_token, time_token
 
-# TODO(human): the small numbers rule 6(c) lets through, e.g. the "2" of "2-hop". Keep it short:
-# every entry is a number the model may write without evidence.
+# Rule 6(c): structural references the model may write without per-case evidence are matched as
+# whole PHRASES (``_WHITELIST_PHRASES`` below), not as bare numbers, so a hallucinated bare count
+# such as "2 transfers" is still caught. NUMBER_WHITELIST therefore stays empty (D61, 2026-11-25).
 NUMBER_WHITELIST: frozenset[str] = frozenset()
 
 
@@ -109,28 +113,120 @@ def check_accounts_exist(draft: CaseDraft, evidence: Evidence) -> list[Validatio
 
 
 def check_amounts_match(draft: CaseDraft, evidence: Evidence) -> list[ValidationError]:
-    """Rule 5. Each `amounts_usd[i]` equals, to the cent after rounding to 2 decimals, the
-    amount of SOME transaction cited in THE SAME finding.
+    """Rule 5. Each ``amounts_usd[i]`` of a finding equals, to the cent, the paid-side USD amount
+    of SOME transaction THAT SAME finding cites -- not merely some transaction in the case. An
+    amount that is real but belongs to a tx cited by a different finding is an error.
 
-    The edge amount is `Edge.amount_usd_cents` (the paid side, models.py). `amounts_usd` is a
-    float list: decide how you compare floats with integer cents without float noise.
-    TODO(human)
+    The edge amount is ``Edge.amount_usd_cents`` (integer USD cents, paid side). The draft amounts
+    are floats, so the match is done in integer cents via ``round(a * 100)``, which absorbs float
+    noise: 1210.554 and 1210.5500000000002 both land on 121055, while 1210.56 lands on 121056.
     """
-    raise NotImplementedError("TODO(human): rule 5")
+    cents_of = {edge.tx_id: edge.amount_usd_cents for edge in evidence.edges}
+    errors: list[ValidationError] = []
+    for position, finding in enumerate(draft.findings, start=1):
+        cited_cents = {cents_of[t] for t in finding.tx_ids if t in cents_of}
+        for amount in finding.amounts_usd:
+            if round(amount * 100) not in cited_cents:
+                errors.append(
+                    ValidationError(
+                        5,
+                        "amount_not_in_cited_tx",
+                        f"amount {amount:.2f} in finding {position} matches no transaction that "
+                        "finding cites (an amount must equal a cited transaction, to the cent)",
+                    )
+                )
+    return errors
+
+
+# Rule 6 token grammar. Structural references (a hop count, the window lengths the prompt states)
+# may appear without per-case evidence, but only as whole PHRASES -- so a bare count like
+# "2 transfers" is NOT whitelisted and is still flagged. Aliases, whole dates and whole times are
+# recognised and blanked before the numbers that remain are checked against the evidence tx ids.
+_ALIAS = re.compile(r"\b(ACCT|BANK)-\d+\b")
+_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+_TIME = re.compile(r"\b\d{1,2}:\d{2}\b")
+_WHITELIST_PHRASES = re.compile(r"\b\d+[-\s]?(?:hop|hours?|hrs?|h|days?)\b", re.IGNORECASE)
+_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _norm_time(token: str) -> str:
+    """'1:15' and '01:15' both to '01:15', so a narrative time matches the evidence rendering."""
+    hour, minute = token.split(":")
+    return f"{int(hour):02d}:{minute}"
 
 
 def check_numeric_grounding(draft: CaseDraft, evidence: Evidence) -> list[ValidationError]:
-    """Rule 6. Numeric grounding of the free text: `summary`, each `findings[].statement` and
-    `pattern_rationale` (and no other field).
+    """Rule 6. Every number and alias in the FREE TEXT -- ``summary``, each ``findings[].statement``
+    and ``pattern_rationale``, and no other field -- must trace to the evidence.
 
-    Extract the number tokens; each must be (a) a cited tx_id, (b) a date or time component that
-    is present in the evidence (the edge timestamps, in UTC), or (c) in `NUMBER_WHITELIST`.
-    Anything else is an error that names the WHOLE token ("ungrounded number 7,777 in summary").
-    Not numbers: the digits of the aliases (`ACCT-12`, `BANK-2`). An amount, even a true one, is
-    not allowed in free text (the schema says amounts go only in `amounts_usd`).
-    TODO(human)
+    An alias (``ACCT-n``/``BANK-k``) must name a node; an unknown one is a hallucinated account,
+    and its digits are never counted as a number. A whole date or time token must be one the
+    evidence holds, matched WHOLE and never by component (so "5" is not grounded by the minute of
+    14:05). A number that remains must be the tx id of some evidence edge -- any edge, not only a
+    cited one (D61) -- or a whitelisted structural phrase. An amount, even a true one, is never
+    allowed in free text. Each failure names the whole offending token for the retry.
     """
-    raise NotImplementedError("TODO(human): rule 6")
+    known_accounts = {node.account for node in evidence.nodes}
+    known_banks = {node.bank for node in evidence.nodes}
+    edge_tx_ids = {edge.tx_id for edge in evidence.edges}
+    evidence_dates = {date_token(edge.event_ts_ms) for edge in evidence.edges}
+    evidence_times = {time_token(edge.event_ts_ms) for edge in evidence.edges}
+
+    fields = [("summary", draft.summary), ("pattern_rationale", draft.pattern_rationale)]
+    for position, finding in enumerate(draft.findings, start=1):
+        fields.append((f"finding {position} statement", finding.statement))
+
+    errors: list[ValidationError] = []
+    for where, text in fields:
+        working = text
+
+        # Aliases: flag any that name no node, then blank every alias so its digits are not scanned.
+        for match in _ALIAS.finditer(working):
+            token, prefix = match.group(0), match.group(1)
+            known = known_accounts if prefix == "ACCT" else known_banks
+            if token not in known:
+                errors.append(
+                    ValidationError(
+                        6,
+                        "alias_not_in_evidence",
+                        f"alias {token} in {where} is not in the evidence",
+                    )
+                )
+        working = _ALIAS.sub(" ", working)
+
+        # Whole dates, then whole times; blank each kind before scanning the next.
+        for match in _DATE.finditer(working):
+            token = match.group(0)
+            if token not in evidence_dates:
+                errors.append(
+                    ValidationError(
+                        6, "date_not_in_evidence", f"ungrounded date {token} in {where}"
+                    )
+                )
+        working = _DATE.sub(" ", working)
+        for match in _TIME.finditer(working):
+            token = match.group(0)
+            if _norm_time(token) not in evidence_times:
+                errors.append(
+                    ValidationError(
+                        6, "time_not_in_evidence", f"ungrounded time {token} in {where}"
+                    )
+                )
+        working = _TIME.sub(" ", working)
+
+        # Whitelisted structural phrases are grounded; blank them before the numbers are counted.
+        working = _WHITELIST_PHRASES.sub(" ", working)
+
+        # Any number left must be the tx id of an evidence edge (or a bare whitelist entry).
+        for match in _NUMBER.finditer(working):
+            token = match.group(0)
+            bare = token.replace(",", "")
+            grounded = ("." not in bare and int(bare) in edge_tx_ids) or token in NUMBER_WHITELIST
+            if not grounded:
+                errors.append(
+                    ValidationError(6, "ungrounded_number", f"ungrounded number {token} in {where}")
+                )
+    return errors
 
 
 def check_no_future_tx(draft: CaseDraft, evidence: Evidence) -> list[ValidationError]:
