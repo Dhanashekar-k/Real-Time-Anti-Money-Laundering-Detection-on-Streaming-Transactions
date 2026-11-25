@@ -196,11 +196,16 @@ def main(argv: list[str] | None = None) -> int:
     mlflow.set_tracking_uri(settings.MLFLOW_URI)
     version = registry.resolve_version(mlflow.MlflowClient(), args.ds)
     work = common.ROOT / "var" / "m05_idempotency"
+    out = args.out or common.ROOT / "results" / "M05" / args.ds / "idempotency.json"
     doc: dict[str, Any] = {"dataset": args.ds, "model_version": version}
+    if args.only and out.is_file():
+        doc = json.loads(out.read_text())  # keep the layer that is not rerun
     for name, fn, arg in (
         ("alert_layer", layer_b, args.rows),
         ("pipeline", layer_a, args.messages),
     ):
+        if args.only and name != args.only:
+            continue
         try:
             doc[name] = fn(args.ds, arg, version, work)
         except Exception as exc:  # noqa: BLE001 - recorded
