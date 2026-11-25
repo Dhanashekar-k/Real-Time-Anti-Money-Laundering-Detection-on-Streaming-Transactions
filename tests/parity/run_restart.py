@@ -189,6 +189,7 @@ def main(argv: list[str] | None = None) -> int:
                 "job_state": run["job_state"],
                 "kill_happened": "on_running" in run,
                 "checkpoints_restored": (run.get("checkpoints") or {}).get("restored", 0),
+                "counters": (run.get("metrics") or {}).get("counters"),
                 "exactly_once": record["exactly_once"],
                 "vs_baseline": record["vs_baseline"]
                 or {
@@ -203,9 +204,19 @@ def main(argv: list[str] | None = None) -> int:
             judged.append(record["verdict"] | {"mode": mode})
         doc["runs"] = runs
         doc["summary"] = R.summarize(judged, required_eos=args.runs)
-        doc["passed"] = doc["summary"]["passed"] and doc["baseline_vs_spark"]["passed"]
+        baseline_counters = P.counter_failures(
+            (doc["baseline"].get("metrics") or {}).get("counters"), zero=()
+        )
+        doc["passed"] = bool(
+            doc["summary"]["passed"]
+            and doc["baseline_vs_spark"]["passed"]
+            and not baseline_counters
+        )
         doc["why_not_passed"] = (
-            [] if doc["passed"] else ["see summary, baseline_vs_spark and runs[].verdict"]
+            []
+            if doc["passed"]
+            else ["see summary, baseline_vs_spark and runs[].verdict"]
+            + [f"baseline: {w}" for w in baseline_counters]
         )
     except Exception as exc:  # noqa: BLE001 - the file must say why a run did not complete
         doc["passed"] = False

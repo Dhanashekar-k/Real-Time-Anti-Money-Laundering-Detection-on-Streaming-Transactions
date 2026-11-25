@@ -34,6 +34,28 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 FEATURE_VECTOR_SCHEMA = ROOT / "contracts" / "feature_vector.avsc"
 MAX_FIRST_DIFFS = 20
+COUNTER_NAMES = ("late_legs", "orphan_halves", "duplicates_dropped")  # the job's operator counters
+
+
+def counter_failures(
+    counters: dict[str, int | None] | None, zero: Sequence[str] = ("late_legs", "orphan_halves")
+) -> list[str]:
+    """Why the job's operator counters fail a gate (empty = fine).
+
+    A counter that is null or absent is a FAILURE, not a pass: a gate that needs "late is 0" cannot
+    be satisfied by a number nobody could read (before the reader was fixed, 0 of 969 samples parsed
+    and the gate passed silently). The ones in `zero` must also be exactly 0.
+    """
+    counters = counters or {}
+    why = [
+        f"{name} is unreadable (null): the gate cannot show it is 0"
+        for name in COUNTER_NAMES
+        if counters.get(name) is None
+    ]
+    why += [f"{name} = {counters[name]} (must be 0)" for name in zero if counters.get(name)]
+    return why
+
+
 MAX_EXAMPLES = 10
 RELATIVE_TOLERANCE = 1e-12  # only to LABEL a near miss
 D42_STEP = 1e-6

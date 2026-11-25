@@ -52,6 +52,7 @@ def run(**kw: object) -> dict:
         "job_state": "FINISHED",
         "kill_happened": True,
         "checkpoints_restored": 1,
+        "counters": {"late_legs": 0, "orphan_halves": 0, "duplicates_dropped": 0},
         "exactly_once": eo(),
         "vs_baseline": vs_baseline(),
     }
@@ -92,6 +93,34 @@ def test_the_restart_is_credited_to_the_policy_only_if_it_came_back_by_itself() 
 def test_a_clean_eos_run_passes() -> None:
     v = judge_run(run())
     assert v["valid"] and v["exactly_once"] and v["values_equal_to_baseline"] and v["passed"]
+
+
+@pytest.mark.parametrize(
+    "counters",
+    [
+        None,
+        {},
+        {"late_legs": 0, "orphan_halves": 0, "duplicates_dropped": None},
+        {"late_legs": None, "orphan_halves": 0, "duplicates_dropped": 0},
+        {"late_legs": 0, "orphan_halves": 0},
+    ],
+)
+def test_a_run_whose_counters_could_not_be_read_does_not_pass(counters: object) -> None:
+    v = judge_run(run(counters=counters))
+    assert v["passed"] is False and v["counters_readable"] is False and v["counter_failures"]
+    # everything else about the run is fine: it is the unreadable counter that fails it
+    assert v["valid"] and v["exactly_once"] and v["values_equal_to_baseline"]
+
+
+def test_a_run_with_no_counters_field_at_all_does_not_pass() -> None:
+    record = run()
+    del record["counters"]
+    assert judge_run(record)["passed"] is False
+
+
+def test_readable_zero_counters_pass_and_say_so() -> None:
+    v = judge_run(run())
+    assert v["counters_readable"] is True and v["counter_failures"] == []
 
 
 def test_a_kill_that_caused_no_restore_does_not_count() -> None:

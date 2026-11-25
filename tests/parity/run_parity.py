@@ -14,10 +14,10 @@ Procedure (the BOUNDED-source path of D18):
   6. optional idleness ablation (D18): the same input read again with idleness ON, not gated.
 Writes results/M04/<ds>/parity.json (also on failure, with the reason). Exit 1 unless it passes.
 
-NOT yet run against a job: the human-owned bodies of the job are still TODO. The REST counters
-(late_legs, orphan_halves, duplicates_dropped) are read while the job runs; their metric ids have
-not been seen on a live job, so a counter that cannot be read is reported as unavailable (None),
-and the gate also uses what does not depend on them: the `tx.late` topic and the missing rows.
+The REST counters (late_legs, orphan_halves, duplicates_dropped) are read while the job runs. The
+gate fails if any of the three is unreadable (null) and if late_legs or orphan_halves is not 0:
+a gate that cannot read its counter has not shown the counter is 0. It also uses what does not
+depend on them: the `tx.late` topic and the missing rows.
 """
 
 from __future__ import annotations
@@ -69,10 +69,7 @@ def gate(run: dict, comparison: dict | None) -> list[str]:
         why.append("the comparison did not pass (see comparison)")
     if run["tx_late_messages"]:
         why.append(f"{run['tx_late_messages']} message(s) on tx.late (late must be 0)")
-    for name in ("late_legs", "orphan_halves"):
-        value = run["metrics"]["counters"].get(name)
-        if value:
-            why.append(f"{name} = {value} (must be 0)")
+    why += P.counter_failures(run["metrics"]["counters"])
     return why
 
 

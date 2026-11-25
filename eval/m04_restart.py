@@ -19,6 +19,8 @@ import time
 from collections.abc import Sequence
 from typing import Any
 
+from eval.m04_parity import counter_failures
+
 MIN_BASELINE_S = 10.0
 KILL_WINDOW = (0.2, 0.8)  # fraction of the baseline run's duration
 TM = "stream-aml-flink-taskmanager-1"
@@ -61,12 +63,16 @@ def judge_run(run: dict[str, Any]) -> dict[str, Any]:
         and base["duplicate_ids_with_different_values"] == 0
     )
     finished = run["job_state"] == "FINISHED"
+    # a counter nobody could read is not evidence that nothing was dropped; here only readability is
+    # judged (zero=()): the exactly-once report is what judges losses and duplicates
+    counters_unreadable = counter_failures(run.get("counters"), zero=())
     if mode == "eos":
         passed = valid and finished and eo["exactly_once"] and values_equal
     else:
         passed = (
             valid and finished and eo["missing"] == 0 and eo["unexpected"] == 0 and values_equal
         )
+    passed = passed and not counters_unreadable
     return {
         "valid": valid,
         "why_not_valid": "; ".join(why),
@@ -74,6 +80,8 @@ def judge_run(run: dict[str, Any]) -> dict[str, Any]:
         "exactly_once": bool(eo["exactly_once"]),
         "duplicates_recorded": eo["duplicates"],
         "values_equal_to_baseline": values_equal,
+        "counters_readable": not counters_unreadable,
+        "counter_failures": counters_unreadable,
         "passed": bool(passed),
     }
 
