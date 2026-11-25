@@ -148,12 +148,12 @@ services:
         jobmanager.rpc.address: flink-jobmanager
         taskmanager.numberOfTaskSlots: 4
         taskmanager.memory.process.size: 4g
-        # The feature job keeps its state on the JVM heap (HashMapStateBackend, D55), so managed memory (40%
-        # of the Flink memory, 1.44 GB at 4g) would sit idle. 0 gives it to the task heap: Flink's own
-        # calculation (BashJavaUtils GET_TM_RESOURCE_PARAMS) goes from -Xmx 1,664,299,798 to 3,103,113,861.
-        # A RocksDB run needs managed memory back: FLINK_TM_MANAGED_SIZE=1g make up
+        # The feature job keeps its state in RocksDB (EmbeddedRocksDBStateBackend, D55 update 2026-11-24): the
+        # heap backend ran this TaskManager out of memory 11 s into a parity run. RocksDB takes its memory from
+        # the managed share, so it must not be 0. 1g gives -Xmx 2,029,372,037 and a 1,073,741,824-byte managed
+        # share (checked on the running TaskManager). FLINK_TM_MANAGED_SIZE overrides it (0 only for a heap run).
         # The network share is left at the default; revisit at Phase 5 scale (D55).
-        taskmanager.memory.managed.size: ${FLINK_TM_MANAGED_SIZE:-0}
+        taskmanager.memory.managed.size: ${FLINK_TM_MANAGED_SIZE:-1g}
         state.checkpoints.dir: file:///flink-checkpoints
         state.savepoints.dir: file:///flink-checkpoints/savepoints
     depends_on:
