@@ -140,3 +140,37 @@ def attested_versions(attestation_file: Path) -> set[str]:
     """The versions a scorer may load, from the attestation the host gate wrote."""
     doc = json.loads(attestation_file.read_text())
     return {str(v["model_version"]) for v in doc["versions"]}
+
+
+def main(argv: list[str] | None = None) -> int:
+    """`python -m services.common.provenance --ds hi_small --version 3 [--out FILE]`.
+
+    Runs the gate for each version and writes the attestation the scorer reads. Exit 1 if refused.
+    """
+    import argparse
+    from datetime import UTC, datetime
+
+    p = argparse.ArgumentParser(description=main.__doc__.splitlines()[0])
+    p.add_argument("--ds", default="hi_small")
+    p.add_argument("--version", action="append", required=True)
+    p.add_argument("--out", type=Path)
+    args = p.parse_args(argv)
+    try:
+        atts = [check_provenance(args.ds, version=v) for v in args.version]
+    except ProvenanceError as exc:
+        print(exc)
+        return 1
+    out = args.out or ROOT / "results" / "M05" / args.ds / "attestation.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    doc = {
+        "versions": atts,
+        "timestamp": datetime.now(UTC).isoformat(timespec="seconds"),
+        "what": "model versions the gate found reproducible from their recorded runs (D51, D59)",
+    }
+    out.write_text(json.dumps(doc, indent=2) + "\n")
+    print(f"attested {args.version} -> {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
