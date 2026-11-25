@@ -56,7 +56,7 @@ def feature_names_for(spec_version: int) -> list[str]:
 
 
 class KafkaProducer:
-    """Delivers scores (Confluent Avro) and DLQ records (JSON); `flush` returns failed deliveries."""
+    """Delivers scores (Confluent Avro) and DLQ records (JSON); `flush` counts failed ones."""
 
     def __init__(self, brokers: str, prefix: str, encoder: avro_wire.Encoder) -> None:
         from confluent_kafka import Producer
