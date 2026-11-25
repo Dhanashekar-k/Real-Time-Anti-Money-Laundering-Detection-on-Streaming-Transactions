@@ -1,0 +1,161 @@
+{
+  "cases_upper_bound_all_days": {
+    "BIPARTITE": {
+      "cases": 68,
+      "mixed_types": 1,
+      "tied_majority": 1
+    },
+    "CYCLE": {
+      "cases": 106,
+      "mixed_types": 2,
+      "tied_majority": 2
+    },
+    "FAN-IN": {
+      "cases": 134,
+      "mixed_types": 2,
+      "tied_majority": 2
+    },
+    "FAN-OUT": {
+      "cases": 58,
+      "mixed_types": 1,
+      "tied_majority": 1
+    },
+    "GATHER-SCATTER": {
+      "cases": 264,
+      "mixed_types": 3,
+      "tied_majority": 2
+    },
+    "RANDOM": {
+      "cases": 84,
+      "mixed_types": 3,
+      "tied_majority": 2
+    },
+    "SCATTER-GATHER": {
+      "cases": 186,
+      "mixed_types": 5,
+      "tied_majority": 3
+    },
+    "STACK": {
+      "cases": 137,
+      "mixed_types": 0,
+      "tied_majority": 0
+    },
+    "UNPATTERNED": {
+      "cases": 357,
+      "mixed_types": 0,
+      "tied_majority": 0
+    }
+  },
+  "cases_upper_bound_without_tail": {
+    "BIPARTITE": {
+      "cases": 47,
+      "mixed_types": 0,
+      "tied_majority": 0
+    },
+    "CYCLE": {
+      "cases": 63,
+      "mixed_types": 1,
+      "tied_majority": 1
+    },
+    "FAN-IN": {
+      "cases": 70,
+      "mixed_types": 2,
+      "tied_majority": 2
+    },
+    "FAN-OUT": {
+      "cases": 34,
+      "mixed_types": 1,
+      "tied_majority": 1
+    },
+    "GATHER-SCATTER": {
+      "cases": 110,
+      "mixed_types": 0,
+      "tied_majority": 0
+    },
+    "RANDOM": {
+      "cases": 44,
+      "mixed_types": 3,
+      "tied_majority": 2
+    },
+    "SCATTER-GATHER": {
+      "cases": 84,
+      "mixed_types": 2,
+      "tied_majority": 0
+    },
+    "STACK": {
+      "cases": 105,
+      "mixed_types": 1,
+      "tied_majority": 1
+    },
+    "UNPATTERNED": {
+      "cases": 357,
+      "mixed_types": 0,
+      "tied_majority": 0
+    }
+  },
+  "champion_alerts_at_f1_optimal": {
+    "all_test": {
+      "alerts": 1851,
+      "alerts_per_day": 168.27272727272728,
+      "f1": 0.6308577692518498,
+      "fn": 647,
+      "fp": 700,
+      "pr_auc": 0.6542161185512425,
+      "precision": 0.62182603997839,
+      "recall": 0.6401557285873193,
+      "roc_auc": 0.9855646009850876,
+      "tp": 1151
+    },
+    "note": "TRANSACTION alerts (tp = alerted laundering rows, fp = alerted non-laundering rows), not cases; per-type alerted counts need scores (step 9)",
+    "source": "results/M02/<ds>/metrics.json at_f1_optimal_threshold",
+    "without_tail": {
+      "alerts": 1260,
+      "alerts_per_day": 420.0,
+      "f1": 0.4877236787349147,
+      "fn": 557,
+      "fp": 674,
+      "pr_auc": 0.5017304805864102,
+      "precision": 0.4650793650793651,
+      "recall": 0.5126859142607174,
+      "roc_auc": 0.9780730951759643,
+      "tp": 586
+    }
+  },
+  "config": {
+    "bound": "UPPER BOUND: assumes every laundering transaction is alerted",
+    "case_key": "(owner_bank_id, sender_key, UTC day)",
+    "label": "majority pattern_type over the case's laundering tx that sit in a pattern",
+    "t2_ms": 1662653520000,
+    "tail_start": "2022-09-11"
+  },
+  "dataset": "hi_small",
+  "git_dirty": false,
+  "git_sha": "8c2d5afe7216b45e58ffbf5862fb6af19aaa586c",
+  "pattern_table_tx_ids_in_more_than_one_line": 0,
+  "test_access_log_line": "2026-11-25T10:37:33+00:00 git=8c2d5af ds=hi_small reason=M06 feasibility: label counts of patterns x raw_transactions over the test period (no model, no scores)",
+  "test_attempts_touched_by_type": {
+    "BIPARTITE": 21,
+    "CYCLE": 25,
+    "FAN-IN": 20,
+    "FAN-OUT": 21,
+    "GATHER-SCATTER": 39,
+    "RANDOM": 17,
+    "SCATTER-GATHER": 23,
+    "STACK": 26
+  },
+  "test_laundering_rows": 1798,
+  "test_laundering_rows_by_pattern_type": {
+    "BIPARTITE": 74,
+    "CYCLE": 109,
+    "FAN-IN": 137,
+    "FAN-OUT": 140,
+    "GATHER-SCATTER": 401,
+    "RANDOM": 86,
+    "SCATTER-GATHER": 252,
+    "STACK": 140,
+    "UNPATTERNED": 459
+  },
+  "test_rows": 1015882,
+  "test_rows_expected": "not in split.json",
+  "timestamp": "2026-11-25T10:37:33+00:00"
+}

@@ -1,2 +1,3 @@
 2026-11-22T21:45:21+00:00 git=b28a52e+dirty ds=hi_small reason=final evaluation of aml-xgb v1
 2026-11-22T23:12:23+00:00 git=e4f43d5 ds=hi_small reason=final evaluation of aml-xgb v3
+2026-11-25T10:37:33+00:00 git=8c2d5af ds=hi_small reason=M06 feasibility: label counts of patterns x raw_transactions over the test period (no model, no scores)
