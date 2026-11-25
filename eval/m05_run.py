@@ -222,13 +222,16 @@ class Session:
                 "audit_log": c.execute("SELECT count(*) FROM audit_log").fetchone()[0],
             }
 
-    def latency(self, steady_before_ms: int | None) -> dict[str, Any]:
-        """p50/p95/p99 of each stage over all alerts, and over those emitted before the cut."""
+    def latency(self, since_ms: int | None, steady_before_ms: int | None) -> dict[str, Any]:
+        """p50/p95/p99 of each stage over the alerts emitted at or after `since_ms` (the measured
+        window: a warm-up phase before it is NOT counted), and over those before the steady cut."""
         out: dict[str, Any] = {}
+        since = since_ms if since_ms is not None else 0
         for label, where, params in (
-            ("all_alerts", "TRUE", ()),
-            ("steady", "replay_emit_ts_ms <= %s", (steady_before_ms,)),
-        ):
+            ("all_alerts", "replay_emit_ts_ms >= %s", (since,)),
+            ("steady", "replay_emit_ts_ms >= %s AND replay_emit_ts_ms <= %s",
+             (since, steady_before_ms)),
+        ):  # fmt: skip
             if label == "steady" and steady_before_ms is None:
                 continue
             block: dict[str, Any] = {}

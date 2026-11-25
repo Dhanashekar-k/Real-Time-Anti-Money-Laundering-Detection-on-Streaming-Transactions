@@ -137,7 +137,10 @@ def run_cell(ds: str, c: dict[str, Any], version: str, seconds: int) -> dict[str
             out["series"] = sess.series
             out["counts"] = sess.counts()
             out["flink"] = sess.flink_state()
-            out["latency"] = sess.latency(out["replay"]["ended_wall_ms"] - 30_000)
+            out["latency"] = sess.latency(
+                out["replay"]["started_wall_ms"], out["replay"]["ended_wall_ms"] - 30_000
+            )
+            out["alerts_whole_run_including_warm_up"] = out["counts"]["alerts"]
             from eval.m04_local_bench import classify
 
             out["backlog"] = classify(
@@ -167,6 +170,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--cells", default=DEFAULT_CELLS)
     p.add_argument("--seconds", type=int, default=300)
     p.add_argument("--allow-dirty", action="store_true")
+    p.add_argument("--merge", action="store_true", help="replace these cells in an existing file")
     p.add_argument("--out", type=Path)
     args = p.parse_args(argv)
 
@@ -176,8 +180,17 @@ def main(argv: list[str] | None = None) -> int:
     if flink_job.feature_jobs(states=flink_job.LIVE_STATES):
         p.error("a feature job is live on the cluster: make flink-stop")
     doc = run_matrix(args.ds, args.cells.split(","), args.seconds)
-    doc.update(common.provenance())
     out = args.out or common.ROOT / "results" / "M05" / args.ds / "latency_matrix.json"
+    if args.merge and out.is_file():
+        old = json.loads(out.read_text())
+        new = {c["label"]: c for c in doc["cells"]}
+        cells = [new.pop(c["label"], c) for c in old["cells"]] + list(new.values())
+        doc = {**old, "cells": cells}
+        doc["merged_runs_note"] = (
+            "cells were measured in more than one invocation; each cell records no commit of its "
+            "own, so the commit below is the LAST invocation's"
+        )
+    doc.update(common.provenance())
     common.write_json(out, doc)
     failed = [c["label"] for c in doc["cells"] if "error" in c]
     print(f"wrote {out}; cells with an error: {failed}")
