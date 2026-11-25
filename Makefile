@@ -25,7 +25,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 .PHONY: help up up-all rebuild down ps logs nuke-local dirs bootstrap fmt lint tf-check test itest test-rls topics \
 	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench \
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
-	agent agent-eval api ui retrain airflow chaos reconcile drift-experiment results demo \
+	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos reconcile drift-experiment results demo \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-glue-run cloud-replay \
 	cloud-down
 
@@ -240,7 +240,20 @@ latency-matrix: ## M5 T5: latency per Flink mode, checkpoint and offered rate ->
 	$(require_ds)
 	$(ssd_check)
 	uv run python -m eval.m05_latency_matrix --ds $(DS) $(if $(CELLS),--cells $(CELLS))
-agent agent-eval: ; $(call stub,M6)
+agent: ## M6 draft worker (config/agent.yaml `enabled: false` by default; the PAID API is called only with SPEND=1) [DB= WORKERS=]
+	uv run python -m services.agent.worker $(if $(DB),--db $(DB)) $(if $(WORKERS),--workers $(WORKERS)) $(if $(SPEND),--spend)
+
+agent-cases: ## M6 step 9: score the test period offline into the case database aml_m06_<ds> (needs make up, the SSD; logs a test-period read) [RECREATE=1]
+	$(require_ds)
+	$(ssd_check)
+	uv run python -m eval.m06_populate_cases --ds $(DS) $(if $(RECREATE),--recreate)
+
+agent-truth: ## M6 step 9: eval-only ground truth of those cases -> results/M06/<ds>/case_truth.json (logs a test-period read)
+	$(require_ds)
+	$(ssd_check)
+	uv run python -m eval.m06_case_truth --ds $(DS)
+
+agent-eval: ; $(call stub,M6)
 api ui retrain airflow: ; $(call stub,M7)
 chaos reconcile drift-experiment: ; $(call stub,M8)
 results demo: ; $(call stub,M11)
