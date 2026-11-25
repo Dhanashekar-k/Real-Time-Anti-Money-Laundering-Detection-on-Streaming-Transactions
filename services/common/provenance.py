@@ -89,7 +89,7 @@ def check_provenance(
         problems.append(f"{accepted_file.name} is missing")
 
     used: list[dict[str, str]] = []
-    for label, sha, paths in (
+    for record, sha, paths in (
         ("train.json", train_sha, MODEL_PATHS),
         ("features.json", feat_sha, FEATURE_PATHS),
     ):
@@ -101,7 +101,7 @@ def check_provenance(
                     used.append({"sha": c, "reason": accepted[c]})
             else:
                 problems.append(
-                    f"commit {c} changed {'/'.join(paths)} after the {label} SHA {sha[:10]} "
+                    f"commit {c} changed {'/'.join(paths)} after the {record} SHA {sha[:10]} "
                     f"and is not on {accepted_file.name}"
                 )
 

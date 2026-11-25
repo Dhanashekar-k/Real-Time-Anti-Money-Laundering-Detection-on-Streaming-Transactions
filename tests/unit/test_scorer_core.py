@@ -146,7 +146,7 @@ def test_every_score_is_a_valid_score_avsc_record(bundle):
 
 def test_a_row_of_another_spec_version_is_split_off_never_scored(bundle):
     mixed = rows(5) + rows(3, spec_version=2)
-    ok, bad = core.split_by_spec(bundle, mixed)
+    ok, bad = core.partition_by_spec(bundle, mixed)
     assert len(ok) == 5 and len(bad) == 3 and all(r["spec_version"] == 2 for r in bad)
     with pytest.raises(core.SpecMismatch):
         core.score_batch(bundle, mixed, {"A": 0.5, "B": 0.5}, now_ms=1)

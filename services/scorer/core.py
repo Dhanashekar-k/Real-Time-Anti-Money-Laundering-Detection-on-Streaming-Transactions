@@ -47,7 +47,7 @@ def matrix(rows: Sequence[Mapping[str, Any]], n_features: int) -> np.ndarray:
     return x
 
 
-def split_by_spec(
+def partition_by_spec(
     bundle: ModelBundle, rows: Sequence[dict[str, Any]]
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """(rows the model may score, rows built under another spec version)."""
@@ -95,7 +95,7 @@ def score_batch(
         raise ValueError("no bank threshold: the candidate rule needs at least one")
     if not rows:
         return []
-    ok, bad = split_by_spec(bundle, rows)
+    ok, bad = partition_by_spec(bundle, rows)
     if bad:
         raise SpecMismatch(
             f"{len(bad)} row(s) with a spec_version other than {bundle.spec_version}"
