@@ -43,8 +43,9 @@ def render(doc: dict[str, Any]) -> str:
         f" (dirty: {doc.get('git_dirty')}). Sustained rate of the local Flink job from "
         f"`results/M04/{doc['dataset']}/local_bench.json`: "
         f"{doc['sustained_msgs_per_s_from_local_bench']:,.0f} messages/s. Each cell replays "
-        f"`rate x {doc['seconds_per_cell']} s` messages of day 1 at the cell's rate, COLD "
-        "(unless marked warmed), into scratch topics and a scratch database. Latency is "
+        f"`rate x {doc['seconds_per_cell']} s` messages (the `-p1` cell: 120 s) at the cell's rate "
+        "into scratch topics and a scratch database. Cells replay the first messages of day 1 COLD; "
+        "the `-warm` cell first replays 72 h of event time (days 1 to 3) and measures day 4. Latency is "
         "`alert_ts_ms - replay_emit_ts_ms` per alert, in milliseconds.",
         "",
         "## Matrix",
@@ -67,6 +68,12 @@ def render(doc: dict[str, Any]) -> str:
         allb, steady = _e2e(c, "all_alerts"), _e2e(c, "steady")
         n = c["latency"]["all_alerts"]["alerts"]
         notes = [c["volume_note"]]
+        counters = c.get("flink", {}).get("counters", {})
+        for name in ("late_legs", "orphan_halves"):
+            if counters.get(name):
+                notes.append(f"{name} = {counters[name]} (D18 expects 0)")
+        if c.get("flink", {}).get("tx_late_messages"):
+            notes.append(f"tx.late = {c['flink']['tx_late_messages']}")
         flat = c.get("backlog", {}).get("flat")
         if flat is False:
             notes.append("saturated: backlog grew, latency = queue depth")
