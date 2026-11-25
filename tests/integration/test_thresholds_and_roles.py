@@ -125,7 +125,7 @@ def test_the_model_a_threshold_was_tuned_for_is_read_from_its_version_string(svc
 
 
 def test_tenant_context_does_not_survive_into_the_next_transaction_on_the_same_connection(svc_pool):
-    """Real Postgres, one pooled connection: set_config(..., true) is transaction-local (rule 11)."""
+    """Real Postgres, one pooled connection: the setting is transaction-local (rule 11)."""
     from psycopg_pool import ConnectionPool
 
     from services.common import db
