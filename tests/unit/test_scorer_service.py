@@ -14,7 +14,7 @@ from services.scorer import core, service
 pytestmark = pytest.mark.unit
 
 NAMES = [f"f{i}" for i in range(4)]
-THR = {"A": Threshold(0.5, "v1"), "B": Threshold(0.5, "v1")}
+THR = {"A": Threshold(0.5, "v1", "1"), "B": Threshold(0.5, "v1", "1")}
 
 
 def make_bundle(version: str, spec: int = 1, seed: int = 0) -> core.ModelBundle:
@@ -222,3 +222,15 @@ def test_candidate_counts_are_reported():
     stats = go(FakeConsumer([[Msg(i, row(i)) for i in range(40)]]), prod, watcher(reg, clock))
     assert stats.candidates == sum(s["is_candidate"] for s in prod.scores)
     assert stats.model_version == "3" and stats.scored == 40
+
+
+@pytest.mark.skip(
+    reason="M07 TODO(human): the scorer refuses a swap until bank_thresholds names it"
+)
+def test_the_scorer_refuses_a_swap_until_bank_thresholds_names_the_new_model():
+    """M07 (D60). The alert service now stops on a score whose model its threshold was not tuned
+    for, so a swap whose threshold row is still waiting for maker-checker approval would halt
+    alerting. Expected: `ModelWatcher` keeps the loaded model (counting `swaps_refused`) while no
+    current `bank_thresholds` row has `model_version` equal to the new version, and swaps at the
+    first poll after one does. Needs the `thresholds` argument of `ModelWatcher` (not written)."""
+    raise AssertionError("write the body with the implementation, M07")

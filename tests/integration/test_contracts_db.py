@@ -142,3 +142,41 @@ def test_init_roles_can_log_in(role: str, password: str, bypass_rls: bool) -> No
             "WHERE r.rolname = current_user"
         ).fetchone()
     assert row == (role, False, bypass_rls)
+
+
+def test_bank_thresholds_names_the_model_and_an_old_table_is_backfilled(throwaway_db: str) -> None:
+    """Contract 2.1 (D60): `model_version` is a column, not a regex over the version string. The
+    schema file is also the migration: re-applied to a table of the old shape it adds the column,
+    backfills it from `-v<N>-` in the version and then makes it NOT NULL."""
+    _apply(throwaway_db, "postgres_schema.sql")
+    with _connect(throwaway_db) as conn:
+        col = conn.execute(
+            "SELECT is_nullable FROM information_schema.columns "
+            "WHERE table_name = 'bank_thresholds' AND column_name = 'model_version'"
+        ).fetchone()
+        assert col == ("NO",)  # NOT NULL: a row cannot silently apply to any model
+        conn.execute("ALTER TABLE bank_thresholds DROP COLUMN model_version")  # the old shape
+        conn.execute(
+            "INSERT INTO bank_thresholds (bank_id, threshold_version, threshold) VALUES "
+            "('A', 'hi_small-v3-f1_optimal', 0.3), ('B', 'hi_medium-v12-budget', 0.4)"
+        )
+    _apply(throwaway_db, "postgres_schema.sql")
+    with _connect(throwaway_db) as conn:
+        got = conn.execute(
+            "SELECT bank_id, model_version FROM bank_thresholds ORDER BY bank_id"
+        ).fetchall()
+    assert got == [("A", "3"), ("B", "12")]
+
+
+def test_a_threshold_version_that_names_no_model_cannot_be_migrated_silently(
+    throwaway_db: str,
+) -> None:
+    _apply(throwaway_db, "postgres_schema.sql")
+    with _connect(throwaway_db) as conn:
+        conn.execute("ALTER TABLE bank_thresholds DROP COLUMN model_version")
+        conn.execute(
+            "INSERT INTO bank_thresholds (bank_id, threshold_version, threshold) "
+            "VALUES ('A', 'approval-17', 0.3)"
+        )
+    with pytest.raises(psycopg.errors.NotNullViolation):
+        _apply(throwaway_db, "postgres_schema.sql")  # a person must say which model it is for

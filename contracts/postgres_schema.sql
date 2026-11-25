@@ -1,4 +1,7 @@
 -- stream-aml case store (database: aml). Applied at compose start and in the EKS init Job.
+-- Contract version 2.1 (M05, D60): bank_thresholds.model_version. The file is also the migration:
+-- applied to a database of an older shape it adds and backfills the column (see the end of the
+-- bank_thresholds block).
 -- Idempotency: alerts keyed by tx_id; one case per (bank, subject account, replay day);
 -- case_jobs is the transactional outbox for draft generation (claimed with FOR UPDATE SKIP LOCKED).
 
@@ -203,11 +206,23 @@ CREATE INDEX IF NOT EXISTS approvals_bank_status_idx ON approvals (bank_id, stat
 CREATE TABLE IF NOT EXISTS bank_thresholds (
     bank_id            TEXT        NOT NULL,
     threshold_version  TEXT        NOT NULL,
+    model_version      TEXT        NOT NULL,  -- the model the value was tuned for (D60): the alert
+                                              -- service refuses scores of any other model
     threshold          DOUBLE PRECISION NOT NULL CHECK (threshold > 0 AND threshold < 1),
     approval_id        BIGINT REFERENCES approvals(approval_id), -- NULL only for the M02 initial values
     active_from        TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (bank_id, threshold_version)
 );
+
+-- Migration from contract 2.0 (idempotent; a no-op on a fresh database). The backfill reads the
+-- model from `-v<N>-` in the version (`hi_small-v3-f1_optimal` -> 3). A row whose version names
+-- no model stays NULL and SET NOT NULL then FAILS, so a person has to say which model it is for;
+-- nothing is guessed.
+ALTER TABLE bank_thresholds ADD COLUMN IF NOT EXISTS model_version TEXT;
+UPDATE bank_thresholds
+   SET model_version = substring(threshold_version from '-v([0-9][0-9A-Za-z.]*)-')
+ WHERE model_version IS NULL;
+ALTER TABLE bank_thresholds ALTER COLUMN model_version SET NOT NULL;
 
 -- Row-level security ---------------------------------------------------------------
 ALTER TABLE cases           ENABLE ROW LEVEL SECURITY;  ALTER TABLE cases           FORCE ROW LEVEL SECURITY;

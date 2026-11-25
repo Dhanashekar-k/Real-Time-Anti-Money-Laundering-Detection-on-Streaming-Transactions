@@ -91,7 +91,7 @@ def process_batch(
             continue
         # checked BEFORE the score test: a below-threshold verdict of another model's scale is
         # as meaningless as an above-threshold one
-        mismatch = thr.model_version is not None and s["model_version"] != thr.model_version
+        mismatch = s["model_version"] != thr.model_version
         if mismatch:
             res.threshold_model_mismatch += 1
             if not allow_model_mismatch:

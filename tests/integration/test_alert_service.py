@@ -16,7 +16,7 @@ from services.common.thresholds import Threshold
 pytestmark = pytest.mark.integration
 
 NAMES = ["f0", "f1", "f2"]
-THR = {"A": Threshold(0.5, "v1"), "B": Threshold(0.7, "v1")}  # no model in the version: any
+THR = {"A": Threshold(0.5, "v1", "3"), "B": Threshold(0.7, "v1", "3")}  # tuned for model 3
 THR_V3 = {"A": Threshold(0.5, "hi_small-v3-f1", "3"), "B": Threshold(0.7, "hi_small-v3-f1", "3")}
 DAY1_MS = 1_661_990_400_000  # 2022-09-01T00:00:00Z
 
@@ -265,9 +265,17 @@ def test_the_mismatch_can_be_allowed_explicitly_and_the_audit_row_says_so(svc_po
     assert payload["model_version"] == "1" and payload["threshold_model_version"] == "3"
 
 
-def test_a_threshold_that_names_no_model_applies_to_any(svc_pool):
-    res = run(svc_pool, [{**score(1), "model_version": "9"}])
-    assert res.alerts_created == 1 and res.threshold_model_mismatch == 0
+def test_the_check_uses_the_threshold_models_column_not_its_version_string(svc_pool):
+    """A version string with no model in it (an approval id) does not switch the check off."""
+    thr = {"A": Threshold(0.5, "approval-17", "3"), "B": Threshold(0.7, "approval-17", "3")}
+    assert run(svc_pool, [score(1)], thr=thr).alerts_created == 1
+    with pytest.raises(core.ThresholdModelMismatch):
+        run(svc_pool, [{**score(2), "model_version": "9"}], thr=thr)
+
+
+def test_a_threshold_cannot_be_built_without_a_model():
+    with pytest.raises(TypeError):
+        Threshold(0.5, "v1")  # type: ignore[call-arg]
 
 
 def test_the_batch_is_processed_in_case_order_so_two_consumers_cannot_deadlock(svc_pool):

@@ -10,7 +10,6 @@ on nothing").
 
 from __future__ import annotations
 
-import re
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -27,17 +26,9 @@ REFRESH_S = 30.0
 class Threshold:
     value: float
     version: str
-    # the model it was tuned for, read from a version like `hi_small-v3-f1_optimal`; None when the
-    # string names none (then it applies to any model)
-    model_version: str | None = None
-
-
-_MODEL_IN_VERSION = re.compile(r"(?:^|-)v([0-9][0-9A-Za-z.]*)(?:-|$)")
-
-
-def model_of(threshold_version: str) -> str | None:
-    m = _MODEL_IN_VERSION.search(threshold_version)
-    return m.group(1) if m and threshold_version != f"v{m.group(1)}" else None
+    # the model it was tuned for: the column `bank_thresholds.model_version` (contract 2.1, D60),
+    # never parsed from the version string, and never absent
+    model_version: str
 
 
 class NoThresholds(RuntimeError):
@@ -47,13 +38,11 @@ class NoThresholds(RuntimeError):
 def load(pool: Any) -> dict[str, Threshold]:
     with pool.connection() as conn:
         rows = conn.execute(
-            "SELECT DISTINCT ON (bank_id) bank_id, threshold, threshold_version "
+            "SELECT DISTINCT ON (bank_id) bank_id, threshold, threshold_version, model_version "
             "FROM bank_thresholds WHERE active_from <= now() "
             "ORDER BY bank_id, active_from DESC, threshold_version DESC"
         ).fetchall()
-    return {
-        bank: Threshold(float(value), version, model_of(version)) for bank, value, version in rows
-    }
+    return {bank: Threshold(float(value), version, model) for bank, value, version, model in rows}
 
 
 class ThresholdProvider:
@@ -108,9 +97,10 @@ def seed_from_yaml(pool: Any, ds: str, *, mode: str, version: str | None = None)
     with pool.connection() as conn, conn.transaction():
         for bank, block in sorted(doc["banks"].items()):
             cur = conn.execute(
-                "INSERT INTO bank_thresholds (bank_id, threshold_version, threshold, approval_id) "
-                "VALUES (%s, %s, %s, NULL) ON CONFLICT (bank_id, threshold_version) DO NOTHING",
-                (bank, version, float(block[mode]["threshold"])),
+                "INSERT INTO bank_thresholds "
+                "(bank_id, threshold_version, model_version, threshold, approval_id) "
+                "VALUES (%s, %s, %s, %s, NULL) ON CONFLICT (bank_id, threshold_version) DO NOTHING",
+                (bank, version, str(doc["meta"]["model_version"]), float(block[mode]["threshold"])),
             )
             inserted += cur.rowcount
     return inserted

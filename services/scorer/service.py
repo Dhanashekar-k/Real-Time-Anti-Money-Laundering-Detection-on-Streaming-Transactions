@@ -65,6 +65,13 @@ class ModelWatcher:
             try:
                 version = self._resolve()
                 if version != self._current.version:
+                    # TODO(human) [M07, D60]: refuse the swap (count `swaps_refused`) until a
+                    # current
+                    # `bank_thresholds` row has `model_version == version`. Without it a promotion
+                    # whose threshold row still waits for maker-checker approval makes the alert
+                    # service stop on the first score of the new model. Test (skipped until then):
+                    # tests/unit/test_scorer_service.py::
+                    # test_the_scorer_refuses_a_swap_until_bank_thresholds_names_the_new_model
                     if version not in self._allowed():
                         self.swaps_refused += 1
                     else:

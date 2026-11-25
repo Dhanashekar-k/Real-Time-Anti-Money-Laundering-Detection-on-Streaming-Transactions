@@ -18,11 +18,12 @@ class Clock:
 
 def seed(pool, rows):
     with pool.connection() as c:
-        for bank, version, value, active_from in rows:
+        for bank, version, value, active_from, *model in rows:
             c.execute(
-                "INSERT INTO bank_thresholds (bank_id, threshold_version, threshold, active_from) "
-                "VALUES (%s, %s, %s, %s::timestamptz)",
-                (bank, version, value, active_from),
+                "INSERT INTO bank_thresholds "
+                "(bank_id, threshold_version, threshold, active_from, model_version) "
+                "VALUES (%s, %s, %s, %s::timestamptz, %s)",
+                (bank, version, value, active_from, model[0] if model else "3"),
             )
 
 
@@ -115,13 +116,41 @@ def test_the_service_dsn_has_no_superuser(monkeypatch):
     assert db.service_dsn().startswith("postgresql://aml_service:")
 
 
-def test_the_model_a_threshold_was_tuned_for_is_read_from_its_version_string(svc_pool):
+def test_the_model_a_threshold_was_tuned_for_is_read_from_its_column_not_the_version_string(
+    svc_pool,
+):
     seed(
         svc_pool,
-        [("A", "hi_small-v3-f1_optimal", 0.25, "2026-01-01"), ("B", "v1", 0.3, "2026-01-01")],
+        [
+            (
+                "A",
+                "hi_small-v9-f1_optimal",
+                0.25,
+                "2026-01-01",
+                "3",
+            ),  # the string says 9, the column 3
+            ("B", "approval-17", 0.3, "2026-01-01", "4"),  # a string with no model in it at all
+        ],
     )
     got = T.load(svc_pool)
-    assert got["A"].model_version == "3" and got["B"].model_version is None
+    assert got["A"].model_version == "3" and got["B"].model_version == "4"
+
+
+def test_the_yaml_seed_records_the_model_the_values_were_tuned_for(svc_pool):
+    T.seed_from_yaml(svc_pool, "hi_small", mode="f1_optimal", version="a-version-with-no-model")
+    with svc_pool.connection() as c:
+        got = c.execute("SELECT DISTINCT model_version FROM bank_thresholds").fetchall()
+    assert got == [("3",)]  # meta.model_version of config/thresholds_hi_small.yaml
+
+
+def test_a_threshold_row_without_a_model_is_refused_by_the_database(svc_pool):
+    import psycopg
+
+    with pytest.raises(psycopg.errors.NotNullViolation), svc_pool.connection() as c:
+        c.execute(
+            "INSERT INTO bank_thresholds (bank_id, threshold_version, threshold) "
+            "VALUES ('A', 'v1', 0.3)"
+        )
 
 
 def test_tenant_context_does_not_survive_into_the_next_transaction_on_the_same_connection(svc_pool):
