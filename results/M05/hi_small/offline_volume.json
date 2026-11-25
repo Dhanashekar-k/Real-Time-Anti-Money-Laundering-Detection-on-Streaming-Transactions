@@ -1,0 +1,91 @@
+{
+  "cells": [
+    {
+      "cell": "eos-1s-0.9x",
+      "cell_alerts_flink_state": 196,
+      "cell_warmed": false,
+      "offline_alerts_full_history": 196,
+      "rows": 1080000,
+      "tx_id_range": [
+        0,
+        1080000
+      ]
+    },
+    {
+      "cell": "eos-5s-0.9x",
+      "cell_alerts_flink_state": 196,
+      "cell_warmed": false,
+      "offline_alerts_full_history": 196,
+      "rows": 1080000,
+      "tx_id_range": [
+        0,
+        1080000
+      ]
+    },
+    {
+      "cell": "eos-10s-0.9x",
+      "cell_alerts_flink_state": 196,
+      "cell_warmed": false,
+      "offline_alerts_full_history": 196,
+      "rows": 1080000,
+      "tx_id_range": [
+        0,
+        1080000
+      ]
+    },
+    {
+      "cell": "alo-5s-0.9x",
+      "cell_alerts_flink_state": 196,
+      "cell_warmed": false,
+      "offline_alerts_full_history": 196,
+      "rows": 1080000,
+      "tx_id_range": [
+        0,
+        1080000
+      ]
+    },
+    {
+      "cell": "eos-5s-0.9x-p1",
+      "cell_alerts_flink_state": 40,
+      "cell_warmed": false,
+      "offline_alerts_full_history": 42,
+      "rows": 432000,
+      "tx_id_range": [
+        0,
+        432000
+      ]
+    },
+    {
+      "cell": "eos-5s-0.9x-warm",
+      "cell_alerts_flink_state": 292,
+      "cell_warmed": true,
+      "offline_alerts_full_history": 292,
+      "rows": 207430,
+      "tx_id_range": [
+        2076752,
+        2284182
+      ]
+    },
+    {
+      "cell": "eos-5s-0.55x-warm",
+      "cell_alerts_flink_state": 292,
+      "cell_warmed": true,
+      "offline_alerts_full_history": 292,
+      "rows": 207430,
+      "tx_id_range": [
+        2076752,
+        2284182
+      ]
+    }
+  ],
+  "dataset": "hi_small",
+  "git_dirty": false,
+  "git_sha": "7dbcc6af408ef42a5876ae7185aab799df7528c0",
+  "model_version": "3",
+  "note": "offline = the champion on features_tx (full history, training-time values). A cell that ended before its last 2 event-minutes cleared the watermark leaves a few hundred rows unscored (rows_missing_between_canonical_and_scores in the matrix).",
+  "thresholds_f1_optimal": {
+    "A": 0.2519081234931946,
+    "B": 0.2724377512931824
+  },
+  "timestamp": "2026-11-25T05:11:10+00:00"
+}
