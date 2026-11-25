@@ -248,7 +248,7 @@ def cap_rows():
     ]
     rows += [
         tx(200 + i, base + (200 + i) * 1000, CP, f"0305:W{i:04d}", 1_000_000 + 10 * i)
-        for i in range(88)
+        for i in range(evidence.MAX_EDGES + 8)  # the second ring alone overflows the cap
     ]
     return rows
 
@@ -268,15 +268,21 @@ def cap_case():
 def test_the_cap_keeps_alerted_first_then_subject_edges_then_the_largest_amounts():
     (ev, _), _ = build(rows=cap_rows(), case=cap_case())
     kept = {e.tx_id for e in ev.edges}
-    expected = {3000, 3001} | set(range(100, 130)) | {200 + i for i in range(40, 88)}
-    assert kept == expected and len(ev.edges) == evidence.MAX_EDGES == 80
-    assert ev.truncated and ev.total_edges == 120
+    n2 = evidence.MAX_EDGES + 8  # second-ring edges; 32 slots go to the alerted and subject edges
+    expected = {3000, 3001} | set(range(100, 130)) | {200 + i for i in range(40, n2)}
+    assert kept == expected and len(ev.edges) == evidence.MAX_EDGES
+    assert ev.truncated and ev.total_edges == evidence.MAX_EDGES + 40
+
+
+def test_the_cap_is_150_d64():
+    # D64: the p90 of total_edges (5,676) is above the 150 ceiling, so the ceiling is the cap
+    assert evidence.MAX_EDGES == 150
 
 
 def test_after_the_cap_the_nodes_are_still_the_endpoints_of_the_kept_edges_and_the_subject():
     (ev, _), _ = build(rows=cap_rows(), case=cap_case())
     ends = {e.sender for e in ev.edges} | {e.receiver for e in ev.edges}
-    assert {n.account for n in ev.nodes} == ends and len(ev.nodes) == 81
+    assert {n.account for n in ev.nodes} == ends and len(ev.nodes) == evidence.MAX_EDGES + 1
 
 
 # ---- the source: day cache, columns, SQL -------------------------------------------------------

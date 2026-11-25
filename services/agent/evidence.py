@@ -1,7 +1,7 @@
 """Deterministic, aliased evidence of one case (M06 §1, D07, D26).
 
     alerts of the case -> as_of = the latest alert -> 2-hop neighbourhood of the subject inside
-    (as_of_ts - 72 h, as_of_ts] and tx_id <= as_of_tx_id -> cap at 80 edges -> alias -> store
+    (as_of_ts - 72 h, as_of_ts] and tx_id <= as_of_tx_id -> cap at MAX_EDGES (D64) -> alias -> store
 
 What keeps labels out: the lake is read through a WHITELIST of columns (`EVIDENCE_COLUMNS`); a
 table that arrives with any other column is refused (`LeakageError`), and the query names its
@@ -36,7 +36,7 @@ EVIDENCE_COLUMNS: tuple[str, ...] = (
     "payment_format",
 )
 WINDOW_MS = 72 * 3_600_000  # (as_of_ts - 72 h, as_of_ts]: the longest feature window (D04)
-MAX_EDGES = 80
+MAX_EDGES = 150  # D64: the ceiling; the p90 of total_edges is 5,676 (hub cases truncate at any cap)
 DAY_MS = 86_400_000
 # The small profile of a node, taken from the alert's stored feature vector (as the model saw it).
 # The subject reads the `s_` (sender) values of the alert, a counterparty the `r_` (receiver) ones.
