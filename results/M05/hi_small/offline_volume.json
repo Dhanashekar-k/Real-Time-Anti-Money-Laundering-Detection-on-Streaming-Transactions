@@ -1,11 +1,38 @@
 {
+  "attestation": {
+    "accepted_commits_used": [
+      {
+        "reason": "D50 registry aliases. In ml/train.py the diff is the import of ml.registry and the loop that sets champion_<ds>; no fit, feature, threshold or data-loading line changes. Read at M05 start.",
+        "sha": "9cb49bc2e784a6505d229dd1c3f9079f0bddded3"
+      },
+      {
+        "reason": "For features.json: the sole change under batch/ is one pathspec in git_dirty (thresholds*.yaml). Read at M05 start.",
+        "sha": "fc71ffd75fa0c4c27eeb7f5918eb2f8ece78db0f"
+      },
+      {
+        "reason": "For features.json (features/ and batch/ only): the sole change under batch/ is the git_dirty helper in batch/spark/common.py (provenance, not feature logic). Its ml/ changes precede the training SHA e4f43d5 and are not in the range checked for train.json. Read at M05 start.",
+        "sha": "a595ad0cbb875638ebcd4c86ab64d23c577ecd2d"
+      }
+    ],
+    "dataset": "hi_small",
+    "feature_git_sha": "897c666617e8b36f9e840a8c3face0328dc7d1ba",
+    "head_git_sha": "04121c08e0e9d3b81568fc7477c18154d18dc768",
+    "model_version": "3",
+    "run_id": "2cace4e7524243f7abb59412095f8a57",
+    "train_git_sha": "e4f43d552aa41fefae77d69b2742d0117bd26f72"
+  },
   "cells": [
     {
       "cell": "eos-1s-0.9x",
-      "cell_alerts_flink_state": 196,
+      "cell_alerts_flink_state": 202,
+      "cell_only_count": 0,
+      "cell_only_tx_ids": [],
       "cell_warmed": false,
-      "offline_alerts_full_history": 196,
+      "offline_alerts_full_history": 202,
+      "offline_only_count": 0,
+      "offline_only_tx_ids": [],
       "rows": 1080000,
+      "same_alert_set": true,
       "tx_id_range": [
         0,
         1080000
@@ -13,10 +40,15 @@
     },
     {
       "cell": "eos-5s-0.9x",
-      "cell_alerts_flink_state": 196,
+      "cell_alerts_flink_state": 202,
+      "cell_only_count": 0,
+      "cell_only_tx_ids": [],
       "cell_warmed": false,
-      "offline_alerts_full_history": 196,
+      "offline_alerts_full_history": 202,
+      "offline_only_count": 0,
+      "offline_only_tx_ids": [],
       "rows": 1080000,
+      "same_alert_set": true,
       "tx_id_range": [
         0,
         1080000
@@ -24,10 +56,15 @@
     },
     {
       "cell": "eos-10s-0.9x",
-      "cell_alerts_flink_state": 196,
+      "cell_alerts_flink_state": 202,
+      "cell_only_count": 0,
+      "cell_only_tx_ids": [],
       "cell_warmed": false,
-      "offline_alerts_full_history": 196,
+      "offline_alerts_full_history": 202,
+      "offline_only_count": 0,
+      "offline_only_tx_ids": [],
       "rows": 1080000,
+      "same_alert_set": true,
       "tx_id_range": [
         0,
         1080000
@@ -35,10 +72,15 @@
     },
     {
       "cell": "alo-5s-0.9x",
-      "cell_alerts_flink_state": 196,
+      "cell_alerts_flink_state": 202,
+      "cell_only_count": 0,
+      "cell_only_tx_ids": [],
       "cell_warmed": false,
-      "offline_alerts_full_history": 196,
+      "offline_alerts_full_history": 202,
+      "offline_only_count": 0,
+      "offline_only_tx_ids": [],
       "rows": 1080000,
+      "same_alert_set": true,
       "tx_id_range": [
         0,
         1080000
@@ -47,9 +89,17 @@
     {
       "cell": "eos-5s-0.9x-p1",
       "cell_alerts_flink_state": 40,
+      "cell_only_count": 0,
+      "cell_only_tx_ids": [],
       "cell_warmed": false,
       "offline_alerts_full_history": 42,
+      "offline_only_count": 2,
+      "offline_only_tx_ids": [
+        430781,
+        431793
+      ],
       "rows": 432000,
+      "same_alert_set": false,
       "tx_id_range": [
         0,
         432000
@@ -57,10 +107,15 @@
     },
     {
       "cell": "eos-5s-0.9x-warm",
-      "cell_alerts_flink_state": 292,
+      "cell_alerts_flink_state": 278,
+      "cell_only_count": 0,
+      "cell_only_tx_ids": [],
       "cell_warmed": true,
-      "offline_alerts_full_history": 292,
+      "offline_alerts_full_history": 278,
+      "offline_only_count": 0,
+      "offline_only_tx_ids": [],
       "rows": 207430,
+      "same_alert_set": true,
       "tx_id_range": [
         2076752,
         2284182
@@ -68,10 +123,15 @@
     },
     {
       "cell": "eos-5s-0.55x-warm",
-      "cell_alerts_flink_state": 292,
+      "cell_alerts_flink_state": 278,
+      "cell_only_count": 0,
+      "cell_only_tx_ids": [],
       "cell_warmed": true,
-      "offline_alerts_full_history": 292,
+      "offline_alerts_full_history": 278,
+      "offline_only_count": 0,
+      "offline_only_tx_ids": [],
       "rows": 207430,
+      "same_alert_set": true,
       "tx_id_range": [
         2076752,
         2284182
@@ -79,13 +139,14 @@
     }
   ],
   "dataset": "hi_small",
+  "event_minutes_spanned_by_the_first_30000_rows": 2.0,
   "git_dirty": false,
-  "git_sha": "7dbcc6af408ef42a5876ae7185aab799df7528c0",
+  "git_sha": "04121c08e0e9d3b81568fc7477c18154d18dc768",
   "model_version": "3",
-  "note": "offline = the champion on features_tx (full history, training-time values). A cell that ended before its last 2 event-minutes cleared the watermark leaves a few hundred rows unscored (rows_missing_between_canonical_and_scores in the matrix).",
+  "note": "offline = the champion on features_tx (full history, training-time values). A cell that ended before its last 2 event-minutes cleared the watermark leaves a few hundred rows unscored (scores_below_canonical in the matrix). The offline scores are the booster's own predict on trees 0..best_iteration, not core.score_batch.",
   "thresholds_f1_optimal": {
     "A": 0.2519081234931946,
     "B": 0.2724377512931824
   },
-  "timestamp": "2026-11-25T05:11:10+00:00"
+  "timestamp": "2026-11-25T07:16:14+00:00"
 }
