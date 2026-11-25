@@ -11,7 +11,7 @@ Dataset `hi_small`, model v3. Commit `52b28459c3e0e210f6577cb388884658934f7efd` 
 | eos-1s-0.9x | EOS | 1s | 3,600 | 0.9 | 196 | 2,184 | 9,188 | 10,718 | 10,781 | yes (47 s) | cold-start, not volume-comparable |
 | eos-5s-0.9x | EOS | 5s | 3,600 | 0.9 | 196 | 5,044 | 12,089 | 13,191 | 13,300 | yes (47 s) | cold-start, not volume-comparable |
 | eos-10s-0.9x | EOS | 10s | 3,600 | 0.9 | 196 | 8,549 | 13,470 | 17,641 | 17,726 | yes (55 s) | cold-start, not volume-comparable |
-| alo-5s-0.9x | ALO | 5s | 3,600 | 0.9 | 196 | 1,578 | 8,334 | 10,062 | 10,115 | yes (47 s) | cold-start, not volume-comparable; ALO not quotable while D58 is open (rows missing between canonical and scores: 1442) |
+| alo-5s-0.9x | ALO | 5s | 3,600 | 0.9 | 196 | 1,578 | 8,334 | 10,062 | 10,115 | yes (47 s) | cold-start, not volume-comparable; ALO: D58 is open (the original 16.7% loss is unexplained and did not reproduce); rows held back between canonical and scores: 1442 |
 | eos-5s-0.9x-p1 | EOS | 5s | 3,600 | 0.9 | 40 | 45,267 | 58,516 | 60,260 | 60,262 | yes (88 s) | cold-start, not volume-comparable; saturated: backlog grew, latency = queue depth |
 | eos-5s-0.9x-warm | EOS | 5s | 3,600 | 0.9 | 292 | 24,860 | 49,652 | 50,200 | 25,348 | yes (84 s) | warmed with 72 h of event time; orphan_halves = 338 (D18 expects 0); saturated: backlog grew, latency = queue depth |
 | eos-5s-0.55x-warm | EOS | 5s | 2,200 | 0.55 | 292 | 28,168 | 34,032 | 35,867 | 35,395 | yes (69 s) | warmed with 72 h of event time; saturated: backlog grew, latency = queue depth |

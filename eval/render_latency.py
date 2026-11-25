@@ -81,8 +81,9 @@ def render(doc: dict[str, Any]) -> str:
             notes.append(f"meant to saturate; backlog flat={flat}, so it did not (read the series)")
         if c.get("d58_open"):
             notes.append(
-                f"ALO not quotable while D58 is open (rows missing between canonical and scores: "
-                f"{c.get('rows_missing_between_canonical_and_scores')})"
+                "ALO: D58 is open (the original 16.7% loss is unexplained and did not reproduce); "
+                f"rows held back between canonical and scores: "
+                f"{c.get('rows_missing_between_canonical_and_scores')}"
             )
         out.append(
             f"{head} {n:,} | {_ms(allb['p50'])} | {_ms(allb['p95'])} | {_ms(allb['p99'])} | "
