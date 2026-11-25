@@ -22,12 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCORE_SCHEMA = json.loads((ROOT / "contracts" / "score.avsc").read_text())
 
 
-def main(argv: list[str] | None = None) -> int:
-    from confluent_kafka import Consumer
-    from prometheus_client import Counter, Histogram, start_http_server
-
-    from stream.settings import BROKERS, CLIENT_CONFIG, SCHEMA_REGISTRY
-
+def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--topic-prefix", default="")
     p.add_argument("--group", default="alerts")
@@ -35,7 +30,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--metrics-port", type=int, default=0)
     p.add_argument("--idle-exit", type=float, default=0.0, help="seconds quiet before exiting")
     p.add_argument("--summary", type=Path)
-    args = p.parse_args(argv)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    from confluent_kafka import Consumer
+    from prometheus_client import Counter, Histogram, start_http_server
+
+    from stream.settings import BROKERS, CLIENT_CONFIG, SCHEMA_REGISTRY
+
+    args = build_parser().parse_args(argv)
 
     created = Counter("alerts_created_total", "alerts inserted")
     dups = Counter("duplicates_suppressed_total", "deliveries absorbed by the unique key")

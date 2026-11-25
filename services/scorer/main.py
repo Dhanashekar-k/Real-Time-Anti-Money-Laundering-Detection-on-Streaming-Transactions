@@ -88,26 +88,38 @@ class KafkaProducer:
         return failed + self._p.flush(0)  # anything still queued after 120 s counts as failed
 
 
-def main(argv: list[str] | None = None) -> int:
-    from confluent_kafka import Consumer
-    from prometheus_client import Counter, Gauge, Histogram, start_http_server
-
+def build_parser() -> argparse.ArgumentParser:
     from ml import registry
-    from stream.settings import BROKERS, CLIENT_CONFIG, SCHEMA_REGISTRY
 
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--topic-prefix", default="")
     p.add_argument("--group", default="scorer")
     p.add_argument("--alias", default=registry.SCORER_ALIAS)
     p.add_argument(
-        "--attestation", type=Path, default=ROOT / "results/M05/hi_small/attestation.json"
+        "--attestation",
+        type=Path,
+        default=ROOT / "results" / "M05" / "hi_small" / "attestation.json",
+    )
+    p.add_argument(
+        "--allow-unattested",
+        default="",
+        help="comma-separated versions loaded WITHOUT the provenance gate (demos); recorded",
     )
     p.add_argument("--dbname", default=None, help="scratch database (runs and tests)")
     p.add_argument("--metrics-port", type=int, default=0)
     p.add_argument("--poll-model-s", type=float, default=60.0)
     p.add_argument("--idle-exit", type=float, default=0.0, help="seconds quiet before exiting")
     p.add_argument("--summary", type=Path)
-    args = p.parse_args(argv)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    from confluent_kafka import Consumer
+    from prometheus_client import Counter, Gauge, Histogram, start_http_server
+
+    from stream.settings import BROKERS, CLIENT_CONFIG, SCHEMA_REGISTRY
+
+    args = build_parser().parse_args(argv)
 
     rows = Counter("rows_scored_total", "scores produced")
     cands = Counter("candidates_total", "scores at or above the lowest bank threshold")
