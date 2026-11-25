@@ -17,8 +17,16 @@
       "below_threshold": 59946,
       "candidate_gap": 0,
       "cases_created": 27,
+      "db_batches": 120,
+      "db_seconds_per_batch": {
+        "includes": "the transaction's statements and its COMMIT",
+        "max": 0.011750291974749416,
+        "mean": 0.0021164749894523995,
+        "p99": 0.008282667025923729
+      },
       "duplicates_suppressed": 27,
       "no_threshold": 0,
+      "threshold_model_mismatch": 0,
       "threshold_refresh_errors": 0
     },
     "alerts_service_redelivery": {
@@ -26,8 +34,16 @@
       "below_threshold": 59946,
       "candidate_gap": 0,
       "cases_created": 0,
+      "db_batches": 120,
+      "db_seconds_per_batch": {
+        "includes": "the transaction's statements and its COMMIT",
+        "max": 0.007218000013381243,
+        "mean": 0.0021465235758417597,
+        "p99": 0.004169874999206513
+      },
       "duplicates_suppressed": 54,
       "no_threshold": 0,
+      "threshold_model_mismatch": 0,
       "threshold_refresh_errors": 0
     },
     "distinct_tx_ids": 30000,
@@ -41,7 +57,7 @@
   },
   "dataset": "hi_small",
   "git_dirty": false,
-  "git_sha": "dc8b243dabf52b38800b57dca6e487ab3d585264",
+  "git_sha": "7c7872eaf55a609de9b63d29f9d7874d0a9dd62c",
   "model_version": "3",
   "passed": true,
   "pipeline": {
@@ -73,7 +89,7 @@
       "canonical": 120000,
       "drained": true,
       "scores": 119017,
-      "seconds": 47.1
+      "seconds": 47.0
     },
     "drain_2": {
       "canonical": 240000,
@@ -100,24 +116,8 @@
     "pacing": "rate:3000",
     "passed": true,
     "replay_1": {
-      "achieved_msgs_per_s": 2981.5,
-      "ended_wall_ms": 1795578520909,
-      "first_tx_id": {
-        "A": 2284183,
-        "B": 2284182
-      },
-      "last_tx_id": {
-        "A": 2404181,
-        "B": 2404177
-      },
-      "messages": 120000,
-      "seconds": 40.248,
-      "started_wall_ms": 1795578475908,
-      "tag": "r1"
-    },
-    "replay_2": {
       "achieved_msgs_per_s": 2983.7,
-      "ended_wall_ms": 1795578614013,
+      "ended_wall_ms": 1795586967531,
       "first_tx_id": {
         "A": 2284183,
         "B": 2284182
@@ -128,7 +128,23 @@
       },
       "messages": 120000,
       "seconds": 40.219,
-      "started_wall_ms": 1795578569005,
+      "started_wall_ms": 1795586922524,
+      "tag": "r1"
+    },
+    "replay_2": {
+      "achieved_msgs_per_s": 2981.0,
+      "ended_wall_ms": 1795587060596,
+      "first_tx_id": {
+        "A": 2284183,
+        "B": 2284182
+      },
+      "last_tx_id": {
+        "A": 2404181,
+        "B": 2404177
+      },
+      "messages": 120000,
+      "seconds": 40.255,
+      "started_wall_ms": 1795587015586,
       "tag": "r2"
     },
     "same_slice": true,
@@ -137,5 +153,5 @@
     "vacuous": false,
     "why_not_the_start_of_the_data": "the first 30,000 rows span exactly 2.0 event-minutes (a burst), no more than the 2-minute out-of-orderness bound, so an unbounded job holds ALL their legs behind the watermark: no features, no scores, a vacuous run (measured, D59)"
   },
-  "timestamp": "2026-11-25T03:51:02+00:00"
+  "timestamp": "2026-11-25T06:11:50+00:00"
 }
