@@ -469,3 +469,31 @@ def test_rule6_a_bare_number_is_not_grounded_by_a_date_or_time_component():
     errors = run(validator.validate, _with_text(make_draft(), "summary", text), make_evidence())
     assert rules_of(errors) == {6}
     assert "5" in errors[0].message
+
+
+# ---- rule 6: calibration (2026-11-25) — intended flags on realistic drafts; DO NOT loosen ------
+
+
+def test_rule6_calibration_a_twelve_hour_clock_time_is_flagged():
+    # evidence renders time in 24h; "2:05 PM" (= 14:05) is a format deviation and is flagged
+    text = "At 2:05 PM ACCT-1 began moving funds outward."
+    errors = run(validator.validate, _with_text(make_draft(), "summary", text), make_evidence())
+    assert rules_of(errors) == {6}
+
+
+def test_rule6_calibration_a_non_iso_date_is_flagged():
+    text = "On September 7 ACCT-1 fanned funds out to ACCT-3 and ACCT-4."
+    errors = run(validator.validate, _with_text(make_draft(), "summary", text), make_evidence())
+    assert rules_of(errors) == {6}
+
+
+def test_rule6_calibration_a_stated_duration_is_flagged():
+    # a computed duration is unverifiable from the evidence; the model must cite timestamps
+    text = "ACCT-1 dispersed the funds within 30 minutes of receiving them."
+    errors = run(validator.validate, _with_text(make_draft(), "summary", text), make_evidence())
+    assert rules_of(errors) == {6}
+
+
+def test_rule6_calibration_window_phrases_pass():
+    text = "Within the 72-hour window the subject's outflows spiked in a 24h burst."
+    assert run(validator.validate, _with_text(make_draft(), "summary", text), make_evidence()) == []
