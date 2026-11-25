@@ -1,0 +1,90 @@
+{
+  "alerts_by_model_version": [
+    {
+      "alerts": 32,
+      "max_score": 1.0,
+      "min_score": 0.34966933727264404,
+      "model_version": "1",
+      "threshold_version": "hi_small-v3-f1_optimal"
+    },
+    {
+      "alerts": 36,
+      "max_score": 1.0,
+      "min_score": 0.27187809348106384,
+      "model_version": "3",
+      "threshold_version": "hi_small-v3-f1_optimal"
+    }
+  ],
+  "alerts_summary": {
+    "alerts_created": 68,
+    "below_threshold": 79932,
+    "candidate_gap": 0,
+    "cases_created": 64,
+    "duplicates_suppressed": 0,
+    "no_threshold": 0,
+    "threshold_refresh_errors": 0
+  },
+  "alias_flipped_at": 1795577661.890432,
+  "checks": {
+    "every_tx_scored_once": true,
+    "real_champion_alias_untouched": true,
+    "scores_equal_offline": true,
+    "set_1_all_version_3": true,
+    "set_2_all_version_1": true
+  },
+  "dataset": "hi_small",
+  "distinct_tx_ids": 80000,
+  "feature_names": 85,
+  "git_dirty": false,
+  "git_sha": "74ee9e83ad503c734b43d480f8da65ec3c5b8aef",
+  "model_versions_of_set_1": [
+    "3"
+  ],
+  "model_versions_of_set_2": [
+    "1"
+  ],
+  "note": "v1 is a provisional model (D46) loaded without the provenance gate. Alert counts differ between versions because the thresholds were tuned for v3's score scale: a threshold mismatch, not a model effect.",
+  "parity_with_offline_booster": {
+    "set_1": {
+      "rows": 40000,
+      "scores_equal_offline": 40000,
+      "version": "3"
+    },
+    "set_2": {
+      "rows": 40000,
+      "scores_equal_offline": 40000,
+      "version": "1"
+    }
+  },
+  "passed": true,
+  "real_champion_alias_untouched": true,
+  "run": "hot1795577647",
+  "scorer_summary": {
+    "candidates": 68,
+    "scored": 80000,
+    "spec_mismatch": 0,
+    "swap_errors": 0,
+    "swaps": 1,
+    "swaps_refused": 0,
+    "versions": {
+      "1": 40000,
+      "3": 40000
+    },
+    "versions_loaded_without_the_provenance_gate": [
+      "1"
+    ]
+  },
+  "scores_on_topic": 80000,
+  "thresholds": {
+    "A": {
+      "value": 0.2519081234931946,
+      "version": "hi_small-v3-f1_optimal"
+    },
+    "B": {
+      "value": 0.2724377512931824,
+      "version": "hi_small-v3-f1_optimal"
+    }
+  },
+  "thresholds_seeded": 2,
+  "timestamp": "2026-11-25T03:34:41+00:00"
+}
