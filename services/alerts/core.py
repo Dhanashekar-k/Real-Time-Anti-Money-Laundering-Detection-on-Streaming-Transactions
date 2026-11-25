@@ -45,8 +45,8 @@ def case_day(event_ts_ms: int):
 _INSERT_ALERT = """
 INSERT INTO alerts (tx_id, bank_id, sender_key, receiver_key, event_ts_ms, amount_paid_usd_cents,
                     score, threshold, threshold_version, model_name, model_version, spec_version,
-                    feature_values, top_contribs, replay_emit_ts_ms, connector_ts_ms, features_ts_ms,
-                    scored_ts_ms, alert_ts_ms, latency_ms)
+                    feature_values, top_contribs, replay_emit_ts_ms, connector_ts_ms,
+                    features_ts_ms, scored_ts_ms, alert_ts_ms, latency_ms)
 VALUES (%(tx_id)s, %(bank_id)s, %(sender_key)s, %(receiver_key)s, %(event_ts_ms)s,
         %(amount_paid_usd_cents)s, %(score)s, %(threshold)s, %(threshold_version)s,
         %(model_name)s, %(model_version)s, %(spec_version)s, %(feature_values)s::jsonb,

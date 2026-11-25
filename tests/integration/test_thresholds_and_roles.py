@@ -1,0 +1,115 @@
+"""Thresholds come from `bank_thresholds` (M05 v2) and services never connect as the superuser."""
+
+import pytest
+
+from services.alerts import thresholds as T
+from services.common import db
+
+pytestmark = pytest.mark.integration
+
+
+class Clock:
+    def __init__(self):
+        self.t = 1000.0
+
+    def __call__(self):
+        return self.t
+
+
+def seed(pool, rows):
+    with pool.connection() as c:
+        for bank, version, value, active_from in rows:
+            c.execute(
+                "INSERT INTO bank_thresholds (bank_id, threshold_version, threshold, active_from) "
+                "VALUES (%s, %s, %s, %s::timestamptz)",
+                (bank, version, value, active_from),
+            )
+
+
+def test_the_newest_row_per_bank_wins(svc_pool):
+    seed(svc_pool, [
+        ("A", "v1", 0.25, "2026-01-01"), ("A", "v2", 0.4, "2026-02-01"),
+        ("B", "v1", 0.27, "2026-01-01"),
+    ])  # fmt: skip
+    got = T.load(svc_pool)
+    assert got["A"].value == 0.4 and got["A"].version == "v2"
+    assert got["B"].version == "v1"
+
+
+def test_a_threshold_row_added_later_is_served_within_the_refresh_interval(svc_pool):
+    clock = Clock()
+    provider = T.ThresholdProvider(svc_pool, refresh_s=30, clock=clock)
+    seed(svc_pool, [("A", "v1", 0.25, "2026-01-01")])
+    assert provider.get()["A"].version == "v1"
+    seed(svc_pool, [("A", "v2", 0.5, "2026-03-01")])
+    clock.t += 29.0
+    assert provider.get()["A"].version == "v1"  # not refreshed yet
+    clock.t += 1.5
+    assert provider.get()["A"].version == "v2"  # within 30 s of the insert, as the manual requires
+
+
+def test_the_refresh_interval_is_at_most_thirty_seconds_by_default(svc_pool):
+    assert T.ThresholdProvider(svc_pool).refresh_s <= 30
+
+
+def test_a_failed_refresh_keeps_serving_the_last_known_thresholds(svc_pool):
+    clock = Clock()
+    provider = T.ThresholdProvider(svc_pool, refresh_s=30, clock=clock)
+    seed(svc_pool, [("A", "v1", 0.25, "2026-01-01")])
+    assert provider.get()["A"].value == 0.25
+    provider.pool = None  # the next refresh raises
+    clock.t += 31
+    assert provider.get()["A"].value == 0.25
+    assert provider.refresh_errors == 1
+
+
+def test_no_threshold_at_all_at_the_first_load_is_an_error_not_an_empty_dict(svc_pool):
+    with pytest.raises(T.NoThresholds):
+        T.ThresholdProvider(svc_pool).get()
+
+
+def test_the_yaml_seed_inserts_f1_optimal_once_with_no_approval(svc_pool, tmp_path):
+    n = T.seed_from_yaml(svc_pool, "hi_small", mode="f1_optimal", version="m02-v3-f1")
+    assert n == 2
+    with svc_pool.connection() as c:
+        rows = c.execute(
+            "SELECT bank_id, threshold_version, approval_id FROM bank_thresholds ORDER BY bank_id"
+        ).fetchall()
+    assert rows == [("A", "m02-v3-f1", None), ("B", "m02-v3-f1", None)]
+    assert T.seed_from_yaml(svc_pool, "hi_small", mode="f1_optimal", version="m02-v3-f1") == 0
+
+
+def test_the_seeded_values_are_the_ones_in_the_yaml_not_retyped(svc_pool):
+    from pathlib import Path
+
+    import yaml
+
+    doc = yaml.safe_load((Path(T.ROOT) / "config" / "thresholds_hi_small.yaml").read_text())
+    T.seed_from_yaml(svc_pool, "hi_small", mode="f1_optimal", version="m02-v3-f1")
+    got = T.load(svc_pool)
+    for bank in ("A", "B"):
+        assert got[bank].value == doc["banks"][bank]["f1_optimal"]["threshold"]
+
+
+def test_services_connect_as_aml_service_never_the_superuser(svc_pool):
+    with svc_pool.connection() as c:
+        cur, sess, is_super = c.execute(
+            "SELECT current_user, session_user, "
+            "(SELECT rolsuper FROM pg_roles WHERE rolname = current_user)"
+        ).fetchone()
+    assert (cur, sess, is_super) == ("aml_service", "aml_service", False)
+
+
+def test_the_api_role_cannot_read_the_outbox_through_the_service_login(svc_pool):
+    """aml_service bypasses RLS and writes the outbox; the API role has no grant on it (rule 11)."""
+    with svc_pool.connection() as c:
+        assert c.execute(
+            "SELECT rolbypassrls FROM pg_roles WHERE rolname = 'aml_service'"
+        ).fetchone()[0]
+        assert not c.execute(
+            "SELECT has_table_privilege('aml_api', 'case_jobs', 'SELECT')"
+        ).fetchone()[0]
+
+
+def test_the_service_dsn_has_no_superuser(monkeypatch):
+    assert db.service_dsn().startswith("postgresql://aml_service:")
