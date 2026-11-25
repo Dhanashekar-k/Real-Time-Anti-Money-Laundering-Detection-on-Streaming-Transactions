@@ -43,10 +43,10 @@ def render(doc: dict[str, Any]) -> str:
         f" (dirty: {doc.get('git_dirty')}). Sustained rate of the local Flink job from "
         f"`results/M04/{doc['dataset']}/local_bench.json`: "
         f"{doc['sustained_msgs_per_s_from_local_bench']:,.0f} messages/s. Each cell replays "
-        f"`rate x {doc['seconds_per_cell']} s` messages (the `-p1` cell: 120 s) at the cell's rate "
-        "into scratch topics and a scratch database. Cells replay the first messages of day 1 COLD; "
-        "the `-warm` cell first replays 72 h of event time (days 1 to 3) and measures day 4. Latency is "
-        "`alert_ts_ms - replay_emit_ts_ms` per alert, in milliseconds.",
+        f"`rate x {doc['seconds_per_cell']} s` messages (`-p1` cell: 120 s) at the cell's rate "
+        "into scratch topics and a scratch database. Cells replay the first messages of day 1 "
+        "COLD; the `-warm` cell first replays 72 h of event time (days 1 to 3) and measures "
+        "day 4. Latency is `alert_ts_ms - replay_emit_ts_ms` per alert, in milliseconds.",
         "",
         "## Matrix",
         "",
