@@ -1,0 +1,385 @@
+{
+ "what": "TaskManager heap diagnosis of the parity run (shallow sizes, not retained)",
+ "git_sha": "71b77810a58e60b564de7ca5047219205ee02587",
+ "generated_utc": "2026-11-24T23:38:48.725912+00:00",
+ "task_heap_xmx_bytes": 3103113861,
+ "timeline_utc": {
+  "job_start": "23:29:58",
+  "checkpoint_1_completed_state_bytes": 319065447,
+  "first_oom_and_heap_dump": "23:30:09",
+  "heap_dump_bytes": 4192859101,
+  "tm_restarted": "23:31:43",
+  "checkpoint_3_completed_state_bytes": 462785169,
+  "second_oom": "23:32:11",
+  "live_histogram_taken": "23:32:14"
+ },
+ "heap_dump_histogram_top30": [
+  {
+   "class": "[B",
+   "instances": 24837728,
+   "shallow_bytes": 696418232
+  },
+  {
+   "class": "java.lang.String",
+   "instances": 22352323,
+   "shallow_bytes": 536455752
+  },
+  {
+   "class": "[J",
+   "instances": 5542386,
+   "shallow_bytes": 360549144
+  },
+  {
+   "class": "java.util.HashMap$Node",
+   "instances": 5189560,
+   "shallow_bytes": 166065920
+  },
+  {
+   "class": "[I",
+   "instances": 4935823,
+   "shallow_bytes": 149383296
+  },
+  {
+   "class": "org.apache.flink.runtime.state.heap.CopyOnWriteStateMap$StateMapEntry",
+   "instances": 3530084,
+   "shallow_bytes": 141203360
+  },
+  {
+   "class": "java.lang.Long",
+   "instances": 5396544,
+   "shallow_bytes": 129517056
+  },
+  {
+   "class": "com.streamaml.avro.CanonicalTx",
+   "instances": 971867,
+   "shallow_bytes": 116624040
+  },
+  {
+   "class": "org.apache.flink.streaming.api.operators.TimerHeapInternalTimer",
+   "instances": 3572795,
+   "shallow_bytes": 114329440
+  },
+  {
+   "class": "com.streamaml.features.Leg",
+   "instances": 971851,
+   "shallow_bytes": 93297696
+  },
+  {
+   "class": "[Ljava.util.HashMap$Node;",
+   "instances": 1006609,
+   "shallow_bytes": 90420552
+  },
+  {
+   "class": "com.streamaml.features.AccountLog",
+   "instances": 616429,
+   "shallow_bytes": 78902912
+  },
+  {
+   "class": "java.util.HashMap",
+   "instances": 1584027,
+   "shallow_bytes": 76033296
+  },
+  {
+   "class": "[Ljava.lang.Object;",
+   "instances": 931691,
+   "shallow_bytes": 53136256
+  },
+  {
+   "class": "[Lorg.apache.flink.runtime.state.heap.CopyOnWriteStateMap$StateMapEntry;",
+   "instances": 1025,
+   "shallow_bytes": 37895192
+  },
+  {
+   "class": "[Ljava.lang.String;",
+   "instances": 618430,
+   "shallow_bytes": 34677272
+  },
+  {
+   "class": "java.util.ArrayList",
+   "instances": 931932,
+   "shallow_bytes": 22366368
+  },
+  {
+   "class": "[Lorg.apache.flink.runtime.state.heap.HeapPriorityQueueElement;",
+   "instances": 40,
+   "shallow_bytes": 21350288
+  },
+  {
+   "class": "[Z",
+   "instances": 616516,
+   "shallow_bytes": 16064792
+  },
+  {
+   "class": "java.util.HashMap$EntrySet",
+   "instances": 988111,
+   "shallow_bytes": 15809776
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap$Node",
+   "instances": 27331,
+   "shallow_bytes": 874592
+  },
+  {
+   "class": "java.nio.DirectByteBuffer",
+   "instances": 11274,
+   "shallow_bytes": 721536
+  },
+  {
+   "class": "org.apache.flink.core.memory.MemorySegment",
+   "instances": 10989,
+   "shallow_bytes": 615384
+  },
+  {
+   "class": "org.apache.kafka.clients.consumer.ConsumerRecord",
+   "instances": 7725,
+   "shallow_bytes": 494400
+  },
+  {
+   "class": "jdk.internal.ref.Cleaner",
+   "instances": 11206,
+   "shallow_bytes": 448240
+  },
+  {
+   "class": "[C",
+   "instances": 549,
+   "shallow_bytes": 445760
+  },
+  {
+   "class": "java.nio.DirectByteBuffer$Deallocator",
+   "instances": 11206,
+   "shallow_bytes": 358592
+  },
+  {
+   "class": "java.util.LinkedHashMap$Entry",
+   "instances": 7784,
+   "shallow_bytes": 311360
+  },
+  {
+   "class": "java.util.LinkedHashMap",
+   "instances": 4373,
+   "shallow_bytes": 244888
+  },
+  {
+   "class": "[Ljava.nio.channels.SelectionKey;",
+   "instances": 98,
+   "shallow_bytes": 239456
+  }
+ ],
+ "live_histogram_after_restart_top30": [
+  {
+   "class": "[B",
+   "instances": 22632469,
+   "shallow_bytes": 757550024
+  },
+  {
+   "class": "java.lang.String",
+   "instances": 20405663,
+   "shallow_bytes": 489735912
+  },
+  {
+   "class": "[J",
+   "instances": 5009761,
+   "shallow_bytes": 345286488
+  },
+  {
+   "class": "java.util.HashMap$Node",
+   "instances": 5433074,
+   "shallow_bytes": 173858368
+  },
+  {
+   "class": "[I",
+   "instances": 4415890,
+   "shallow_bytes": 151436008
+  },
+  {
+   "class": "org.apache.flink.runtime.state.heap.CopyOnWriteStateMap$StateMapEntry",
+   "instances": 3513552,
+   "shallow_bytes": 140542080
+  },
+  {
+   "class": "java.lang.Long",
+   "instances": 5662301,
+   "shallow_bytes": 135895224
+  },
+  {
+   "class": "com.streamaml.avro.CanonicalTx",
+   "instances": 1036774,
+   "shallow_bytes": 124412880
+  },
+  {
+   "class": "org.apache.flink.streaming.api.operators.TimerHeapInternalTimer",
+   "instances": 3436806,
+   "shallow_bytes": 109977792
+  },
+  {
+   "class": "com.streamaml.features.Leg",
+   "instances": 1036758,
+   "shallow_bytes": 99528768
+  },
+  {
+   "class": "[Ljava.util.HashMap$Node;",
+   "instances": 866134,
+   "shallow_bytes": 71576104
+  },
+  {
+   "class": "com.streamaml.features.AccountLog",
+   "instances": 551423,
+   "shallow_bytes": 70582144
+  },
+  {
+   "class": "java.util.HashMap",
+   "instances": 1382981,
+   "shallow_bytes": 66383088
+  },
+  {
+   "class": "[Ljava.lang.Object;",
+   "instances": 990222,
+   "shallow_bytes": 49654000
+  },
+  {
+   "class": "[Lorg.apache.flink.runtime.state.heap.CopyOnWriteStateMap$StateMapEntry;",
+   "instances": 1025,
+   "shallow_bytes": 37886488
+  },
+  {
+   "class": "[Ljava.lang.String;",
+   "instances": 553484,
+   "shallow_bytes": 33616296
+  },
+  {
+   "class": "[Lorg.apache.flink.runtime.state.heap.HeapPriorityQueueElement;",
+   "instances": 40,
+   "shallow_bytes": 24516288
+  },
+  {
+   "class": "java.util.ArrayList",
+   "instances": 990496,
+   "shallow_bytes": 23771904
+  },
+  {
+   "class": "[Z",
+   "instances": 551510,
+   "shallow_bytes": 16108024
+  },
+  {
+   "class": "java.util.HashMap$EntrySet",
+   "instances": 807665,
+   "shallow_bytes": 12922640
+  },
+  {
+   "class": "java.lang.Class",
+   "instances": 13215,
+   "shallow_bytes": 1565048
+  },
+  {
+   "class": "java.util.concurrent.ConcurrentHashMap$Node",
+   "instances": 29715,
+   "shallow_bytes": 950880
+  },
+  {
+   "class": "java.nio.DirectByteBuffer",
+   "instances": 11283,
+   "shallow_bytes": 722112
+  },
+  {
+   "class": "java.lang.Double",
+   "instances": 29762,
+   "shallow_bytes": 714288
+  },
+  {
+   "class": "org.apache.flink.core.memory.MemorySegment",
+   "instances": 10989,
+   "shallow_bytes": 615384
+  },
+  {
+   "class": "[C",
+   "instances": 702,
+   "shallow_bytes": 570824
+  },
+  {
+   "class": "org.apache.kafka.clients.consumer.ConsumerRecord",
+   "instances": 7891,
+   "shallow_bytes": 505024
+  },
+  {
+   "class": "jdk.internal.ref.Cleaner",
+   "instances": 11217,
+   "shallow_bytes": 448680
+  },
+  {
+   "class": "java.util.LinkedHashMap$Entry",
+   "instances": 11211,
+   "shallow_bytes": 448440
+  },
+  {
+   "class": "java.util.LinkedHashMap",
+   "instances": 6772,
+   "shallow_bytes": 379232
+  }
+ ],
+ "instance_counts": {
+  "org.apache.flink.streaming.api.operators.TimerHeapInternalTimer": {
+   "heap_dump": 3572795,
+   "live_after_restart": 3436806
+  },
+  "com.streamaml.features.AccountLog": {
+   "heap_dump": 616429,
+   "live_after_restart": 551423
+  },
+  "com.streamaml.features.Leg": {
+   "heap_dump": 971851,
+   "live_after_restart": 1036758
+  },
+  "com.streamaml.avro.CanonicalTx": {
+   "heap_dump": 971867,
+   "live_after_restart": 1036774
+  },
+  "[J": {
+   "heap_dump": 5542386,
+   "live_after_restart": 5009761
+  },
+  "[I": {
+   "heap_dump": 4935823,
+   "live_after_restart": 4415890
+  },
+  "java.util.HashMap": {
+   "heap_dump": 1584027,
+   "live_after_restart": 1382981
+  },
+  "java.util.HashMap$Node": {
+   "heap_dump": 5189560,
+   "live_after_restart": 5433074
+  },
+  "java.lang.String": {
+   "heap_dump": 22352323,
+   "live_after_restart": 20405663
+  },
+  "[B": {
+   "heap_dump": 24837728,
+   "live_after_restart": 22632469
+  },
+  "java.lang.Long": {
+   "heap_dump": 5396544,
+   "live_after_restart": 5662301
+  },
+  "org.apache.flink.runtime.state.heap.CopyOnWriteStateMap$StateMapEntry": {
+   "heap_dump": 3530084,
+   "live_after_restart": 3513552
+  }
+ },
+ "accountlog_in_dump": {
+  "AccountLog instances": 616429,
+  "sum(size) entries": 4330701,
+  "sum(txId.length) capacity": 6186948,
+  "sum(counterparty.length)": 6186948,
+  "sum outCounterparties.size": 630222,
+  "sum inCounterparties.size": 596481,
+  "AccountLog fill: sum(size)/sum(capacity)": 0.7
+ },
+ "tools": [
+  "Hist.java (JMX DiagnosticCommand gcClassHistogram)",
+  "HprofHisto.java",
+  "AccountLogStats.java"
+ ],
+ "note": "bytes are shallow per-class sizes (jmap -histo style); HPROF sizes computed with a compressed-oops layout. No dominator/retained sizes were computed."
+}
