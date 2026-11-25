@@ -99,38 +99,33 @@ Recorded (M04, 2026-11-24). **DEFAULT interval: 1 s, decided by the user in D20 
 - **Revisit when:** a warmed 1 s run exists; M09 (D20).
 
 ## D20 — Default delivery mode + latency reading (T5)
-Decided (user, 2026-11-25); the text below, up to the checks, is the user's as written.
+Decided (user, 2026-11-25). The text was revised after it was checked against the results files (the interval / 2 size, the watermark-wait attribution and the "unachievable" claim did not survive the check, and D58 became a flag rather than the basis).
 
-Default: exactly-once (EOS), 1 s checkpoint interval.
-- Mode: EOS. At-least-once lost 16.7% of rows (D58, cause unexplained, not late
-  events) — disqualifying for transaction monitoring. ALO's only latency edge is at
-  the median (p50 1.5 s vs EOS-1s 2.2 s), not the tail (ALO p99 10.0 s ≈ EOS-1s
-  10.3 s), so it trades correctness for ~0.7 s of median. Rejected.
-- Interval: 1 s. The checkpoint interval is the only EOS knob that moves the median;
-  1 s (p50 2.2 s / p99 10.3 s) beats 5 s (4.5 / 13.0) and 10 s (8.8 / 16.5), with 358
-  checkpoints completed and 0 failed at 3,600 msgs/s on HI-Small. M09 must re-check 1 s
-  under larger RocksDB state on EKS; fall back to 5 s if checkpoint duration nears 1 s.
-- What dominates:
-  * Median is checkpoint-bound: EOS makes a scored record visible only on checkpoint
-    commit, so features→scored p50 ≈ interval/2 (0.8 / 3.0 / 6.9 s at 1 / 5 / 10 s).
-  * Tail is buffering-bound, not sink-bound: connector→features p99 is ~8.5–9.6 s in
-    every cell, flat across interval and across EOS/ALO — the per-account event-time
-    watermark wait that makes receiver-side features deterministic (D18).
-  * Consequence: p99 ≤ 2 s is unachievable with deterministic receiver-side event-time
-    features at any interval or mode. The binding constraint is the ordering buffer
-    (~8.5 s p99), not exactly-once. The measured trade-off is buffering-vs-latency.
-- Caveat: p99 from 183 alerts/cold cell — directionally sound, exact values thin; M09
-  re-measures at volume. Warmed cells were throughput-limited (lag growing), so their
-  latency reflects backpressure, not design, and is excluded from this decision.
-This also closes M04's D19 (default interval = 1 s) and the local_bench gap.
-
-### Checks of the text above against the files (added by Claude; the decision text above is the user's, unedited)
-- **Matches the files:** ALO p50 1,499 vs EOS 1 s 2,197 ms (difference 698 ms); p99 9,978 vs 10,320; EOS p50/p99 4,544 / 12,974 at 5 s and 8,796 / 16,475 at 10 s; 358 checkpoints completed, 0 failed at 1 s; features → scored p50 802 / 2,952 / 6,947 ms; connector → features p99 8,589 to 9,571 ms in all four cold cells (all-alerts block: 8,571 to 9,530); 183 alerts per cold cell. The warmed cells are excluded, as the text says.
-- **Not what the files show:** features → scored p50 is 0.80, 0.59 and 0.69 of the interval at 1, 5 and 10 s, not interval / 2 (which would be 0.5, 2.5 and 5.0 s). "Median is checkpoint-bound" is supported by the ordering (ALO 88 ms against EOS 802 to 6,947 ms); the "interval / 2" size is not.
-- **Interpretation, not measured here:** that a scored record becomes visible only on checkpoint commit (no run varied the sink commit; ALO's 88 ms is consistent with it, it does not isolate it); that the flat 8.5 to 9.6 s of connector → features is the per-account event-time watermark wait of D18 (no run varied the buffering, and the job's out-of-orderness bound is 2 minutes, so the 8.6 s is not that bound itself); that "p99 <= 2 s is unachievable ... at any interval or mode" (measured only at 1, 5 and 10 s and in EOS and ALO, cold, 3,600 msgs/s, one laptop; the lowest p99 is 9,978 ms); that the interval is "the only EOS knob that moves the median" (it is the only one varied).
-- **D58 basis:** the 16.7% is one run (311,528 rows lost by the original ALO-with-kill run). The ALO no-kill probe lost none, the re-run with the kill lost none (21,303 duplicates), and the ALO matrix cell's alert set equals the offline one. The cause is unexplained and the loss did not reproduce; late events are ruled out (`tx.late` 0, `late_legs` 0). The rejection of ALO rests on that one unexplained run.
-- **1 s is measured cold only.** A warmed 1 s run was not made, and the parity run's checkpoints took 22 to 119 s at ASAP on a bounded job (D19), so the M09 re-check named in the text is the first measurement under large state.
-- **Revisit when:** D58 is explained; M09 re-checks 1 s on EKS; a warmed sustained rate is measured on the same slice as the cold cells.
+Default: EOS, 1 s checkpoints.
+- Mode: EOS, on semantics not latency. EOS is exactly-once by construction; its latency cost over
+  ALO is marginal (p50 2.2 s vs 1.5 s; p99 10.3 s vs 10.0 s). One ALO run lost 16.7% of rows (D58),
+  but it was NOT reproduced — the probe and the re-run lost none, and the ALO matrix cell's alert set
+  equals the offline one — so it is an open, unexplained one-off (late events ruled out), a flag, not
+  the basis for this choice. The basis: EOS guarantees no loss/dup for ~0.7 s of median; take the
+  guarantee.
+- Interval: 1 s. Best measured latency (p50 2.2 / p99 10.3) vs 5 s (4.5 / 13.0) and 10 s (8.8 / 16.5);
+  358 checkpoints, 0 failed, at 3,600 msgs/s cold on HI-Small. Measured cold only; M09 is its first
+  test under large RocksDB state on EKS — fall back to 5 s there if checkpoint duration nears the
+  interval.
+- Median scales with the checkpoint interval. features→scored p50 is 0.80 / 2.95 / 6.95 s at 1/5/10 s
+  (≈ 0.80, 0.59, 0.69 of the interval — it tracks the interval but is not interval/2). ALO's
+  features→scored p50 is 88 ms, isolating this to the EOS commit path, not the model. [Mechanism, not
+  measured: Flink's exactly-once Kafka sink commits on checkpoint completion, so a scored record is not
+  visible downstream until the next checkpoint — the expected cause of the scaling.]
+- The tail lives in the windowing stage. connector→features p99 is ~8.5–9.6 s in all four cold cells,
+  flat across interval and across EOS/ALO. Cause not established here, and NOT the configured 2-minute
+  out-of-orderness bound (120 s). Open for M09.
+- Consequence: p99 ≤ 2 s was not reached in any configuration measured here (1/5/10 s, EOS/ALO, cold,
+  one laptop); no claim beyond that. The binding term is the windowing-stage tail (~8.5 s), not the
+  delivery mode — the trade-off worth reporting is buffering-vs-latency, not exactly-once-vs-latency.
+- Caveats: p99 from 183 alerts/cold cell (thin); warmed cells throughput-limited (lag growing),
+  excluded.
+- **Revisit when:** D58 is explained; M09 re-checks 1 s under large state and looks at the windowing-stage tail.
 
 ### Measured evidence (M05, 2026-11-25)
 Numbers from `results/M05/hi_small/latency_matrix.json` (rendered in `docs/latency.md`): all seven cells in ONE invocation on the corrected scorer (trees 0..`best_iteration`, D59), cold Flink state unless marked, 3,600 msgs/s (0.9 x the 4,000 of `local_bench.json`), 1,080,000 messages, 202 alerts in each of the four cold cells (= the offline champion's 202 on the same messages, same `tx_id` set, `offline_volume.json`). Latency = `alert_ts_ms - replay_emit_ts_ms`, ms, "steady" window (183 alerts; the last 30 s of replay are excluded).
@@ -146,7 +141,7 @@ Numbers from `results/M05/hi_small/latency_matrix.json` (rendered in `docs/laten
 - **Saturation (the same 5 s EOS config).** Parallelism 1 at 3,600 msgs/s (`eos-5s-0.9x-p1`, 432,000 messages): backlog not flat (lag slope 1,806 msgs/s per s; source 1,866 msgs/s of 3,600 offered), p50 12,648, p99 107,122, `connector → features` p50 8,621: queue depth, not design. 40 alerts, of which the offline champion has 42: the two missing (`tx_id` 430,781 and 431,793) are in the tail still behind the watermark (1,220 rows).
 - **Warmed runs (72 h of event time first; the measured window is day 4, 207,430 messages).** At 3,600 msgs/s: p50 23,972, p99 32,538, source 2,711 msgs/s (lag growing, slope 1,116); at 2,200 msgs/s: p50 24,384, p99 30,897, source 2,063 msgs/s (lag growing, slope 97). Both sets of numbers are queue-dominated and are NOT latency of the design. These runs measure a different slice of the data than the cold cells (day 4 against the opening of day 1), so the difference from the cold cells is **not attributable to state size alone**; what the two runs show is that warmed state did not hold 2,200 msgs/s on this laptop, and that no warmed sustained rate was found (not measured below 2,200). Their alert set equals the offline one (278 = 278). Whole-run alert counts including the warm-up are 957 and are not the window's.
 - **Not measured:** the manual's 1440x (18,582 msgs/s, 4.65 x the cold sustained rate), 10,000x (129,042, 32.3 x) and ASAP; ALO warmed; EOS 1 s and 10 s warmed; ALO at the other two intervals. Reason in D59. Full-speed columns belong to the M09 EKS run.
-- **ALO and D58.** The ALO cell's alert set equals the offline one and its scored message count equals the EOS cells' (`scores_on_topic` counts messages, not distinct `tx_id`, so a duplicate offsetting a loss is not excluded by the count; the alert-set equality is the stronger evidence); checkpoints 71 completed, 0 failed. The D58 probe and re-run did not reproduce the original 16.7% loss (D58), but that loss is unexplained. Per D58, until it is explained the **default stays EOS**; the ALO row is a measurement, not a recommendation.
+- **ALO and D58.** The ALO cell's alert set equals the offline one and its scored message count equals the EOS cells' (`scores_on_topic` counts messages, not distinct `tx_id`, so a duplicate offsetting a loss is not excluded by the count; the alert-set equality is the stronger evidence); checkpoints 71 completed, 0 failed. The D58 probe and re-run did not reproduce the original 16.7% loss, which stays unexplained (D58).
 
 ## D21 — Label-delay simulation (L = 2 days)
 Proposed (M07 §3). Ground truth is visible only for days ≤ D − L; newer labels come only from analyst decisions; `label_source` recorded. Revisit if the loop shows no effect at L = 2.
