@@ -8,9 +8,9 @@
   * the working tree has no uncommitted change under those paths;
   * the version equals the one `train.json` and the thresholds file were written for.
 
-It needs git, so it runs on the host (`make apps`, `make seed-thresholds`, the evaluation) and writes
-an attestation; the scorer container has no git and refuses any version the attestation does not
-name.
+It needs git, so it runs on the host (`make apps`, `make seed-thresholds`, the evaluation) and
+writes an attestation; the scorer container has no git and refuses any version the attestation
+does not name.
 Every problem is collected and reported together, so one run shows everything that is wrong.
 """
 
