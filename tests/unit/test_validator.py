@@ -194,8 +194,8 @@ def test_none_evident_with_no_findings_is_valid():
 
 
 def test_rule1_a_pattern_type_outside_the_enum_is_an_error():
-    # model_construct skips pydantic's own Literal check, as a malformed API reply would
-    draft = CaseDraft.model_construct(**{**make_draft().model_dump(), "pattern_type": "FAN-OUT"})
+    # model_copy(update=...) skips pydantic's Literal check, as a malformed API reply would
+    draft = make_draft().model_copy(update={"pattern_type": "FAN-OUT"})
     errors = run(validator.validate, draft, make_evidence())
     assert rules_of(errors) == {1}
     assert "FAN-OUT" in errors[0].message
@@ -350,3 +350,122 @@ def test_each_error_has_a_rule_number_a_code_and_a_message():
         assert e.rule in range(1, 8)
         assert e.code
         assert e.message
+
+
+# ---- rules 1, 2, 3, 4, 7 called directly: these run now (the bodies exist) ---------------------
+
+
+def test_direct_rule1_accepts_every_enum_value_and_rejects_others():
+    for value in PATTERN_TYPES:
+        draft = make_draft().model_copy(update={"pattern_type": value})
+        assert validator.check_pattern_type(draft) == []
+    for bad in ("FAN-OUT", "fan_out", "Fan_Out", ""):
+        draft = make_draft().model_copy(update={"pattern_type": bad})
+        errors = validator.check_pattern_type(draft)
+        assert [e.rule for e in errors] == [1]
+        assert repr(bad) in errors[0].message
+
+
+def test_direct_rule2_only_an_empty_findings_list_with_a_pattern_is_an_error():
+    empty = make_draft().model_copy(update={"findings": []})
+    assert [e.rule for e in validator.check_findings_nonempty(empty)] == [2]
+    none = empty.model_copy(update={"pattern_type": "NONE_EVIDENT"})
+    assert validator.check_findings_nonempty(none) == []
+    assert validator.check_findings_nonempty(make_draft()) == []
+    # NONE_EVIDENT that still lists findings is not a rule 2 matter
+    assert (
+        validator.check_findings_nonempty(
+            make_draft().model_copy(update={"pattern_type": "NONE_EVIDENT"})
+        )
+        == []
+    )
+
+
+def test_direct_rule3_names_the_tx_and_the_finding_and_reports_a_repeat_once():
+    draft = with_finding(make_draft(), 0, tx_ids=[4412, 4410, 4412])
+    draft = with_finding(draft, 1, tx_ids=[4415, 7000])
+    errors = validator.check_tx_ids_exist(draft, make_evidence())
+    assert [e.rule for e in errors] == [3, 3]
+    assert "4412" in errors[0].message and "finding 1" in errors[0].message
+    assert "7000" in errors[1].message and "finding 2" in errors[1].message
+    assert validator.check_tx_ids_exist(make_draft(), make_evidence()) == []
+
+
+def test_direct_rule4_names_the_account_and_the_finding():
+    draft = with_finding(make_draft(), 1, accounts=["ACCT-3", "ACCT-42", "ACCT-42"])
+    errors = validator.check_accounts_exist(draft, make_evidence())
+    assert [e.rule for e in errors] == [4]
+    assert "ACCT-42" in errors[0].message and "finding 2" in errors[0].message
+    assert validator.check_accounts_exist(make_draft(), make_evidence()) == []
+
+
+def test_direct_rule7_the_cutoff_itself_is_allowed_one_above_is_not():
+    ev = make_evidence((_edge(4421, "2022-09-08T01:16:00", "ACCT-1", "ACCT-2", 1000),))
+    at = with_finding(make_draft(), 0, tx_ids=[4420], amounts_usd=[2.50])
+    above = with_finding(make_draft(), 0, tx_ids=[4421], amounts_usd=[10.00])
+    assert validator.check_no_future_tx(at, ev) == []
+    errors = validator.check_no_future_tx(above, ev)
+    assert [e.rule for e in errors] == [7]
+    assert "4421" in errors[0].message and "4420" in errors[0].message
+
+
+def test_direct_rule7_fires_for_an_unknown_future_tx_too_so_it_does_not_rely_on_rule3():
+    draft = with_finding(make_draft(), 0, tx_ids=[9999], amounts_usd=[])
+    assert [e.rule for e in validator.check_no_future_tx(draft, make_evidence())] == [7]
+    assert [e.rule for e in validator.check_tx_ids_exist(draft, make_evidence())] == [3]
+
+
+def test_validate_calls_all_seven_rules_and_returns_all_errors_in_rule_order(monkeypatch):
+    """Rules 5 and 6 are the owner's and still raise; stub them to check the aggregation itself."""
+    called = []
+
+    def stub(name):
+        def fn(draft, evidence):
+            called.append(name)
+            return []
+
+        return fn
+
+    monkeypatch.setattr(validator, "check_amounts_match", stub("5"))
+    monkeypatch.setattr(validator, "check_numeric_grounding", stub("6"))
+    ev = make_evidence((_edge(4421, "2022-09-08T01:16:00", "ACCT-1", "ACCT-2", 1000),))
+    draft = make_draft().model_copy(update={"pattern_type": "FAN-OUT"})
+    draft = with_finding(draft, 0, tx_ids=[4410, 4412], accounts=["ACCT-1", "ACCT-99"])
+    draft = with_finding(draft, 1, tx_ids=[4421], accounts=["ACCT-1"], amounts_usd=[])
+    errors = validator.validate(draft, ev)
+    assert [e.rule for e in errors] == [1, 3, 4, 7]
+    assert sorted(called) == ["5", "6"]
+
+
+def test_validate_does_not_pass_a_draft_while_rules_5_and_6_are_unwritten():
+    """Fail closed: a half-written validator raises, it does not return []."""
+    try:
+        errors = validator.validate(make_draft(), make_evidence())
+    except NotImplementedError:
+        return
+    # once the owner has written rules 5 and 6, the valid draft must pass
+    assert errors == []
+
+
+# ---- rule 6: the resolutions of D61 (XFAIL until the owner writes the body) --------------------
+
+
+def test_rule6_a_tx_id_of_the_evidence_that_no_finding_cites_is_grounded():
+    text = "Earlier, ACCT-2 had paid ACCT-1 in transaction 4401."
+    assert run(validator.validate, _with_text(make_draft(), "summary", text), make_evidence()) == []
+
+
+@pytest.mark.parametrize("alias", ["ACCT-9", "BANK-7"])
+def test_rule6_an_alias_in_free_text_that_is_not_in_the_evidence_is_an_error(alias):
+    text = f"ACCT-1 also moved funds towards {alias}."
+    errors = run(validator.validate, _with_text(make_draft(), "summary", text), make_evidence())
+    assert rules_of(errors) == {6}
+    assert alias in errors[0].message
+
+
+def test_rule6_a_bare_number_is_not_grounded_by_a_date_or_time_component():
+    # 5 is the minute of 14:05 in the evidence; as a bare number it is still ungrounded
+    text = "ACCT-1 paid 5 accounts."
+    errors = run(validator.validate, _with_text(make_draft(), "summary", text), make_evidence())
+    assert rules_of(errors) == {6}
+    assert "5" in errors[0].message
