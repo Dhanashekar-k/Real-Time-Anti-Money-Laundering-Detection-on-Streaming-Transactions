@@ -1,6 +1,6 @@
 """M05 idempotency evidence -> results/M05/<ds>/idempotency.json (D09: produced AND suppressed).
 
-    uv run python -m eval.m05_idempotency --ds hi_small [--messages 30000] [--rows 30000]
+    uv run python -m eval.m05_idempotency --ds hi_small [--messages 120000] [--rows 30000]
 
 Two layers, each in its own scratch topics and database:
 
@@ -29,18 +29,29 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 FIRST_TX = 3_100_000  # validation split (D17)
+DAY = ("2022-09-05", "2022-09-06")  # a day well inside the data, not the opening burst
+RATE = 3000
 
 
 def layer_a(ds: str, messages: int, version: str, work: Path) -> dict[str, Any]:
     from eval import m05_run
 
-    cell = m05_run.Cell(mode="eos", ckpt="5s", rate=1000, messages=messages)
-    out: dict[str, Any] = {"slice_messages": messages, "pacing": "rate:1000"}
+    cell = m05_run.Cell(mode="eos", ckpt="5s", rate=RATE, messages=messages)
+    out: dict[str, Any] = {
+        "slice_messages": messages,
+        "pacing": f"rate:{RATE}",
+        "slice": f"the first {messages} messages of {DAY[0]}",
+        "why_not_the_start_of_the_data": (
+            "the first 30,000 rows span exactly 2.0 event-minutes (a burst), no more than the "
+            "2-minute out-of-orderness bound, so an unbounded job holds ALL their legs behind the "
+            "watermark: no features, no scores, a vacuous run (measured, D59)"
+        ),
+    }
     with m05_run.Session(cell, work / "a", version).open() as sess:
-        out["replay_1"] = sess.replay("2022-09-01", "2022-09-19", "rate:1000", messages, "r1")
+        out["replay_1"] = sess.replay(*DAY, f"rate:{RATE}", messages, "r1")
         out["drain_1"] = sess.drain()
         out["after_1"] = {**sess.counts(), **sess.flink_state()["counters"]}
-        out["replay_2"] = sess.replay("2022-09-01", "2022-09-19", "rate:1000", messages, "r2")
+        out["replay_2"] = sess.replay(*DAY, f"rate:{RATE}", messages, "r2")
         out["drain_2"] = sess.drain()
         out["after_2"] = {**sess.counts(), **sess.flink_state()["counters"]}
         out["flink"] = sess.flink_state()
@@ -169,7 +180,10 @@ def main(argv: list[str] | None = None) -> int:
 
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--ds", default="hi_small")
-    p.add_argument("--messages", type=int, default=30_000)
+    p.add_argument("--messages", type=int, default=120_000)
+    p.add_argument(
+        "--only", choices=["alert_layer", "pipeline"], help="rerun one layer, keep the other"
+    )
     p.add_argument("--rows", type=int, default=30000)
     p.add_argument("--allow-dirty", action="store_true")
     p.add_argument("--out", type=Path)
@@ -193,7 +207,6 @@ def main(argv: list[str] | None = None) -> int:
             doc[name] = {"passed": False, "error": f"{type(exc).__name__}: {exc}"[:500]}
     doc["passed"] = doc["alert_layer"].get("passed", False) and doc["pipeline"].get("passed", False)
     doc.update(common.provenance())
-    out = args.out or common.ROOT / "results" / "M05" / args.ds / "idempotency.json"
     common.write_json(out, doc)
     print(f"wrote {out}: passed={doc['passed']}")
     return 0 if doc["passed"] else 1
