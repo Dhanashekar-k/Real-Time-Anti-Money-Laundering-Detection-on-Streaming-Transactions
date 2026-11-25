@@ -148,6 +148,7 @@ public class AccountFeatureFunction extends KeyedProcessFunction<String, Leg, Pa
             lateLegs.inc();
             return;
         }
+        leg.tx = null; // transit field, only needed for the late output above; do not buffer the transaction
         List<Leg> legs = pending.get(ts);
         if (legs == null) {
             legs = new ArrayList<>();

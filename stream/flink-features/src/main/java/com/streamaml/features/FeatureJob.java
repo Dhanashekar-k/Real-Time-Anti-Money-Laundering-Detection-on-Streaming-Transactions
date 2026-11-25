@@ -16,7 +16,7 @@ import org.apache.flink.connector.kafka.source.KafkaSourceBuilder;
 import org.apache.flink.connector.kafka.source.enumerator.initializer.OffsetsInitializer;
 import org.apache.flink.formats.avro.registry.confluent.ConfluentRegistryAvroDeserializationSchema;
 import org.apache.flink.formats.avro.registry.confluent.ConfluentRegistryAvroSerializationSchema;
-import org.apache.flink.runtime.state.hashmap.HashMapStateBackend;
+import org.apache.flink.contrib.streaming.state.EmbeddedRocksDBStateBackend;
 import org.apache.flink.streaming.api.environment.CheckpointConfig;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.datastream.SingleOutputStreamOperator;
@@ -134,7 +134,9 @@ public final class FeatureJob {
         checkpoints.setMinPauseBetweenCheckpoints(cfg.checkpointMs / 2);
         checkpoints.setCheckpointTimeout(120_000);
         checkpoints.setExternalizedCheckpointRetention(ExternalizedCheckpointRetention.RETAIN_ON_CANCELLATION);
-        env.setStateBackend(new HashMapStateBackend()); // D55: heap state on HI-Small, RocksDB reserved for Medium+
+        // D55 (updated): RocksDB with incremental checkpoints. The heap backend ran the TaskManager out of memory
+        // within 11 s of a bounded parity run. Needs managed memory on the TaskManager (FLINK_TM_MANAGED_SIZE).
+        env.setStateBackend(new EmbeddedRocksDBStateBackend(true));
         checkpoints.setCheckpointStorage(cfg.checkpointDir);
     }
 
