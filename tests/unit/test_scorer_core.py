@@ -172,9 +172,10 @@ def test_the_dlq_record_for_a_mismatch_names_the_versions_and_carries_no_feature
     bad = rows(1, spec_version=2)[0]
     rec = core.dlq_for_mismatch(bad, bundle, "tx.features", 4, 77)
     assert rec["error_code"] == "SPEC_MISMATCH"
-    assert "2" in rec["error_detail"] and "1" in rec["error_detail"]
+    assert "spec_version 2" in rec["error_detail"] or "2" in rec["error_detail"]
+    assert "1" in rec["error_detail"].replace(str(bad["tx_id"]), "")
     assert (rec["source_topic"], rec["partition"], rec["offset"]) == ("tx.features", 4, 77)
-    assert "values" not in json.dumps(rec) or rec["raw"] == ""  # the vector is not copied over
+    assert "values" not in rec and str(bad["values"]) not in json.dumps(rec)  # not copied over
     assert str(bad["tx_id"]) in rec["error_detail"]
 
 

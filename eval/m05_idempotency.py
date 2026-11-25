@@ -7,8 +7,9 @@ Two layers, each in its own scratch topics and database:
 A. THE PIPELINE. The same deterministic slice (`--max-messages`) of the replay is replayed TWICE
    through connectors, the Flink job (EOS, 5 s), the scorer and the alert service. Flink's
    deduplication (D15) must absorb the second pass: the counter `duplicates_dropped` rises by the
-   slice size and the alerts, cases, jobs and audit rows do not change. The slice is cold-start
-   (first messages of day 1), so its alert count is small and not realistic; it is reported, and a
+   slice size and the alerts, cases, jobs and audit rows do not change. The slice is the first
+   messages of 2022-09-05 (the opening of the data is a burst that an unbounded job flushes nothing
+   of, D59), cold, so its alert count is small and not realistic; it is reported, and a
    run with 0 alerts is flagged vacuous.
 B. THE ALERT SERVICE. Real feature vectors of validation rows (honest scores) are published TWICE
    to `tx.features`, so every tx_id is scored twice and arrives at the alert service twice; then a

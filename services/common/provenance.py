@@ -142,6 +142,7 @@ def check_provenance(
         "dataset": ds,
         "model_version": str(version),
         "train_git_sha": train_sha,
+        "train_mlflow_run_id": (train or {}).get("selection", {}).get("mlflow_run_id"),
         "feature_git_sha": feat_sha,
         "head_git_sha": _git(repo, "rev-parse", "HEAD"),
         "accepted_commits_used": used,
@@ -157,6 +158,13 @@ def attest(ds: str, version: str, tracking_uri: str, **kw: Any) -> dict[str, Any
     att = check_provenance(ds, version=version, **kw)
     mlflow.set_tracking_uri(tracking_uri)
     att["run_id"] = mlflow.MlflowClient().get_model_version(registry.MODEL_NAME, version).run_id
+    # the registry is read live: without this a rebuilt registry whose v3 is another run would be
+    # attested under its own run id and pass `check_run` (review finding)
+    if att["run_id"] != att["train_mlflow_run_id"]:
+        raise ProvenanceError(
+            f"model aml-xgb v{version}: the registry points at run {att['run_id']}, "
+            f"train.json recorded run {att['train_mlflow_run_id']}"
+        )
     return att
 
 

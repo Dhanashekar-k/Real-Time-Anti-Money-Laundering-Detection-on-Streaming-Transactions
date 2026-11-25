@@ -20,6 +20,10 @@ from services.common.thresholds import Threshold
 ACTOR = "system:alerts"
 
 
+class ThresholdModelMismatch(RuntimeError):
+    """A score of a model its bank's threshold was not tuned for; nothing was written."""
+
+
 @dataclass
 class BatchResult:
     alerts_created: int = 0
@@ -85,14 +89,23 @@ def process_batch(
         if thr is None:
             res.no_threshold += 1  # never guess a threshold for a bank we do not know
             continue
-        if s["score"] < thr.value:
-            res.below_threshold += 1
-            continue
+        # checked BEFORE the score test: a below-threshold verdict of another model's scale is
+        # as meaningless as an above-threshold one
         mismatch = thr.model_version is not None and s["model_version"] != thr.model_version
         if mismatch:
             res.threshold_model_mismatch += 1
             if not allow_model_mismatch:
-                continue  # never judge model B's scores by the threshold tuned for model A
+                # Not skipped: skipping would commit the offsets past the score and the alert
+                # would never exist (review finding). Raising rolls the batch back, the service
+                # stops, and the batch is read again once `bank_thresholds` names this model.
+                raise ThresholdModelMismatch(
+                    f"tx {s['tx_id']}: scored by model {s['model_version']}, bank "
+                    f"{s['bank_id']}'s threshold {thr.version} was tuned for model "
+                    f"{thr.model_version}"
+                )
+        if s["score"] < thr.value:
+            res.below_threshold += 1
+            continue
         names = names_by_spec[s["spec_version"]]
         if s["is_candidate"]:
             if len(s["values"]) != len(names):

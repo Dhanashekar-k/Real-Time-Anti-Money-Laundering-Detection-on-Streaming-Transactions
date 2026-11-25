@@ -194,8 +194,8 @@ def main(argv: list[str] | None = None) -> int:
         cells = [new.pop(c["label"], c) for c in old["cells"]] + list(new.values())
         doc = {**old, "cells": cells}
         doc["merged_runs_note"] = (
-            "cells were measured in more than one invocation; each cell records no commit of its "
-            "own, so the commit below is the LAST invocation's"
+            "cells were measured in more than one invocation: read each cell's own `provenance`; the "
+            "commit at the top level is the LAST invocation's"
         )
     doc.update(common.provenance())
     common.write_json(out, doc)

@@ -63,7 +63,11 @@ def write_results(
     d.mkdir(parents=True, exist_ok=True)
     (d / "train.json").write_text(
         json.dumps(
-            {"git_sha": sha, "git_dirty": train_dirty, "selection": {"model_version": version}}
+            {
+                "git_sha": sha,
+                "git_dirty": train_dirty,
+                "selection": {"model_version": version, "mlflow_run_id": "run-3"},
+            }
         )
     )
     (d / "features.json").write_text(
@@ -280,3 +284,34 @@ def test_the_attestation_names_the_run_and_a_different_run_is_refused(tmp_path: 
         provenance.check_run(att, "3", "other")  # a rebuilt registry where "3" is another model
     with pytest.raises(provenance.ProvenanceError, match="not attested"):
         provenance.check_run(att, "4", "abc")
+
+
+def test_the_registry_must_point_at_the_run_train_json_recorded(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review finding: attesting the registry's own run id proves nothing about the fit."""
+    import mlflow
+
+    sha = git(repo, "rev-parse", "HEAD")
+    write_results(repo, sha)
+    write_thresholds(repo)
+    accepted_file(repo)
+
+    class FakeClient:
+        run_id = "run-3"
+
+        def get_model_version(self, name: str, version: str):
+            return type("MV", (), {"run_id": FakeClient.run_id})()
+
+    monkeypatch.setattr(mlflow, "set_tracking_uri", lambda uri: None)
+    monkeypatch.setattr(mlflow, "MlflowClient", FakeClient)
+    kw = dict(
+        repo=repo,
+        results_dir=repo / "results" / "M02" / "hi_small",
+        thresholds_file=repo / "config" / "thresholds_hi_small.yaml",
+        accepted_file=repo / "config" / "provenance_accepted.yaml",
+    )
+    assert provenance.attest("hi_small", "3", "uri", **kw)["run_id"] == "run-3"
+    FakeClient.run_id = "a-rebuilt-registry-run"
+    with pytest.raises(provenance.ProvenanceError, match="train.json recorded run run-3"):
+        provenance.attest("hi_small", "3", "uri", **kw)

@@ -1,21 +1,26 @@
 """M05 hot-swap demonstration -> results/M05/<ds>/hot_swap.json.
 
-    uv run python -m eval.m05_hot_swap --ds hi_small [--rows 3000] [--other-version 1]
+    uv run python -m eval.m05_hot_swap --ds hi_small [--rows 3000] [--other-version 5]
 
 One run, two model versions, visible in `alerts.model_version`:
   1. a scratch alias `champion_demo` is pointed at the real champion (v3); the REAL `champion` alias
      is never touched;
   2. scorer and alert service start (own database, own topic prefix); a first set of real feature
      vectors is published and fully processed;
-  3. the scratch alias is flipped to the other version (v1, a provisional model, D46: it is loaded
-     with --allow-unattested because its training run is not reproducible; the file says so);
+  3. the scratch alias is flipped to the other version (v5, the HI-Medium champion: a DIFFERENT
+     booster, 348 early-stopped trees against 169; it is loaded with --allow-unattested because
+     the provenance gate attests HI-Small models only; the file says so). v1 and v3 are the same
+     booster (identical `save_raw` hash), so swapping to v1 could not tell a real swap from a
+     relabel (review finding);
   4. after the scorer's poll interval a second set is published.
-Checks: every score of set 1 names v3 and every score of set 2 names v1; each equals an OFFLINE
-score of that version's booster on the same vectors, bit for bit; alerts per model version.
+Checks: every score of set 1 names v3 and every score of set 2 names the other version; each equals
+an OFFLINE score of that version's booster on the same vectors, bit for bit; set 2's scores are
+NOT those the champion would have produced (so the model changed, not just the label); alerts per
+model version.
 
 The alert count differs between the versions because the thresholds in `bank_thresholds` were tuned
 for v3's score scale (`config/thresholds_hi_small.yaml`, meta.model_version 3). That is a threshold
-mismatch, not a statement about v1 as a model.
+mismatch, not a statement about the other model.
 """
 
 from __future__ import annotations
@@ -89,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--ds", default="hi_small")
     p.add_argument("--rows", type=int, default=40000)
-    p.add_argument("--other-version", default="1")
+    p.add_argument("--other-version", default="5")
     p.add_argument("--poll-model-s", type=float, default=5.0)
     p.add_argument("--allow-dirty", action="store_true")
     p.add_argument("--out", type=Path)
@@ -207,6 +212,18 @@ def main(argv: list[str] | None = None) -> int:
                     "best_iteration": bundle.best_iteration,
                     "trees_in_booster": bundle.booster.num_boosted_rounds(),
                 }  # fmt: skip
+            champ = bundles[champion]
+            ref_c = champ.booster.predict(
+                xgb.DMatrix(
+                    core.matrix(rows_b, len(champ.feature_names)),
+                    feature_names=champ.feature_names,
+                    missing=np.nan,
+                ),
+                iteration_range=champ.iteration_range,
+            )
+            doc["set_2_scores_equal_to_the_champions_on_the_same_rows"] = sum(
+                by_tx[r["tx_id"]]["score"] == float(v) for r, v in zip(rows_b, ref_c, strict=True)
+            )
             doc["parity_with_offline_booster"] = parity
             doc["feature_names"] = len(names)
 
@@ -241,9 +258,11 @@ def main(argv: list[str] | None = None) -> int:
         == bare_before
     )
     doc["note"] = (
-        f"v{other} is a provisional model (D46) loaded without the provenance gate. Alert counts "
-        f"differ between versions because the thresholds were tuned for v{champion}'s score scale: "
-        "a threshold mismatch, not a model effect."
+        f"v{other} is the HI-Medium champion, loaded without the provenance gate (which attests "
+        f"HI-Small models only). Its scores differ from v{champion}'s on the same rows (see "
+        "set_2_scores_equal_to_the_champions_on_the_same_rows). Alert counts differ between "
+        f"versions because the thresholds were tuned for v{champion}'s score scale and the sets "
+        "are different transactions: a threshold mismatch, not a model effect."
     )
     doc["checks"] = {
         "set_1_all_version_" + champion: doc["model_versions_of_set_1"] == [champion],
@@ -254,6 +273,9 @@ def main(argv: list[str] | None = None) -> int:
             for v in doc["parity_with_offline_booster"].values()
         ),
         "real_champion_alias_untouched": doc["real_champion_alias_untouched"],
+        "set_2_is_not_the_champions_scores": (
+            doc["set_2_scores_equal_to_the_champions_on_the_same_rows"] < 0.01 * len(rows_b)
+        ),
     }
     doc["passed"] = all(doc["checks"].values())
     doc.update(common.provenance())

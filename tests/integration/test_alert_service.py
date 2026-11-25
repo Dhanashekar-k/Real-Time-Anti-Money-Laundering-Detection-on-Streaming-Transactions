@@ -241,13 +241,20 @@ def test_the_case_day_is_the_utc_day_of_event_time(svc_pool):
     }
 
 
-def test_a_score_of_another_model_than_the_threshold_was_tuned_for_is_not_alerted(svc_pool):
-    """Review finding: thresholds are tied to a model version; v4 scores must not be judged by
-    v3's thresholds silently."""
+def test_a_score_of_another_model_than_the_threshold_was_tuned_for_stops_the_batch(svc_pool):
+    """Review finding: v4 scores must not be judged by v3's thresholds, and must not be skipped
+    either (skipping commits the offsets past them: an alert that never exists). The batch is
+    rolled back and the error names the transaction."""
     mine, other = score(1), {**score(2), "model_version": "4"}
-    res = run(svc_pool, [mine, other], thr=THR_V3)
-    assert res.alerts_created == 1 and res.threshold_model_mismatch == 1
-    assert one(svc_pool, "SELECT model_version FROM alerts") == "3"
+    with pytest.raises(core.ThresholdModelMismatch, match="tx 2"):
+        run(svc_pool, [mine, other], thr=THR_V3)
+    assert one(svc_pool, "SELECT count(*) FROM alerts") == 0  # nothing of the batch survived
+
+
+def test_a_below_threshold_score_of_another_model_is_a_mismatch_too(svc_pool):
+    low = {**score(2), "model_version": "4", "score": 0.0001}
+    with pytest.raises(core.ThresholdModelMismatch):
+        run(svc_pool, [low], thr=THR_V3)
 
 
 def test_the_mismatch_can_be_allowed_explicitly_and_the_audit_row_says_so(svc_pool):
