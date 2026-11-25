@@ -1,0 +1,2203 @@
+{
+  "config": {
+    "also_running": "Docker stack, two host connectors, the replayer; no scorer or alert service",
+    "checkpoint_ms": 5000,
+    "flat_tolerance_share_of_offered": 0.01,
+    "idleness_ms": 10000,
+    "jar_sha256": "ad17e371d548d0e4569709e09c439988dc62d16f25b2266521baba43f92a2b63",
+    "mode": "eos",
+    "range": "2022-09-01 to 2022-09-02, cold state",
+    "seconds_per_rung": 240,
+    "taskmanager_memory_bytes": {
+      "frameworkHeap": 134217728,
+      "frameworkOffHeap": 134217728,
+      "jvmMetaspace": 268435456,
+      "jvmOverhead": 429496736,
+      "managedMemory": 1073741824,
+      "networkMemory": 359703515,
+      "taskHeap": 1895154309,
+      "taskOffHeap": 0,
+      "totalFlinkMemory": 3597035104,
+      "totalProcessMemory": 4294967296
+    }
+  },
+  "dataset": "hi_small",
+  "git_dirty": false,
+  "git_sha": "7362c043d1b5161f415ca87fc6b7241ba5c56809",
+  "resolution": "the ladder's step: the true limit lies between the last flat and first non-flat rung",
+  "rungs": [
+    {
+      "checkpoints": {
+        "completed": 49,
+        "failed": 0,
+        "restored": 0,
+        "total": 49
+      },
+      "flat": true,
+      "generator_kept_up": true,
+      "job_id": "238b81d110a92b91359fb22567210571",
+      "job_state_at_end": "RUNNING",
+      "lag_end": 3074,
+      "lag_max": 4256,
+      "lag_slope_msgs_per_s2": 2.371,
+      "n_samples": 48,
+      "offered": 1000.0,
+      "prefix": "lb1795576020.",
+      "produced_msgs_per_s_second_half": 1004.1,
+      "series": [
+        {
+          "canonical": 0,
+          "committed": null,
+          "source": null,
+          "t": 0.006
+        },
+        {
+          "canonical": 2924,
+          "committed": null,
+          "source": 2924,
+          "t": 5.01
+        },
+        {
+          "canonical": 8003,
+          "committed": 4948,
+          "source": 2924,
+          "t": 10.006
+        },
+        {
+          "canonical": 13102,
+          "committed": 10042,
+          "source": 2924,
+          "t": 15.004
+        },
+        {
+          "canonical": 18199,
+          "committed": 15146,
+          "source": 13102,
+          "t": 20.004
+        },
+        {
+          "canonical": 23293,
+          "committed": 20233,
+          "source": 13102,
+          "t": 25.012
+        },
+        {
+          "canonical": 28371,
+          "committed": 24309,
+          "source": 23293,
+          "t": 30.004
+        },
+        {
+          "canonical": 33456,
+          "committed": 29379,
+          "source": 23293,
+          "t": 35.005
+        },
+        {
+          "canonical": 38521,
+          "committed": 34469,
+          "source": 23293,
+          "t": 40.005
+        },
+        {
+          "canonical": 43585,
+          "committed": 39531,
+          "source": 38521,
+          "t": 45.004
+        },
+        {
+          "canonical": 48527,
+          "committed": 44594,
+          "source": 38521,
+          "t": 50.003
+        },
+        {
+          "canonical": 52688,
+          "committed": 49650,
+          "source": 48640,
+          "t": 55.006
+        },
+        {
+          "canonical": 57762,
+          "committed": 54723,
+          "source": 48640,
+          "t": 60.007
+        },
+        {
+          "canonical": 62825,
+          "committed": 59785,
+          "source": 57762,
+          "t": 65.007
+        },
+        {
+          "canonical": 67885,
+          "committed": 64847,
+          "source": 57762,
+          "t": 70.003
+        },
+        {
+          "canonical": 72949,
+          "committed": 69911,
+          "source": 72949,
+          "t": 75.004
+        },
+        {
+          "canonical": 78010,
+          "committed": 74974,
+          "source": 72949,
+          "t": 80.006
+        },
+        {
+          "canonical": 83075,
+          "committed": 80035,
+          "source": 83075,
+          "t": 85.007
+        },
+        {
+          "canonical": 88176,
+          "committed": 85106,
+          "source": 83075,
+          "t": 90.003
+        },
+        {
+          "canonical": 93268,
+          "committed": 90213,
+          "source": 83075,
+          "t": 95.005
+        },
+        {
+          "canonical": 98374,
+          "committed": 95201,
+          "source": 93268,
+          "t": 100.004
+        },
+        {
+          "canonical": 103432,
+          "committed": 99382,
+          "source": 93268,
+          "t": 105.007
+        },
+        {
+          "canonical": 108499,
+          "committed": 104450,
+          "source": 103432,
+          "t": 110.004
+        },
+        {
+          "canonical": 113599,
+          "committed": 109511,
+          "source": 103432,
+          "t": 115.009
+        },
+        {
+          "canonical": 117672,
+          "committed": 114612,
+          "source": 113599,
+          "t": 120.012
+        },
+        {
+          "canonical": 122745,
+          "committed": 119701,
+          "source": 113599,
+          "t": 125.005
+        },
+        {
+          "canonical": 127878,
+          "committed": 124777,
+          "source": 122745,
+          "t": 130.015
+        },
+        {
+          "canonical": 133182,
+          "committed": 130036,
+          "source": 122745,
+          "t": 135.014
+        },
+        {
+          "canonical": 138484,
+          "committed": 135247,
+          "source": 133182,
+          "t": 140.009
+        },
+        {
+          "canonical": 142629,
+          "committed": 139531,
+          "source": 133182,
+          "t": 145.012
+        },
+        {
+          "canonical": 147922,
+          "committed": 144752,
+          "source": 147922,
+          "t": 150.009
+        },
+        {
+          "canonical": 153171,
+          "committed": 150023,
+          "source": 147922,
+          "t": 155.041
+        },
+        {
+          "canonical": 158560,
+          "committed": 155271,
+          "source": 147922,
+          "t": 160.007
+        },
+        {
+          "canonical": 162742,
+          "committed": 159584,
+          "source": 158560,
+          "t": 165.011
+        },
+        {
+          "canonical": 167925,
+          "committed": 164801,
+          "source": 158560,
+          "t": 170.016
+        },
+        {
+          "canonical": 173222,
+          "committed": 170062,
+          "source": 167925,
+          "t": 175.013
+        },
+        {
+          "canonical": 178462,
+          "committed": 175290,
+          "source": 167925,
+          "t": 180.006
+        },
+        {
+          "canonical": 183560,
+          "committed": 179503,
+          "source": 183560,
+          "t": 185.005
+        },
+        {
+          "canonical": 188617,
+          "committed": 184573,
+          "source": 183560,
+          "t": 190.004
+        },
+        {
+          "canonical": 193693,
+          "committed": 189636,
+          "source": 192674,
+          "t": 195.023
+        },
+        {
+          "canonical": 197805,
+          "committed": 194715,
+          "source": 192674,
+          "t": 200.013
+        },
+        {
+          "canonical": 203089,
+          "committed": 199870,
+          "source": 192674,
+          "t": 205.019
+        },
+        {
+          "canonical": 208264,
+          "committed": 205145,
+          "source": 203089,
+          "t": 210.011
+        },
+        {
+          "canonical": 213579,
+          "committed": 209323,
+          "source": 203089,
+          "t": 215.014
+        },
+        {
+          "canonical": 217786,
+          "committed": 214569,
+          "source": 213579,
+          "t": 220.017
+        },
+        {
+          "canonical": 222991,
+          "committed": 219881,
+          "source": 213579,
+          "t": 225.004
+        },
+        {
+          "canonical": 228076,
+          "committed": 225039,
+          "source": 228076,
+          "t": 230.006
+        },
+        {
+          "canonical": 233201,
+          "committed": 230127,
+          "source": 228076,
+          "t": 235.005
+        }
+      ],
+      "source_msgs_per_s_second_half": 1003.9
+    },
+    {
+      "checkpoints": {
+        "completed": 49,
+        "failed": 0,
+        "restored": 0,
+        "total": 49
+      },
+      "flat": true,
+      "generator_kept_up": true,
+      "job_id": "65beadb0bc1887b60a3597829d459427",
+      "job_state_at_end": "RUNNING",
+      "lag_end": 1535,
+      "lag_max": 3126,
+      "lag_slope_msgs_per_s2": -5.739,
+      "n_samples": 48,
+      "offered": 1500.0,
+      "prefix": "lb1795576269.",
+      "produced_msgs_per_s_second_half": 1498.7,
+      "series": [
+        {
+          "canonical": 0,
+          "committed": null,
+          "source": null,
+          "t": 0.005
+        },
+        {
+          "canonical": 4695,
+          "committed": 3160,
+          "source": 4695,
+          "t": 5.008
+        },
+        {
+          "canonical": 12340,
+          "committed": 10810,
+          "source": 4695,
+          "t": 10.007
+        },
+        {
+          "canonical": 19994,
+          "committed": 18463,
+          "source": 4695,
+          "t": 15.005
+        },
+        {
+          "canonical": 27634,
+          "committed": 24576,
+          "source": 19994,
+          "t": 20.002
+        },
+        {
+          "canonical": 35272,
+          "committed": 32226,
+          "source": 19994,
+          "t": 25.007
+        },
+        {
+          "canonical": 42925,
+          "committed": 39866,
+          "source": 35272,
+          "t": 30.006
+        },
+        {
+          "canonical": 50581,
+          "committed": 47525,
+          "source": 35272,
+          "t": 35.007
+        },
+        {
+          "canonical": 56693,
+          "committed": 55169,
+          "source": 50581,
+          "t": 40.005
+        },
+        {
+          "canonical": 64314,
+          "committed": 62793,
+          "source": 50581,
+          "t": 45.006
+        },
+        {
+          "canonical": 71950,
+          "committed": 70422,
+          "source": 71950,
+          "t": 50.004
+        },
+        {
+          "canonical": 79584,
+          "committed": 78060,
+          "source": 71950,
+          "t": 55.004
+        },
+        {
+          "canonical": 87219,
+          "committed": 85682,
+          "source": 87219,
+          "t": 60.005
+        },
+        {
+          "canonical": 94832,
+          "committed": 93317,
+          "source": 87219,
+          "t": 65.004
+        },
+        {
+          "canonical": 102572,
+          "committed": 101015,
+          "source": 102572,
+          "t": 70.007
+        },
+        {
+          "canonical": 110334,
+          "committed": 107245,
+          "source": 102572,
+          "t": 75.006
+        },
+        {
+          "canonical": 118132,
+          "committed": 115018,
+          "source": 102572,
+          "t": 80.007
+        },
+        {
+          "canonical": 124354,
+          "committed": 122804,
+          "source": 118132,
+          "t": 85.005
+        },
+        {
+          "canonical": 132165,
+          "committed": 130604,
+          "source": 118132,
+          "t": 90.004
+        },
+        {
+          "canonical": 139964,
+          "committed": 138407,
+          "source": 139964,
+          "t": 95.007
+        },
+        {
+          "canonical": 147749,
+          "committed": 144623,
+          "source": 139964,
+          "t": 100.006
+        },
+        {
+          "canonical": 155563,
+          "committed": 152438,
+          "source": 139964,
+          "t": 105.002
+        },
+        {
+          "canonical": 161771,
+          "committed": 160205,
+          "source": 155563,
+          "t": 110.006
+        },
+        {
+          "canonical": 169559,
+          "committed": 168002,
+          "source": 155563,
+          "t": 115.007
+        },
+        {
+          "canonical": 177360,
+          "committed": 175798,
+          "source": 169559,
+          "t": 120.006
+        },
+        {
+          "canonical": 185141,
+          "committed": 182028,
+          "source": 169559,
+          "t": 125.006
+        },
+        {
+          "canonical": 192944,
+          "committed": 189821,
+          "source": 192944,
+          "t": 130.004
+        },
+        {
+          "canonical": 199193,
+          "committed": 197625,
+          "source": 192944,
+          "t": 135.007
+        },
+        {
+          "canonical": 206996,
+          "committed": 205421,
+          "source": 192944,
+          "t": 140.004
+        },
+        {
+          "canonical": 214747,
+          "committed": 213210,
+          "source": 206996,
+          "t": 145.003
+        },
+        {
+          "canonical": 222547,
+          "committed": 220992,
+          "source": 206996,
+          "t": 150.006
+        },
+        {
+          "canonical": 230352,
+          "committed": 227233,
+          "source": 222547,
+          "t": 155.003
+        },
+        {
+          "canonical": 238153,
+          "committed": 235033,
+          "source": 222547,
+          "t": 160.005
+        },
+        {
+          "canonical": 244402,
+          "committed": 242839,
+          "source": 238153,
+          "t": 165.003
+        },
+        {
+          "canonical": 252209,
+          "committed": 250645,
+          "source": 238153,
+          "t": 170.005
+        },
+        {
+          "canonical": 259968,
+          "committed": 258417,
+          "source": 252209,
+          "t": 175.007
+        },
+        {
+          "canonical": 267769,
+          "committed": 264653,
+          "source": 252209,
+          "t": 180.003
+        },
+        {
+          "canonical": 275557,
+          "committed": 272464,
+          "source": 267769,
+          "t": 185.008
+        },
+        {
+          "canonical": 281752,
+          "committed": 280225,
+          "source": 267769,
+          "t": 190.007
+        },
+        {
+          "canonical": 289554,
+          "committed": 287996,
+          "source": 281752,
+          "t": 195.006
+        },
+        {
+          "canonical": 297362,
+          "committed": 295798,
+          "source": 281752,
+          "t": 200.003
+        },
+        {
+          "canonical": 305166,
+          "committed": 302044,
+          "source": 305166,
+          "t": 205.004
+        },
+        {
+          "canonical": 312970,
+          "committed": 309850,
+          "source": 305166,
+          "t": 210.007
+        },
+        {
+          "canonical": 319196,
+          "committed": 317665,
+          "source": 305166,
+          "t": 215.004
+        },
+        {
+          "canonical": 326933,
+          "committed": 325391,
+          "source": 319196,
+          "t": 220.003
+        },
+        {
+          "canonical": 334616,
+          "committed": 333067,
+          "source": 319196,
+          "t": 225.003
+        },
+        {
+          "canonical": 342299,
+          "committed": 340760,
+          "source": 342299,
+          "t": 230.004
+        },
+        {
+          "canonical": 349997,
+          "committed": 348462,
+          "source": 342299,
+          "t": 235.006
+        }
+      ],
+      "source_msgs_per_s_second_half": 1513.0
+    },
+    {
+      "checkpoints": {
+        "completed": 49,
+        "failed": 0,
+        "restored": 0,
+        "total": 49
+      },
+      "flat": true,
+      "generator_kept_up": true,
+      "job_id": "390ad1ce4f76eb44eda047bbcedfaa58",
+      "job_state_at_end": "RUNNING",
+      "lag_end": 6268,
+      "lag_max": 6276,
+      "lag_slope_msgs_per_s2": 3.612,
+      "n_samples": 48,
+      "offered": 2000.0,
+      "prefix": "lb1795576518.",
+      "produced_msgs_per_s_second_half": 2009.0,
+      "series": [
+        {
+          "canonical": 0,
+          "committed": null,
+          "source": null,
+          "t": 0.003
+        },
+        {
+          "canonical": 6383,
+          "committed": 235,
+          "source": 6383,
+          "t": 5.009
+        },
+        {
+          "canonical": 16773,
+          "committed": 10517,
+          "source": 6383,
+          "t": 10.006
+        },
+        {
+          "canonical": 27219,
+          "committed": 20956,
+          "source": 6383,
+          "t": 15.006
+        },
+        {
+          "canonical": 36471,
+          "committed": 31388,
+          "source": 27219,
+          "t": 20.004
+        },
+        {
+          "canonical": 45889,
+          "committed": 41737,
+          "source": 27219,
+          "t": 25.005
+        },
+        {
+          "canonical": 56317,
+          "committed": 51876,
+          "source": 45889,
+          "t": 30.004
+        },
+        {
+          "canonical": 66754,
+          "committed": 60491,
+          "source": 45889,
+          "t": 35.006
+        },
+        {
+          "canonical": 77150,
+          "committed": 70893,
+          "source": 66754,
+          "t": 40.002
+        },
+        {
+          "canonical": 87546,
+          "committed": 81313,
+          "source": 66754,
+          "t": 45.003
+        },
+        {
+          "canonical": 95916,
+          "committed": 91753,
+          "source": 95916,
+          "t": 50.003
+        },
+        {
+          "canonical": 106329,
+          "committed": 101169,
+          "source": 95916,
+          "t": 55.006
+        },
+        {
+          "canonical": 116705,
+          "committed": 110501,
+          "source": 116705,
+          "t": 60.008
+        },
+        {
+          "canonical": 127142,
+          "committed": 120869,
+          "source": 116705,
+          "t": 65.006
+        },
+        {
+          "canonical": 137562,
+          "committed": 131298,
+          "source": 116705,
+          "t": 70.006
+        },
+        {
+          "canonical": 145867,
+          "committed": 141736,
+          "source": 137562,
+          "t": 75.002
+        },
+        {
+          "canonical": 156305,
+          "committed": 152121,
+          "source": 137562,
+          "t": 80.006
+        },
+        {
+          "canonical": 166645,
+          "committed": 160430,
+          "source": 156305,
+          "t": 85.007
+        },
+        {
+          "canonical": 177063,
+          "committed": 170807,
+          "source": 156305,
+          "t": 90.004
+        },
+        {
+          "canonical": 187507,
+          "committed": 181241,
+          "source": 187507,
+          "t": 95.003
+        },
+        {
+          "canonical": 195865,
+          "committed": 191683,
+          "source": 187507,
+          "t": 100.002
+        },
+        {
+          "canonical": 206321,
+          "committed": 201995,
+          "source": 206321,
+          "t": 105.003
+        },
+        {
+          "canonical": 216734,
+          "committed": 210485,
+          "source": 206321,
+          "t": 110.007
+        },
+        {
+          "canonical": 227127,
+          "committed": 220876,
+          "source": 206321,
+          "t": 115.007
+        },
+        {
+          "canonical": 237465,
+          "committed": 231256,
+          "source": 227127,
+          "t": 120.006
+        },
+        {
+          "canonical": 245797,
+          "committed": 241640,
+          "source": 227127,
+          "t": 125.006
+        },
+        {
+          "canonical": 256192,
+          "committed": 252013,
+          "source": 245797,
+          "t": 130.003
+        },
+        {
+          "canonical": 266550,
+          "committed": 260319,
+          "source": 245797,
+          "t": 135.004
+        },
+        {
+          "canonical": 276971,
+          "committed": 270719,
+          "source": 266550,
+          "t": 140.005
+        },
+        {
+          "canonical": 287424,
+          "committed": 281148,
+          "source": 266550,
+          "t": 145.007
+        },
+        {
+          "canonical": 295775,
+          "committed": 291603,
+          "source": 295775,
+          "t": 150.003
+        },
+        {
+          "canonical": 306192,
+          "committed": 302037,
+          "source": 295775,
+          "t": 155.005
+        },
+        {
+          "canonical": 316576,
+          "committed": 310328,
+          "source": 316576,
+          "t": 160.007
+        },
+        {
+          "canonical": 327003,
+          "committed": 320745,
+          "source": 316576,
+          "t": 165.003
+        },
+        {
+          "canonical": 337449,
+          "committed": 331185,
+          "source": 316576,
+          "t": 170.003
+        },
+        {
+          "canonical": 345778,
+          "committed": 341630,
+          "source": 337449,
+          "t": 175.003
+        },
+        {
+          "canonical": 356234,
+          "committed": 352049,
+          "source": 337449,
+          "t": 180.006
+        },
+        {
+          "canonical": 366638,
+          "committed": 360382,
+          "source": 356234,
+          "t": 185.002
+        },
+        {
+          "canonical": 377079,
+          "committed": 370820,
+          "source": 356234,
+          "t": 190.003
+        },
+        {
+          "canonical": 387522,
+          "committed": 381262,
+          "source": 387522,
+          "t": 195.002
+        },
+        {
+          "canonical": 395861,
+          "committed": 391680,
+          "source": 387522,
+          "t": 200.007
+        },
+        {
+          "canonical": 406314,
+          "committed": 402106,
+          "source": 406314,
+          "t": 205.005
+        },
+        {
+          "canonical": 416762,
+          "committed": 410495,
+          "source": 406314,
+          "t": 210.002
+        },
+        {
+          "canonical": 427167,
+          "committed": 420938,
+          "source": 406314,
+          "t": 215.002
+        },
+        {
+          "canonical": 436801,
+          "committed": 431331,
+          "source": 427167,
+          "t": 220.006
+        },
+        {
+          "canonical": 445959,
+          "committed": 441789,
+          "source": 427167,
+          "t": 225.004
+        },
+        {
+          "canonical": 456336,
+          "committed": 450805,
+          "source": 445959,
+          "t": 230.002
+        },
+        {
+          "canonical": 466788,
+          "committed": 460520,
+          "source": 445959,
+          "t": 235.004
+        }
+      ],
+      "source_msgs_per_s_second_half": 1989.9
+    },
+    {
+      "checkpoints": {
+        "completed": 49,
+        "failed": 0,
+        "restored": 0,
+        "total": 49
+      },
+      "flat": true,
+      "generator_kept_up": true,
+      "job_id": "1f50b0d4d2e78b926bcdbf096d0587c5",
+      "job_state_at_end": "RUNNING",
+      "lag_end": 6217,
+      "lag_max": 6333,
+      "lag_slope_msgs_per_s2": 6.682,
+      "n_samples": 48,
+      "offered": 3000.0,
+      "prefix": "lb1795576767.",
+      "produced_msgs_per_s_second_half": 3020.6,
+      "series": [
+        {
+          "canonical": 0,
+          "committed": null,
+          "source": 0,
+          "t": 0.009
+        },
+        {
+          "canonical": 9232,
+          "committed": 6064,
+          "source": 0,
+          "t": 5.003
+        },
+        {
+          "canonical": 25055,
+          "committed": 21027,
+          "source": 0,
+          "t": 10.002
+        },
+        {
+          "canonical": 40869,
+          "committed": 34554,
+          "source": 25055,
+          "t": 15.003
+        },
+        {
+          "canonical": 53505,
+          "committed": 50350,
+          "source": 25055,
+          "t": 20.004
+        },
+        {
+          "canonical": 69287,
+          "committed": 66135,
+          "source": 53505,
+          "t": 25.003
+        },
+        {
+          "canonical": 85082,
+          "committed": 80456,
+          "source": 53505,
+          "t": 30.005
+        },
+        {
+          "canonical": 100854,
+          "committed": 94551,
+          "source": 85082,
+          "t": 35.004
+        },
+        {
+          "canonical": 113502,
+          "committed": 110357,
+          "source": 85082,
+          "t": 40.003
+        },
+        {
+          "canonical": 129278,
+          "committed": 126119,
+          "source": 113502,
+          "t": 45.005
+        },
+        {
+          "canonical": 145066,
+          "committed": 140532,
+          "source": 113502,
+          "t": 50.004
+        },
+        {
+          "canonical": 160883,
+          "committed": 154564,
+          "source": 160480,
+          "t": 55.003
+        },
+        {
+          "canonical": 173523,
+          "committed": 170371,
+          "source": 160480,
+          "t": 60.004
+        },
+        {
+          "canonical": 189354,
+          "committed": 186198,
+          "source": 160480,
+          "t": 65.003
+        },
+        {
+          "canonical": 205144,
+          "committed": 198958,
+          "source": 189354,
+          "t": 70.006
+        },
+        {
+          "canonical": 220586,
+          "committed": 214656,
+          "source": 189354,
+          "t": 75.013
+        },
+        {
+          "canonical": 233554,
+          "committed": 230382,
+          "source": 220934,
+          "t": 80.007
+        },
+        {
+          "canonical": 249343,
+          "committed": 246180,
+          "source": 220934,
+          "t": 85.003
+        },
+        {
+          "canonical": 265079,
+          "committed": 259900,
+          "source": 265079,
+          "t": 90.002
+        },
+        {
+          "canonical": 280886,
+          "committed": 274553,
+          "source": 265079,
+          "t": 95.002
+        },
+        {
+          "canonical": 293435,
+          "committed": 290333,
+          "source": 293435,
+          "t": 100.003
+        },
+        {
+          "canonical": 309183,
+          "committed": 306031,
+          "source": 293435,
+          "t": 105.003
+        },
+        {
+          "canonical": 324968,
+          "committed": 321876,
+          "source": 293435,
+          "t": 110.002
+        },
+        {
+          "canonical": 340753,
+          "committed": 334443,
+          "source": 324968,
+          "t": 115.003
+        },
+        {
+          "canonical": 353321,
+          "committed": 350209,
+          "source": 324968,
+          "t": 120.006
+        },
+        {
+          "canonical": 369000,
+          "committed": 365873,
+          "source": 353321,
+          "t": 125.003
+        },
+        {
+          "canonical": 384560,
+          "committed": 381440,
+          "source": 353321,
+          "t": 130.003
+        },
+        {
+          "canonical": 400082,
+          "committed": 395052,
+          "source": 384560,
+          "t": 135.006
+        },
+        {
+          "canonical": 415621,
+          "committed": 409435,
+          "source": 384560,
+          "t": 140.005
+        },
+        {
+          "canonical": 428114,
+          "committed": 424955,
+          "source": 428114,
+          "t": 145.003
+        },
+        {
+          "canonical": 443904,
+          "committed": 440737,
+          "source": 428114,
+          "t": 150.005
+        },
+        {
+          "canonical": 459670,
+          "committed": 456518,
+          "source": 459670,
+          "t": 155.006
+        },
+        {
+          "canonical": 475222,
+          "committed": 469021,
+          "source": 459670,
+          "t": 160.008
+        },
+        {
+          "canonical": 490384,
+          "committed": 484632,
+          "source": 459670,
+          "t": 165.003
+        },
+        {
+          "canonical": 503590,
+          "committed": 500415,
+          "source": 490918,
+          "t": 170.005
+        },
+        {
+          "canonical": 519362,
+          "committed": 516192,
+          "source": 490918,
+          "t": 175.006
+        },
+        {
+          "canonical": 535161,
+          "committed": 528846,
+          "source": 535161,
+          "t": 180.008
+        },
+        {
+          "canonical": 550720,
+          "committed": 544513,
+          "source": 535161,
+          "t": 185.007
+        },
+        {
+          "canonical": 563127,
+          "committed": 560033,
+          "source": 535161,
+          "t": 190.005
+        },
+        {
+          "canonical": 578700,
+          "committed": 575538,
+          "source": 563127,
+          "t": 195.006
+        },
+        {
+          "canonical": 594469,
+          "committed": 591320,
+          "source": 563127,
+          "t": 200.004
+        },
+        {
+          "canonical": 610033,
+          "committed": 606915,
+          "source": 610033,
+          "t": 205.003
+        },
+        {
+          "canonical": 625752,
+          "committed": 619422,
+          "source": 610033,
+          "t": 210.003
+        },
+        {
+          "canonical": 638348,
+          "committed": 635224,
+          "source": 638348,
+          "t": 215.005
+        },
+        {
+          "canonical": 653931,
+          "committed": 650818,
+          "source": 638348,
+          "t": 220.003
+        },
+        {
+          "canonical": 669605,
+          "committed": 666444,
+          "source": 669605,
+          "t": 225.006
+        },
+        {
+          "canonical": 685154,
+          "committed": 678940,
+          "source": 669605,
+          "t": 230.004
+        },
+        {
+          "canonical": 700688,
+          "committed": 694471,
+          "source": 669605,
+          "t": 235.006
+        }
+      ],
+      "source_msgs_per_s_second_half": 2993.6
+    },
+    {
+      "checkpoints": {
+        "completed": 49,
+        "failed": 0,
+        "restored": 0,
+        "total": 49
+      },
+      "flat": true,
+      "generator_kept_up": true,
+      "job_id": "02d68841289e5feeee43ccfee18c3c5e",
+      "job_state_at_end": "RUNNING",
+      "lag_end": 9087,
+      "lag_max": 12000,
+      "lag_slope_msgs_per_s2": -3.573,
+      "n_samples": 48,
+      "offered": 4000.0,
+      "prefix": "lb1795577015.",
+      "produced_msgs_per_s_second_half": 3983.5,
+      "series": [
+        {
+          "canonical": 0,
+          "committed": null,
+          "source": 0,
+          "t": 0.006
+        },
+        {
+          "canonical": 11643,
+          "committed": 3643,
+          "source": 0,
+          "t": 5.003
+        },
+        {
+          "canonical": 31643,
+          "committed": 23643,
+          "source": 31643,
+          "t": 10.004
+        },
+        {
+          "canonical": 51643,
+          "committed": 43643,
+          "source": 31643,
+          "t": 15.004
+        },
+        {
+          "canonical": 71643,
+          "committed": 63047,
+          "source": 31643,
+          "t": 20.005
+        },
+        {
+          "canonical": 91643,
+          "committed": 81643,
+          "source": 71643,
+          "t": 25.004
+        },
+        {
+          "canonical": 113643,
+          "committed": 101643,
+          "source": 71643,
+          "t": 30.007
+        },
+        {
+          "canonical": 133643,
+          "committed": 121643,
+          "source": 113643,
+          "t": 35.003
+        },
+        {
+          "canonical": 153643,
+          "committed": 141643,
+          "source": 113643,
+          "t": 40.004
+        },
+        {
+          "canonical": 173643,
+          "committed": 161643,
+          "source": 173643,
+          "t": 45.004
+        },
+        {
+          "canonical": 193633,
+          "committed": 181633,
+          "source": 173643,
+          "t": 50.004
+        },
+        {
+          "canonical": 213633,
+          "committed": 201633,
+          "source": 173643,
+          "t": 55.002
+        },
+        {
+          "canonical": 233603,
+          "committed": 221603,
+          "source": 213633,
+          "t": 60.007
+        },
+        {
+          "canonical": 251603,
+          "committed": 241603,
+          "source": 213633,
+          "t": 65.007
+        },
+        {
+          "canonical": 271603,
+          "committed": 263603,
+          "source": 251603,
+          "t": 70.002
+        },
+        {
+          "canonical": 291603,
+          "committed": 283603,
+          "source": 251603,
+          "t": 75.006
+        },
+        {
+          "canonical": 311603,
+          "committed": 303603,
+          "source": 291603,
+          "t": 80.002
+        },
+        {
+          "canonical": 331548,
+          "committed": 323600,
+          "source": 291603,
+          "t": 85.006
+        },
+        {
+          "canonical": 353291,
+          "committed": 341391,
+          "source": 331548,
+          "t": 90.004
+        },
+        {
+          "canonical": 373038,
+          "committed": 361199,
+          "source": 331548,
+          "t": 95.003
+        },
+        {
+          "canonical": 390948,
+          "committed": 383025,
+          "source": 373038,
+          "t": 100.006
+        },
+        {
+          "canonical": 412693,
+          "committed": 402811,
+          "source": 373038,
+          "t": 105.005
+        },
+        {
+          "canonical": 432474,
+          "committed": 422561,
+          "source": 432474,
+          "t": 110.004
+        },
+        {
+          "canonical": 452302,
+          "committed": 442433,
+          "source": 432474,
+          "t": 115.002
+        },
+        {
+          "canonical": 474010,
+          "committed": 462190,
+          "source": 474010,
+          "t": 120.006
+        },
+        {
+          "canonical": 491849,
+          "committed": 481949,
+          "source": 474010,
+          "t": 125.003
+        },
+        {
+          "canonical": 511698,
+          "committed": 503744,
+          "source": 474010,
+          "t": 130.003
+        },
+        {
+          "canonical": 531490,
+          "committed": 523653,
+          "source": 511698,
+          "t": 135.002
+        },
+        {
+          "canonical": 553210,
+          "committed": 541355,
+          "source": 511698,
+          "t": 140.002
+        },
+        {
+          "canonical": 573062,
+          "committed": 561129,
+          "source": 553210,
+          "t": 145.002
+        },
+        {
+          "canonical": 590891,
+          "committed": 582967,
+          "source": 553210,
+          "t": 150.006
+        },
+        {
+          "canonical": 612780,
+          "committed": 602891,
+          "source": 590891,
+          "t": 155.007
+        },
+        {
+          "canonical": 632629,
+          "committed": 622705,
+          "source": 590891,
+          "t": 160.007
+        },
+        {
+          "canonical": 652525,
+          "committed": 642150,
+          "source": 632629,
+          "t": 165.005
+        },
+        {
+          "canonical": 672281,
+          "committed": 662352,
+          "source": 632629,
+          "t": 170.004
+        },
+        {
+          "canonical": 692170,
+          "committed": 682242,
+          "source": 692170,
+          "t": 175.004
+        },
+        {
+          "canonical": 711880,
+          "committed": 702044,
+          "source": 692170,
+          "t": 180.005
+        },
+        {
+          "canonical": 731861,
+          "committed": 723861,
+          "source": 692170,
+          "t": 185.003
+        },
+        {
+          "canonical": 753679,
+          "committed": 741765,
+          "source": 731861,
+          "t": 190.004
+        },
+        {
+          "canonical": 773570,
+          "committed": 761650,
+          "source": 731861,
+          "t": 195.003
+        },
+        {
+          "canonical": 791350,
+          "committed": 783466,
+          "source": 773570,
+          "t": 200.006
+        },
+        {
+          "canonical": 811174,
+          "committed": 803260,
+          "source": 773570,
+          "t": 205.002
+        },
+        {
+          "canonical": 833066,
+          "committed": 823084,
+          "source": 811536,
+          "t": 210.004
+        },
+        {
+          "canonical": 852806,
+          "committed": 840987,
+          "source": 811536,
+          "t": 215.004
+        },
+        {
+          "canonical": 871221,
+          "committed": 862691,
+          "source": 870926,
+          "t": 220.002
+        },
+        {
+          "canonical": 892442,
+          "committed": 882545,
+          "source": 870926,
+          "t": 225.003
+        },
+        {
+          "canonical": 912270,
+          "committed": 902306,
+          "source": 870926,
+          "t": 230.002
+        },
+        {
+          "canonical": 932108,
+          "committed": 923021,
+          "source": 912270,
+          "t": 235.005
+        }
+      ],
+      "source_msgs_per_s_second_half": 4007.3
+    },
+    {
+      "checkpoints": {
+        "completed": 49,
+        "failed": 0,
+        "restored": 0,
+        "total": 49
+      },
+      "flat": null,
+      "generator_kept_up": false,
+      "job_id": "097dabfca0fb9b41ba8cc77d0adf0eab",
+      "job_state_at_end": "RUNNING",
+      "lag_end": 0,
+      "lag_max": 37436,
+      "lag_slope_msgs_per_s2": -99.23,
+      "n_samples": 48,
+      "offered": 6000.0,
+      "prefix": "lb1795577264.",
+      "produced_msgs_per_s_second_half": 3408.0,
+      "series": [
+        {
+          "canonical": 0,
+          "committed": null,
+          "source": null,
+          "t": 0.006
+        },
+        {
+          "canonical": 20000,
+          "committed": 12000,
+          "source": 20000,
+          "t": 5.002
+        },
+        {
+          "canonical": 49542,
+          "committed": 44000,
+          "source": 20000,
+          "t": 10.003
+        },
+        {
+          "canonical": 80000,
+          "committed": 72000,
+          "source": 80000,
+          "t": 15.006
+        },
+        {
+          "canonical": 110000,
+          "committed": 102000,
+          "source": 80000,
+          "t": 20.007
+        },
+        {
+          "canonical": 138000,
+          "committed": 134000,
+          "source": 80000,
+          "t": 25.004
+        },
+        {
+          "canonical": 170000,
+          "committed": 162000,
+          "source": 138299,
+          "t": 30.007
+        },
+        {
+          "canonical": 198000,
+          "committed": 194000,
+          "source": 138299,
+          "t": 35.003
+        },
+        {
+          "canonical": 230000,
+          "committed": 222000,
+          "source": 198000,
+          "t": 40.006
+        },
+        {
+          "canonical": 260000,
+          "committed": 252000,
+          "source": 198000,
+          "t": 45.004
+        },
+        {
+          "canonical": 288000,
+          "committed": 284000,
+          "source": 288000,
+          "t": 50.005
+        },
+        {
+          "canonical": 320000,
+          "committed": 312000,
+          "source": 288000,
+          "t": 55.003
+        },
+        {
+          "canonical": 350000,
+          "committed": 342000,
+          "source": 288000,
+          "t": 60.002
+        },
+        {
+          "canonical": 380000,
+          "committed": 372000,
+          "source": 350000,
+          "t": 65.002
+        },
+        {
+          "canonical": 410000,
+          "committed": 402000,
+          "source": 350000,
+          "t": 70.002
+        },
+        {
+          "canonical": 440000,
+          "committed": 432000,
+          "source": 410000,
+          "t": 75.004
+        },
+        {
+          "canonical": 470000,
+          "committed": 463457,
+          "source": 410000,
+          "t": 80.002
+        },
+        {
+          "canonical": 500000,
+          "committed": 494000,
+          "source": 500000,
+          "t": 85.003
+        },
+        {
+          "canonical": 530000,
+          "committed": 524000,
+          "source": 500000,
+          "t": 90.002
+        },
+        {
+          "canonical": 560000,
+          "committed": 554000,
+          "source": 560000,
+          "t": 95.005
+        },
+        {
+          "canonical": 588987,
+          "committed": 584000,
+          "source": 560000,
+          "t": 100.005
+        },
+        {
+          "canonical": 618000,
+          "committed": 584000,
+          "source": 560000,
+          "t": 105.004
+        },
+        {
+          "canonical": 648000,
+          "committed": 644000,
+          "source": 618000,
+          "t": 110.003
+        },
+        {
+          "canonical": 678495,
+          "committed": 673564,
+          "source": 618000,
+          "t": 115.002
+        },
+        {
+          "canonical": 708869,
+          "committed": 702623,
+          "source": 679465,
+          "t": 120.005
+        },
+        {
+          "canonical": 740000,
+          "committed": 732000,
+          "source": 679465,
+          "t": 125.002
+        },
+        {
+          "canonical": 770000,
+          "committed": 762000,
+          "source": 770000,
+          "t": 130.005
+        },
+        {
+          "canonical": 800000,
+          "committed": 792000,
+          "source": 770000,
+          "t": 135.001
+        },
+        {
+          "canonical": 830000,
+          "committed": 822000,
+          "source": 770000,
+          "t": 140.003
+        },
+        {
+          "canonical": 860000,
+          "committed": 852000,
+          "source": 830000,
+          "t": 145.006
+        },
+        {
+          "canonical": 890000,
+          "committed": 882000,
+          "source": 830000,
+          "t": 150.002
+        },
+        {
+          "canonical": 920000,
+          "committed": 912000,
+          "source": 890000,
+          "t": 155.002
+        },
+        {
+          "canonical": 950000,
+          "committed": 942564,
+          "source": 890000,
+          "t": 160.005
+        },
+        {
+          "canonical": 980000,
+          "committed": 942564,
+          "source": 980000,
+          "t": 165.003
+        },
+        {
+          "canonical": 1010000,
+          "committed": 1002000,
+          "source": 980000,
+          "t": 170.005
+        },
+        {
+          "canonical": 1040000,
+          "committed": 1032000,
+          "source": 1040000,
+          "t": 175.007
+        },
+        {
+          "canonical": 1070000,
+          "committed": 1063958,
+          "source": 1040000,
+          "t": 180.002
+        },
+        {
+          "canonical": 1100000,
+          "committed": 1093784,
+          "source": 1040000,
+          "t": 185.003
+        },
+        {
+          "canonical": 1114921,
+          "committed": 1093784,
+          "source": 1100000,
+          "t": 190.01
+        },
+        {
+          "canonical": 1114921,
+          "committed": 1093784,
+          "source": 1100000,
+          "t": 195.009
+        },
+        {
+          "canonical": 1114921,
+          "committed": 1114921,
+          "source": 1114921,
+          "t": 200.008
+        },
+        {
+          "canonical": 1114921,
+          "committed": 1114921,
+          "source": 1114921,
+          "t": 205.005
+        },
+        {
+          "canonical": 1114921,
+          "committed": 1114921,
+          "source": 1114921,
+          "t": 210.008
+        },
+        {
+          "canonical": 1114921,
+          "committed": 1114921,
+          "source": 1114921,
+          "t": 215.01
+        },
+        {
+          "canonical": 1114921,
+          "committed": 1114921,
+          "source": 1114921,
+          "t": 220.006
+        },
+        {
+          "canonical": 1114921,
+          "committed": 1114921,
+          "source": 1114921,
+          "t": 225.013
+        },
+        {
+          "canonical": 1114921,
+          "committed": 1114921,
+          "source": 1114921,
+          "t": 230.012
+        },
+        {
+          "canonical": 1114921,
+          "committed": 1114921,
+          "source": 1114921,
+          "t": 235.015
+        }
+      ],
+      "source_msgs_per_s_second_half": 3480.7,
+      "why_undecided": "the replayer and connectors did not reach the offered rate"
+    }
+  ],
+  "sustained": {
+    "checkpoints": {
+      "completed": 49,
+      "failed": 0,
+      "restored": 0,
+      "total": 49
+    },
+    "flat": true,
+    "generator_kept_up": true,
+    "job_id": "02d68841289e5feeee43ccfee18c3c5e",
+    "job_state_at_end": "RUNNING",
+    "lag_end": 9087,
+    "lag_max": 12000,
+    "lag_slope_msgs_per_s2": -3.573,
+    "n_samples": 48,
+    "offered": 4000.0,
+    "prefix": "lb1795577015.",
+    "produced_msgs_per_s_second_half": 3983.5,
+    "series": [
+      {
+        "canonical": 0,
+        "committed": null,
+        "source": 0,
+        "t": 0.006
+      },
+      {
+        "canonical": 11643,
+        "committed": 3643,
+        "source": 0,
+        "t": 5.003
+      },
+      {
+        "canonical": 31643,
+        "committed": 23643,
+        "source": 31643,
+        "t": 10.004
+      },
+      {
+        "canonical": 51643,
+        "committed": 43643,
+        "source": 31643,
+        "t": 15.004
+      },
+      {
+        "canonical": 71643,
+        "committed": 63047,
+        "source": 31643,
+        "t": 20.005
+      },
+      {
+        "canonical": 91643,
+        "committed": 81643,
+        "source": 71643,
+        "t": 25.004
+      },
+      {
+        "canonical": 113643,
+        "committed": 101643,
+        "source": 71643,
+        "t": 30.007
+      },
+      {
+        "canonical": 133643,
+        "committed": 121643,
+        "source": 113643,
+        "t": 35.003
+      },
+      {
+        "canonical": 153643,
+        "committed": 141643,
+        "source": 113643,
+        "t": 40.004
+      },
+      {
+        "canonical": 173643,
+        "committed": 161643,
+        "source": 173643,
+        "t": 45.004
+      },
+      {
+        "canonical": 193633,
+        "committed": 181633,
+        "source": 173643,
+        "t": 50.004
+      },
+      {
+        "canonical": 213633,
+        "committed": 201633,
+        "source": 173643,
+        "t": 55.002
+      },
+      {
+        "canonical": 233603,
+        "committed": 221603,
+        "source": 213633,
+        "t": 60.007
+      },
+      {
+        "canonical": 251603,
+        "committed": 241603,
+        "source": 213633,
+        "t": 65.007
+      },
+      {
+        "canonical": 271603,
+        "committed": 263603,
+        "source": 251603,
+        "t": 70.002
+      },
+      {
+        "canonical": 291603,
+        "committed": 283603,
+        "source": 251603,
+        "t": 75.006
+      },
+      {
+        "canonical": 311603,
+        "committed": 303603,
+        "source": 291603,
+        "t": 80.002
+      },
+      {
+        "canonical": 331548,
+        "committed": 323600,
+        "source": 291603,
+        "t": 85.006
+      },
+      {
+        "canonical": 353291,
+        "committed": 341391,
+        "source": 331548,
+        "t": 90.004
+      },
+      {
+        "canonical": 373038,
+        "committed": 361199,
+        "source": 331548,
+        "t": 95.003
+      },
+      {
+        "canonical": 390948,
+        "committed": 383025,
+        "source": 373038,
+        "t": 100.006
+      },
+      {
+        "canonical": 412693,
+        "committed": 402811,
+        "source": 373038,
+        "t": 105.005
+      },
+      {
+        "canonical": 432474,
+        "committed": 422561,
+        "source": 432474,
+        "t": 110.004
+      },
+      {
+        "canonical": 452302,
+        "committed": 442433,
+        "source": 432474,
+        "t": 115.002
+      },
+      {
+        "canonical": 474010,
+        "committed": 462190,
+        "source": 474010,
+        "t": 120.006
+      },
+      {
+        "canonical": 491849,
+        "committed": 481949,
+        "source": 474010,
+        "t": 125.003
+      },
+      {
+        "canonical": 511698,
+        "committed": 503744,
+        "source": 474010,
+        "t": 130.003
+      },
+      {
+        "canonical": 531490,
+        "committed": 523653,
+        "source": 511698,
+        "t": 135.002
+      },
+      {
+        "canonical": 553210,
+        "committed": 541355,
+        "source": 511698,
+        "t": 140.002
+      },
+      {
+        "canonical": 573062,
+        "committed": 561129,
+        "source": 553210,
+        "t": 145.002
+      },
+      {
+        "canonical": 590891,
+        "committed": 582967,
+        "source": 553210,
+        "t": 150.006
+      },
+      {
+        "canonical": 612780,
+        "committed": 602891,
+        "source": 590891,
+        "t": 155.007
+      },
+      {
+        "canonical": 632629,
+        "committed": 622705,
+        "source": 590891,
+        "t": 160.007
+      },
+      {
+        "canonical": 652525,
+        "committed": 642150,
+        "source": 632629,
+        "t": 165.005
+      },
+      {
+        "canonical": 672281,
+        "committed": 662352,
+        "source": 632629,
+        "t": 170.004
+      },
+      {
+        "canonical": 692170,
+        "committed": 682242,
+        "source": 692170,
+        "t": 175.004
+      },
+      {
+        "canonical": 711880,
+        "committed": 702044,
+        "source": 692170,
+        "t": 180.005
+      },
+      {
+        "canonical": 731861,
+        "committed": 723861,
+        "source": 692170,
+        "t": 185.003
+      },
+      {
+        "canonical": 753679,
+        "committed": 741765,
+        "source": 731861,
+        "t": 190.004
+      },
+      {
+        "canonical": 773570,
+        "committed": 761650,
+        "source": 731861,
+        "t": 195.003
+      },
+      {
+        "canonical": 791350,
+        "committed": 783466,
+        "source": 773570,
+        "t": 200.006
+      },
+      {
+        "canonical": 811174,
+        "committed": 803260,
+        "source": 773570,
+        "t": 205.002
+      },
+      {
+        "canonical": 833066,
+        "committed": 823084,
+        "source": 811536,
+        "t": 210.004
+      },
+      {
+        "canonical": 852806,
+        "committed": 840987,
+        "source": 811536,
+        "t": 215.004
+      },
+      {
+        "canonical": 871221,
+        "committed": 862691,
+        "source": 870926,
+        "t": 220.002
+      },
+      {
+        "canonical": 892442,
+        "committed": 882545,
+        "source": 870926,
+        "t": 225.003
+      },
+      {
+        "canonical": 912270,
+        "committed": 902306,
+        "source": 870926,
+        "t": 230.002
+      },
+      {
+        "canonical": 932108,
+        "committed": 923021,
+        "source": 912270,
+        "t": 235.005
+      }
+    ],
+    "source_msgs_per_s_second_half": 4007.3
+  },
+  "timestamp": "2026-11-25T03:31:53+00:00",
+  "what": "highest offered rate with a flat backlog; see eval/m04_local_bench.py"
+}
