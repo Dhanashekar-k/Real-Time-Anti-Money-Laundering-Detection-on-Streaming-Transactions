@@ -1,0 +1,157 @@
+{
+  "comparison": {
+    "categories": {},
+    "d42_candidates": 0,
+    "duplicate_ids_with_different_values": 0,
+    "duplicate_rows_in_flink": 0,
+    "extra_in_flink": {
+      "count": 0,
+      "examples": []
+    },
+    "first_diffs": [],
+    "missing_in_flink": {
+      "count": 0,
+      "examples": []
+    },
+    "passed": true,
+    "pct_rows_fully_equal": 100.0,
+    "per_feature_mismatches": {},
+    "rows_compared": 5078345,
+    "rows_flink": 5078345,
+    "rows_flink_distinct": 5078345,
+    "rows_fully_equal": 5078345,
+    "rows_outside_the_range": 0,
+    "rows_spark": 5078345
+  },
+  "config": {
+    "FLINK_TM_MANAGED_SIZE_env": "1g",
+    "bounded": true,
+    "checkpoint": "5s",
+    "flink_image": "flink:1.20.5-java17",
+    "idleness_ms": 0,
+    "jar_sha256": "2069a7269cacfd88860555dd0622decfa4ce22290b4f8f739f0639b22539511f",
+    "mode": "eos",
+    "n_features": 85,
+    "ooo_ms": "job default (JobConfig.java)",
+    "taskmanager_memory_bytes": {
+      "frameworkHeap": 134217728,
+      "frameworkOffHeap": 134217728,
+      "jvmMetaspace": 268435456,
+      "jvmOverhead": 429496736,
+      "managedMemory": 1073741824,
+      "networkMemory": 359703515,
+      "taskHeap": 1895154309,
+      "taskOffHeap": 0,
+      "totalFlinkMemory": 3597035104,
+      "totalProcessMemory": 4294967296
+    },
+    "topic_prefix": "par1795565810."
+  },
+  "dataset": "hi_small",
+  "gate": "D56: every row fully equal (bit for bit), no missing/extra/duplicate tx_id, late 0, orphans 0",
+  "git_dirty": false,
+  "git_sha": "26b7af051986ff5ee9179cfdfab00d51faf8083b",
+  "ingest": {
+    "connector_idle_exit_s_included": 30,
+    "connectors": {
+      "A": {
+        "dlq": {},
+        "records_in": 2738461,
+        "records_out": 2738461,
+        "seconds": 87.165
+      },
+      "B": {
+        "dlq": {},
+        "records_in": 2339884,
+        "records_out": 2339884,
+        "seconds": 82.683
+      }
+    },
+    "pacing": "asap",
+    "range": {
+      "from": "2022-09-01",
+      "to": "2022-09-19"
+    },
+    "replay": {
+      "achieved_messages_per_second": 162664.3,
+      "duration_seconds": 31.22,
+      "messages": {
+        "A": 2738461,
+        "B": 2339884
+      },
+      "total_messages": 5078345
+    },
+    "replayer_wall_seconds": 32.17,
+    "seconds_until_connectors_idle": 81.623
+  },
+  "job": {
+    "checkpoint": "5s",
+    "checkpoints": {
+      "completed": 87,
+      "failed": 1,
+      "restored": 0,
+      "total": 88
+    },
+    "consumed": {
+      "dir": "/Users/shekar/code/stream-aml/var/m04_parity/par1795565810/main",
+      "messages": 5078345,
+      "parquet_files": 102,
+      "topic": "par1795565810.tx.features"
+    },
+    "idleness_ms": 0,
+    "job_arguments": [
+      "--bootstrap",
+      "redpanda:9092",
+      "--registry",
+      "http://redpanda:8081",
+      "--mode",
+      "eos",
+      "--checkpoint-ms",
+      "5000",
+      "--checkpoint-dir",
+      "file:///flink-checkpoints",
+      "--bounded",
+      "true",
+      "--idleness-ms",
+      "0",
+      "--run-id",
+      "par1795565810-main",
+      "--topic-prefix",
+      "par1795565810.",
+      "--output-prefix",
+      "par1795565810."
+    ],
+    "job_id": "39e02376f9b3927d271dbf4e0c3a6599",
+    "job_seconds": 1964.954,
+    "job_state": "FINISHED",
+    "label": "main",
+    "metrics": {
+      "counters": {
+        "duplicates_dropped": null,
+        "late_legs": null,
+        "orphan_halves": null
+      },
+      "readable_samples": 0,
+      "samples": 969,
+      "source": "flink REST, polled every 2 s while the job ran (largest value seen)"
+    },
+    "mode": "eos",
+    "output_prefix": "par1795565810.",
+    "output_topics": [
+      "par1795565810.tx.features",
+      "par1795565810.tx.late"
+    ],
+    "started_at_epoch_s": 1795565898.907244,
+    "tx_late_messages": 0
+  },
+  "passed": true,
+  "range": {
+    "first_tx_id": 0,
+    "from": "2022-09-01",
+    "last_tx_id_exclusive": 5078345,
+    "rows": 5078345,
+    "to": "2022-09-19"
+  },
+  "timestamp": "2026-11-25T00:54:09+00:00",
+  "why_not_passed": []
+}
