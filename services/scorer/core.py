@@ -1,9 +1,9 @@
 """Pure scoring logic of the scorer service (M05): feature vectors in, `Score` records out.
 
 No Kafka, no MLflow, no clock: the service loop passes the model, the thresholds and `now_ms`, so
-the behaviour that matters (exact scores, candidate rule, SHAP top-k, spec check) is testable without a
-broker. Scores are computed with `booster.inplace_predict` on a float32 matrix (NaN for null); the
-test `test_scores_equal_the_offline_booster_exactly` shows they equal `booster.predict`.
+the behaviour that matters (exact scores, candidate rule, SHAP top-k, spec check) is testable
+without a broker. Scores are computed with `booster.inplace_predict` on a float32 matrix (NaN for
+null); `test_scores_equal_the_offline_booster_exactly` shows they equal `booster.predict`.
 """
 
 from __future__ import annotations
