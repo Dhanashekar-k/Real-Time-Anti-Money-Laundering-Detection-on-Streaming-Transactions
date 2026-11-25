@@ -3,9 +3,9 @@
 One batch uses ONE model: the watcher decides about a swap before the batch is polled, never
 during it, so no batch mixes versions. A version is loaded only if the host-side provenance gate
 attested it (`services/common/provenance.py`); anything else stays unloaded and is counted. Rows
-built under a different feature spec go to `tx.dlq` as SPEC_MISMATCH and are never scored. Offsets are committed
-only after every output record was delivered: at-least-once, with the alert service absorbing a
-duplicate (the unique key on `alerts.tx_id`).
+built under a different feature spec go to `tx.dlq` as SPEC_MISMATCH and are never scored.
+Offsets are committed only after every output record was delivered: at-least-once, with the alert
+service absorbing a duplicate (the unique key on `alerts.tx_id`).
 """
 
 from __future__ import annotations
