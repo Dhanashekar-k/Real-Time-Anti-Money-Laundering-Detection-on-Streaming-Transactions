@@ -41,7 +41,7 @@ def main(argv: list[str] | None = None) -> int:
     from stream.settings import BROKERS, CLIENT_CONFIG, SCHEMA_REGISTRY
 
     args = build_parser().parse_args(argv)
-    # SIGTERM must run the `finally` below (summary, closing the consumer), not just kill the process
+    # SIGTERM must run the `finally` below (summary, consumer close), not just kill the process
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 
     created = Counter("alerts_created_total", "alerts inserted")
