@@ -247,14 +247,24 @@ def replay(
     banks: Sequence[str] = ("A", "B"),
     now_ms: Callable[[], int] = _wall_ms,
     topics: Mapping[str, str] = TOPICS,
+    max_messages: int | None = None,
 ) -> dict[str, Any]:
-    """Emit [lo, hi) from `table` (a PyIceberg table or anything with its `scan` call)."""
+    """Emit [lo, hi) from `table` (a PyIceberg table or anything with its `scan` call).
+
+    `max_messages` stops after exactly that many messages in total order (a deterministic slice for
+    benchmarks and repeat-replay tests); later days are then not scanned.
+    """
+    if max_messages is not None and max_messages <= 0:
+        raise ValueError("max_messages must be positive")
+    done = False
     messages = {b: 0 for b in banks}
     first: dict[str, int] = {}
     last: dict[str, int] = {}
     slices = empty = out_of_order = 0
     last_global: int | None = None
     for start, end in day_slices(lo_ms, hi_ms):
+        if done:
+            break
         slices += 1
         scan = table.scan(
             row_filter=f"event_ts_ms >= {start} AND event_ts_ms < {end}",
@@ -305,6 +315,9 @@ def replay(
                 [(HEADER, str(now_ms()).encode())],
             )
             messages[bank] += 1
+            if max_messages is not None and sum(messages.values()) >= max_messages:
+                done = True
+                break
     sink.flush()
     return {
         "messages": messages,
@@ -343,6 +356,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--brokers", default=BROKERS)
     parser.add_argument("--dry-run", action="store_true", help="render only; no Kafka")
     parser.add_argument("--topic-prefix", default="", help="scratch topics (tests, benchmarks)")
+    parser.add_argument(
+        "--max-messages", type=int, help="stop after this many messages (a deterministic slice)"
+    )
     parser.add_argument("--out-dir", type=Path)
     args = parser.parse_args(argv)
 
@@ -366,7 +382,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     started = time.perf_counter()
     topics = {b: args.topic_prefix + t for b, t in TOPICS.items()}
-    summary = replay(table, sink, pacer, lo_ms=lo, hi_ms=hi, banks=banks, topics=topics)
+    summary = replay(
+        table, sink, pacer, lo_ms=lo, hi_ms=hi, banks=banks, topics=topics,
+        max_messages=args.max_messages,
+    )  # fmt: skip
     seconds = time.perf_counter() - started
     doc = {
         "dataset": args.ds,

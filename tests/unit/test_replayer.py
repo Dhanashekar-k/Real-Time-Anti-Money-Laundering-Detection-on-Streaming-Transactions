@@ -208,6 +208,7 @@ def _run(rows: list[dict[str, Any]], **kwargs: Any) -> tuple[ListSink, dict[str,
         hi_ms=kwargs.pop("hi_ms", D1 + 3 * DAY),
         banks=kwargs.pop("banks", ("A", "B")),
         now_ms=lambda: 1_700_000_000_123,
+        max_messages=kwargs.pop("max_messages", None),
     )
     return sink, summary, table
 
@@ -308,3 +309,22 @@ def test_tx_id_order_is_checked_across_banks_not_only_within_one() -> None:
         _run(rows)
     with pytest.raises(OrderError):
         _run(rows, banks=("A",))  # sharding one bank must not hide it
+
+
+def test_max_messages_stops_after_exactly_that_many_in_total_order():
+    rows = [_row(i, D1 + i * 60_000, "A" if i % 2 else "B") for i in range(1, 11)]
+    rows += [_row(20, D1 + DAY, "A")]  # a second day that must not be scanned once the limit is hit
+    sink, summary, table = _run(rows, max_messages=4)
+    assert summary["total_messages"] == 4 and len(sink.messages) == 4
+    assert summary["last_tx_id"]["A"] == 3 and summary["last_tx_id"]["B"] == 4
+    assert sink.flushed
+    assert len(table.calls) == 1  # the limit also stops the scan of later days
+    again = _run(rows, max_messages=4)[0]
+    assert [m.value for m in sink.messages] == [m.value for m in again.messages]  # deterministic
+
+
+def test_no_limit_replays_everything_and_a_non_positive_limit_is_refused():
+    rows = [_row(i, D1 + i * 60_000, "A") for i in range(1, 6)]
+    assert _run(rows)[1]["total_messages"] == 5
+    with pytest.raises(ValueError, match="max_messages"):
+        _run(rows, max_messages=0)
