@@ -132,7 +132,9 @@ public final class FeatureJob {
         env.enableCheckpointing(cfg.checkpointMs, CheckpointingMode.EXACTLY_ONCE);
         CheckpointConfig checkpoints = env.getCheckpointConfig();
         checkpoints.setMinPauseBetweenCheckpoints(cfg.checkpointMs / 2);
-        checkpoints.setCheckpointTimeout(120_000);
+        // 300 s, not 120 s: RocksDB checkpoints of the parity run took up to 118,950 ms (parity.json run, D55), and a
+        // checkpoint that times out is a failure that sends the job back to the last good one.
+        checkpoints.setCheckpointTimeout(300_000);
         checkpoints.setExternalizedCheckpointRetention(ExternalizedCheckpointRetention.RETAIN_ON_CANCELLATION);
         // D55 (updated): RocksDB with incremental checkpoints. The heap backend ran the TaskManager out of memory
         // within 11 s of a bounded parity run. Needs managed memory on the TaskManager (FLINK_TM_MANAGED_SIZE).

@@ -328,24 +328,31 @@ def test_stop_leaves_foreign_jobs_alone() -> None:
 
 
 class FakeMetrics:
-    """REST of a running job with one vertex per operator and operator-scoped metric ids."""
+    """REST of a running job, shaped like Flink 1.20.5 (checked on a live job, 2026-11-24).
+
+    `/vertices/<v>/metrics` lists one id per subtask WITH a `<subtask>.` prefix; `/subtasks/metrics`
+    lists the ids WITHOUT it and aggregates across subtasks; asked for a prefixed id it returns [].
+    """
 
     def __init__(self, sums: dict[str, int]) -> None:
-        self.sums = sums  # metric id -> sum over subtasks
+        self.sums = sums  # metric id (no subtask prefix) -> sum over subtasks
+        self.vertices = {
+            "v1": ["account-features.late_legs", "numRecordsIn"],
+            "v2": ["join-halves.orphan_halves", "dedupe-by-tx-id.duplicates_dropped"],
+        }
 
     def rest(self, path: str) -> Any:
         if path == f"/jobs/{JOB_ID}":
             return {"vertices": [{"id": "v1", "name": "x"}, {"id": "v2", "name": "y"}]}
-        if path == f"/jobs/{JOB_ID}/vertices/v1/metrics":
-            return [{"id": "account-features.late_legs"}, {"id": "numRecordsIn"}]
-        if path == f"/jobs/{JOB_ID}/vertices/v2/metrics":
-            return [
-                {"id": "join-halves.orphan_halves"},
-                {"id": "dedupe-by-tx-id.duplicates_dropped"},
-            ]
-        if "/subtasks/metrics?get=" in path:
-            mid = path.split("get=")[1].split("&")[0].replace("%2E", ".")
-            return [{"id": mid, "sum": self.sums[mid]}]
+        for vertex, ids in self.vertices.items():
+            base = f"/jobs/{JOB_ID}/vertices/{vertex}"
+            if path == f"{base}/metrics":
+                return [{"id": f"{i}.{m}"} for m in ids for i in range(2)]
+            if path == f"{base}/subtasks/metrics":
+                return [{"id": m} for m in ids]
+            if path.startswith(f"{base}/subtasks/metrics?get="):
+                mid = path.split("get=")[1].split("&")[0].replace("%2E", ".")
+                return [{"id": mid, "sum": self.sums[mid]}] if mid in ids else []
         raise AssertionError(path)
 
 
@@ -361,6 +368,16 @@ def test_metric_sums_finds_the_operator_counters_by_suffix() -> None:
         JOB_ID, ("late_legs", "orphan_halves", "duplicates_dropped"), fake.rest
     )
     assert got == {"late_legs": 3, "orphan_halves": 0, "duplicates_dropped": 12}
+
+
+def test_a_subtask_prefixed_id_is_answered_with_nothing_so_the_reader_must_not_use_one() -> None:
+    fake = FakeMetrics({"account-features.late_legs": 3})
+    assert (
+        fake.rest(
+            f"/jobs/{JOB_ID}/vertices/v1/subtasks/metrics?get=0.account-features.late_legs&agg=sum"
+        )
+        == []
+    )
 
 
 def test_a_counter_the_job_does_not_expose_is_none_not_zero() -> None:

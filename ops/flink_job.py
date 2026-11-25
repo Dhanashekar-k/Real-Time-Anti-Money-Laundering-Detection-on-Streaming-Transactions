@@ -216,11 +216,20 @@ def metric_sums(job_id: str, names: Sequence[str], rest: Rest = _rest) -> dict[s
     """Sum over all subtasks of the operator counters `names` (ids end in `.<name>`).
 
     None for a counter that is not exposed (or whose value Flink no longer serves, as for a job that
-    has finished): a missing number is never turned into 0. NOT yet checked against a live job.
+    has finished): a missing number is never turned into 0.
+
+    Checked against a running job on Flink 1.20.5 (2026-11-24). The vertex-level list
+    (`/vertices/<v>/metrics`) has one id per subtask with a prefix, as in
+    `0.dedupe-by-tx-id.duplicates_dropped`, but `/vertices/<v>/subtasks/metrics` aggregates across
+    subtasks and answers an id WITH the subtask prefix with an empty list: it wants
+    `dedupe-by-tx-id.duplicates_dropped`. So the ids are taken from the `/subtasks/metrics` list
+    itself (already without the prefix) and asked with `agg=sum`.
     """
     totals: dict[str, int | None] = dict.fromkeys(names)
     for vertex in rest(f"/jobs/{job_id}")["vertices"]:
-        available = [m["id"] for m in rest(f"/jobs/{job_id}/vertices/{vertex['id']}/metrics")]
+        available = [
+            m["id"] for m in rest(f"/jobs/{job_id}/vertices/{vertex['id']}/subtasks/metrics")
+        ]
         for name in names:
             for metric_id in (m for m in available if m.endswith("." + name)):
                 query = urllib.parse.quote(metric_id, safe="")
