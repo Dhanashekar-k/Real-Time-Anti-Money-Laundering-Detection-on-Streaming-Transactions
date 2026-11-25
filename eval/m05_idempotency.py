@@ -1,6 +1,6 @@
 """M05 idempotency evidence -> results/M05/<ds>/idempotency.json (D09: produced AND suppressed).
 
-    uv run python -m eval.m05_idempotency --ds hi_small [--messages 30000] [--rows 3000]
+    uv run python -m eval.m05_idempotency --ds hi_small [--messages 30000] [--rows 30000]
 
 Two layers, each in its own scratch topics and database:
 
@@ -170,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--ds", default="hi_small")
     p.add_argument("--messages", type=int, default=30_000)
-    p.add_argument("--rows", type=int, default=3000)
+    p.add_argument("--rows", type=int, default=30000)
     p.add_argument("--allow-dirty", action="store_true")
     p.add_argument("--out", type=Path)
     args = p.parse_args(argv)

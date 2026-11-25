@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import signal
 import sys
 import time
 from pathlib import Path
@@ -40,6 +41,8 @@ def main(argv: list[str] | None = None) -> int:
     from stream.settings import BROKERS, CLIENT_CONFIG, SCHEMA_REGISTRY
 
     args = build_parser().parse_args(argv)
+    # SIGTERM must run the `finally` below (summary, closing the consumer), not just kill the process
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 
     created = Counter("alerts_created_total", "alerts inserted")
     dups = Counter("duplicates_suppressed_total", "deliveries absorbed by the unique key")

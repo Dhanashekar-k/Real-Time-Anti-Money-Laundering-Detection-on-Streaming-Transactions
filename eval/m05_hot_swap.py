@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--ds", default="hi_small")
-    p.add_argument("--rows", type=int, default=3000)
+    p.add_argument("--rows", type=int, default=40000)
     p.add_argument("--other-version", default="1")
     p.add_argument("--poll-model-s", type=float, default=5.0)
     p.add_argument("--allow-dirty", action="store_true")
