@@ -1,0 +1,141 @@
+{
+  "alert_layer": {
+    "after_redelivery": {
+      "alerts": 27,
+      "audit_log": 27,
+      "case_jobs": 27,
+      "cases": 27
+    },
+    "after_two_publishes": {
+      "alerts": 27,
+      "audit_log": 27,
+      "case_jobs": 27,
+      "cases": 27
+    },
+    "alerts_service_1": {
+      "alerts_created": 27,
+      "below_threshold": 59946,
+      "candidate_gap": 0,
+      "cases_created": 27,
+      "duplicates_suppressed": 27,
+      "no_threshold": 0,
+      "threshold_refresh_errors": 0
+    },
+    "alerts_service_redelivery": {
+      "alerts_created": 0,
+      "below_threshold": 59946,
+      "candidate_gap": 0,
+      "cases_created": 0,
+      "duplicates_suppressed": 54,
+      "no_threshold": 0,
+      "threshold_refresh_errors": 0
+    },
+    "distinct_tx_ids": 30000,
+    "duplicates_produced": 30000,
+    "duplicates_suppressed_total": 81,
+    "eligible_deliveries_seen_by_the_alert_service": 108,
+    "passed": true,
+    "published_times": 2,
+    "scores_on_topic": 60000,
+    "vacuous": false
+  },
+  "dataset": "hi_small",
+  "git_dirty": false,
+  "git_sha": "dc8b243dabf52b38800b57dca6e487ab3d585264",
+  "model_version": "3",
+  "passed": true,
+  "pipeline": {
+    "additional": {
+      "alerts": 0,
+      "audit_log": 0,
+      "case_jobs": 0,
+      "cases": 0
+    },
+    "after_1": {
+      "alerts": 19,
+      "audit_log": 19,
+      "case_jobs": 18,
+      "cases": 18,
+      "duplicates_dropped": 0,
+      "late_legs": 0,
+      "orphan_halves": 0
+    },
+    "after_2": {
+      "alerts": 19,
+      "audit_log": 19,
+      "case_jobs": 18,
+      "cases": 18,
+      "duplicates_dropped": 120000,
+      "late_legs": 0,
+      "orphan_halves": 0
+    },
+    "drain_1": {
+      "canonical": 120000,
+      "drained": true,
+      "scores": 119017,
+      "seconds": 47.1
+    },
+    "drain_2": {
+      "canonical": 240000,
+      "drained": true,
+      "scores": 119017,
+      "seconds": 45.1
+    },
+    "duplicates_dropped_by_flink_second_pass": 120000,
+    "flink": {
+      "checkpoints": {
+        "completed": 38,
+        "failed": 0,
+        "restored": 0,
+        "total": 38
+      },
+      "counters": {
+        "duplicates_dropped": 120000,
+        "late_legs": 0,
+        "orphan_halves": 0
+      },
+      "job_state": "RUNNING",
+      "tx_late_messages": 0
+    },
+    "pacing": "rate:3000",
+    "passed": true,
+    "replay_1": {
+      "achieved_msgs_per_s": 2981.5,
+      "ended_wall_ms": 1795578520909,
+      "first_tx_id": {
+        "A": 2284183,
+        "B": 2284182
+      },
+      "last_tx_id": {
+        "A": 2404181,
+        "B": 2404177
+      },
+      "messages": 120000,
+      "seconds": 40.248,
+      "started_wall_ms": 1795578475908,
+      "tag": "r1"
+    },
+    "replay_2": {
+      "achieved_msgs_per_s": 2983.7,
+      "ended_wall_ms": 1795578614013,
+      "first_tx_id": {
+        "A": 2284183,
+        "B": 2284182
+      },
+      "last_tx_id": {
+        "A": 2404181,
+        "B": 2404177
+      },
+      "messages": 120000,
+      "seconds": 40.219,
+      "started_wall_ms": 1795578569005,
+      "tag": "r2"
+    },
+    "same_slice": true,
+    "slice": "the first 120000 messages of 2022-09-05",
+    "slice_messages": 120000,
+    "vacuous": false,
+    "why_not_the_start_of_the_data": "the first 30,000 rows span exactly 2.0 event-minutes (a burst), no more than the 2-minute out-of-orderness bound, so an unbounded job holds ALL their legs behind the watermark: no features, no scores, a vacuous run (measured, D59)"
+  },
+  "timestamp": "2026-11-25T03:51:02+00:00"
+}
