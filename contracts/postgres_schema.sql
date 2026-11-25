@@ -1,7 +1,7 @@
 -- stream-aml case store (database: aml). Applied at compose start and in the EKS init Job.
--- Contract version 2.1 (M05, D60): bank_thresholds.model_version. The file is also the migration:
--- applied to a database of an older shape it adds and backfills the column (see the end of the
--- bank_thresholds block).
+-- Contract version 2.2 (M06, D63): case_drafts.stop_reason. 2.1 (M05, D60): bank_thresholds.model_version.
+-- The file is also the migration: applied to a database of an older shape it adds the column (2.2) or
+-- adds and backfills it (2.1; see the end of the bank_thresholds block).
 -- Idempotency: alerts keyed by tx_id; one case per (bank, subject account, replay day);
 -- case_jobs is the transactional outbox for draft generation (claimed with FOR UPDATE SKIP LOCKED).
 
@@ -83,8 +83,10 @@ CREATE TABLE IF NOT EXISTS case_drafts (
     cache_read_tokens   INT,
     latency_ms          INT,
     cost_usd            NUMERIC(10, 6),
+    stop_reason         TEXT,                           -- 2.2: the API's raw stop_reason (end_turn, refusal, max_tokens, ...)
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE case_drafts ADD COLUMN IF NOT EXISTS stop_reason TEXT;  -- migrates a 2.1 database
 CREATE INDEX IF NOT EXISTS case_drafts_case_idx ON case_drafts (case_id, draft_id DESC);
 
 CREATE TABLE IF NOT EXISTS decisions (
