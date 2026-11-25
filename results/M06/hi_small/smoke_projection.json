@@ -1,0 +1,319 @@
+{
+  "assumptions_not_measured": {
+    "chars_per_token": {
+      "high_estimate": 2.5,
+      "low_estimate": 4.0
+    },
+    "high_estimate": "no caching, many tokens",
+    "low_estimate": "prompt caching works (one cache write, then reads), few tokens",
+    "note": "Token counts need the API; the smoke replaces every assumption here.",
+    "output_tokens_per_call": {
+      "high_estimate": 3000,
+      "low_estimate": 500
+    },
+    "prices": "config/prices.yaml (D61, from the vendor page; not measured)"
+  },
+  "database": "aml_m06_hi_small",
+  "dataset": "hi_small",
+  "git_dirty": false,
+  "git_sha": "bc458ecf39e4a509adfe147d675aaaf219a5a121",
+  "measured": {
+    "edges": {
+      "max": 80.0,
+      "median": 80.0,
+      "min": 21.0,
+      "p95": 80.0
+    },
+    "evidence_build_ms": {
+      "max": 116.7,
+      "median": 29.35,
+      "min": 22.2,
+      "p95": 54.7
+    },
+    "evidence_build_ms_first_case_cold": 116.7,
+    "nodes": {
+      "max": 65.0,
+      "median": 20.5,
+      "min": 5.0,
+      "p95": 37.0
+    },
+    "system_prompt_chars": 4882,
+    "truncated_cases": 13,
+    "user_message_chars": {
+      "max": 8399.0,
+      "median": 7641.0,
+      "min": 2913.0,
+      "p95": 7835.0
+    }
+  },
+  "projection_usd": {
+    "haiku_low": {
+      "batch_api": {
+        "high_estimate": "0.005000",
+        "low_estimate": "0.001205"
+      },
+      "calls": 5,
+      "model": "claude-haiku-5-5",
+      "standard": {
+        "high_estimate": "0.010005",
+        "low_estimate": "0.002406"
+      }
+    },
+    "haiku_medium_optional": {
+      "batch_api": {
+        "high_estimate": "0.005000",
+        "low_estimate": "0.001205"
+      },
+      "calls": 5,
+      "model": "claude-haiku-5-5",
+      "standard": {
+        "high_estimate": "0.010005",
+        "low_estimate": "0.002406"
+      }
+    },
+    "opus_low": {
+      "batch_api": {
+        "high_estimate": "0.200100",
+        "low_estimate": "0.047650"
+      },
+      "calls": 5,
+      "model": "claude-opus-5-5",
+      "standard": {
+        "high_estimate": "0.400200",
+        "low_estimate": "0.095301"
+      }
+    },
+    "sonnet_low": {
+      "batch_api": {
+        "high_estimate": "0.100050",
+        "low_estimate": "0.023825"
+      },
+      "calls": 5,
+      "model": "claude-sonnet-5-5",
+      "standard": {
+        "high_estimate": "0.200100",
+        "low_estimate": "0.047650"
+      }
+    }
+  },
+  "rows": [
+    {
+      "alerts": 1,
+      "case_id": 97,
+      "edges": 66,
+      "evidence_build_ms": 116.7,
+      "nodes": 10,
+      "truncated": false,
+      "user_chars": 6473
+    },
+    {
+      "alerts": 1,
+      "case_id": 234,
+      "edges": 80,
+      "evidence_build_ms": 54.7,
+      "nodes": 15,
+      "truncated": true,
+      "user_chars": 7671
+    },
+    {
+      "alerts": 1,
+      "case_id": 349,
+      "edges": 21,
+      "evidence_build_ms": 28.6,
+      "nodes": 7,
+      "truncated": false,
+      "user_chars": 2913
+    },
+    {
+      "alerts": 1,
+      "case_id": 350,
+      "edges": 80,
+      "evidence_build_ms": 29.9,
+      "nodes": 20,
+      "truncated": true,
+      "user_chars": 7621
+    },
+    {
+      "alerts": 1,
+      "case_id": 548,
+      "edges": 52,
+      "evidence_build_ms": 29.2,
+      "nodes": 37,
+      "truncated": false,
+      "user_chars": 5351
+    },
+    {
+      "alerts": 1,
+      "case_id": 635,
+      "edges": 80,
+      "evidence_build_ms": 28.8,
+      "nodes": 21,
+      "truncated": true,
+      "user_chars": 7785
+    },
+    {
+      "alerts": 1,
+      "case_id": 654,
+      "edges": 25,
+      "evidence_build_ms": 29.5,
+      "nodes": 5,
+      "truncated": false,
+      "user_chars": 3266
+    },
+    {
+      "alerts": 1,
+      "case_id": 710,
+      "edges": 80,
+      "evidence_build_ms": 29.5,
+      "nodes": 17,
+      "truncated": true,
+      "user_chars": 7692
+    },
+    {
+      "alerts": 1,
+      "case_id": 757,
+      "edges": 80,
+      "evidence_build_ms": 28.9,
+      "nodes": 25,
+      "truncated": true,
+      "user_chars": 7722
+    },
+    {
+      "alerts": 1,
+      "case_id": 880,
+      "edges": 48,
+      "evidence_build_ms": 43.4,
+      "nodes": 12,
+      "truncated": false,
+      "user_chars": 5068
+    },
+    {
+      "alerts": 1,
+      "case_id": 937,
+      "edges": 80,
+      "evidence_build_ms": 35.2,
+      "nodes": 29,
+      "truncated": true,
+      "user_chars": 7835
+    },
+    {
+      "alerts": 1,
+      "case_id": 978,
+      "edges": 80,
+      "evidence_build_ms": 28.0,
+      "nodes": 17,
+      "truncated": true,
+      "user_chars": 7750
+    },
+    {
+      "alerts": 1,
+      "case_id": 1013,
+      "edges": 50,
+      "evidence_build_ms": 27.2,
+      "nodes": 18,
+      "truncated": false,
+      "user_chars": 5337
+    },
+    {
+      "alerts": 1,
+      "case_id": 1153,
+      "edges": 80,
+      "evidence_build_ms": 30.8,
+      "nodes": 30,
+      "truncated": true,
+      "user_chars": 7687
+    },
+    {
+      "alerts": 1,
+      "case_id": 1178,
+      "edges": 80,
+      "evidence_build_ms": 28.7,
+      "nodes": 30,
+      "truncated": true,
+      "user_chars": 7632
+    },
+    {
+      "alerts": 1,
+      "case_id": 1226,
+      "edges": 80,
+      "evidence_build_ms": 29.5,
+      "nodes": 24,
+      "truncated": true,
+      "user_chars": 7754
+    },
+    {
+      "alerts": 1,
+      "case_id": 1244,
+      "edges": 80,
+      "evidence_build_ms": 28.7,
+      "nodes": 25,
+      "truncated": true,
+      "user_chars": 7650
+    },
+    {
+      "alerts": 1,
+      "case_id": 1287,
+      "edges": 80,
+      "evidence_build_ms": 30.5,
+      "nodes": 31,
+      "truncated": true,
+      "user_chars": 7597
+    },
+    {
+      "alerts": 2,
+      "case_id": 1427,
+      "edges": 53,
+      "evidence_build_ms": 22.2,
+      "nodes": 19,
+      "truncated": false,
+      "user_chars": 5635
+    },
+    {
+      "alerts": 3,
+      "case_id": 1531,
+      "edges": 80,
+      "evidence_build_ms": 23.1,
+      "nodes": 65,
+      "truncated": true,
+      "user_chars": 8399
+    }
+  ],
+  "sample": {
+    "case_ids": [
+      97,
+      234,
+      349,
+      350,
+      548,
+      635,
+      654,
+      710,
+      757,
+      880,
+      937,
+      978,
+      1013,
+      1153,
+      1178,
+      1226,
+      1244,
+      1287,
+      1427,
+      1531
+    ],
+    "n": 20,
+    "seed": 0
+  },
+  "smoke_cases_per_model": 5,
+  "timestamp": "2026-11-25T13:11:16+00:00",
+  "total_usd": {
+    "batch_api": {
+      "high_estimate": "0.310150",
+      "low_estimate": "0.073885"
+    },
+    "standard": {
+      "high_estimate": "0.620310",
+      "low_estimate": "0.147763"
+    }
+  }
+}
