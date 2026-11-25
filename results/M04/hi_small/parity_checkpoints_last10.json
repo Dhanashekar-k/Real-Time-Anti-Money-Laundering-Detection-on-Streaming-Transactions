@@ -1,0 +1,88 @@
+{
+ "what": "Flink REST checkpoint history of the parity run (job 39e02376..., RocksDB incremental, 5 s interval, 120 s timeout)",
+ "source": "GET /jobs/<id>/checkpoints on the JobManager after the job FINISHED. The REST history keeps only the LAST 10 checkpoints of 88; the earlier 78 durations were not saved. One-off read, not reproducible once the JobManager restarts.",
+ "git_sha": "945b5ff67018a63ffdbbb628782f274b203c6034",
+ "generated_utc": "2026-11-25T01:16:32.580236+00:00",
+ "counts": {
+  "restored": 0,
+  "total": 88,
+  "in_progress": 0,
+  "completed": 87,
+  "failed": 1
+ },
+ "last_10": [
+  {
+   "id": 88,
+   "status": "FAILED",
+   "state_size": 0,
+   "end_to_end_duration": 27,
+   "trigger_timestamp": 1795567862999
+  },
+  {
+   "id": 87,
+   "status": "COMPLETED",
+   "state_size": 406663243,
+   "end_to_end_duration": 118950,
+   "trigger_timestamp": 1795567744021
+  },
+  {
+   "id": 86,
+   "status": "COMPLETED",
+   "state_size": 323957260,
+   "end_to_end_duration": 39900,
+   "trigger_timestamp": 1795567701566
+  },
+  {
+   "id": 85,
+   "status": "COMPLETED",
+   "state_size": 329896742,
+   "end_to_end_duration": 47299,
+   "trigger_timestamp": 1795567651725
+  },
+  {
+   "id": 84,
+   "status": "COMPLETED",
+   "state_size": 341949810,
+   "end_to_end_duration": 45846,
+   "trigger_timestamp": 1795567603332
+  },
+  {
+   "id": 83,
+   "status": "COMPLETED",
+   "state_size": 340751201,
+   "end_to_end_duration": 31268,
+   "trigger_timestamp": 1795567569526
+  },
+  {
+   "id": 82,
+   "status": "COMPLETED",
+   "state_size": 381623247,
+   "end_to_end_duration": 22714,
+   "trigger_timestamp": 1795567544277
+  },
+  {
+   "id": 81,
+   "status": "COMPLETED",
+   "state_size": 353335262,
+   "end_to_end_duration": 23228,
+   "trigger_timestamp": 1795567518496
+  },
+  {
+   "id": 80,
+   "status": "COMPLETED",
+   "state_size": 388928795,
+   "end_to_end_duration": 25005,
+   "trigger_timestamp": 1795567490938
+  },
+  {
+   "id": 79,
+   "status": "COMPLETED",
+   "state_size": 383923440,
+   "end_to_end_duration": 26178,
+   "trigger_timestamp": 1795567462203
+  }
+ ],
+ "last_10_completed_max_end_to_end_ms": 118950,
+ "last_10_completed_min_end_to_end_ms": 22714,
+ "checkpoint_timeout_ms_in_that_run": 120000
+}
