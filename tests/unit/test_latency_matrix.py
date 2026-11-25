@@ -14,7 +14,7 @@ def test_a_cell_rate_is_a_factor_of_the_sustained_rate_and_messages_follow_the_d
 
 
 def test_an_over_driven_cell_is_flagged_saturated_by_design():
-    c = M.parse_cell("eos-5s-0.9x-p1", sustained=2000, seconds=300)
+    c = M.parse_cell("eos-5s-3x", sustained=2000, seconds=300)
     assert c["rate"] == 6000 and c["saturated_by_design"] is True
 
 
