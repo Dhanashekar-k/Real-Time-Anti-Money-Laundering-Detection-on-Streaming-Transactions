@@ -47,7 +47,8 @@ def mlflow_registry(alias: str, tracking_uri: str, feature_names_for):
         names = list(booster.feature_names)
         if names != feature_names_for(spec):
             raise RuntimeError(f"model v{version}: feature names differ from spec v{spec}")
-        return core.ModelBundle(booster, registry.MODEL_NAME, version, spec, names)
+        best = int(booster.best_iteration)  # AttributeError if the model has none: refused
+        return core.ModelBundle(booster, registry.MODEL_NAME, version, spec, names, best)
 
     return resolve, load
 

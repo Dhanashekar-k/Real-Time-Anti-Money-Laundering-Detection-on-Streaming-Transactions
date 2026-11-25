@@ -30,6 +30,20 @@ class ModelBundle:
     version: str
     spec_version: int
     feature_names: list[str]
+    best_iteration: int | None = None  # REQUIRED: the champion is evaluated on trees 0..best
+
+    def __post_init__(self) -> None:
+        # A booster trained with early stopping holds more trees than the model that was tuned and
+        # evaluated; predicting with all of them serves an unevaluated model (found in review).
+        if self.best_iteration is None or self.best_iteration < 0:
+            raise ValueError(
+                "best_iteration is required: the model is served on trees 0..best only"
+            )
+
+    @property
+    def iteration_range(self) -> tuple[int, int]:
+        assert self.best_iteration is not None
+        return (0, self.best_iteration + 1)
 
 
 def matrix(rows: Sequence[Mapping[str, Any]], n_features: int) -> np.ndarray:
@@ -102,13 +116,17 @@ def score_batch(
         )
     n = len(bundle.feature_names)
     x = matrix(rows, n)
-    scores = bundle.booster.inplace_predict(x, missing=np.nan, validate_features=False)
+    scores = bundle.booster.inplace_predict(
+        x, iteration_range=bundle.iteration_range, missing=np.nan, validate_features=False
+    )
     low = min(thresholds.values())
     cand_idx = [i for i, s in enumerate(scores) if float(s) >= low]
     contribs = None
     if cand_idx:
         d = xgb.DMatrix(x[cand_idx], feature_names=bundle.feature_names, missing=np.nan)
-        contribs = bundle.booster.predict(d, pred_contribs=True)  # (candidates, n + 1), bias last
+        contribs = bundle.booster.predict(
+            d, pred_contribs=True, iteration_range=bundle.iteration_range
+        )  # (candidates, n + 1), bias last
     pos = {i: k for k, i in enumerate(cand_idx)}
 
     out = []

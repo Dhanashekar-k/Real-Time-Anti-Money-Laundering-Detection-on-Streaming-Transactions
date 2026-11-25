@@ -23,7 +23,7 @@ def make_bundle(version: str, spec: int = 1, seed: int = 0) -> core.ModelBundle:
     y = (x[:, 0] + x[:, 1] > 0.5).astype(int)
     d = xgb.DMatrix(x, label=y, feature_names=NAMES)
     b = xgb.train({"objective": "binary:logistic", "max_depth": 2, "seed": seed}, d, 5)
-    return core.ModelBundle(b, "aml-xgb", version, spec, NAMES)
+    return core.ModelBundle(b, "aml-xgb", version, spec, NAMES, best_iteration=4)
 
 
 def row(i: int, spec: int = 1) -> dict:

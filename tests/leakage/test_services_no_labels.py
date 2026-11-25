@@ -100,7 +100,7 @@ def test_a_scored_batch_has_no_label_like_key_at_any_depth():
         xgb.DMatrix(x, label=(x[:, 0] > 0).astype(int), feature_names=names),
         3,
     )
-    bundle = core.ModelBundle(b, "aml-xgb", "3", 1, names)
+    bundle = core.ModelBundle(b, "aml-xgb", "3", 1, names, best_iteration=2)
     row = {
         "tx_id": 1, "bank_id": "A", "event_ts_ms": 1, "sender_key": "A:s", "receiver_key": "A:r",
         "amount_paid_usd_cents": 1, "spec_version": 1, "values": [float(v) for v in x[0]],

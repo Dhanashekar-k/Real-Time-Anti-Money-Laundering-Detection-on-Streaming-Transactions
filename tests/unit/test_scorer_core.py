@@ -25,15 +25,24 @@ SCORE_SCHEMA = fastavro.parse_schema(json.loads((ROOT / "contracts" / "score.avs
 
 @pytest.fixture(scope="module")
 def bundle() -> core.ModelBundle:
+    """An EARLY-STOPPED booster (more trees than its best iteration), like the champions."""
     rng = np.random.default_rng(0)
-    x = rng.normal(size=(600, len(NAMES))).astype(np.float32)
+    x = rng.normal(size=(1500, len(NAMES))).astype(np.float32)
     x[rng.random(x.shape) < 0.1] = np.nan
-    y = ((np.nan_to_num(x[:, 0]) + np.nan_to_num(x[:, 1]) * 0.7) > 0.8).astype(int)
-    d = xgb.DMatrix(x, label=y, feature_names=NAMES, missing=np.nan)
-    booster = xgb.train({"objective": "binary:logistic", "max_depth": 3, "seed": 0}, d, 20)
+    noise = rng.normal(size=1500) * 1.5
+    y = ((np.nan_to_num(x[:, 0]) + np.nan_to_num(x[:, 1]) * 0.7 + noise) > 0.8).astype(int)
+    d = xgb.DMatrix(x[:1000], label=y[:1000], feature_names=NAMES, missing=np.nan)
+    dv = xgb.DMatrix(x[1000:], label=y[1000:], feature_names=NAMES, missing=np.nan)
+    booster = xgb.train(
+        {"objective": "binary:logistic", "max_depth": 5, "eta": 0.5, "seed": 0,
+         "eval_metric": "aucpr"},
+        d, 300, evals=[(dv, "val")], early_stopping_rounds=5, verbose_eval=False,
+    )  # fmt: skip
+    assert booster.best_iteration + 1 < booster.num_boosted_rounds()  # the case under test
     return core.ModelBundle(
-        booster=booster, name="aml-xgb", version="3", spec_version=1, feature_names=NAMES
-    )
+        booster=booster, name="aml-xgb", version="3", spec_version=1, feature_names=NAMES,
+        best_iteration=int(booster.best_iteration),
+    )  # fmt: skip
 
 
 def rows(n: int, seed: int = 1, spec_version: int = 1, banks=("A", "B")) -> list[dict]:
@@ -74,8 +83,12 @@ def test_scores_equal_the_offline_booster_exactly(bundle):
     rs = rows(200)
     got = core.score_batch(bundle, rs, {"A": 0.5, "B": 0.5}, now_ms=1_700_000_001_000)
     x = core.matrix(rs, len(NAMES))
-    ref = bundle.booster.predict(xgb.DMatrix(x, feature_names=NAMES, missing=np.nan))
+    d = xgb.DMatrix(x, feature_names=NAMES, missing=np.nan)
+    best = (0, bundle.best_iteration + 1)  # what training tuned and the evaluation scored
+    ref = bundle.booster.predict(d, iteration_range=best)
     assert [s["score"] for s in got] == [float(v) for v in ref]
+    full = bundle.booster.predict(d)  # all trees: NOT what the model was evaluated as
+    assert not np.array_equal(ref, full)  # the check above is not vacuous
 
 
 def test_candidates_are_exactly_the_rows_at_or_above_the_lowest_bank_threshold(bundle):
@@ -101,7 +114,9 @@ def test_top_contributions_are_the_five_largest_by_absolute_value_without_the_bi
     got = core.score_batch(bundle, rs, {"A": 0.0, "B": 0.0}, now_ms=1)  # everything is a candidate
     x = core.matrix(rs, len(NAMES))
     contribs = bundle.booster.predict(
-        xgb.DMatrix(x, feature_names=NAMES, missing=np.nan), pred_contribs=True
+        xgb.DMatrix(x, feature_names=NAMES, missing=np.nan),
+        pred_contribs=True,
+        iteration_range=(0, bundle.best_iteration + 1),
     )
     for i, s in enumerate(got):
         top = s["top_contribs"]
@@ -121,8 +136,9 @@ def test_the_contributions_and_the_bias_add_up_to_the_raw_margin(bundle):
     rs = rows(50)
     x = core.matrix(rs, len(NAMES))
     d = xgb.DMatrix(x, feature_names=NAMES, missing=np.nan)
-    c = bundle.booster.predict(d, pred_contribs=True)
-    margin = bundle.booster.predict(d, output_margin=True)
+    best = (0, bundle.best_iteration + 1)
+    c = bundle.booster.predict(d, pred_contribs=True, iteration_range=best)
+    margin = bundle.booster.predict(d, output_margin=True, iteration_range=best)
     np.testing.assert_allclose(c.sum(axis=1), margin, rtol=1e-4, atol=1e-5)
 
 
@@ -169,3 +185,8 @@ def test_a_batch_with_no_threshold_is_a_configuration_error(bundle):
 
 def test_an_empty_batch_gives_no_scores(bundle):
     assert core.score_batch(bundle, [], {"A": 0.5}, now_ms=1) == []
+
+
+def test_a_model_without_a_best_iteration_is_refused_not_served_with_all_its_trees(bundle):
+    with pytest.raises(ValueError, match="best_iteration"):
+        core.ModelBundle(bundle.booster, "m", "1", 1, NAMES, best_iteration=None)
