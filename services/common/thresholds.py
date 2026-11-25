@@ -10,6 +10,7 @@ on nothing").
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -26,6 +27,17 @@ REFRESH_S = 30.0
 class Threshold:
     value: float
     version: str
+    # the model it was tuned for, read from a version like `hi_small-v3-f1_optimal`; None when the
+    # string names none (then it applies to any model)
+    model_version: str | None = None
+
+
+_MODEL_IN_VERSION = re.compile(r"(?:^|-)v([0-9][0-9A-Za-z.]*)(?:-|$)")
+
+
+def model_of(threshold_version: str) -> str | None:
+    m = _MODEL_IN_VERSION.search(threshold_version)
+    return m.group(1) if m and threshold_version != f"v{m.group(1)}" else None
 
 
 class NoThresholds(RuntimeError):
@@ -39,7 +51,9 @@ def load(pool: Any) -> dict[str, Threshold]:
             "FROM bank_thresholds WHERE active_from <= now() "
             "ORDER BY bank_id, active_from DESC, threshold_version DESC"
         ).fetchall()
-    return {bank: Threshold(float(value), version) for bank, value, version in rows}
+    return {
+        bank: Threshold(float(value), version, model_of(version)) for bank, value, version in rows
+    }
 
 
 class ThresholdProvider:

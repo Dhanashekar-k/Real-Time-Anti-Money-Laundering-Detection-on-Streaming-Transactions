@@ -27,6 +27,8 @@ class BatchResult:
     cases_created: int = 0
     below_threshold: int = 0
     no_threshold: int = 0
+    threshold_model_mismatch: int = 0  # score of another model than the threshold was tuned for
+    db_seconds: float = 0.0  # the batch's database work, set by the loop
     candidate_gap: int = 0  # alerts whose score was not a candidate: no features were attached
     latencies_ms: list[int] = field(default_factory=list)  # of the alerts created in this batch
 
@@ -70,10 +72,15 @@ def process_batch(
     thresholds: Mapping[str, Threshold],
     names_by_spec: Mapping[int, Sequence[str]],
     now_ms: int,
+    allow_model_mismatch: bool = False,
 ) -> BatchResult:
     """Turn the scores at or above their bank's threshold into alerts, cases and draft jobs."""
     res = BatchResult()
-    for s in scores:
+    # a fixed order: two consumers touching the same cases in different orders can deadlock
+    for s in sorted(
+        scores,
+        key=lambda x: (x["bank_id"], x["sender_key"], case_day(x["event_ts_ms"]), x["tx_id"]),
+    ):
         thr = thresholds.get(s["bank_id"])
         if thr is None:
             res.no_threshold += 1  # never guess a threshold for a bank we do not know
@@ -81,6 +88,11 @@ def process_batch(
         if s["score"] < thr.value:
             res.below_threshold += 1
             continue
+        mismatch = thr.model_version is not None and s["model_version"] != thr.model_version
+        if mismatch:
+            res.threshold_model_mismatch += 1
+            if not allow_model_mismatch:
+                continue  # never judge model B's scores by the threshold tuned for model A
         names = names_by_spec[s["spec_version"]]
         if s["is_candidate"]:
             if len(s["values"]) != len(names):
@@ -135,6 +147,7 @@ def process_batch(
                         "score": s["score"],
                         "threshold_version": thr.version,
                         "model_version": s["model_version"],
+                        **({"threshold_model_version": thr.model_version} if mismatch else {}),
                     }
                 ),
             ),

@@ -23,6 +23,15 @@ ROOT = Path(__file__).resolve().parents[2]
 SCORE_SCHEMA = json.loads((ROOT / "contracts" / "score.avsc").read_text())
 
 
+class SpecNames(dict):
+    """Feature names per spec version, read from `features/feature_names_v<n>.txt` on first use."""
+
+    def __missing__(self, spec_version: int) -> list[str]:
+        path = ROOT / "features" / f"feature_names_v{spec_version}.txt"
+        self[spec_version] = path.read_text().split()  # FileNotFoundError: no such spec, loudly
+        return self[spec_version]
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--topic-prefix", default="")
@@ -30,6 +39,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--dbname", default=None, help="scratch database (runs and tests)")
     p.add_argument("--metrics-port", type=int, default=0)
     p.add_argument("--idle-exit", type=float, default=0.0, help="seconds quiet before exiting")
+    p.add_argument(
+        "--allow-threshold-model-mismatch",
+        action="store_true",
+        help="alert on scores of a model other than the one the threshold was tuned for (demos)",
+    )
     p.add_argument("--summary", type=Path)
     return p
 
@@ -57,8 +71,9 @@ def main(argv: list[str] | None = None) -> int:
     decoder = avro_wire.Decoder(avro_wire.ConfluentRegistry(SCHEMA_REGISTRY), SCORE_SCHEMA)
     pool = db.service_pool(dbname=args.dbname)
     provider = thresholds.ThresholdProvider(pool)
-    names = {1: (ROOT / "features" / "feature_names_v1.txt").read_text().split()}
-    state = loop.ServiceState(provider.get(), names)
+    state = loop.ServiceState(
+        provider.get(), SpecNames(), allow_model_mismatch=args.allow_threshold_model_mismatch
+    )
     consumer = Consumer(
         {
             "bootstrap.servers": BROKERS,
@@ -72,6 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     consumer.subscribe([f"{args.topic_prefix}tx.scores"])
     total = loop.core.BatchResult()
+    db_secs: list[float] = []
     last_data = time.monotonic()
     try:
         while True:
@@ -87,11 +103,24 @@ def main(argv: list[str] | None = None) -> int:
             for v in res.latencies_ms:
                 lat.observe(v)
             total.add(res)
+            db_secs.append(res.db_seconds)
     finally:
         consumer.close()
         pool.close()
         if args.summary:
-            doc = {k: getattr(total, k) for k in total.__dataclass_fields__ if k != "latencies_ms"}
+            doc = {
+                k: getattr(total, k)
+                for k in total.__dataclass_fields__
+                if k not in ("latencies_ms", "db_seconds")
+            }
+            ordered = sorted(db_secs)
+            doc["db_batches"] = len(ordered)
+            doc["db_seconds_per_batch"] = {
+                "mean": sum(ordered) / len(ordered) if ordered else None,
+                "p99": ordered[int(0.99 * (len(ordered) - 1))] if ordered else None,
+                "max": ordered[-1] if ordered else None,
+                "includes": "the transaction's statements and its COMMIT",
+            }
             doc["threshold_refresh_errors"] = provider.refresh_errors
             args.summary.write_text(json.dumps(doc, indent=2))
     return 0

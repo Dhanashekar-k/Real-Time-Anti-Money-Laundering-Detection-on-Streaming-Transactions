@@ -4,15 +4,18 @@
 # was checked, not just that it was.
 accepted:
   - sha: 9cb49bc2e784a6505d229dd1c3f9079f0bddded3
+    applies_to: [train]
     reason: >-
       D50 registry aliases. In ml/train.py the diff is the import of ml.registry and the loop that sets
       champion_<ds>; no fit, feature, threshold or data-loading line changes. Read at M05 start.
   - sha: a595ad0cbb875638ebcd4c86ab64d23c577ecd2d
+    applies_to: [features]
     reason: >-
       For features.json (features/ and batch/ only): the sole change under batch/ is the git_dirty
       helper in batch/spark/common.py (provenance, not feature logic). Its ml/ changes precede the
       training SHA e4f43d5 and are not in the range checked for train.json. Read at M05 start.
   - sha: fc71ffd75fa0c4c27eeb7f5918eb2f8ece78db0f
+    applies_to: [features]
     reason: >-
       For features.json: the sole change under batch/ is one pathspec in git_dirty (thresholds*.yaml).
       Read at M05 start.

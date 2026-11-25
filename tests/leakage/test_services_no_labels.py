@@ -66,10 +66,19 @@ def test_the_scan_can_fail():
     assert not any("doc about labels" in h for h in hits)  # a docstring is not code
 
 
-@pytest.mark.parametrize("pkg", SERVICES)
+EXTRA_FILES = [
+    "eval/m05_feed.py", "ops/realtime.py", "ops/pipeline.py", "ops/apps.py", "eval/m05_run.py",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("pkg", [*SERVICES, "extra"])
 def test_no_service_code_mentions_a_label_like_name(pkg):
     hits = []
-    files = sorted((ROOT / "services" / pkg).glob("*.py"))
+    files = (
+        [ROOT / f for f in EXTRA_FILES]  # also publish to or read from Kafka
+        if pkg == "extra"
+        else sorted((ROOT / "services" / pkg).glob("*.py"))
+    )
     assert files
     for path in files:
         for line, text in _code_without_comments_and_docstrings(path):

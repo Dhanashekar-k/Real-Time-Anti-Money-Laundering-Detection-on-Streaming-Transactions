@@ -80,12 +80,12 @@ def layer_b(ds: str, rows: int, version: str, work: Path) -> dict[str, Any]:
     from eval import m05_feed
     from eval.m05_hot_swap import read_scores
     from ops import pipeline, scratch
-    from services.common import db, provenance, thresholds
+    from services.common import db, provenance, settings, thresholds
     from stream.settings import BROKERS, SCHEMA_REGISTRY
 
     work.mkdir(parents=True, exist_ok=True)
     prefix = f"idem{int(time.time())}."
-    att = provenance.check_provenance(ds, version=version)
+    att = provenance.attest(ds, version, settings.MLFLOW_URI)
     (work / "attestation.json").write_text(json.dumps({"versions": [att]}))
     vectors = m05_feed.feature_rows(ds, FIRST_TX, FIRST_TX + rows)
     topics = {f"{prefix}tx.features": 12, f"{prefix}tx.scores": 12, f"{prefix}tx.dlq": 1}
@@ -135,6 +135,7 @@ def layer_b(ds: str, rows: int, version: str, work: Path) -> dict[str, Any]:
                  "--summary", str(work / "alerts2.json")],
                 work / "alerts2.log",
             )  # fmt: skip
+            procs.append(redo)  # stopped in the finally below if it hangs
             redo.wait(timeout=600)
             out["alerts_service_redelivery"] = json.loads((work / "alerts2.json").read_text())
             with pool.connection() as c:
@@ -166,7 +167,12 @@ def layer_b(ds: str, rows: int, version: str, work: Path) -> dict[str, Any]:
         and final["audit_log"] == final["alerts"]
         and out["duplicates_produced"] == rows
         and out["duplicates_suppressed_total"] == eligible_deliveries - final["alerts"]
-    )
+        # the redelivery group really read the whole topic: every score it saw is accounted for,
+        # and every eligible alert of it was a suppressed duplicate (two publishes -> 2 each)
+        and redo_s["alerts_created"] + redo_s["duplicates_suppressed"]
+        + redo_s["below_threshold"] + redo_s["no_threshold"] == out["scores_on_topic"]
+        and redo_s["duplicates_suppressed"] == 2 * final["alerts"]
+    )  # fmt: skip
     return out
 
 

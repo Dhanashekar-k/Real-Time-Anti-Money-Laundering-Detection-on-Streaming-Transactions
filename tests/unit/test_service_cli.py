@@ -21,6 +21,7 @@ def test_the_scorer_accepts_every_flag_the_harnesses_and_ops_pass():
 def test_the_alert_service_accepts_every_flag_the_harnesses_and_ops_pass():
     args = alerts_main.build_parser().parse_args(
         ["--topic-prefix", "p.", "--dbname", "d", "--group", "alerts-redelivery",
-         "--idle-exit", "40", "--summary", "/tmp/s.json", "--metrics-port", "18202"]
+         "--idle-exit", "40", "--summary", "/tmp/s.json", "--metrics-port", "18202",
+         "--allow-threshold-model-mismatch"]
     )  # fmt: skip
     assert args.group == "alerts-redelivery"

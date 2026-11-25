@@ -233,9 +233,50 @@ def test_the_real_repo_accepted_file_names_only_full_shas_with_a_reason() -> Non
 
 
 def test_load_verified_champion_runs_the_gate_before_loading_anything() -> None:
-    """D51 item 1: the evaluation's champion loader must call the gate, not skip it."""
+    """D51 item 1: a real CALL of the gate (not a comment) precedes the model load."""
+    import ast
+
     root = Path(__file__).resolve().parents[2]
-    src = (root / "eval" / "model_eval.py").read_text()
-    body = src.split("def load_verified_champion", 1)[1].split("\ndef ", 1)[0]
-    assert "check_provenance" in body
-    assert body.index("check_provenance") < body.index("mlflow.xgboost.load_model")
+    tree = ast.parse((root / "eval" / "model_eval.py").read_text())
+    fn = next(
+        n for n in ast.walk(tree)
+        if isinstance(n, ast.FunctionDef) and n.name == "load_verified_champion"
+    )  # fmt: skip
+    calls = sorted((n.lineno, ast.unparse(n.func)) for n in ast.walk(fn) if isinstance(n, ast.Call))
+    names = [name for _, name in calls]
+    assert "check_provenance" in names and "mlflow.xgboost.load_model" in names
+    assert names.index("check_provenance") < names.index("mlflow.xgboost.load_model")
+
+
+def test_a_training_sha_that_is_not_an_ancestor_of_head_is_refused(repo: Path) -> None:
+    """Review finding: `git log sha..HEAD` cannot see changes on another branch."""
+    base = git(repo, "rev-parse", "HEAD")
+    git(repo, "checkout", "-q", "-b", "side")
+    side = commit(repo, "ml/train.py", "changed on a branch HEAD does not contain\n")
+    git(repo, "checkout", "-q", "main")
+    write_results(repo, side)
+    write_thresholds(repo)
+    accepted_file(repo)
+    assert base != side
+    with pytest.raises(provenance.ProvenanceError, match="not an ancestor"):
+        run(repo)
+
+
+def test_an_accepted_commit_applies_only_to_the_records_it_names(repo: Path) -> None:
+    sha = git(repo, "rev-parse", "HEAD")
+    write_results(repo, sha)
+    write_thresholds(repo)
+    changed = commit(repo, "batch/spark/common.py", "helper\n")
+    accepted_file(repo, [{"sha": changed, "reason": "features only", "applies_to": ["features"]}])
+    with pytest.raises(provenance.ProvenanceError, match=changed[:10]):
+        run(repo)  # train.json also watches batch/, and the entry is for features.json only
+
+
+def test_the_attestation_names_the_run_and_a_different_run_is_refused(tmp_path: Path) -> None:
+    att = tmp_path / "a.json"
+    att.write_text(json.dumps({"versions": [{"model_version": "3", "run_id": "abc"}]}))
+    provenance.check_run(att, "3", "abc")
+    with pytest.raises(provenance.ProvenanceError, match="run"):
+        provenance.check_run(att, "3", "other")  # a rebuilt registry where "3" is another model
+    with pytest.raises(provenance.ProvenanceError, match="not attested"):
+        provenance.check_run(att, "4", "abc")

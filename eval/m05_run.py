@@ -17,7 +17,7 @@ from typing import Any
 
 from batch.spark import common
 from ops import flink_job, pipeline, realtime, scratch
-from services.common import db, provenance, thresholds
+from services.common import db, provenance, settings, thresholds
 from stream.settings import BROKERS
 
 ROOT = common.ROOT
@@ -64,7 +64,7 @@ class Session:
     @contextmanager
     def open(self):
         self.work.mkdir(parents=True, exist_ok=True)
-        att = provenance.check_provenance("hi_small", version=self.version)
+        att = provenance.attest("hi_small", self.version, settings.MLFLOW_URI)
         (self.work / "attestation.json").write_text(json.dumps({"versions": [att]}))
         self.topics = {
             **scratch.input_topics(self.prefix),
@@ -153,10 +153,13 @@ class Session:
         )
         started_wall_ms = int(time.time() * 1000)
         t0 = time.monotonic()
-        while proc.poll() is None:
-            if sample:
-                self.series.append(self._sample(t0, tag))
-            time.sleep(max(0.0, 5 - (time.monotonic() - t0) % 5))
+        try:
+            while proc.poll() is None:
+                if sample:
+                    self.series.append(self._sample(t0, tag))
+                time.sleep(max(0.0, 5 - (time.monotonic() - t0) % 5))
+        finally:
+            realtime.stop_processes([proc])  # an exception in a sample must not orphan the replayer
         if proc.returncode != 0:
             raise RuntimeError(f"the replayer exited {proc.returncode}")
         summary = json.loads((self.work / f"replay_{tag}" / f"replay_{tag}.json").read_text())
@@ -194,6 +197,11 @@ class Session:
             for p in self.procs:
                 if p.poll() is not None:
                     raise RuntimeError(f"a service exited ({p.returncode}) while draining")
+            if realtime.job_state(self.job_id) != "RUNNING":
+                raise RuntimeError(f"the Flink job is {realtime.job_state(self.job_id)}")
+            for bank, proc in self.conns.items():
+                if proc.poll() is not None:
+                    raise RuntimeError(f"connector {bank} exited ({proc.returncode})")
             canon = realtime.high_watermark_total(topic, BROKERS)
             committed = realtime.committed_total(topic, self.flink_group, BROKERS) or 0
             sc = realtime.high_watermark_total(scores, BROKERS)
@@ -227,12 +235,12 @@ class Session:
         window: a warm-up phase before it is NOT counted), and over those before the steady cut."""
         out: dict[str, Any] = {}
         since = since_ms if since_ms is not None else 0
-        for label, where, params in (
+        for which, where, params in (
             ("all_alerts", "replay_emit_ts_ms >= %s", (since,)),
             ("steady", "replay_emit_ts_ms >= %s AND replay_emit_ts_ms <= %s",
              (since, steady_before_ms)),
         ):  # fmt: skip
-            if label == "steady" and steady_before_ms is None:
+            if which == "steady" and steady_before_ms is None:
                 continue
             block: dict[str, Any] = {}
             with self.pool.connection() as c:
@@ -246,8 +254,15 @@ class Session:
                     ).fetchone()
                     p = row[0] or [None, None, None]
                     block[name] = {"p50": p[0], "p95": p[1], "p99": p[2], "max": row[1]}
-            out[label] = block
+            out[which] = block
         return out
+
+    def alert_ids(self, since_ms: int) -> list[int]:
+        with self.pool.connection() as c:
+            rows = c.execute(
+                "SELECT tx_id FROM alerts WHERE replay_emit_ts_ms >= %s ORDER BY tx_id", (since_ms,)
+            ).fetchall()
+        return [r[0] for r in rows]
 
     def flink_state(self) -> dict[str, Any]:
         return {

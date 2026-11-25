@@ -27,7 +27,7 @@ SCORE_SCHEMA = json.loads((ROOT / "contracts" / "score.avsc").read_text())
 FEATURE_SCHEMA = json.loads((ROOT / "contracts" / "feature_vector.avsc").read_text())
 
 
-def mlflow_registry(alias: str, tracking_uri: str, feature_names_for):
+def mlflow_registry(alias: str, tracking_uri: str, feature_names_for, verify=None):
     """`resolve` and `load` callables over MLflow for `ModelWatcher`."""
     import mlflow
     import mlflow.xgboost
@@ -42,6 +42,8 @@ def mlflow_registry(alias: str, tracking_uri: str, feature_names_for):
 
     def load(version: str) -> core.ModelBundle:
         mv = client.get_model_version(registry.MODEL_NAME, version)
+        if verify is not None:
+            verify(version, mv.run_id)  # the attestation names the run, not just the number
         spec = int(client.get_run(mv.run_id).data.params["spec_version"])
         booster = mlflow.xgboost.load_model(f"models:/{registry.MODEL_NAME}/{version}")
         names = list(booster.feature_names)
@@ -141,7 +143,12 @@ def main(argv: list[str] | None = None) -> int:
     pool = db.service_pool(dbname=args.dbname)
     provider = thresholds.ThresholdProvider(pool)
     unattested = {v for v in args.allow_unattested.split(",") if v}
-    resolve, load = mlflow_registry(args.alias, settings.MLFLOW_URI, feature_names_for)
+
+    def verify(version: str, run_id: str) -> None:
+        if version not in unattested:
+            provenance.check_run(args.attestation, version, run_id)
+
+    resolve, load = mlflow_registry(args.alias, settings.MLFLOW_URI, feature_names_for, verify)
     watcher = service.ModelWatcher(
         resolve,
         load,

@@ -66,6 +66,7 @@ def start_connectors(prefix: str, scratch_dir: Path, banks: tuple[str, ...] = ("
     time.sleep(JOIN_WAIT_S)
     for bank, proc in procs.items():
         if proc.poll() is not None:
+            stop_processes(procs)  # do not leave the other one running
             raise RuntimeError(f"connector {bank} exited {proc.returncode} at start")
     return procs
 

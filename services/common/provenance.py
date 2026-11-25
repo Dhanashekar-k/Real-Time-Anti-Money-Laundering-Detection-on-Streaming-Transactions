@@ -21,6 +21,8 @@ from typing import Any
 
 import yaml
 
+from services.common import settings
+
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_PATHS = ("features", "batch", "ml")
 FEATURE_PATHS = ("features", "batch")
@@ -81,28 +83,38 @@ def check_provenance(
     train_sha = _run_record(train, "train.json", problems)
     feat_sha = _run_record(feats, "features.json", problems)
 
-    accepted: dict[str, str] = {}
+    accepted: dict[str, dict[str, Any]] = {}
     if accepted_file.is_file():
         for e in yaml.safe_load(accepted_file.read_text()).get("accepted") or []:
-            accepted[str(e["sha"])] = str(e["reason"])
+            accepted[str(e["sha"])] = {
+                "reason": str(e["reason"]),
+                "applies_to": e.get("applies_to") or ["train", "features"],
+            }
     else:
         problems.append(f"{accepted_file.name} is missing")
 
     used: list[dict[str, str]] = []
-    for record, sha, paths in (
-        ("train.json", train_sha, MODEL_PATHS),
-        ("features.json", feat_sha, FEATURE_PATHS),
+    for record, key, sha, paths in (
+        ("train.json", "train", train_sha, MODEL_PATHS),
+        ("features.json", "features", feat_sha, FEATURE_PATHS),
     ):
         if sha is None:
             continue
+        # `git log sha..HEAD` only sees commits reachable from HEAD: a recorded SHA on another
+        # branch (or a rewritten one) would hide its changes, so it must be an ancestor
+        if subprocess.run(
+            ["git", "merge-base", "--is-ancestor", sha, "HEAD"], cwd=repo, capture_output=True
+        ).returncode:
+            problems.append(f"the {record} SHA {sha[:10]} is not an ancestor of HEAD")
+            continue
         for c in _commits_since(repo, sha, paths):
-            if c in accepted:
+            if c in accepted and key in accepted[c]["applies_to"]:
                 if not any(u["sha"] == c for u in used):
-                    used.append({"sha": c, "reason": accepted[c]})
+                    used.append({"sha": c, "reason": accepted[c]["reason"]})
             else:
                 problems.append(
                     f"commit {c} changed {'/'.join(paths)} after the {record} SHA {sha[:10]} "
-                    f"and is not on {accepted_file.name}"
+                    f"and is not on {accepted_file.name} for {key}"
                 )
 
     if _git(repo, "status", "--porcelain", "--", *MODEL_PATHS):
@@ -136,6 +148,31 @@ def check_provenance(
     }
 
 
+def attest(ds: str, version: str, tracking_uri: str, **kw: Any) -> dict[str, Any]:
+    """`check_provenance` plus the MLflow run id of the version, so the attestation names a run."""
+    import mlflow
+
+    from ml import registry
+
+    att = check_provenance(ds, version=version, **kw)
+    mlflow.set_tracking_uri(tracking_uri)
+    att["run_id"] = mlflow.MlflowClient().get_model_version(registry.MODEL_NAME, version).run_id
+    return att
+
+
+def check_run(attestation_file: Path, version: str, run_id: str) -> None:
+    """Refuse a version whose MLflow run is not the one that was attested (a rebuilt registry)."""
+    doc = json.loads(attestation_file.read_text())
+    for v in doc["versions"]:
+        if str(v["model_version"]) == str(version):
+            if v.get("run_id") != run_id:
+                raise ProvenanceError(
+                    f"model v{version} is attested for run {v.get('run_id')}, not run {run_id}"
+                )
+            return
+    raise ProvenanceError(f"model v{version} is not attested")
+
+
 def attested_versions(attestation_file: Path) -> set[str]:
     """The versions a scorer may load, from the attestation the host gate wrote."""
     doc = json.loads(attestation_file.read_text())
@@ -156,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", type=Path)
     args = p.parse_args(argv)
     try:
-        atts = [check_provenance(args.ds, version=v) for v in args.version]
+        atts = [attest(args.ds, v, settings.MLFLOW_URI) for v in args.version]
     except ProvenanceError as exc:
         print(exc)
         return 1

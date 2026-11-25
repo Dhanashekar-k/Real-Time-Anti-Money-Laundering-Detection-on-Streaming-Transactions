@@ -141,6 +141,8 @@ def run_cell(ds: str, c: dict[str, Any], version: str, seconds: int) -> dict[str
                 out["replay"]["started_wall_ms"], out["replay"]["ended_wall_ms"] - 30_000
             )
             out["alerts_whole_run_including_warm_up"] = out["counts"]["alerts"]
+            out["alert_tx_ids"] = sess.alert_ids(out["replay"]["started_wall_ms"])
+            out["generator_kept_up"] = out["replay"]["achieved_msgs_per_s"] >= 0.95 * c["rate"]
             from eval.m04_local_bench import classify
 
             out["backlog"] = classify(
@@ -149,11 +151,16 @@ def run_cell(ds: str, c: dict[str, Any], version: str, seconds: int) -> dict[str
             )  # fmt: skip
             out["canonical_messages"] = out["drain"]["canonical"]
             out["scores_on_topic"] = out["drain"]["scores"]
-            out["rows_missing_between_canonical_and_scores"] = (
-                out["drain"]["canonical"] - out["drain"]["scores"]
-            )
+            # messages on tx.scores below messages on tx.canonical: the last event-minutes still
+            # held by the watermark, and (ALO after a failure) duplicates would lower it further;
+            # it is a COUNT of messages, not of distinct tx_ids
+            out["scores_below_canonical"] = out["drain"]["canonical"] - out["drain"]["scores"]
     except Exception as exc:  # noqa: BLE001 - the cell's failure is a result, not a crash
         out["error"] = f"{type(exc).__name__}: {exc}"[:500]
+    summary = work / "alerts.json"  # written when the session stopped the service (SIGTERM)
+    if summary.is_file():
+        out["alerts_service_summary"] = json.loads(summary.read_text())
+    out["provenance"] = common.provenance()
     out["volume_note"] = (
         "warmed with 72 h of event time" if c["warmed"] else
         "cold-start, not volume-comparable"
@@ -193,8 +200,15 @@ def main(argv: list[str] | None = None) -> int:
     doc.update(common.provenance())
     common.write_json(out, doc)
     failed = [c["label"] for c in doc["cells"] if "error" in c]
-    print(f"wrote {out}; cells with an error: {failed}")
-    return 1 if failed else 0
+    problems = [
+        c["label"]
+        for c in doc["cells"]
+        if "error" not in c and not (c["drain"]["drained"] and c.get("generator_kept_up", False))
+    ]
+    print(
+        f"wrote {out}; cells with an error: {failed}; not drained or generator behind: {problems}"
+    )
+    return 1 if failed or problems else 0
 
 
 if __name__ == "__main__":

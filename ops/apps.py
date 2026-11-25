@@ -87,6 +87,10 @@ def stop() -> int:
         pid = read_pid(name)
         if pid and alive(pid):
             os.kill(pid, signal.SIGTERM)
+            for _ in range(60):  # wait, so an immediate `make apps` does not find it still alive
+                if not alive(pid):
+                    break
+                time.sleep(0.5)
             print(f"{name}: stopped pid {pid}")
         (APPS / f"{name}.pid").unlink(missing_ok=True)
     return 0
@@ -104,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("command", choices=["start", "stop", "status"])
     p.add_argument("--prefix", default="")
     p.add_argument("--dbname")
-    p.add_argument("--ds", default="hi_small")
+    p.add_argument("--ds", default="hi_small", choices=["hi_small"])  # the scorer follows hi_small
     p.add_argument("--version")
     args = p.parse_args(argv)
     if args.command == "stop":

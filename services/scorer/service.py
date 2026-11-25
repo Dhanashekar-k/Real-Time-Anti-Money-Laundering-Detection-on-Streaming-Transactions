@@ -96,19 +96,23 @@ def run_once(
     if not msgs:
         return None
     to_score: list[dict[str, Any]] = []
-    mismatches = 0
+    mismatched: list[tuple[Any, dict[str, Any]]] = []
     for m in msgs:
         row = decode(m)
         if row["spec_version"] != bundle.spec_version:
-            producer.produce_dlq(
-                core.dlq_for_mismatch(row, bundle, m.topic(), m.partition(), m.offset())
-            )
-            mismatches += 1
+            mismatched.append((m, row))
         else:
             to_score.append(row)
     scores = core.score_batch(
         bundle, to_score, {bank: t.value for bank, t in thresholds().items()}, now_ms()
     )
+    # the DLQ records are produced only after scoring succeeded: a scoring crash must not leave
+    # duplicates in the DLQ when the batch is read again
+    for m, row in mismatched:
+        producer.produce_dlq(
+            core.dlq_for_mismatch(row, bundle, m.topic(), m.partition(), m.offset())
+        )
+    mismatches = len(mismatched)
     for s in scores:
         producer.produce_score(s)
     failed = producer.flush()

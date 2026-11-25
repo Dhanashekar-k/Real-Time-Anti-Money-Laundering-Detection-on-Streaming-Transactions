@@ -74,6 +74,8 @@ def read_scores(prefix: str, brokers: str, registry_url: str) -> list[dict]:
 def main(argv: list[str] | None = None) -> int:
     import mlflow
     import mlflow.xgboost
+    import numpy as np
+    import xgboost as xgb
 
     from batch.spark import common
     from eval import m05_feed
@@ -101,12 +103,17 @@ def main(argv: list[str] | None = None) -> int:
     client = mlflow.MlflowClient()
     champion = registry.resolve_version(client, args.ds)
     other = args.other_version
+    bare_before = str(
+        client.get_model_version_by_alias(registry.MODEL_NAME, registry.SCORER_ALIAS).version
+    )
     client.get_model_version(registry.MODEL_NAME, other)  # raises if it does not exist
     run_id = f"hot{int(time.time())}"
     prefix = f"{run_id}."
     work = common.ROOT / "var" / "m05_hot_swap" / run_id
     att_file = work / "attestation.json"
-    att = provenance.check_provenance(args.ds, version=champion)  # refuses an unreproducible model
+    att = provenance.attest(
+        args.ds, champion, settings.MLFLOW_URI
+    )  # refuses an unreproducible model
     work.mkdir(parents=True, exist_ok=True)
     att_file.write_text(json.dumps({"versions": [att]}))
 
@@ -141,7 +148,12 @@ def main(argv: list[str] | None = None) -> int:
             procs.append(
                 pipeline.start_service(
                     "services.alerts.main",
-                    [*common_args, "--summary", str(alerts_summary)],
+                    [
+                        *common_args,
+                        "--allow-threshold-model-mismatch",
+                        "--summary",
+                        str(alerts_summary),
+                    ],
                     work / "alerts.log",
                 )
             )
@@ -178,13 +190,23 @@ def main(argv: list[str] | None = None) -> int:
             bundles = {champion: load(champion), other: load(other)}
             parity = {}
             for label, version, rows in (("set_1", champion, rows_a), ("set_2", other, rows_b)):
-                off = core.score_batch(bundles[version], rows, {"A": 0.0, "B": 0.0}, now_ms=0)
-                same = sum(by_tx[o["tx_id"]]["score"] == o["score"] for o in off)
+                # INDEPENDENT of core.score_batch: the booster's own predict on trees 0..best,
+                # the way training tuned it and the evaluation scored it
+                bundle = bundles[version]
+                d = xgb.DMatrix(
+                    core.matrix(rows, len(bundle.feature_names)),
+                    feature_names=bundle.feature_names,
+                    missing=np.nan,
+                )
+                ref = bundle.booster.predict(d, iteration_range=bundle.iteration_range)
+                same = sum(
+                    by_tx[r["tx_id"]]["score"] == float(v) for r, v in zip(rows, ref, strict=True)
+                )
                 parity[label] = {
-                    "version": version,
-                    "rows": len(rows),
-                    "scores_equal_offline": same,
-                }
+                    "version": version, "rows": len(rows), "scores_equal_offline": same,
+                    "best_iteration": bundle.best_iteration,
+                    "trees_in_booster": bundle.booster.num_boosted_rounds(),
+                }  # fmt: skip
             doc["parity_with_offline_booster"] = parity
             doc["feature_names"] = len(names)
 
@@ -211,7 +233,13 @@ def main(argv: list[str] | None = None) -> int:
         f = work / f"{name}.json"
         if f.is_file():
             doc[f"{name}_summary"] = json.loads(f.read_text())
-    doc["real_champion_alias_untouched"] = registry.resolve_version(client, args.ds) == champion
+    doc["real_champion_alias_untouched"] = (
+        registry.resolve_version(client, args.ds) == champion
+        and str(
+            client.get_model_version_by_alias(registry.MODEL_NAME, registry.SCORER_ALIAS).version
+        )
+        == bare_before
+    )
     doc["note"] = (
         f"v{other} is a provisional model (D46) loaded without the provenance gate. Alert counts "
         f"differ between versions because the thresholds were tuned for v{champion}'s score scale: "

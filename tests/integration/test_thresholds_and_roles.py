@@ -113,3 +113,34 @@ def test_the_api_role_cannot_read_the_outbox_through_the_service_login(svc_pool)
 
 def test_the_service_dsn_has_no_superuser(monkeypatch):
     assert db.service_dsn().startswith("postgresql://aml_service:")
+
+
+def test_the_model_a_threshold_was_tuned_for_is_read_from_its_version_string(svc_pool):
+    seed(
+        svc_pool,
+        [("A", "hi_small-v3-f1_optimal", 0.25, "2026-01-01"), ("B", "v1", 0.3, "2026-01-01")],
+    )
+    got = T.load(svc_pool)
+    assert got["A"].model_version == "3" and got["B"].model_version is None
+
+
+def test_tenant_context_does_not_survive_into_the_next_transaction_on_the_same_connection(svc_pool):
+    """Real Postgres, one pooled connection: set_config(..., true) is transaction-local (rule 11)."""
+    from psycopg_pool import ConnectionPool
+
+    from services.common import db
+
+    pool = ConnectionPool(svc_pool.conninfo, min_size=1, max_size=1, open=True)  # ONE connection
+    try:
+        with db.tenant_tx(pool, "A", "analyst", "alice") as conn:
+            inside = conn.execute("SELECT current_setting('app.bank_id', true)").fetchone()[0]
+        with pool.connection() as conn, conn.transaction():
+            after = conn.execute("SELECT current_setting('app.bank_id', true)").fetchone()[0]
+            pid_after = conn.execute("SELECT pg_backend_pid()").fetchone()[0]
+        with db.tenant_tx(pool, "A", "analyst", "alice") as conn:
+            pid_inside = conn.execute("SELECT pg_backend_pid()").fetchone()[0]
+    finally:
+        pool.close()
+    assert inside == "A"
+    assert after in ("", None)  # gone with the transaction
+    assert pid_after == pid_inside  # and it really was the same backend connection

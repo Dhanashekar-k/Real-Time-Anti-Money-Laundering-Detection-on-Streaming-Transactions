@@ -28,7 +28,7 @@ def cell(label, mode, ckpt, factor, rate, alerts, e2e, **extra):
         "volume_note": "cold-start, not volume-comparable",
         "latency": {"all_alerts": {"alerts": alerts, **s}, "steady": {"alerts": alerts, **s}},
         "drain": {"drained": True, "seconds": 50}, "replay": {"achieved_msgs_per_s": rate},
-        "rows_missing_between_canonical_and_scores": 0, **extra,
+        "scores_below_canonical": 0, **extra,
     }  # fmt: skip
 
 

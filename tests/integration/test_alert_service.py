@@ -16,7 +16,8 @@ from services.common.thresholds import Threshold
 pytestmark = pytest.mark.integration
 
 NAMES = ["f0", "f1", "f2"]
-THR = {"A": Threshold(0.5, "v1"), "B": Threshold(0.7, "v1")}
+THR = {"A": Threshold(0.5, "v1"), "B": Threshold(0.7, "v1")}  # no model in the version: any
+THR_V3 = {"A": Threshold(0.5, "hi_small-v3-f1", "3"), "B": Threshold(0.7, "hi_small-v3-f1", "3")}
 DAY1_MS = 1_661_990_400_000  # 2022-09-01T00:00:00Z
 
 
@@ -47,9 +48,9 @@ def one(pool, query, *params):
         return c.execute(query, params).fetchone()[0]
 
 
-def run(pool, scores, now_ms=1_700_000_000_900):
+def run(pool, scores, now_ms=1_700_000_000_900, thr=THR, **kw):
     with pool.connection() as conn, conn.transaction():
-        return core.process_batch(conn, scores, THR, {1: NAMES}, now_ms)
+        return core.process_batch(conn, scores, thr, {1: NAMES}, now_ms, **kw)
 
 
 class Msg:
@@ -238,3 +239,52 @@ def test_the_case_day_is_the_utc_day_of_event_time(svc_pool):
         datetime.fromtimestamp(just_before / 1000, UTC).date(),
         datetime.fromtimestamp((just_before + 1) / 1000, UTC).date(),
     }
+
+
+def test_a_score_of_another_model_than_the_threshold_was_tuned_for_is_not_alerted(svc_pool):
+    """Review finding: thresholds are tied to a model version; v4 scores must not be judged by
+    v3's thresholds silently."""
+    mine, other = score(1), {**score(2), "model_version": "4"}
+    res = run(svc_pool, [mine, other], thr=THR_V3)
+    assert res.alerts_created == 1 and res.threshold_model_mismatch == 1
+    assert one(svc_pool, "SELECT model_version FROM alerts") == "3"
+
+
+def test_the_mismatch_can_be_allowed_explicitly_and_the_audit_row_says_so(svc_pool):
+    other = {**score(2), "model_version": "1"}
+    res = run(svc_pool, [other], thr=THR_V3, allow_model_mismatch=True)
+    assert res.alerts_created == 1 and res.threshold_model_mismatch == 1
+    payload = one(svc_pool, "SELECT payload FROM audit_log")
+    assert payload["model_version"] == "1" and payload["threshold_model_version"] == "3"
+
+
+def test_a_threshold_that_names_no_model_applies_to_any(svc_pool):
+    res = run(svc_pool, [{**score(1), "model_version": "9"}])
+    assert res.alerts_created == 1 and res.threshold_model_mismatch == 0
+
+
+def test_the_batch_is_processed_in_case_order_so_two_consumers_cannot_deadlock(svc_pool):
+    """Sorted by (bank, sender, day, tx_id): the order cases are first touched in is fixed."""
+    scores = [score(5, sender="A:Z"), score(2, sender="A:B"), score(9, sender="A:M")]
+    run(svc_pool, scores)
+    order = [r[0] for r in svc_pool.connection().__enter__().execute(
+        "SELECT subject_key FROM cases ORDER BY case_id").fetchall()]  # fmt: skip
+    assert order == ["A:B", "A:M", "A:Z"]
+
+
+def test_an_errored_message_stops_the_service_instead_of_being_skipped(svc_pool):
+    class Err(Msg):
+        def error(self):
+            return type("E", (), {"code": lambda self: -1, "__str__": lambda self: "broker down"})()
+
+    consumer = FakeConsumer([score(1)])
+    consumer.log = [Err(0, score(1))]
+    with pytest.raises(RuntimeError, match="broker down"):
+        loop.run_once(consumer, svc_pool, loop.ServiceState(THR, {1: NAMES}), decode=lambda v: v)
+    assert consumer.committed == 0
+
+
+def test_the_batch_reports_how_long_the_database_work_took(svc_pool):
+    consumer = FakeConsumer([score(i) for i in range(1, 51)])
+    res = loop.run_once(consumer, svc_pool, loop.ServiceState(THR, {1: NAMES}), decode=lambda v: v)
+    assert res.db_seconds > 0

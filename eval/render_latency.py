@@ -45,8 +45,11 @@ def render(doc: dict[str, Any]) -> str:
         f"{doc['sustained_msgs_per_s_from_local_bench']:,.0f} messages/s. Each cell replays "
         f"`rate x {doc['seconds_per_cell']} s` messages (`-p1` cell: 120 s) at the cell's rate "
         "into scratch topics and a scratch database. Cells replay the first messages of day 1 "
-        "COLD; the `-warm` cell first replays 72 h of event time (days 1 to 3) and measures "
-        "day 4. Latency is `alert_ts_ms - replay_emit_ts_ms` per alert, in milliseconds.",
+        "COLD; the `-warm` cells first replay 72 h of event time (days 1 to 3) and measure the "
+        "first messages of day 4 (207,430 of them, so 58 to 94 s). Latency is "
+        "`alert_ts_ms - replay_emit_ts_ms` per alert, in milliseconds; `alert_ts_ms` is taken "
+        "BEFORE the batch's database transaction, so the database write is not in it (its "
+        "duration is in the alert service's summary).",
         "",
         "## Matrix",
         "",
@@ -82,8 +85,8 @@ def render(doc: dict[str, Any]) -> str:
         if c.get("d58_open"):
             notes.append(
                 "ALO: D58 is open (the original 16.7% loss is unexplained and did not reproduce); "
-                f"rows held back between canonical and scores: "
-                f"{c.get('rows_missing_between_canonical_and_scores')}"
+                f"messages on tx.scores below tx.canonical: "
+                f"{c.get('scores_below_canonical')}"
             )
         out.append(
             f"{head} {n:,} | {_ms(allb['p50'])} | {_ms(allb['p95'])} | {_ms(allb['p99'])} | "
@@ -91,7 +94,17 @@ def render(doc: dict[str, Any]) -> str:
             f"{'yes' if c['drain']['drained'] else 'NO'} ({c['drain']['seconds']:.0f} s) | "
             f"{'; '.join(notes)} |"
         )
-    out += ["", "Alert counts of cold cells are not volume-comparable (cold-start features).", ""]
+    out += [
+        "",
+        "Alert counts: see `results/M05/" + doc["dataset"] + "/offline_volume.json`, which scores "
+        "the same message ranges offline (the booster on trees 0..best_iteration, full history) "
+        "and compares the tx_id sets. Day 1 is also the start of the data for Spark, so a cold "
+        "Flink state is not a handicap there; the warmed cells check the other case.",
+        "",
+    ]
+    bad = [c["label"] for c in doc["cells"] if c.get("generator_kept_up") is False]
+    if bad:
+        out += [f"Cells where the replayer did not reach the offered rate: {', '.join(bad)}.", ""]
     out += ["## Where the time goes (p50 / p99 per stage, milliseconds)", ""]
     out += ["| Cell | " + " | ".join(label for _, label in STAGES) + " |"]
     out += ["|---|" + "---|" * len(STAGES)]

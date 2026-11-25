@@ -22,14 +22,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 CHUNK = 100_000
 
 
+def compare_sets(offline: list[int], cell: list[int] | None) -> dict:
+    """tx_id SETS, not only counts: equal counts could hide a different alert set."""
+    if cell is None:
+        return {"alert_sets": "not compared (the cell recorded no tx_ids)"}
+    a, b = set(offline), set(cell)
+    return {
+        "same_alert_set": a == b,
+        "offline_only_tx_ids": sorted(a - b)[:20],
+        "offline_only_count": len(a - b),
+        "cell_only_tx_ids": sorted(b - a)[:20],
+        "cell_only_count": len(b - a),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     import mlflow
+    import numpy as np
+    import xgboost as xgb
     import yaml
 
     from batch.spark import common
     from eval import m05_feed
     from ml import registry
-    from services.common import settings
+    from services.common import provenance, settings
     from services.scorer import core
     from services.scorer.main import feature_names_for, mlflow_registry
 
@@ -48,10 +64,11 @@ def main(argv: list[str] | None = None) -> int:
     mlflow.set_tracking_uri(settings.MLFLOW_URI)
     version = registry.resolve_version(mlflow.MlflowClient(), args.ds)
     _, load = mlflow_registry(registry.SCORER_ALIAS, settings.MLFLOW_URI, feature_names_for)
+    attestation = provenance.attest(args.ds, version, settings.MLFLOW_URI)  # refuses a dirty model
     bundle = load(version)
 
     out = []
-    cache: dict[tuple[int, int], tuple[int, int]] = {}
+    cache: dict[tuple[int, int], tuple[int, int, list[int]]] = {}
     for c in matrix["cells"]:
         rep = c.get("replay")
         if not rep:
@@ -60,30 +77,55 @@ def main(argv: list[str] | None = None) -> int:
         hi = max(rep["last_tx_id"].values()) + 1
         if (lo, hi) not in cache:
             n = alerts = 0
+            ids: list[int] = []
             for a in range(lo, hi, CHUNK):
                 rows = m05_feed.feature_rows(args.ds, a, min(a + CHUNK, hi), now_ms=0)
-                scores = core.score_batch(bundle, rows, thr, now_ms=0)
+                # the booster's own predict on trees 0..best, not core.score_batch (independent)
+                d = xgb.DMatrix(
+                    core.matrix(rows, len(bundle.feature_names)),
+                    feature_names=bundle.feature_names,
+                    missing=np.nan,
+                )
+                scores = bundle.booster.predict(d, iteration_range=bundle.iteration_range)
                 n += len(rows)
-                alerts += sum(s["score"] >= thr[s["bank_id"]] for s in scores)
-            cache[(lo, hi)] = (n, alerts)
-        n, alerts = cache[(lo, hi)]
+                hit = [r["tx_id"] for r, v in zip(rows, scores, strict=True)
+                       if float(v) >= thr[r["bank_id"]]]  # fmt: skip
+                alerts += len(hit)
+                ids.extend(hit)
+            cache[(lo, hi)] = (n, alerts, ids)
+        n, alerts, offline_ids = cache[(lo, hi)]
         out.append(
             {
                 "cell": c["label"], "tx_id_range": [lo, hi], "rows": n,
                 "offline_alerts_full_history": alerts,
                 "cell_alerts_flink_state": c["latency"]["all_alerts"]["alerts"],
                 "cell_warmed": c["warmed"],
+                **compare_sets(offline_ids, c.get("alert_tx_ids")),
             }
         )  # fmt: skip
         print(out[-1], flush=True)
+    from pyiceberg.catalog.sql import SqlCatalog
+
+    cat = SqlCatalog("lake", uri=common.pyiceberg_uri(), warehouse=f"file://{common.WAREHOUSE}")
+    head = (
+        cat.load_table(f"aml_{args.ds}.raw_transactions")
+        .scan(row_filter="tx_id < 30000", selected_fields=("tx_id", "event_ts_ms"))
+        .to_arrow()
+    )
+    span_min = (
+        max(head["event_ts_ms"].to_pylist()) - min(head["event_ts_ms"].to_pylist())
+    ) / 60000  # fmt: skip
     doc = {
         "dataset": args.ds,
         "model_version": version,
+        "attestation": attestation,
+        "event_minutes_spanned_by_the_first_30000_rows": span_min,
         "thresholds_f1_optimal": thr,
         "note": (
             "offline = the champion on features_tx (full history, training-time values). A cell "
             "that ended before its last 2 event-minutes cleared the watermark leaves a few "
-            "hundred rows unscored (rows_missing_between_canonical_and_scores in the matrix)."
+            "hundred rows unscored (scores_below_canonical in the matrix). The offline scores "
+            "are the booster's own predict on trees 0..best_iteration, not core.score_batch."
         ),
         "cells": out,
         **common.provenance(),

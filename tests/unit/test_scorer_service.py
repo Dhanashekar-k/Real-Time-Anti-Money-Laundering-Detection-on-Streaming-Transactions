@@ -149,6 +149,7 @@ def test_a_flip_during_a_batch_does_not_change_that_batch():
     prod = FlipOnProduce()
     go(FakeConsumer([[Msg(i, row(i)) for i in range(8)]]), prod, w)
     assert {s["model_version"] for s in prod.scores} == {"3"}
+    assert reg.loads == ["3"]  # nothing was loaded mid-batch either
 
 
 def test_a_version_the_attestation_does_not_name_is_never_loaded():
@@ -192,9 +193,13 @@ def test_scorer_spec_mismatch():
 
 def test_offsets_are_committed_only_after_every_delivery_succeeded():
     reg, clock = FakeRegistry(), Clock()
+    events = []
     cons, prod = FakeConsumer([[Msg(i, row(i)) for i in range(5)]]), FakeProducer()
+    orig_flush, orig_commit = prod.flush, cons.commit
+    prod.flush = lambda: (events.append("flush"), orig_flush())[1]
+    cons.commit = lambda asynchronous=False: (events.append("commit"), orig_commit())[1]
     go(cons, prod, watcher(reg, clock))
-    assert prod.order == ["flush"] and cons.commits == 1
+    assert events == ["flush", "commit"] and cons.commits == 1  # the ORDER, not only the counts
 
 
 def test_a_failed_delivery_commits_nothing_and_raises():
