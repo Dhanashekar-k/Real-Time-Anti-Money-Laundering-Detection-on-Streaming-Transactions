@@ -132,3 +132,75 @@ def test_a_scored_batch_has_no_label_like_key_at_any_depth():
     walk(json.loads(json.dumps(out)))
     assert out[0]["is_candidate"] and len(out[0]["top_contribs"]) == 5
     assert [k for k in keys if _WORD.search(k)] == []
+
+
+# ---- services/agent (M06): labels never enter the evidence, the prompt or the draft ------------
+#
+# The agent's OUTPUT schema has a field called `pattern_type` (a typology the model asserts, not a
+# ground-truth label), so the bare-word ban of the scorer and alert service cannot apply as it is.
+# The exemption is exactly the names of the output contract's `pattern*` fields (and the
+# identifiers spelled from `pattern_type`: PatternType, PATTERN_TYPES, check_pattern_type), cut out
+# of the text before it is scanned. Everything else stays banned in code: is_laundering, split,
+# label, attempt_id, `pattern` on its own and the `patterns` table (the eval's ground truth).
+# The evidence query's column list has its own test with the evidence builder (M06 step 4).
+_OUTPUT_FIELDS = json.loads((ROOT / "contracts" / "agent_output.schema.json").read_text())[
+    "properties"
+]
+AGENT_EXEMPT_NAMES = sorted(k for k in _OUTPUT_FIELDS if "pattern" in k)
+_AGENT_EXEMPT = re.compile(
+    "|".join([*map(re.escape, AGENT_EXEMPT_NAMES), r"pattern_?types?"]), re.IGNORECASE
+)
+_AGENT_WORD = re.compile(
+    r"laundering|attempt_?id|(?<![a-z0-9])(?:splits?|labels?|patterns?)(?![a-z0-9])",
+    re.IGNORECASE,
+)
+
+
+def _agent_hit(text: str) -> bool:
+    return bool(_AGENT_WORD.search(_AGENT_EXEMPT.sub(" ", text)))
+
+
+def test_the_agent_exemption_is_only_the_output_contracts_pattern_fields():
+    assert AGENT_EXEMPT_NAMES == ["pattern_rationale", "pattern_type"]
+
+
+def test_the_agent_scan_can_fail_and_exempts_only_the_output_field_names():
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as d:
+        bad = Path(d) / "bad.py"
+        bad.write_text(
+            "is_laundering = 1\n"
+            'q = "SELECT * FROM lake.aml_hi_small.patterns"\n'
+            "f(split, attempt_id, pattern_label, pattern, labels)\n"
+            'r = x.split(",")\n'  # a str.split method is not data
+        )
+        ok = Path(d) / "ok.py"
+        ok.write_text(
+            'PatternType = 1\nPATTERN_TYPES = ()\ndef check_pattern_type(): return "pattern_type"\n'
+            'k = "pattern_rationale"\n'
+        )
+        bad_hits = {t for _, t in _code_without_comments_and_docstrings(bad) if _agent_hit(t)}
+        ok_hits = [t for _, t in _code_without_comments_and_docstrings(ok) if _agent_hit(t)]
+    assert {
+        "is_laundering",
+        "split",
+        "attempt_id",
+        "pattern_label",
+        "pattern",
+        "labels",
+    } <= bad_hits
+    assert any(t.endswith("patterns") for t in bad_hits)  # the table read
+    assert "," not in bad_hits  # the method `split` and its argument are not flagged
+    assert ok_hits == []
+
+
+def test_no_agent_code_mentions_a_label_like_name():
+    files = sorted((ROOT / "services" / "agent").rglob("*.py"))
+    assert files
+    hits = []
+    for path in files:
+        for line, text in _code_without_comments_and_docstrings(path):
+            if _agent_hit(text):
+                hits.append(f"{path.relative_to(ROOT)}:{line}: {text[:60]}")
+    assert hits == []
