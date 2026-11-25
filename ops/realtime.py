@@ -71,7 +71,13 @@ def start_connectors(prefix: str, scratch_dir: Path, banks: tuple[str, ...] = ("
 
 
 def start_replayer(
-    prefix: str, first_day: str, last_day: str, pacing: str, scratch_dir: Path, run: str = "rt"
+    prefix: str,
+    first_day: str,
+    last_day: str,
+    pacing: str,
+    scratch_dir: Path,
+    run: str = "rt",
+    max_messages: int | None = None,
 ) -> subprocess.Popen:
     scratch_dir.mkdir(parents=True, exist_ok=True)
     return subprocess.Popen(
@@ -79,6 +85,7 @@ def start_replayer(
             sys.executable, "-m", "stream.replayer.replayer", "--ds", "hi_small",
             "--from", first_day, "--to", last_day, *scratch.pace_args(pacing),
             "--topic-prefix", prefix, "--run", run, "--out-dir", str(scratch_dir),
+            *(["--max-messages", str(max_messages)] if max_messages else []),
         ],  # fmt: skip
         cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True,
     )  # fmt: skip
