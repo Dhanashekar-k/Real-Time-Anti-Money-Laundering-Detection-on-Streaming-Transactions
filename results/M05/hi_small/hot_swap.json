@@ -1,57 +1,58 @@
 {
   "alerts_by_model_version": [
     {
-      "alerts": 32,
-      "max_score": 1.0,
-      "min_score": 0.3319490849971771,
-      "model_version": "1",
-      "threshold_version": "hi_small-v3-f1_optimal"
-    },
-    {
       "alerts": 36,
       "max_score": 1.0,
       "min_score": 0.28510409593582153,
       "model_version": "3",
       "threshold_version": "hi_small-v3-f1_optimal"
+    },
+    {
+      "alerts": 30,
+      "max_score": 1.0,
+      "min_score": 0.2787419557571411,
+      "model_version": "5",
+      "threshold_version": "hi_small-v3-f1_optimal"
     }
   ],
   "alerts_summary": {
-    "alerts_created": 68,
-    "below_threshold": 79932,
+    "alerts_created": 66,
+    "below_threshold": 79934,
     "candidate_gap": 0,
-    "cases_created": 64,
-    "db_batches": 162,
+    "cases_created": 61,
+    "db_batches": 160,
     "db_seconds_per_batch": {
       "includes": "the transaction's statements and its COMMIT",
-      "max": 0.012901542009785771,
-      "mean": 0.0024269171261061904,
-      "p99": 0.009911666042171419
+      "max": 0.011129208956845105,
+      "mean": 0.0024332822518772445,
+      "p99": 0.008870833029504865
     },
     "duplicates_suppressed": 0,
     "no_threshold": 0,
-    "threshold_model_mismatch": 32,
+    "threshold_model_mismatch": 40000,
     "threshold_refresh_errors": 0
   },
-  "alias_flipped_at": 1795586817.037266,
+  "alias_flipped_at": 1795592691.957331,
   "checks": {
     "every_tx_scored_once": true,
     "real_champion_alias_untouched": true,
     "scores_equal_offline": true,
     "set_1_all_version_3": true,
-    "set_2_all_version_1": true
+    "set_2_all_version_5": true,
+    "set_2_is_not_the_champions_scores": true
   },
   "dataset": "hi_small",
   "distinct_tx_ids": 80000,
   "feature_names": 85,
   "git_dirty": false,
-  "git_sha": "1a4c8f16980ca7e45876cfb9d31afe8d0b16ccb6",
+  "git_sha": "7e57730e8c563c05f088240fe4ee1844b1288899",
   "model_versions_of_set_1": [
     "3"
   ],
   "model_versions_of_set_2": [
-    "1"
+    "5"
   ],
-  "note": "v1 is a provisional model (D46) loaded without the provenance gate. Alert counts differ between versions because the thresholds were tuned for v3's score scale: a threshold mismatch, not a model effect.",
+  "note": "v5 is the HI-Medium champion, loaded without the provenance gate (which attests HI-Small models only). Its scores differ from v3's on the same rows (see set_2_scores_equal_to_the_champions_on_the_same_rows). Alert counts differ between versions because the thresholds were tuned for v3's score scale and the sets are different transactions: a threshold mismatch, not a model effect.",
   "parity_with_offline_booster": {
     "set_1": {
       "best_iteration": 169,
@@ -61,32 +62,33 @@
       "version": "3"
     },
     "set_2": {
-      "best_iteration": 169,
+      "best_iteration": 348,
       "rows": 40000,
       "scores_equal_offline": 40000,
-      "trees_in_booster": 220,
-      "version": "1"
+      "trees_in_booster": 399,
+      "version": "5"
     }
   },
   "passed": true,
   "real_champion_alias_untouched": true,
-  "run": "hot1795586800",
+  "run": "hot1795592676",
   "scorer_summary": {
-    "candidates": 68,
+    "candidates": 66,
     "scored": 80000,
     "spec_mismatch": 0,
     "swap_errors": 0,
     "swaps": 1,
     "swaps_refused": 0,
     "versions": {
-      "1": 40000,
-      "3": 40000
+      "3": 40000,
+      "5": 40000
     },
     "versions_loaded_without_the_provenance_gate": [
-      "1"
+      "5"
     ]
   },
   "scores_on_topic": 80000,
+  "set_2_scores_equal_to_the_champions_on_the_same_rows": 0,
   "thresholds": {
     "A": {
       "value": 0.2519081234931946,
@@ -98,5 +100,5 @@
     }
   },
   "thresholds_seeded": 2,
-  "timestamp": "2026-11-25T06:07:10+00:00"
+  "timestamp": "2026-11-25T07:45:05+00:00"
 }
