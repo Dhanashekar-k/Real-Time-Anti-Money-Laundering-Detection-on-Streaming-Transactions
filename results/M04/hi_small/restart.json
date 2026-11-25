@@ -1,0 +1,971 @@
+{
+  "baseline": {
+    "checkpoint": "5s",
+    "checkpoints": {
+      "completed": 18,
+      "failed": 1,
+      "restored": 0,
+      "total": 19
+    },
+    "consumed": {
+      "dir": "/Users/shekar/code/stream-aml/var/m04_restart/rst1795569485/base",
+      "messages": 1869370,
+      "parquet_files": 38,
+      "topic": "rst1795569485.base.tx.features"
+    },
+    "idleness_ms": 0,
+    "job_arguments": [
+      "--bootstrap",
+      "redpanda:9092",
+      "--registry",
+      "http://redpanda:8081",
+      "--mode",
+      "eos",
+      "--checkpoint-ms",
+      "5000",
+      "--checkpoint-dir",
+      "file:///flink-checkpoints",
+      "--bounded",
+      "true",
+      "--idleness-ms",
+      "0",
+      "--run-id",
+      "rst1795569485-base-base",
+      "--topic-prefix",
+      "rst1795569485.",
+      "--output-prefix",
+      "rst1795569485.base."
+    ],
+    "job_id": "54eb85b2a5f690c57a1e5a6eb4bfd16f",
+    "job_seconds": 286.324,
+    "job_state": "FINISHED",
+    "label": "base",
+    "metrics": {
+      "counters": {
+        "duplicates_dropped": 0,
+        "late_legs": 0,
+        "orphan_halves": 0
+      },
+      "readable_samples": 137,
+      "samples": 142,
+      "source": "flink REST, polled every 2 s while the job ran (largest value seen)"
+    },
+    "mode": "eos",
+    "output_prefix": "rst1795569485.base.",
+    "output_topics": [
+      "rst1795569485.base.tx.features",
+      "rst1795569485.base.tx.late"
+    ],
+    "started_at_epoch_s": 1795569542.1867552,
+    "tx_late_messages": 0
+  },
+  "baseline_vs_spark": {
+    "categories": {},
+    "d42_candidates": 0,
+    "duplicate_ids_with_different_values": 0,
+    "duplicate_rows_in_flink": 0,
+    "extra_in_flink": {
+      "count": 0,
+      "examples": []
+    },
+    "first_diffs": [],
+    "missing_in_flink": {
+      "count": 0,
+      "examples": []
+    },
+    "passed": true,
+    "pct_rows_fully_equal": 100.0,
+    "per_feature_mismatches": {},
+    "rows_compared": 1869370,
+    "rows_flink": 1869370,
+    "rows_flink_distinct": 1869370,
+    "rows_fully_equal": 1869370,
+    "rows_spark": 1869370
+  },
+  "config": {
+    "FLINK_TM_MANAGED_SIZE_env": null,
+    "bounded": true,
+    "checkpoint": "5s",
+    "idleness_ms": 0,
+    "jar_sha256": "ad17e371d548d0e4569709e09c439988dc62d16f25b2266521baba43f92a2b63",
+    "taskmanager_memory_bytes": {
+      "frameworkHeap": 134217728,
+      "frameworkOffHeap": 134217728,
+      "jvmMetaspace": 268435456,
+      "jvmOverhead": 429496736,
+      "managedMemory": 1073741824,
+      "networkMemory": 359703515,
+      "taskHeap": 1895154309,
+      "taskOffHeap": 0,
+      "totalFlinkMemory": 3597035104,
+      "totalProcessMemory": 4294967296
+    },
+    "topic_prefix": "rst1795569485."
+  },
+  "dataset": "hi_small",
+  "git_dirty": false,
+  "git_sha": "3140340d0bbd82716c13d310d3767f7766d02ad4",
+  "ingest": {
+    "connector_idle_exit_s_included": 30,
+    "connectors": {
+      "A": {
+        "dlq": {},
+        "records_in": 991960,
+        "records_out": 991960,
+        "seconds": 55.65
+      },
+      "B": {
+        "dlq": {},
+        "records_in": 877410,
+        "records_out": 877410,
+        "seconds": 54.855
+      }
+    },
+    "pacing": "asap",
+    "range": {
+      "from": "2022-09-01",
+      "to": "2022-09-03"
+    },
+    "replay": {
+      "achieved_messages_per_second": 166461.3,
+      "duration_seconds": 11.23,
+      "messages": {
+        "A": 991960,
+        "B": 877410
+      },
+      "total_messages": 1869370
+    },
+    "replayer_wall_seconds": 12.039,
+    "seconds_until_connectors_idle": 50.006
+  },
+  "kill_window_fraction_of_baseline": [
+    0.2,
+    0.8
+  ],
+  "passed": true,
+  "range": {
+    "first_tx_id": 0,
+    "from": "2022-09-01",
+    "last_tx_id_exclusive": 1869370,
+    "rows": 1869370,
+    "to": "2022-09-03"
+  },
+  "runs": [
+    {
+      "checkpoint": "5s",
+      "checkpoints": {
+        "completed": 20,
+        "failed": 5,
+        "restored": 1,
+        "total": 25
+      },
+      "consumed": {
+        "dir": "/Users/shekar/code/stream-aml/var/m04_restart/rst1795569485/eos1",
+        "messages": 1869370,
+        "parquet_files": 38,
+        "topic": "rst1795569485.eos1.tx.features"
+      },
+      "exactly_once": {
+        "distinct_seen": 1869370,
+        "duplicate_examples": [],
+        "duplicates": 0,
+        "exactly_once": true,
+        "expected": 1869370,
+        "ids_duplicated": 0,
+        "missing": 0,
+        "missing_examples": [],
+        "seen": 1869370,
+        "unexpected": 0,
+        "unexpected_examples": []
+      },
+      "idleness_ms": 0,
+      "job_arguments": [
+        "--bootstrap",
+        "redpanda:9092",
+        "--registry",
+        "http://redpanda:8081",
+        "--mode",
+        "eos",
+        "--checkpoint-ms",
+        "5000",
+        "--checkpoint-dir",
+        "file:///flink-checkpoints",
+        "--bounded",
+        "true",
+        "--idleness-ms",
+        "0",
+        "--run-id",
+        "rst1795569485-eos1-eos1",
+        "--topic-prefix",
+        "rst1795569485.",
+        "--output-prefix",
+        "rst1795569485.eos1."
+      ],
+      "job_id": "96e2afbadfed283ea1f685aba0ad24c8",
+      "job_seconds": 307.579,
+      "job_state": "FINISHED",
+      "label": "eos1",
+      "metrics": {
+        "counters": {
+          "duplicates_dropped": 0,
+          "late_legs": 0,
+          "orphan_halves": 0
+        },
+        "readable_samples": 146,
+        "samples": 152,
+        "source": "flink REST, polled every 2 s while the job ran (largest value seen)"
+      },
+      "mode": "eos",
+      "on_running": {
+        "docker_after": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "restart_count": 0,
+          "running": true,
+          "started_at": "2026-11-25T01:26:43.208699753Z"
+        },
+        "docker_before": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "restart_count": 0,
+          "running": true,
+          "started_at": "2026-11-25T00:16:37.049482834Z"
+        },
+        "grace_s": 8.0,
+        "killed_at_epoch_s": 1795569994.679759,
+        "restarted_by": "harness",
+        "seconds_after_job_start": 109.049,
+        "seconds_until_registered_with_jobmanager": 2.5330396670033224,
+        "seconds_until_running_seen": 8.598
+      },
+      "output_prefix": "rst1795569485.eos1.",
+      "output_topics": [
+        "rst1795569485.eos1.tx.features",
+        "rst1795569485.eos1.tx.late"
+      ],
+      "planned_kill_s": 97.817,
+      "started_at_epoch_s": 1795569896.8234088,
+      "tx_late_messages": 0,
+      "verdict": {
+        "duplicates_recorded": 0,
+        "exactly_once": true,
+        "job_finished": true,
+        "passed": true,
+        "valid": true,
+        "values_equal_to_baseline": true,
+        "why_not_valid": ""
+      },
+      "vs_baseline": {
+        "categories": {},
+        "d42_candidates": 0,
+        "duplicate_ids_with_different_values": 0,
+        "duplicate_rows_in_flink": 0,
+        "extra_in_flink": {
+          "count": 0,
+          "examples": []
+        },
+        "first_diffs": [],
+        "missing_in_flink": {
+          "count": 0,
+          "examples": []
+        },
+        "passed": true,
+        "pct_rows_fully_equal": 100.0,
+        "per_feature_mismatches": {},
+        "rows_compared": 1869370,
+        "rows_flink": 1869370,
+        "rows_flink_distinct": 1869370,
+        "rows_fully_equal": 1869370,
+        "rows_spark": 1869370
+      }
+    },
+    {
+      "checkpoint": "5s",
+      "checkpoints": {
+        "completed": 23,
+        "failed": 4,
+        "restored": 1,
+        "total": 27
+      },
+      "consumed": {
+        "dir": "/Users/shekar/code/stream-aml/var/m04_restart/rst1795569485/eos2",
+        "messages": 1869370,
+        "parquet_files": 38,
+        "topic": "rst1795569485.eos2.tx.features"
+      },
+      "exactly_once": {
+        "distinct_seen": 1869370,
+        "duplicate_examples": [],
+        "duplicates": 0,
+        "exactly_once": true,
+        "expected": 1869370,
+        "ids_duplicated": 0,
+        "missing": 0,
+        "missing_examples": [],
+        "seen": 1869370,
+        "unexpected": 0,
+        "unexpected_examples": []
+      },
+      "idleness_ms": 0,
+      "job_arguments": [
+        "--bootstrap",
+        "redpanda:9092",
+        "--registry",
+        "http://redpanda:8081",
+        "--mode",
+        "eos",
+        "--checkpoint-ms",
+        "5000",
+        "--checkpoint-dir",
+        "file:///flink-checkpoints",
+        "--bounded",
+        "true",
+        "--idleness-ms",
+        "0",
+        "--run-id",
+        "rst1795569485-eos2-eos2",
+        "--topic-prefix",
+        "rst1795569485.",
+        "--output-prefix",
+        "rst1795569485.eos2."
+      ],
+      "job_id": "875fb922ef1ac4ecb55df5bfb35138f6",
+      "job_seconds": 232.744,
+      "job_state": "FINISHED",
+      "label": "eos2",
+      "metrics": {
+        "counters": {
+          "duplicates_dropped": 0,
+          "late_legs": 0,
+          "orphan_halves": 0
+        },
+        "readable_samples": 109,
+        "samples": 115,
+        "source": "flink REST, polled every 2 s while the job ran (largest value seen)"
+      },
+      "mode": "eos",
+      "on_running": {
+        "docker_after": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "restart_count": 0,
+          "running": true,
+          "started_at": "2026-11-25T01:32:35.162495722Z"
+        },
+        "docker_before": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "restart_count": 0,
+          "running": true,
+          "started_at": "2026-11-25T01:26:43.208699753Z"
+        },
+        "grace_s": 8.0,
+        "killed_at_epoch_s": 1795570346.551611,
+        "restarted_by": "harness",
+        "seconds_after_job_start": 86.304,
+        "seconds_until_registered_with_jobmanager": 2.5315321250236593,
+        "seconds_until_running_seen": 8.686
+      },
+      "output_prefix": "rst1795569485.eos2.",
+      "output_topics": [
+        "rst1795569485.eos2.tx.features",
+        "rst1795569485.eos2.tx.late"
+      ],
+      "planned_kill_s": 74.988,
+      "started_at_epoch_s": 1795570271.5247061,
+      "tx_late_messages": 0,
+      "verdict": {
+        "duplicates_recorded": 0,
+        "exactly_once": true,
+        "job_finished": true,
+        "passed": true,
+        "valid": true,
+        "values_equal_to_baseline": true,
+        "why_not_valid": ""
+      },
+      "vs_baseline": {
+        "categories": {},
+        "d42_candidates": 0,
+        "duplicate_ids_with_different_values": 0,
+        "duplicate_rows_in_flink": 0,
+        "extra_in_flink": {
+          "count": 0,
+          "examples": []
+        },
+        "first_diffs": [],
+        "missing_in_flink": {
+          "count": 0,
+          "examples": []
+        },
+        "passed": true,
+        "pct_rows_fully_equal": 100.0,
+        "per_feature_mismatches": {},
+        "rows_compared": 1869370,
+        "rows_flink": 1869370,
+        "rows_flink_distinct": 1869370,
+        "rows_fully_equal": 1869370,
+        "rows_spark": 1869370
+      }
+    },
+    {
+      "checkpoint": "5s",
+      "checkpoints": {
+        "completed": 24,
+        "failed": 2,
+        "restored": 1,
+        "total": 26
+      },
+      "consumed": {
+        "dir": "/Users/shekar/code/stream-aml/var/m04_restart/rst1795569485/eos3",
+        "messages": 1869370,
+        "parquet_files": 38,
+        "topic": "rst1795569485.eos3.tx.features"
+      },
+      "exactly_once": {
+        "distinct_seen": 1869370,
+        "duplicate_examples": [],
+        "duplicates": 0,
+        "exactly_once": true,
+        "expected": 1869370,
+        "ids_duplicated": 0,
+        "missing": 0,
+        "missing_examples": [],
+        "seen": 1869370,
+        "unexpected": 0,
+        "unexpected_examples": []
+      },
+      "idleness_ms": 0,
+      "job_arguments": [
+        "--bootstrap",
+        "redpanda:9092",
+        "--registry",
+        "http://redpanda:8081",
+        "--mode",
+        "eos",
+        "--checkpoint-ms",
+        "5000",
+        "--checkpoint-dir",
+        "file:///flink-checkpoints",
+        "--bounded",
+        "true",
+        "--idleness-ms",
+        "0",
+        "--run-id",
+        "rst1795569485-eos3-eos3",
+        "--topic-prefix",
+        "rst1795569485.",
+        "--output-prefix",
+        "rst1795569485.eos3."
+      ],
+      "job_id": "1fce52f74a4e9fa8938600f19b541eea",
+      "job_seconds": 361.176,
+      "job_state": "FINISHED",
+      "label": "eos3",
+      "metrics": {
+        "counters": {
+          "duplicates_dropped": 0,
+          "late_legs": 0,
+          "orphan_halves": 0
+        },
+        "readable_samples": 173,
+        "samples": 179,
+        "source": "flink REST, polled every 2 s while the job ran (largest value seen)"
+      },
+      "mode": "eos",
+      "on_running": {
+        "docker_after": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "restart_count": 0,
+          "running": true,
+          "started_at": "2026-11-25T01:38:26.358205718Z"
+        },
+        "docker_before": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "restart_count": 0,
+          "running": true,
+          "started_at": "2026-11-25T01:32:35.162495722Z"
+        },
+        "grace_s": 8.0,
+        "killed_at_epoch_s": 1795570697.812444,
+        "restarted_by": "harness",
+        "seconds_after_job_start": 136.557,
+        "seconds_until_registered_with_jobmanager": 2.5355137910228223,
+        "seconds_until_running_seen": 8.616
+      },
+      "output_prefix": "rst1795569485.eos3.",
+      "output_topics": [
+        "rst1795569485.eos3.tx.features",
+        "rst1795569485.eos3.tx.late"
+      ],
+      "planned_kill_s": 125.305,
+      "started_at_epoch_s": 1795570572.4649658,
+      "tx_late_messages": 0,
+      "verdict": {
+        "duplicates_recorded": 0,
+        "exactly_once": true,
+        "job_finished": true,
+        "passed": true,
+        "valid": true,
+        "values_equal_to_baseline": true,
+        "why_not_valid": ""
+      },
+      "vs_baseline": {
+        "categories": {},
+        "d42_candidates": 0,
+        "duplicate_ids_with_different_values": 0,
+        "duplicate_rows_in_flink": 0,
+        "extra_in_flink": {
+          "count": 0,
+          "examples": []
+        },
+        "first_diffs": [],
+        "missing_in_flink": {
+          "count": 0,
+          "examples": []
+        },
+        "passed": true,
+        "pct_rows_fully_equal": 100.0,
+        "per_feature_mismatches": {},
+        "rows_compared": 1869370,
+        "rows_flink": 1869370,
+        "rows_flink_distinct": 1869370,
+        "rows_fully_equal": 1869370,
+        "rows_spark": 1869370
+      }
+    },
+    {
+      "checkpoint": "5s",
+      "checkpoints": {
+        "completed": 20,
+        "failed": 4,
+        "restored": 1,
+        "total": 24
+      },
+      "consumed": {
+        "dir": "/Users/shekar/code/stream-aml/var/m04_restart/rst1795569485/eos4",
+        "messages": 1869370,
+        "parquet_files": 38,
+        "topic": "rst1795569485.eos4.tx.features"
+      },
+      "exactly_once": {
+        "distinct_seen": 1869370,
+        "duplicate_examples": [],
+        "duplicates": 0,
+        "exactly_once": true,
+        "expected": 1869370,
+        "ids_duplicated": 0,
+        "missing": 0,
+        "missing_examples": [],
+        "seen": 1869370,
+        "unexpected": 0,
+        "unexpected_examples": []
+      },
+      "idleness_ms": 0,
+      "job_arguments": [
+        "--bootstrap",
+        "redpanda:9092",
+        "--registry",
+        "http://redpanda:8081",
+        "--mode",
+        "eos",
+        "--checkpoint-ms",
+        "5000",
+        "--checkpoint-dir",
+        "file:///flink-checkpoints",
+        "--bounded",
+        "true",
+        "--idleness-ms",
+        "0",
+        "--run-id",
+        "rst1795569485-eos4-eos4",
+        "--topic-prefix",
+        "rst1795569485.",
+        "--output-prefix",
+        "rst1795569485.eos4."
+      ],
+      "job_id": "406f7508feb374c5ae428e19a10ba827",
+      "job_seconds": 308.239,
+      "job_state": "FINISHED",
+      "label": "eos4",
+      "metrics": {
+        "counters": {
+          "duplicates_dropped": 0,
+          "late_legs": 0,
+          "orphan_halves": 0
+        },
+        "readable_samples": 146,
+        "samples": 152,
+        "source": "flink REST, polled every 2 s while the job ran (largest value seen)"
+      },
+      "mode": "eos",
+      "on_running": {
+        "docker_after": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "restart_count": 0,
+          "running": true,
+          "started_at": "2026-11-25T01:44:54.462630967Z"
+        },
+        "docker_before": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "restart_count": 0,
+          "running": true,
+          "started_at": "2026-11-25T01:38:26.358205718Z"
+        },
+        "grace_s": 8.0,
+        "killed_at_epoch_s": 1795571085.8886552,
+        "restarted_by": "harness",
+        "seconds_after_job_start": 95.654,
+        "seconds_until_registered_with_jobmanager": 3.0363309159874916,
+        "seconds_until_running_seen": 8.644
+      },
+      "output_prefix": "rst1795569485.eos4.",
+      "output_topics": [
+        "rst1795569485.eos4.tx.features",
+        "rst1795569485.eos4.tx.late"
+      ],
+      "planned_kill_s": 83.888,
+      "started_at_epoch_s": 1795571001.964042,
+      "tx_late_messages": 0,
+      "verdict": {
+        "duplicates_recorded": 0,
+        "exactly_once": true,
+        "job_finished": true,
+        "passed": true,
+        "valid": true,
+        "values_equal_to_baseline": true,
+        "why_not_valid": ""
+      },
+      "vs_baseline": {
+        "categories": {},
+        "d42_candidates": 0,
+        "duplicate_ids_with_different_values": 0,
+        "duplicate_rows_in_flink": 0,
+        "extra_in_flink": {
+          "count": 0,
+          "examples": []
+        },
+        "first_diffs": [],
+        "missing_in_flink": {
+          "count": 0,
+          "examples": []
+        },
+        "passed": true,
+        "pct_rows_fully_equal": 100.0,
+        "per_feature_mismatches": {},
+        "rows_compared": 1869370,
+        "rows_flink": 1869370,
+        "rows_flink_distinct": 1869370,
+        "rows_fully_equal": 1869370,
+        "rows_spark": 1869370
+      }
+    },
+    {
+      "checkpoint": "5s",
+      "checkpoints": {
+        "completed": 23,
+        "failed": 2,
+        "restored": 1,
+        "total": 25
+      },
+      "consumed": {
+        "dir": "/Users/shekar/code/stream-aml/var/m04_restart/rst1795569485/eos5",
+        "messages": 1869370,
+        "parquet_files": 38,
+        "topic": "rst1795569485.eos5.tx.features"
+      },
+      "exactly_once": {
+        "distinct_seen": 1869370,
+        "duplicate_examples": [],
+        "duplicates": 0,
+        "exactly_once": true,
+        "expected": 1869370,
+        "ids_duplicated": 0,
+        "missing": 0,
+        "missing_examples": [],
+        "seen": 1869370,
+        "unexpected": 0,
+        "unexpected_examples": []
+      },
+      "idleness_ms": 0,
+      "job_arguments": [
+        "--bootstrap",
+        "redpanda:9092",
+        "--registry",
+        "http://redpanda:8081",
+        "--mode",
+        "eos",
+        "--checkpoint-ms",
+        "5000",
+        "--checkpoint-dir",
+        "file:///flink-checkpoints",
+        "--bounded",
+        "true",
+        "--idleness-ms",
+        "0",
+        "--run-id",
+        "rst1795569485-eos5-eos5",
+        "--topic-prefix",
+        "rst1795569485.",
+        "--output-prefix",
+        "rst1795569485.eos5."
+      ],
+      "job_id": "07d8f45f55b7f09030d53610a2e9a225",
+      "job_seconds": 284.467,
+      "job_state": "FINISHED",
+      "label": "eos5",
+      "metrics": {
+        "counters": {
+          "duplicates_dropped": 0,
+          "late_legs": 0,
+          "orphan_halves": 0
+        },
+        "readable_samples": 134,
+        "samples": 140,
+        "source": "flink REST, polled every 2 s while the job ran (largest value seen)"
+      },
+      "mode": "eos",
+      "on_running": {
+        "docker_after": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "restart_count": 0,
+          "running": true,
+          "started_at": "2026-11-25T01:50:55.434586551Z"
+        },
+        "docker_before": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "restart_count": 0,
+          "running": true,
+          "started_at": "2026-11-25T01:44:54.462630967Z"
+        },
+        "grace_s": 8.0,
+        "killed_at_epoch_s": 1795571447.013889,
+        "restarted_by": "harness",
+        "seconds_after_job_start": 79.884,
+        "seconds_until_registered_with_jobmanager": 2.6258208330255,
+        "seconds_until_running_seen": 8.498
+      },
+      "output_prefix": "rst1795569485.eos5.",
+      "output_topics": [
+        "rst1795569485.eos5.tx.features",
+        "rst1795569485.eos5.tx.late"
+      ],
+      "planned_kill_s": 68.692,
+      "started_at_epoch_s": 1795571378.28747,
+      "tx_late_messages": 0,
+      "verdict": {
+        "duplicates_recorded": 0,
+        "exactly_once": true,
+        "job_finished": true,
+        "passed": true,
+        "valid": true,
+        "values_equal_to_baseline": true,
+        "why_not_valid": ""
+      },
+      "vs_baseline": {
+        "categories": {},
+        "d42_candidates": 0,
+        "duplicate_ids_with_different_values": 0,
+        "duplicate_rows_in_flink": 0,
+        "extra_in_flink": {
+          "count": 0,
+          "examples": []
+        },
+        "first_diffs": [],
+        "missing_in_flink": {
+          "count": 0,
+          "examples": []
+        },
+        "passed": true,
+        "pct_rows_fully_equal": 100.0,
+        "per_feature_mismatches": {},
+        "rows_compared": 1869370,
+        "rows_flink": 1869370,
+        "rows_flink_distinct": 1869370,
+        "rows_fully_equal": 1869370,
+        "rows_spark": 1869370
+      }
+    },
+    {
+      "checkpoint": "5s",
+      "checkpoints": {
+        "completed": 22,
+        "failed": 2,
+        "restored": 1,
+        "total": 24
+      },
+      "consumed": {
+        "dir": "/Users/shekar/code/stream-aml/var/m04_restart/rst1795569485/alo1",
+        "messages": 1633435,
+        "parquet_files": 33,
+        "topic": "rst1795569485.alo1.tx.features"
+      },
+      "exactly_once": {
+        "distinct_seen": 1557842,
+        "duplicate_examples": [
+          1395669,
+          1395670,
+          1395671,
+          1395672,
+          1395673,
+          1395674,
+          1395675,
+          1395676,
+          1395677,
+          1395679
+        ],
+        "duplicates": 75593,
+        "exactly_once": false,
+        "expected": 1869370,
+        "ids_duplicated": 75593,
+        "missing": 311528,
+        "missing_examples": [
+          1,
+          5,
+          7,
+          8,
+          15,
+          22,
+          28,
+          30,
+          33,
+          34
+        ],
+        "seen": 1633435,
+        "unexpected": 0,
+        "unexpected_examples": []
+      },
+      "idleness_ms": 0,
+      "job_arguments": [
+        "--bootstrap",
+        "redpanda:9092",
+        "--registry",
+        "http://redpanda:8081",
+        "--mode",
+        "alo",
+        "--checkpoint-ms",
+        "5000",
+        "--checkpoint-dir",
+        "file:///flink-checkpoints",
+        "--bounded",
+        "true",
+        "--idleness-ms",
+        "0",
+        "--run-id",
+        "rst1795569485-alo1-alo1",
+        "--topic-prefix",
+        "rst1795569485.",
+        "--output-prefix",
+        "rst1795569485.alo1."
+      ],
+      "job_id": "2729de75a8f2cda05ed35e46ca9147fd",
+      "job_seconds": 307.782,
+      "job_state": "FINISHED",
+      "label": "alo1",
+      "metrics": {
+        "counters": {
+          "duplicates_dropped": 0,
+          "late_legs": 0,
+          "orphan_halves": 0
+        },
+        "readable_samples": 146,
+        "samples": 152,
+        "source": "flink REST, polled every 2 s while the job ran (largest value seen)"
+      },
+      "mode": "alo",
+      "on_running": {
+        "docker_after": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "restart_count": 0,
+          "running": true,
+          "started_at": "2026-11-25T01:57:45.238207629Z"
+        },
+        "docker_before": {
+          "exit_code": 0,
+          "oom_killed": false,
+          "restart_count": 0,
+          "running": true,
+          "started_at": "2026-11-25T01:50:55.434586551Z"
+        },
+        "grace_s": 8.0,
+        "killed_at_epoch_s": 1795571856.856661,
+        "restarted_by": "harness",
+        "seconds_after_job_start": 137.293,
+        "seconds_until_registered_with_jobmanager": 2.53412099997513,
+        "seconds_until_running_seen": 8.451
+      },
+      "output_prefix": "rst1795569485.alo1.",
+      "output_topics": [
+        "rst1795569485.alo1.tx.features",
+        "rst1795569485.alo1.tx.late"
+      ],
+      "planned_kill_s": 126.256,
+      "started_at_epoch_s": 1795571730.572608,
+      "tx_late_messages": 0,
+      "verdict": {
+        "duplicates_recorded": 75593,
+        "exactly_once": false,
+        "job_finished": true,
+        "passed": false,
+        "valid": true,
+        "values_equal_to_baseline": false,
+        "why_not_valid": ""
+      },
+      "vs_baseline": {
+        "categories": {},
+        "d42_candidates": 0,
+        "duplicate_ids_with_different_values": 0,
+        "duplicate_rows_in_flink": 75593,
+        "extra_in_flink": {
+          "count": 0,
+          "examples": []
+        },
+        "first_diffs": [],
+        "missing_in_flink": {
+          "count": 311528,
+          "examples": [
+            1,
+            5,
+            7,
+            8,
+            15,
+            22,
+            28,
+            30,
+            33,
+            34
+          ]
+        },
+        "passed": false,
+        "pct_rows_fully_equal": 100.0,
+        "per_feature_mismatches": {},
+        "rows_compared": 1557842,
+        "rows_flink": 1633435,
+        "rows_flink_distinct": 1557842,
+        "rows_fully_equal": 1557842,
+        "rows_spark": 1869370
+      }
+    }
+  ],
+  "seed": 4,
+  "summary": {
+    "alo_duplicates_recorded": [
+      75593
+    ],
+    "alo_passed": false,
+    "alo_runs": 1,
+    "eos_passed": 5,
+    "eos_runs": 5,
+    "eos_valid": 5,
+    "passed": true,
+    "required_eos_passes": 5
+  },
+  "timestamp": "2026-11-25T02:01:38+00:00",
+  "why_not_passed": []
+}
