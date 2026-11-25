@@ -1,0 +1,69 @@
+{
+  "alerts_by_bank": {
+    "A": 942,
+    "B": 909
+  },
+  "attestation": {
+    "accepted_commits_used": [
+      {
+        "reason": "D50 registry aliases. In ml/train.py the diff is the import of ml.registry and the loop that sets champion_<ds>; no fit, feature, threshold or data-loading line changes. Read at M05 start.",
+        "sha": "9cb49bc2e784a6505d229dd1c3f9079f0bddded3"
+      },
+      {
+        "reason": "For features.json: the sole change under batch/ is one pathspec in git_dirty (thresholds*.yaml). Read at M05 start.",
+        "sha": "fc71ffd75fa0c4c27eeb7f5918eb2f8ece78db0f"
+      },
+      {
+        "reason": "For features.json (features/ and batch/ only): the sole change under batch/ is the git_dirty helper in batch/spark/common.py (provenance, not feature logic). Its ml/ changes precede the training SHA e4f43d5 and are not in the range checked for train.json. Read at M05 start.",
+        "sha": "a595ad0cbb875638ebcd4c86ab64d23c577ecd2d"
+      }
+    ],
+    "dataset": "hi_small",
+    "feature_git_sha": "897c666617e8b36f9e840a8c3face0328dc7d1ba",
+    "head_git_sha": "6b480c56504194ce9951732d096f88f7c21bc02e",
+    "model_version": "3",
+    "run_id": "2cace4e7524243f7abb59412095f8a57",
+    "train_git_sha": "e4f43d552aa41fefae77d69b2742d0117bd26f72",
+    "train_mlflow_run_id": "2cace4e7524243f7abb59412095f8a57"
+  },
+  "database": "aml_m06_hi_small",
+  "dataset": "hi_small",
+  "equality": {
+    "cell_only_count": 0,
+    "cell_only_tx_ids": [],
+    "offline_only_count": 0,
+    "offline_only_tx_ids": [],
+    "same_alert_set": true
+  },
+  "git_dirty": false,
+  "git_sha": "6b480c56504194ce9951732d096f88f7c21bc02e",
+  "m02_final_eval_alerts_all_test": 1851,
+  "model_version": "3",
+  "note": "Offline route (D61): features_tx scored by the attested champion with the scorer's score_batch, inserted by the alert service's process_batch into a separate database. The independent side is booster.predict on trees 0..best_iteration. Latency columns are NULL (never replayed); connector/features timestamps are the run's clock.",
+  "offline_alerts": 1851,
+  "populate_totals": {
+    "alerts_created": 1851,
+    "below_threshold": 1014031,
+    "candidate_gap": 0,
+    "duplicates_suppressed": 0
+  },
+  "postgres_alerts": 1851,
+  "same_count_as_m02_final_eval": true,
+  "table_counts": {
+    "alerts": 1851,
+    "audit_log": 1851,
+    "case_jobs": 1477,
+    "cases": 1477
+  },
+  "test_access_log_line": "2026-11-25T12:57:13+00:00 git=6b480c5 ds=hi_small reason=M06 step 9: offline scoring of the test period tx_id [4062463, 5078345)",
+  "test_rows_scored": 1015882,
+  "test_tx_id_range": [
+    4062463,
+    5078345
+  ],
+  "thresholds_f1_optimal": {
+    "A": 0.2519081234931946,
+    "B": 0.2724377512931824
+  },
+  "timestamp": "2026-11-25T12:57:11+00:00"
+}
