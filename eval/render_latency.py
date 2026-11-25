@@ -67,8 +67,11 @@ def render(doc: dict[str, Any]) -> str:
         allb, steady = _e2e(c, "all_alerts"), _e2e(c, "steady")
         n = c["latency"]["all_alerts"]["alerts"]
         notes = [c["volume_note"]]
-        if c["saturated_by_design"]:
-            notes.append("saturated: latency = queue depth")
+        flat = c.get("backlog", {}).get("flat")
+        if flat is False:
+            notes.append("saturated: backlog grew, latency = queue depth")
+        elif c["saturated_by_design"]:
+            notes.append(f"meant to saturate; backlog flat={flat}, so it did not (read the series)")
         if c.get("d58_open"):
             notes.append(
                 f"ALO not quotable while D58 is open (rows missing between canonical and scores: "

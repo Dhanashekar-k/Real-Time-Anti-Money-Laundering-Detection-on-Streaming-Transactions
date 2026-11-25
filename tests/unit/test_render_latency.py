@@ -38,7 +38,8 @@ DOC = {
     "model_version": "3", "git_sha": "abc", "git_dirty": False,
     "cells": [
         cell("eos-5s-0.9x", "eos", "5s", 0.9, 1800, 10, stage(5000, 8000, 9000)),
-        cell("eos-5s-3x", "eos", "5s", 3.0, 6000, 12, stage(60000, 90000, 99000)),
+        cell("eos-5s-3x", "eos", "5s", 3.0, 6000, 12, stage(60000, 90000, 99000),
+         backlog={"flat": False}),
         {"label": "alo-5s-0.9x", "mode": "alo", "ckpt": "5s", "factor_of_sustained": 0.9,
          "rate": 1800, "warmed": False, "saturated_by_design": False, "d58_open": True,
          "volume_note": "cold-start, not volume-comparable", "error": "boom"},

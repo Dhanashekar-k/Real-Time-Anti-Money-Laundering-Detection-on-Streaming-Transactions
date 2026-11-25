@@ -14,8 +14,14 @@ def test_a_cell_rate_is_a_factor_of_the_sustained_rate_and_messages_follow_the_d
 
 
 def test_an_over_driven_cell_is_flagged_saturated_by_design():
-    c = M.parse_cell("eos-5s-3x", sustained=2000, seconds=300)
+    c = M.parse_cell("eos-5s-0.9x-p1", sustained=2000, seconds=300)
     assert c["rate"] == 6000 and c["saturated_by_design"] is True
+
+
+def test_a_parallelism_one_cell_is_the_way_to_saturate_below_the_generators_ceiling():
+    c = M.parse_cell("eos-5s-0.9x-p1", sustained=4000, seconds=120)
+    assert (c["rate"], c["parallelism"], c["saturated_by_design"]) == (3600, 1, True)
+    assert M.parse_cell("eos-5s-0.9x", 4000, 120)["parallelism"] is None
 
 
 def test_a_warmed_cell_is_marked():
@@ -40,6 +46,6 @@ def test_the_manual_columns_are_listed_with_their_offered_rate_and_marked_not_ru
 def test_the_default_cells_are_the_agreed_five_plus_the_warmed_run():
     labels = M.DEFAULT_CELLS.split(",")
     assert labels == [
-        "eos-1s-0.9x", "eos-5s-0.9x", "eos-10s-0.9x", "alo-5s-0.9x", "eos-5s-3x",
+        "eos-1s-0.9x", "eos-5s-0.9x", "eos-10s-0.9x", "alo-5s-0.9x", "eos-5s-0.9x-p1",
         "eos-5s-0.9x-warm",
     ]  # fmt: skip

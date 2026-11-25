@@ -44,6 +44,7 @@ class Cell:
     warm_last_day: str | None = None
     warm_messages: int | None = None
     warm_rate: int | None = None
+    parallelism: int | None = None
 
 
 class Session:
@@ -111,6 +112,7 @@ class Session:
             run_id=self.prefix.replace(".", "-") + "run",
             topic_prefix=self.prefix,
             output_prefix=self.prefix,
+            parallelism=self.cell.parallelism,
         )
         self.job_id = flink_job.deploy(args)
         deadline = time.monotonic() + 120

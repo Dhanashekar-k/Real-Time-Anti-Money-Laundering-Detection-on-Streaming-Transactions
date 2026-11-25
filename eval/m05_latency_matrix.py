@@ -26,15 +26,24 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 MANUAL_SPEEDS = {"1440x": 1440, "10000x": 10000, "asap": None}
+SAT_SECONDS = 120  # the saturated cell is shorter: its backlog grows and drains slowly
 NOT_RUN = "not measured (time-boxed; laptop-bound; full-speed belongs to the M09 EKS run)"
-DEFAULT_CELLS = "eos-1s-0.9x,eos-5s-0.9x,eos-10s-0.9x,alo-5s-0.9x,eos-5s-3x,eos-5s-0.9x-warm"
+DEFAULT_CELLS = "eos-1s-0.9x,eos-5s-0.9x,eos-10s-0.9x,alo-5s-0.9x,eos-5s-0.9x-p1,eos-5s-0.9x-warm"
 WARM_DAYS = ("2022-09-01", "2022-09-04")  # 72 h of event time before the measured day
 WARM_MEASURED_DAY = ("2022-09-04", "2022-09-05")
 
 
 def parse_cell(label: str, sustained: float, seconds: int) -> dict[str, Any]:
-    """`eos-5s-0.9x[-warm]` -> the cell's parameters; the rate is the factor times S."""
+    """`eos-5s-0.9x[-warm][-p1]` -> the cell's parameters; the rate is the factor times S.
+
+    `-p1` runs the Flink job with parallelism 1: the way to saturate it, because the generator
+    (replayer + connectors) tops out near 3,400 msgs/s here (local_bench.json, rung 6000), below
+    what a parallelism-4 job absorbs.
+    """
     parts = label.split("-")
+    parallelism = None
+    if parts[-1].startswith("p") and parts[-1][1:].isdigit():
+        parallelism = int(parts.pop()[1:])
     warm = parts[-1] == "warm"
     if warm:
         parts = parts[:-1]
@@ -45,7 +54,8 @@ def parse_cell(label: str, sustained: float, seconds: int) -> dict[str, Any]:
     rate = int(round(sustained * mult))
     return {
         "label": label, "mode": mode, "ckpt": ckpt, "factor_of_sustained": mult, "rate": rate,
-        "messages": rate * seconds, "warmed": warm, "saturated_by_design": mult > 1.0,
+        "messages": rate * seconds, "warmed": warm, "parallelism": parallelism,
+        "saturated_by_design": mult > 1.0 or parallelism == 1,
     }  # fmt: skip
 
 
@@ -84,7 +94,7 @@ def run_matrix(ds: str, labels: list[str], seconds: int) -> dict[str, Any]:
 
     cells = []
     for label in labels:
-        c = parse_cell(label, s, seconds)
+        c = parse_cell(label, s, SAT_SECONDS if label.endswith("-p1") else seconds)
         print(
             f"cell {label}: {c['rate']} msgs/s x {seconds} s = {c['messages']} messages", flush=True
         )
@@ -105,7 +115,10 @@ def run_cell(ds: str, c: dict[str, Any], version: str, seconds: int) -> dict[str
     from batch.spark import common
     from eval import m05_run
 
-    cell = m05_run.Cell(mode=c["mode"], ckpt=c["ckpt"], rate=c["rate"], messages=c["messages"])
+    cell = m05_run.Cell(
+        mode=c["mode"], ckpt=c["ckpt"], rate=c["rate"], messages=c["messages"],
+        parallelism=c["parallelism"],
+    )  # fmt: skip
     work = common.ROOT / "var" / "m05_latency" / c["label"]
     out: dict[str, Any] = {"d58_open": c["mode"] == "alo"}
     try:
@@ -125,6 +138,12 @@ def run_cell(ds: str, c: dict[str, Any], version: str, seconds: int) -> dict[str
             out["counts"] = sess.counts()
             out["flink"] = sess.flink_state()
             out["latency"] = sess.latency(out["replay"]["ended_wall_ms"] - 30_000)
+            from eval.m04_local_bench import classify
+
+            out["backlog"] = classify(
+                [x for x in out["series"] if x["tag"] == "measured"], float(c["rate"]),
+                consumed_key="flink_committed",
+            )  # fmt: skip
             out["canonical_messages"] = out["drain"]["canonical"]
             out["scores_on_topic"] = out["drain"]["scores"]
             out["rows_missing_between_canonical_and_scores"] = (
