@@ -9,3 +9,5 @@
 2026-11-26T04:23:36+00:00 git=6bc4314 ds=hi_small reason=M06 agent-eval score: truth labels and pattern coverage of the prepared test-period cases are compared with the recorded drafts; frozen prompt 39a4281
 2026-11-26T04:25:52+00:00 git=4bf2f84 ds=hi_small reason=M06 agent-eval score: truth labels and pattern coverage of the prepared test-period cases are compared with the recorded drafts; frozen prompt 39a4281
 2026-11-26T05:45:31+00:00 git=4f94cce ds=hi_small reason=M06 agent-eval score: truth labels and pattern coverage of the prepared test-period cases are compared with the recorded drafts; frozen prompt 39a4281
+2026-11-26T06:00:48+00:00 git=b83b0fb ds=hi_small reason=M06 close: the stored alias maps of the eval's test-period cases are read to check that no real account id left Postgres; no label is read; frozen prompt 39a4281
+2026-11-26T06:09:22+00:00 git=0623a9f ds=hi_small reason=M06 close: the lake's two account columns (all periods) are read, and stored alias maps counted, to check no real account id left; no label is read; frozen prompt 39a4281

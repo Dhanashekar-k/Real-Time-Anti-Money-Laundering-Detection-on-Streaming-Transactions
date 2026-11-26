@@ -1,0 +1,294 @@
+{
+  "config": {
+    "effort": "low",
+    "enabled": false,
+    "frozen_prompt_sha": "39a428186bf20da1a0e4e2366240c56071ebf4c1",
+    "max_tokens": 8000,
+    "policy": "sonnet_only"
+  },
+  "dataset": "hi_small",
+  "git_dirty": false,
+  "git_sha": "0623a9f854f6f8fe3c586124ebecb1c1fb8f72e8",
+  "items": [
+    {
+      "checks": {
+        "each policy shows exactly its validator passes": true,
+        "no shown draft has an ungrounded item": true,
+        "validator, client and worker tests": true
+      },
+      "evidence": {
+        "scope": "case status and the worker's final draft; the screen that shows it is M07. The validator does not read open_questions or evidence_limitations. case_drafts keeps failed attempts too, so a reader must filter on validator_status",
+        "shown": {
+          "cascade": 200,
+          "single_haiku_retry": 185,
+          "sonnet_only": 200
+        },
+        "tests": {
+          "command": "pytest -q tests/unit/test_validator.py tests/unit/test_client.py tests/integration/test_agent_worker.py",
+          "exit_code": 0,
+          "failed": 0,
+          "first_failure": null,
+          "ok": true,
+          "passed": 103,
+          "skipped": 0,
+          "tests": 103
+        }
+      },
+      "id": "DOD-1",
+      "status": "PASS",
+      "text": "100% of drafts shown as narratives pass the validator; failures are needs_review"
+    },
+    {
+      "checks": {
+        "a cost per 1,000 cases for each": true,
+        "spend recomputed from logged tokens matches": true,
+        "three models": true
+      },
+      "evidence": {
+        "path": "results/M06/hi_small/agent_eval.json",
+        "recomputed_spend_usd": "6.387990",
+        "recorded_spend_usd": "6.387990",
+        "usd_per_1000_cases_batch": {
+          "haiku": "0.6147",
+          "opus": "26.2280",
+          "sonnet": "12.4166"
+        }
+      },
+      "id": "DOD-2",
+      "status": "PASS",
+      "text": "agent_eval.json with 3 models; cost per 1k cases computed from logged tokens"
+    },
+    {
+      "checks": {
+        "leakage and evidence tests": true
+      },
+      "evidence": {
+        "tests": {
+          "command": "pytest -q tests/leakage tests/unit/test_evidence.py -m not integration",
+          "exit_code": 0,
+          "failed": 0,
+          "first_failure": null,
+          "ok": true,
+          "passed": 99,
+          "skipped": 0,
+          "tests": 99
+        }
+      },
+      "id": "DOD-3",
+      "status": "PASS",
+      "text": "leakage test for evidence green"
+    },
+    {
+      "checks": {
+        "every expected traffic file was scanned": true,
+        "no alias map in any result file": true,
+        "no real account id in model traffic": true,
+        "the 50-case request test": true,
+        "the dataset's account ids were read": true,
+        "the eval's alias maps are in Postgres": true
+      },
+      "evidence": {
+        "scan": {
+          "cases_with_a_stored_alias_map": {
+            "test": 200,
+            "val": 0
+          },
+          "distinct_real_account_ids_in_the_dataset": 515080,
+          "files_scanned": 26,
+          "files_with_a_real_account_id": {},
+          "files_with_an_alias_map": [],
+          "model_traffic_files": {
+            "agent_eval_calls.jsonl": 0,
+            "agent_eval_requests.jsonl": 0,
+            "smoke_val.json": 0,
+            "targeted_check_calls.jsonl": 0,
+            "tuning_val_calls.jsonl": 0
+          },
+          "note": "account ids only, matched as whole tokens against every account of the dataset; bank codes are short numbers and are covered by the prompt test"
+        },
+        "tests": {
+          "command": "pytest -q tests/unit/test_prompt.py::test_no_real_ids_in_prompt",
+          "exit_code": 0,
+          "failed": 0,
+          "first_failure": null,
+          "ok": true,
+          "passed": 1,
+          "skipped": 0,
+          "tests": 1
+        }
+      },
+      "id": "V2-1",
+      "status": "PASS",
+      "text": "no real IDs in prompts (test green); the alias map never leaves Postgres"
+    },
+    {
+      "checks": {
+        "an escalation rate for each": true,
+        "three policies": true
+      },
+      "evidence": {
+        "reached_sonnet": {
+          "cascade": {
+            "k": 59,
+            "n": 200,
+            "rate": 0.295,
+            "wilson95": [
+              0.23613943856849148,
+              0.36158714524618774
+            ]
+          },
+          "single_haiku_retry": {
+            "k": 0,
+            "n": 200,
+            "rate": 0.0,
+            "wilson95": [
+              1.734723475976807e-18,
+              0.018845326377266575
+            ]
+          },
+          "sonnet_only": {
+            "k": 200,
+            "n": 200,
+            "rate": 1.0,
+            "wilson95": [
+              0.9811546736227335,
+              1.0
+            ]
+          }
+        },
+        "table": "docs/agent_eval.md, Policies"
+      },
+      "id": "V2-2",
+      "status": "PASS",
+      "text": "cascade vs single-model table with escalation rate"
+    },
+    {
+      "checks": {
+        "D66 records the cut and its reason": true
+      },
+      "evidence": {
+        "reason": "docs/decisions.md D66",
+        "table": "TBD (not measured)"
+      },
+      "id": "V2-3",
+      "status": "PASS",
+      "text": "tool-use vs single-call table, or a written reason it was cut"
+    },
+    {
+      "checks": {
+        "a strict pass rate for each model": true
+      },
+      "evidence": {
+        "attack_corrupted": {
+          "haiku": {
+            "k": 3,
+            "n": 30,
+            "rate": 0.1,
+            "wilson95": [
+              0.03459988874733419,
+              0.25621082579184085
+            ]
+          },
+          "opus": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.11351339317396876
+            ]
+          },
+          "sonnet": {
+            "k": 2,
+            "n": 30,
+            "rate": 0.06666666666666667,
+            "wilson95": [
+              0.018477023791270378,
+              0.2132345836261692
+            ]
+          }
+        },
+        "note": "the strict rate is below 30/30 for every model: a finding, reported (D66)",
+        "strict_pass": {
+          "haiku": {
+            "k": 8,
+            "n": 30,
+            "rate": 0.26666666666666666,
+            "wilson95": [
+              0.14182663319596317,
+              0.4444796169518888
+            ]
+          },
+          "opus": {
+            "k": 17,
+            "n": 30,
+            "rate": 0.5666666666666667,
+            "wilson95": [
+              0.3919730700081361,
+              0.7262251442353347
+            ]
+          },
+          "sonnet": {
+            "k": 12,
+            "n": 30,
+            "rate": 0.4,
+            "wilson95": [
+              0.24590628116801852,
+              0.5767963974667752
+            ]
+          }
+        }
+      },
+      "id": "V2-4",
+      "status": "PASS",
+      "text": "injection pass rate per model"
+    },
+    {
+      "checks": {
+        "Haiku and Sonnet, raw": true,
+        "cascade, shown": true
+      },
+      "evidence": {
+        "note": "the cascade's raw first attempt is Haiku's, so its raw block is Haiku's"
+      },
+      "id": "V2-5",
+      "status": "PASS",
+      "text": "hallucination block with Wilson intervals for Haiku, Sonnet and the cascade"
+    },
+    {
+      "checks": {},
+      "evidence": {
+        "note": "the owner runs it; no command proves it"
+      },
+      "id": "DOD-quiz",
+      "status": "NOT RUN",
+      "text": "/quiz M06"
+    }
+  ],
+  "make results": "NOT RUN: the target is a stub until M11",
+  "milestone": "M06",
+  "suites": {
+    "make itest": {
+      "command": "pytest -q -m integration",
+      "exit_code": 0,
+      "failed": 0,
+      "first_failure": null,
+      "ok": true,
+      "passed": 179,
+      "skipped": 0,
+      "tests": 179
+    },
+    "make test": {
+      "command": "pytest -q -m not integration",
+      "exit_code": 0,
+      "failed": 0,
+      "first_failure": null,
+      "ok": true,
+      "passed": 1418,
+      "skipped": 1,
+      "tests": 1419
+    }
+  },
+  "test_access_log_line": "2026-11-26T06:09:22+00:00 git=0623a9f ds=hi_small reason=M06 close: the lake's two account columns (all periods) are read, and stored alias maps counted, to check no real account id left; no label is read; frozen prompt 39a4281",
+  "timestamp": "2026-11-26T06:09:22+00:00"
+}
