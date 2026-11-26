@@ -337,3 +337,13 @@ def test_the_stored_document_keeps_the_alias_map_beside_the_aliased_evidence_and
     back_ev, back_map = evidence.evidence_from_doc(ev.as_of_tx_id, ev.as_of_ts_ms, doc)
     assert back_ev == ev and back_map == amap
     assert isinstance(back_ev, Evidence) and isinstance(back_map, aliasing.AliasMap)
+
+
+def test_a_stored_profile_comes_back_in_the_builders_key_order():
+    """Postgres JSONB does not keep object key order, and the prompt writes a profile in key order:
+    without this the stored evidence renders to a different request than the one first sent."""
+    (ev, amap), _ = build()
+    doc = json.loads(json.dumps(evidence.evidence_to_doc(ev, amap), sort_keys=True))
+    back_ev, _ = evidence.evidence_from_doc(ev.as_of_tx_id, ev.as_of_ts_ms, doc)
+    orders = [list(n.profile) for n in back_ev.nodes if n.profile]
+    assert orders and all(o == list(evidence.PROFILE_FEATURES) for o in orders)

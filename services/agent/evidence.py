@@ -290,6 +290,9 @@ def evidence_from_doc(
     evidence = Evidence.model_validate(
         {"as_of_tx_id": as_of_tx_id, "as_of_ts_ms": as_of_ts_ms, **rest}
     )
+    for node in evidence.nodes:  # JSONB loses key order, and the prompt writes a profile in order
+        if node.profile:
+            node.profile = {k: node.profile[k] for k in PROFILE_FEATURES if k in node.profile}
     return evidence, AliasMap.from_json(doc["alias_map"])
 
 
