@@ -8,7 +8,7 @@ Pipeline: replayer → two simulated banks with different formats → config-dri
 
 ## The case-draft agent
 
-The worker builds the evidence for a case deterministically (a capped 2-hop neighbourhood over the 72 hours up to the alert, with account and bank ids replaced by aliases), makes one structured-output call, checks the draft with a deterministic validator, and retries at most once. A draft that still fails is held for review without its narrative. The agent drafts; the analyst decides. It is **off by default** (`config/agent.yaml: enabled: false`).
+The worker builds the evidence for a case deterministically (a capped 2-hop neighbourhood over the 72 hours up to the alert, with account and bank ids replaced by aliases), makes one structured-output call, checks the draft with a deterministic validator, and retries at most once. If it still fails, the case is marked `needs_review`; the failed attempts are stored, so the review UI must show only a draft that passed. The agent drafts; the analyst decides. It is **off by default** (`config/agent.yaml: enabled: false`).
 
 The configured policy is `sonnet_only` (decision D66 in [`docs/decisions.md`](docs/decisions.md)).
 
@@ -35,6 +35,8 @@ Source: `results/M06/hi_small/agent_eval.json` (scored at `4f94cce`, run at `543
 | $ per 1,000 cases, batch (as run) | $0.61 | $12.42 | $26.23 |
 | $ per 1,000 cases, standard rates | $1.23 | $24.83 | $52.46 |
 | p95 latency per call | 7.5 s (online, 37 calls) | 12.6 s (online, validation cases, 55 calls) | TBD (not measured) |
+
+**The brackets on macro and prevalence-weighted averages are too narrow.** They resample within each type, so a type with one case, or whose cases all score alike, adds no spread. Types with at most 2 well-covered cases (of the 200-case sample): BIPARTITE 2, RANDOM 2, STACK 1. Types averaged on well-covered cases: haiku 8, sonnet 8, opus 7. Averages over different types are not like for like. Prefer the pooled rows, whose intervals are Wilson.
 
 Cost is computed from logged tokens and `config/prices.yaml`; it is not a bill.
 
@@ -67,7 +69,7 @@ After the validator:
 | shown drafts with any ungrounded item | 0.0% (0/185) [0.0, 2.0] | 0.0% (0/200) [0.0, 1.9] | 0.0% (0/200) [0.0, 1.9] |
 | cases held for review, no narrative shown | 7.5% (15/200) [4.6, 12.0] | 0.0% (0/200) [0.0, 1.9] | 0.0% (0/200) [0.0, 1.9] |
 
-**The guarantee, exactly.** A narrative is shown only if it passes the validator, so a shown draft's cited transactions, accounts and amounts, and the numbers in its summary, rationale and finding statements, trace to the evidence. The zero is by construction. It does **not** cover `open_questions` or `evidence_limitations` (not checked), a vague unsupported claim such as "funds moved rapidly", or whether the pattern label is right. A rejected number is not necessarily false: a correct count written in prose is rejected too.
+**The guarantee, exactly.** A case is marked ready only for a draft that passes the validator, so such a draft's cited transactions, accounts and amounts, and the numbers the validator checks in its summary, rationale and finding statements, trace to the evidence. The zero is by construction. Failed attempts are stored with their text, so the review UI (M07, not built) must show only a passing draft. **Exception:** a number followed by a hop or time unit (`2-hop`, `within 3 hours`, `500 days`) is exempt from the number check, whatever its value: an invented duration passes, and these numbers are also left out of the ungrounded-number rate. The guarantee also does **not** cover `open_questions` or `evidence_limitations` (not checked), a vague unsupported claim such as "funds moved rapidly", or whether the pattern label is right. A rejected number is not necessarily false: a correct count written in prose is rejected too.
 
 ### Prompt injection
 
@@ -221,7 +223,7 @@ Coverage is the share of the true pattern's transactions that the evidence shows
 
 - The data is synthetic.
 - The deterministic checks catch wrong transaction ids, accounts, amounts and numbers in the fields they read. They do **not** catch a vague but unsupported claim such as "funds moved rapidly". The plan is for analysts to flag those with an `ungrounded_claim` reason code (M07) and to report that count beside these results: TBD (not measured).
-- The validator does not read a draft's `open_questions` or `evidence_limitations`.
+- The validator does not read a draft's `open_questions` or `evidence_limitations`. It also exempts any number followed by a hop or time unit, so an invented duration such as "within 3 hours" passes.
 - Evidence stops at the alert, so much of a laundering pattern can still be in the future or outside the neighbourhood. The coverage table in [`docs/agent_eval.md`](docs/agent_eval.md) shows this per pattern type.
 - The eval sample is balanced over pattern types by design, so its pooled figures are not production rates.
 - The injection test adds a free-text memo in the eval only. Production evidence has no free-text field today.

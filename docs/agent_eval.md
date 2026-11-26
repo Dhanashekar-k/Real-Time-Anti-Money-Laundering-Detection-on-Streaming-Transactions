@@ -6,6 +6,8 @@ Rendered from `results/M06/hi_small/agent_eval.json` by `eval/m06_eval_render.py
 
 ## Cost and quality by model
 
+**The brackets on macro and prevalence-weighted averages are too narrow.** They resample within each type, so a type with one case, or whose cases all score alike, adds no spread. Types with at most 2 well-covered cases (of the 200-case sample): BIPARTITE 2, RANDOM 2, STACK 1. Types averaged on well-covered cases: haiku 8, sonnet 8, opus 7. Averages over different types are not like for like. Prefer the pooled rows, whose intervals are Wilson.
+
 | first attempt | Haiku 5.5 | Sonnet 5.5 | Opus 5.5 |
 |---|---|---|---|
 | cases drafted | 200 | 200 | 60 |
@@ -67,7 +69,7 @@ A shown label exists only when the last attempt passed the validator; a case in 
 
 ## Hallucination (raw first attempt; `shown` = after the validator)
 
-The shown columns are 0 by construction: they check the pipeline, not the model. Neither the checks nor the validator read `open_questions` or `evidence_limitations`. Per-claim and per-number intervals ignore clustering within drafts and are too narrow. The checks cover ids, accounts, amounts and digit numbers, not vague unsupported claims.
+The shown columns are 0 by construction: they check the pipeline, not the model. Neither the checks nor the validator read `open_questions` or `evidence_limitations`. A number followed by a hop or time unit (`2-hop`, `within 3 hours`, `500 days`) is exempt from the number check, whatever its value: an invented duration passes, and these numbers are also left out of the ungrounded-number rate. Per-claim and per-number intervals ignore clustering within drafts and are too narrow. The checks cover ids, accounts, amounts and digit numbers, not vague unsupported claims.
 
 | metric | haiku | sonnet | opus | single_haiku_retry: shown | sonnet_only: shown | cascade: shown |
 |---|---|---|---|---|---|---|

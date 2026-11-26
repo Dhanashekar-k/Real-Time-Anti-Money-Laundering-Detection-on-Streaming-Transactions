@@ -300,7 +300,9 @@ def test_the_report_renders_from_the_json_alone(walked):
     for heading in ("Cost and quality by model", "what the validator guarantees",
                     "Prompt injection", "Confusion matrices by coverage band"):  # fmt: skip
         assert heading in block
-    assert "NOT pre-registered" in block and "does **not** cover `open_questions`" in block
+    assert "NOT pre-registered" in block and "**not** cover `open_questions`" in block
+    assert "an invented duration passes" in block and "are too narrow" in block
+    assert "are too narrow" in text and "an invented duration passes" in text
 
 
 def test_only_the_marked_part_of_the_readme_is_replaced():

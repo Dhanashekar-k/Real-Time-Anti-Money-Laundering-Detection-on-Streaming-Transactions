@@ -205,6 +205,32 @@ def confusion_table(matrix: Mapping[str, Mapping[str, int]]) -> list[str]:
     return table(["truth \\ drafted", *(SHORT[c] for c in columns), "n"], rows)
 
 
+EXEMPT_PHRASES = (
+    "A number followed by a hop or time unit (`2-hop`, `within 3 hours`, `500 days`) is exempt "
+    "from the number check, whatever its value: an invented duration passes, and these numbers are "
+    "also left out of the ungrounded-number rate"
+)
+
+
+def interval_caveat(doc: Mapping[str, Any]) -> str:
+    """Why the macro and prevalence-weighted brackets are too narrow, with the thinnest types."""
+    by_type = doc["models"]["haiku"]["accuracy"]["well_covered"]["by_type"]
+    thin = ", ".join(f"{t} {v['n']}" for t, v in sorted(by_type.items()) if v["n"] <= 2)
+    types = ", ".join(
+        f"{k} {len(doc['models'][k]['accuracy']['well_covered']['types_with_cases'])}"
+        for k in MODELS
+        if k in doc["models"]
+    )
+    return (
+        "**The brackets on macro and prevalence-weighted averages are too narrow.** They resample "
+        "within each type, so a type with one case, or whose cases all score alike, adds no spread."
+        + (f" Types with at most 2 well-covered cases (of the 200-case sample): {thin}." if thin
+           else "")
+        + f" Types averaged on well-covered cases: {types}. Averages over different types are not "
+        "like for like. Prefer the pooled rows, whose intervals are Wilson."
+    )  # fmt: skip
+
+
 def injection_summary(doc: Mapping[str, Any], keys: Sequence[str]) -> list[str]:
     """The two injection numbers side by side, with how to read them."""
     inj = doc["injection"]
@@ -376,6 +402,8 @@ def render(doc: Mapping[str, Any]) -> str:
         "",
         "## Cost and quality by model",
         "",
+        interval_caveat(doc),
+        "",
         *headline(doc),
         "## The same 60 cases (Opus's subset)",
         "",
@@ -390,6 +418,7 @@ def render(doc: Mapping[str, Any]) -> str:
         "",
         "The shown columns are 0 by construction: they check the pipeline, not the model. "
         "Neither the checks nor the validator read `open_questions` or `evidence_limitations`. "
+        f"{EXEMPT_PHRASES}. "
         "Per-claim and per-number intervals ignore clustering within drafts and are too narrow. "
         "The checks cover ids, accounts, amounts and digit numbers, not vague unsupported claims.",
         "",
@@ -590,6 +619,8 @@ def readme_block(doc: Mapping[str, Any]) -> str:
                 by_model("p95 latency per call", lambda k: _latency_of(doc, k)),
             ],
         ),
+        interval_caveat(doc),
+        "",
         "Cost is computed from logged tokens and `config/prices.yaml`; it is not a bill.",
         "",
         "### Policies (same cases, one retry at most)",
@@ -638,10 +669,13 @@ def readme_block(doc: Mapping[str, Any]) -> str:
                           lambda x: cell(x["needs_review"])),
             ],
         ),
-        "**The guarantee, exactly.** A narrative is shown only if it passes the validator, so a "
-        "shown draft's cited transactions, accounts and amounts, and the numbers in its summary, "
-        "rationale and finding statements, trace to the evidence. The zero is by construction. It "
-        "does **not** cover `open_questions` or `evidence_limitations` (not checked), a vague "
+        "**The guarantee, exactly.** A case is marked ready only for a draft that passes the "
+        "validator, so such a draft's cited transactions, accounts and amounts, and the numbers "
+        "the validator checks in its summary, rationale and finding statements, trace to the "
+        "evidence. The zero is by construction. Failed attempts are stored with their text, so "
+        "the review UI (M07, not built) must show only a passing draft. "
+        f"**Exception:** {EXEMPT_PHRASES[0].lower()}{EXEMPT_PHRASES[1:]}. The guarantee also does "
+        "**not** cover `open_questions` or `evidence_limitations` (not checked), a vague "
         "unsupported claim such as \"funds moved rapidly\", or whether the pattern label is "
         "right. A rejected number is not necessarily false: a correct count written in prose is "
         "rejected too.",
