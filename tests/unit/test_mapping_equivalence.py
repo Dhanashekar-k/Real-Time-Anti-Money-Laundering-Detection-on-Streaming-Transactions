@@ -9,9 +9,9 @@ YAML (see test_render.py), so this test fails if a bank file has a wrong or miss
 from typing import Any
 
 import pytest
-from stream.connectors.engine import MappingError, map_record
 
 from features import money
+from stream.connectors.engine import MappingError, map_record
 from stream.replayer import render
 
 pytestmark = pytest.mark.unit

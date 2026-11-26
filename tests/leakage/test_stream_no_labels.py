@@ -13,10 +13,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from stream.connectors.engine import map_record
-from stream.replayer.columns import SELECTED_FIELDS
 
+from stream.connectors.engine import map_record
 from stream.replayer import render
+from stream.replayer.columns import SELECTED_FIELDS
 
 pytestmark = pytest.mark.unit
 

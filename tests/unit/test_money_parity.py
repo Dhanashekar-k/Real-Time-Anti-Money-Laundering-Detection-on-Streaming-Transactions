@@ -12,9 +12,9 @@ from typing import Any
 
 import pytest
 import yaml
-from stream.connectors.engine import MappingError, map_record
 
 from features import money
+from stream.connectors.engine import MappingError, map_record
 
 pytestmark = pytest.mark.unit
 
