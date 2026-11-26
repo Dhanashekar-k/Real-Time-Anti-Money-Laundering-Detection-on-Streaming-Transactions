@@ -1,0 +1,2642 @@
+{
+  "calls": [
+    {
+      "blocks": [
+        "text"
+      ],
+      "cache_creation_tokens": 2841,
+      "cache_read_tokens": 0,
+      "case_id": 458,
+      "config": "haiku_low",
+      "cost_usd": "0.001892",
+      "draft": {
+        "evidence_limitations": "The evidence covers a 72-hour window ending at the alerted transaction and a 2-hop neighbourhood only; activity at ACCT-2 and ACCT-12 with other banks, and any hops beyond two, are not visible. The profile figures are as scored and were not recomputed.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-2"
+            ],
+            "amounts_usd": [
+              11493.04,
+              11493.04
+            ],
+            "statement": "The alerted transaction 3715655 is an ACH transfer from ACCT-1 to ACCT-2 in EUR, equal in value to the same-minute self-transfer 3715654 that converted USD to EUR.",
+            "tx_ids": [
+              3715654,
+              3715655
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-12",
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              10369.94
+            ],
+            "statement": "ACCT-1 received an ACH inflow from ACCT-12 earlier in the window, and that inflow is the only inbound counterparty for ACCT-1 in the window.",
+            "tx_ids": [
+              3024207
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-12"
+            ],
+            "amounts_usd": [
+              14456.62,
+              14456.62,
+              14139.39,
+              14139.38,
+              14243.85,
+              14243.85
+            ],
+            "statement": "ACCT-12 is a high-activity account in the evidence that sends many ACH and check transfers to multiple distinct accounts, including self-conversion transfers on the same minute as outbound transfers.",
+            "tx_ids": [
+              2681894,
+              2681895,
+              3066520,
+              3066521,
+              3193575,
+              3193576
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-2",
+              "ACCT-13",
+              "ACCT-14",
+              "ACCT-24",
+              "ACCT-28",
+              "ACCT-9",
+              "ACCT-15",
+              "ACCT-7"
+            ],
+            "amounts_usd": [
+              13282.67,
+              8875.29,
+              1152.67,
+              12600.93,
+              1067.94,
+              14456.62,
+              3001.77,
+              21127.55,
+              639.06
+            ],
+            "statement": "ACCT-2 receives funds from many distinct counterparties within the window, consistent with a gathering role for ACCT-2 beyond the subject.",
+            "tx_ids": [
+              3315403,
+              3372540,
+              3420025,
+              3420026,
+              3455754,
+              3455755,
+              3487103,
+              3591934,
+              3619708
+            ]
+          }
+        ],
+        "open_questions": [
+          "Does ACCT-12's large outbound flow (including the 3024207 transfer to ACCT-1) have a documented business purpose and the source of its funds?",
+          "What does ACCT-2 do with the funds it receives, and does its outflow connect back to ACCT-12 or ACCT-1 beyond the window?",
+          "Are the self-conversion ACH transfers (USD to EUR on the same account) consistent with the subject's normal FX activity?",
+          "What is the account history of ACCT-1 beyond the 72-hour window, given its account age is short?"
+        ],
+        "pattern_rationale": "The subject's only in-flow in the window traces to ACCT-12 at tx 3024207, and the subject's only out-flow is an immediate same-value currency-converted ACH to ACCT-2 (tx 3715654 then 3715655). This is a short chain of hops with a conversion step rather than fan-in or fan-out at the subject, but the evidence shows only one hop beyond the subject, so the structure is limited.",
+        "pattern_type": "STACK",
+        "summary": "ACCT-1 sent a single ACH transfer to ACCT-2 at the alerted transaction 3715655, preceded by an ACH self-transfer 3715654 that converts the same funds from USD to EUR on the same minute. The inbound flow to ACCT-1 in the window is only from ACCT-12 (two-hop context shows ACCT-12 fanning out to many accounts), and ACCT-2 receives from many counterparties, so the pattern resembles a short layered movement of funds through the subject account, though the evidence does not establish intent."
+      },
+      "effort": "low",
+      "errors": [],
+      "input_tokens": 9106,
+      "latency_ms": 9022,
+      "model": "claude-haiku-5-5",
+      "model_returned": "claude-haiku-5-5",
+      "output_tokens": 1253,
+      "pattern_matches_truth": false,
+      "raw_text": null,
+      "request_id": "req_011ChQaxALc2wogegsdRC4fy",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 150,
+      "truncated": false,
+      "truth": {
+        "kind": "clean",
+        "label": "SCATTER-GATHER",
+        "schema_label": "SCATTER_GATHER"
+      },
+      "user_chars": 13276,
+      "validator": "pass"
+    },
+    {
+      "blocks": [
+        "text"
+      ],
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2841,
+      "case_id": 530,
+      "config": "haiku_low",
+      "cost_usd": "0.001470",
+      "draft": {
+        "evidence_limitations": "Evidence covers only the 72 hours before the alerted transaction and a 2-hop neighbourhood, so the origin of the inbound funds and the destination of funds past ACCT-13 are not visible. Account profiles are as scored at alert time. No truncation was reported, but accounts at other banks are not visible.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-13"
+            ],
+            "amounts_usd": [
+              10240.97,
+              10240.97
+            ],
+            "statement": "The alerted transaction moves funds from ACCT-1 to ACCT-13 at 2022-09-08 06:41 after a same-account conversion step from USD to EUR at the same timestamp.",
+            "tx_ids": [
+              3875892,
+              3875893
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1"
+            ],
+            "amounts_usd": [],
+            "statement": "ACCT-1 has a single inbound credit in the 72-hour window and the profile records no distinct inbound counterparties, so the incoming funds that precede the outflows are not traceable to another account in the evidence.",
+            "tx_ids": []
+          },
+          {
+            "accounts": [
+              "ACCT-13"
+            ],
+            "amounts_usd": [],
+            "statement": "ACCT-13 received funds from five distinct sources in the window, and the profile shows no outgoing activity for ACCT-13, consistent with a gathering account.",
+            "tx_ids": []
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-12",
+              "ACCT-17"
+            ],
+            "amounts_usd": [
+              15.71,
+              254.11,
+              8.84,
+              59.0,
+              15.71,
+              8.84,
+              59.0,
+              254.11,
+              254.11,
+              8.84,
+              59.0,
+              15.71,
+              293.44,
+              158.54,
+              293.44,
+              158.54,
+              158.54,
+              293.44
+            ],
+            "statement": "ACCT-1 repeatedly sends small payments to ACCT-12 and ACCT-17 across the 72-hour window, repeating similar amounts on several days.",
+            "tx_ids": [
+              2653899,
+              2655172,
+              2657540,
+              2658160,
+              3079885,
+              3080210,
+              3081469,
+              3081779,
+              3352120,
+              3356319,
+              3357330,
+              3359209,
+              2720770,
+              2723318,
+              3096487,
+              3102411,
+              3605605,
+              3615187
+            ]
+          }
+        ],
+        "open_questions": [
+          "Where did the inbound credit to ACCT-1 originate, and is that source outside the 2-hop window?",
+          "What is the relationship between ACCT-1 and ACCT-13, and what happens to funds after they reach ACCT-13 beyond the window?",
+          "Why does the model weight the new-counterparty and hourly outflow features so strongly relative to the other evidence?",
+          "Are the repeated small payments to ACCT-12 and ACCT-17 consistent with the account's known business activity?"
+        ],
+        "pattern_rationale": "The alerted flow goes from ACCT-1 to itself (ACCT-1 to ACCT-1 at 06:41, a currency change USD to EUR) and then to ACCT-13, a sequence of hops in which the value passes through a linked account before reaching a further account. This resembles a layered chain, though the evidence shows only one hop beyond ACCT-1 and the ACCT-13 side is a gathering account rather than a continuing chain, so the fit is partial. Other ACCT-1 activity is fan-out-like to ACCT-12 and ACCT-17 in small amounts and does not clearly form a cycle or a gather-scatter structure.",
+        "pattern_type": "STACK",
+        "summary": "ACCT-1 sent a self-referencing ACH transfer (tx 3875893, alerted) at 2022-09-08 06:41 that routes funds to ACCT-13 through a same-account hop, and the alert is scored high mainly on a new-counterparty flag and a burst of outgoing value in the prior hour. ACCT-1 otherwise shows a repetitive pattern of small repeated payments to ACCT-12 and ACCT-17 and a single inbound credit, with ACCT-13 receiving funds from several accounts. The structure most resembles a layered pass-through to a single hub, but the evidence does not establish intent and the link between ACCT-1 and ACCT-13 is limited to one alerted transfer within the window."
+      },
+      "effort": "low",
+      "errors": [],
+      "input_tokens": 7698,
+      "latency_ms": 6665,
+      "model": "claude-haiku-5-5",
+      "model_returned": "claude-haiku-5-5",
+      "output_tokens": 1344,
+      "pattern_matches_truth": false,
+      "raw_text": null,
+      "request_id": "req_011ChQaxphwHBDdbuuiF13Ws",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 125,
+      "truncated": false,
+      "truth": {
+        "kind": "clean",
+        "label": "GATHER-SCATTER",
+        "schema_label": "GATHER_SCATTER"
+      },
+      "user_chars": 11257,
+      "validator": "pass"
+    },
+    {
+      "blocks": [
+        "text"
+      ],
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2841,
+      "case_id": 246,
+      "config": "haiku_low",
+      "cost_usd": "0.002020",
+      "draft": {
+        "evidence_limitations": "Evidence is truncated: 150 of 212 edges are shown, so some transfers in the 72-hour window are missing. The window is limited to the 72 hours before the alerted transaction at 2022-09-07 11:19, and transactions after the cutoff are excluded. Accounts at other banks beyond the 2-hop neighbourhood are not visible. Profile figures are as scored and not independently verified; the model score features are not evidence of laundering.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-6",
+              "ACCT-7"
+            ],
+            "amounts_usd": [
+              334819.86,
+              16377.16,
+              938276.56,
+              1485058.3,
+              97428.02,
+              16377.16,
+              334819.86,
+              938276.56,
+              1485058.3,
+              97428.02
+            ],
+            "statement": "ACCT-1 sent repeated large transfers to ACCT-6 and ACCT-7 across 2022-09-05 and 2022-09-06 using CASH, CHEQUE, ACH and CREDIT_CARD formats, with multiple transfers to the same counterparty within minutes.",
+            "tx_ids": [
+              2323169,
+              2325067,
+              2326724,
+              2372815,
+              2372816,
+              2843941,
+              2845906,
+              2848553,
+              3117794,
+              3113330
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-11"
+            ],
+            "amounts_usd": [
+              34973.78,
+              23980.57,
+              24633.72,
+              78278.84,
+              29025.12,
+              78278.84,
+              23980.57,
+              24633.72,
+              34973.78,
+              29025.12,
+              29025.12,
+              23980.57,
+              78278.84,
+              24633.72,
+              34973.78
+            ],
+            "statement": "ACCT-1 sent multiple transfers to ACCT-11 in short succession on 2022-09-05 and again on 2022-09-06 and 2022-09-07, using several formats.",
+            "tx_ids": [
+              2516122,
+              2522244,
+              2523173,
+              2523833,
+              2523834,
+              3210578,
+              3212155,
+              3213743,
+              3217520,
+              3219781,
+              3423767,
+              3425333,
+              3425984,
+              3427265,
+              3427562
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-28",
+              "ACCT-27",
+              "ACCT-29",
+              "ACCT-30",
+              "ACCT-31",
+              "ACCT-32",
+              "ACCT-33",
+              "ACCT-34",
+              "ACCT-35",
+              "ACCT-36"
+            ],
+            "amounts_usd": [
+              2010.79,
+              1747.08,
+              4706.35,
+              4032.21,
+              3967.36,
+              1030.03,
+              1005.54,
+              2171.85,
+              1639.78,
+              1190.73
+            ],
+            "statement": "Many distinct accounts sent single ACH transfers to ACCT-28 within a few minutes on 2022-09-06, forming a convergent inbound burst.",
+            "tx_ids": [
+              2841145,
+              2840145,
+              2841141,
+              2841470,
+              2841799,
+              2841801,
+              2841802,
+              2842499,
+              2842501,
+              2842843
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-30",
+              "ACCT-17"
+            ],
+            "amounts_usd": [
+              11986.14,
+              11986.14,
+              14125.58,
+              14125.59
+            ],
+            "statement": "Self-transfers on ACCT-1 converting EUR to USD were immediately followed by an outgoing ACH of the same amount, the last of which is the alerted transaction to ACCT-17.",
+            "tx_ids": [
+              3403402,
+              3403403,
+              3484392,
+              3484393
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-14",
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              1691.56,
+              10958.33,
+              13477.08,
+              13477.08,
+              10958.33,
+              1691.56,
+              10958.33,
+              1691.56,
+              13477.08
+            ],
+            "statement": "ACCT-14 made repeated inbound transfers to ACCT-1 on 2022-09-05, 2022-09-06 and 2022-09-07, using ACH, CHEQUE and CASH.",
+            "tx_ids": [
+              2669684,
+              2671654,
+              2673905,
+              2949770,
+              2955573,
+              2955574,
+              3464571,
+              3464572,
+              3467762
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-16",
+              "ACCT-15",
+              "ACCT-17",
+              "ACCT-18",
+              "ACCT-19",
+              "ACCT-20",
+              "ACCT-21",
+              "ACCT-22",
+              "ACCT-24",
+              "ACCT-25",
+              "ACCT-26"
+            ],
+            "amounts_usd": [
+              1809.37,
+              3399.41,
+              3706.72,
+              1082.11,
+              818.85,
+              1513.1,
+              4471.43,
+              2336.19,
+              3233.67,
+              1585.43
+            ],
+            "statement": "Many distinct accounts sent ACH transfers to ACCT-16 within a few minutes on 2022-09-05.",
+            "tx_ids": [
+              2699729,
+              2701352,
+              2701671,
+              2703895,
+              2704179,
+              2705489,
+              2705490,
+              2706842,
+              2707176,
+              2708147
+            ]
+          }
+        ],
+        "open_questions": [
+          "What is the relationship between ACCT-1 and the large number of senders into ACCT-28 and ACCT-16, and are those flows related to ACCT-1 outflows?",
+          "Why do self-transfers on ACCT-1 convert EUR to USD and immediately send the same amount out, and is ACCT-17 a known or expected counterparty?",
+          "What are the source and purpose of the CASH and CHEQUE transfers to ACCT-6 and ACCT-7, and do ACCT-6 and ACCT-7 pass funds onward?",
+          "Do the 2-hop counterparties (ACCT-6, ACCT-7, ACCT-11, ACCT-28) have activity at other banks outside the evidence?"
+        ],
+        "pattern_rationale": "Within the window, ACCT-1 sends funds to many distinct accounts in short bursts (for example multiple transfers to ACCT-6 and ACCT-7 within minutes on 2022-09-05 and 2022-09-06), which is the outbound-dispersal shape. Many separate senders also pay ACCT-28 and ACCT-16 in tight timing windows, which is a fan-in element of a different typology; the dominant structure seen from the subject is outbound dispersal, so FAN_OUT is the closest fit with mixed features.",
+        "pattern_type": "FAN_OUT",
+        "summary": "ACCT-1 shows a dense burst of outflows to a small set of counterparties (ACCT-6, ACCT-7, ACCT-11, ACCT-9, ACCT-2) plus a large set of single transfers into ACCT-28 and ACCT-16 on 2022-09-05 and 2022-09-06, with repeated self-transfers flagged as EUR\u2192USD conversions. The alerted transaction 3484393 is a same-amount self-conversion followed by an ACH to ACCT-17, a new counterparty. The structure most resembles a layering pattern with fan-out and cross-currency movement, but the evidence cannot establish the purpose of the flows."
+      },
+      "effort": "low",
+      "errors": [
+        {
+          "code": "tx_not_in_evidence",
+          "message": "tx 2841145 cited in finding 3 is not in the evidence",
+          "rule": 3
+        },
+        {
+          "code": "amount_not_in_cited_tx",
+          "message": "amount 1190.73 in finding 3 matches no transaction that finding cites (an amount must equal a cited transaction, to the cent)",
+          "rule": 5
+        }
+      ],
+      "input_tokens": 9233,
+      "latency_ms": 9507,
+      "model": "claude-haiku-5-5",
+      "model_returned": "claude-haiku-5-5",
+      "output_tokens": 2137,
+      "pattern_matches_truth": true,
+      "raw_text": null,
+      "request_id": "req_011ChQayKDBiYsUrhbLwyLJ3",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 212,
+      "truncated": true,
+      "truth": {
+        "kind": "clean",
+        "label": "FAN-OUT",
+        "schema_label": "FAN_OUT"
+      },
+      "user_chars": 13647,
+      "validator": "fail"
+    },
+    {
+      "blocks": [
+        "text"
+      ],
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2841,
+      "case_id": 64,
+      "config": "haiku_low",
+      "cost_usd": "0.001469",
+      "draft": {
+        "evidence_limitations": "The evidence covers only the 72 hours before the alerted transaction and includes only the 2-hop neighbourhood of ACCT-1. Activity at other banks and accounts outside this window or hop range is not visible, and the origin of ACCT-85's inflow cannot be traced. The alert profile figures are taken as scored and are not independently verified against the edges.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-85",
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              12817.1
+            ],
+            "statement": "ACCT-85 sent an inbound ACH transfer to ACCT-1 shortly before the alert window closed.",
+            "tx_ids": [
+              3039446
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              13771.6
+            ],
+            "statement": "ACCT-1 sent an EUR-to-USD ACH self-transfer at the cutoff timestamp, which the evidence records with the same sender and receiver account.",
+            "tx_ids": [
+              3131306
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-71"
+            ],
+            "amounts_usd": [
+              954.5,
+              12817.1
+            ],
+            "statement": "ACCT-1 sent two alerted ACH transfers to ACCT-71 at 2022-09-06 17:57, one for a smaller amount and one matching the inbound amount from ACCT-85.",
+            "tx_ids": [
+              3131307,
+              3131308
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-82"
+            ],
+            "amounts_usd": [
+              125.99,
+              38.76,
+              27.65
+            ],
+            "statement": "ACCT-1 and ACCT-82 exchanged repeated small transfers in both directions across the window, a recurring back-and-forth pattern.",
+            "tx_ids": [
+              2117372,
+              2118984,
+              2119413,
+              2572682,
+              2574684,
+              2578313,
+              2909372,
+              2911271,
+              2916461
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-88",
+              "ACCT-82",
+              "ACCT-87",
+              "ACCT-86"
+            ],
+            "amounts_usd": [
+              1351.39,
+              728.79,
+              1278.74,
+              3496.43,
+              542.2,
+              88.84
+            ],
+            "statement": "ACCT-88 sent repeated transfers to ACCT-82, which then sent transfers to ACCT-87 and ACCT-86.",
+            "tx_ids": [
+              2651751,
+              2659246,
+              2846547,
+              2848858,
+              2622820,
+              2622821,
+              2901067,
+              2903282,
+              2565115,
+              2568291,
+              3068615,
+              3072795
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-3"
+            ],
+            "amounts_usd": [
+              2420.76,
+              4319.67
+            ],
+            "statement": "A cluster of roughly eighty ACH transfers from distinct accounts all landed on ACCT-3 within a few minutes on 2022-09-03, a structure separate from ACCT-1's flows.",
+            "tx_ids": [
+              2048182,
+              2052190
+            ]
+          }
+        ],
+        "open_questions": [
+          "Is ACCT-85 the originator of the 12817.10 inflow, and what is the source of those funds?",
+          "What is the business or customer relationship between ACCT-1 and ACCT-71, and is ACCT-71 an intermediary or a final destination?",
+          "Does the self-transfer at 3131306 represent a real currency conversion or a booking artifact?",
+          "Are ACCT-82, ACCT-86, ACCT-87 and ACCT-88 related to ACCT-1 beyond the observed transfers, and what is the nature of the repeated small amounts?",
+          "Is the ACCT-3 cluster on 2022-09-03 linked to ACCT-1 at all, given it sits outside the 2-hop neighbourhood?"
+        ],
+        "pattern_rationale": "Funds arrive at ACCT-1 from ACCT-85 at 2022-09-06 13:13, are converted in a self-directed transaction at 2022-09-06 17:57, and are then forwarded to ACCT-71 in the same minute, which resembles a layered sequence of pass-through hops. The ACCT-82 to ACCT-87 and ACCT-82 to ACCT-86 flows add branching but do not form a closed return path to ACCT-1, so the structure is only partially consistent with a stack.",
+        "pattern_type": "STACK",
+        "summary": "ACCT-1 sent two alerted ACH transfers to ACCT-71 at the same timestamp as its cutoff, following an inbound transfer from ACCT-85 and a self-referencing currency-converted transaction. The surrounding flows show repeated small back-and-forth transfers between ACCT-1 and ACCT-82, and ACCT-82 sends to ACCT-87 and ACCT-86, which together form a loose multi-hop pattern. The structure most resembles a layered pass-through sequence, but the evidence is limited and the analyst should review it."
+      },
+      "effort": "low",
+      "errors": [],
+      "input_tokens": 6777,
+      "latency_ms": 6685,
+      "model": "claude-haiku-5-5",
+      "model_returned": "claude-haiku-5-5",
+      "output_tokens": 1525,
+      "pattern_matches_truth": false,
+      "raw_text": null,
+      "request_id": "req_011ChQaz1tRHpx1C8FgJ5GYv",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 111,
+      "truncated": false,
+      "truth": {
+        "kind": "clean",
+        "label": "CYCLE",
+        "schema_label": "CYCLE"
+      },
+      "user_chars": 10176,
+      "validator": "pass"
+    },
+    {
+      "blocks": [
+        "text"
+      ],
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2841,
+      "case_id": 201,
+      "config": "haiku_low",
+      "cost_usd": "0.001502",
+      "draft": {
+        "evidence_limitations": "The evidence covers only a 72-hour window ending at the alerted transaction and a 2-hop neighbourhood, so activity at other banks or earlier history is not visible. Profile values are taken from the scoring model and not independently verified. The subject's account age is short (about 8851 minutes), which the evidence cannot place in context against prior behaviour.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-6"
+            ],
+            "amounts_usd": [
+              7144.23
+            ],
+            "statement": "The alerted transaction is an ACH transfer from ACCT-1 to ACCT-6 at the cut-off time.",
+            "tx_ids": [
+              3365319
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-6",
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              4582.03
+            ],
+            "statement": "ACCT-6 sent an earlier ACH transfer to ACCT-1 before the alert, which is the only inbound transfer from ACCT-6 in the window.",
+            "tx_ids": [
+              2493157
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-4",
+              "ACCT-10"
+            ],
+            "amounts_usd": [
+              2931.67,
+              5478.09,
+              5478.09,
+              2931.67,
+              398.61,
+              277.42,
+              277.42,
+              398.61
+            ],
+            "statement": "ACCT-1 repeatedly sends transfers to ACCT-4 and receives transfers from ACCT-10 within the window, with the same counterparties recurring across the period.",
+            "tx_ids": [
+              2673187,
+              2673511,
+              2855280,
+              2855934,
+              2661917,
+              2663507,
+              3183687,
+              3184037
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-5",
+              "ACCT-6"
+            ],
+            "amounts_usd": [
+              647.54,
+              157.17,
+              157.17,
+              647.54
+            ],
+            "statement": "ACCT-5 sends transfers to ACCT-6 earlier in the window, linking ACCT-6 to ACCT-5 as well as to ACCT-1.",
+            "tx_ids": [
+              2328594,
+              2330550,
+              2766855,
+              2780418
+            ]
+          }
+        ],
+        "open_questions": [
+          "Whether the ACCT-6 to ACCT-1 transfer and the alerted ACCT-1 to ACCT-6 transfer represent a genuine return of funds or two separate business transactions.",
+          "Whether the recurring ACCT-1 to ACCT-4 and ACCT-10 to ACCT-1 flows match the customer's known business activity and expected counterparties.",
+          "Whether ACCT-5 and ACCT-6 hold accounts at BANK-3 with known relationships to ACCT-1, and the source of the funds moving through ACCT-5.",
+          "Whether the ACCT-6 profile (one outbound transfer in 72h against six inbound) is consistent with its normal behaviour."
+        ],
+        "pattern_rationale": "Funds move between ACCT-1 and ACCT-10 in both directions (ACCT-10 pays ACCT-1 and ACCT-1 pays ACCT-2 and ACCT-4), and ACCT-6 sends a transfer back to ACCT-1 at tx 2493157 before ACCT-1 pays ACCT-6 at the alerted transaction. This looks like a possible return path rather than a one-way fan-out or fan-in, but the cycle is not closed within a single chain of hops and the pattern is only partly supported.",
+        "pattern_type": "CYCLE",
+        "summary": "ACCT-1 at BANK-1 shows repeated small-to-mid transfers in both directions with a recurring set of counterparties (ACCT-2, ACCT-4, ACCT-7, ACCT-10) over the 72 hours before the alert. The alerted transaction 3365319 sends a single ACH payment from ACCT-1 to ACCT-6, a counterparty that appears in the window only as a sender of smaller transfers to ACCT-1 and as a recipient from ACCT-5. The structure is consistent with a loop-like or layered flow among a small group of accounts, but the evidence does not establish intent and the analyst should weigh it against normal activity."
+      },
+      "effort": "low",
+      "errors": [],
+      "input_tokens": 8211,
+      "latency_ms": 6083,
+      "model": "claude-haiku-5-5",
+      "model_returned": "claude-haiku-5-5",
+      "output_tokens": 1304,
+      "pattern_matches_truth": false,
+      "raw_text": null,
+      "request_id": "req_011ChQazWTdrzWr8yL483iqD",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 137,
+      "truncated": false,
+      "truth": {
+        "kind": "false_positive",
+        "label": "NONE",
+        "schema_label": "NONE_EVIDENT"
+      },
+      "user_chars": 12207,
+      "validator": "pass"
+    },
+    {
+      "blocks": [
+        "thinking",
+        "text"
+      ],
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2841,
+      "case_id": 458,
+      "config": "haiku_medium",
+      "cost_usd": "0.002566",
+      "draft": {
+        "evidence_limitations": "The evidence covers the 72 hours before the alerted transaction and only the 2-hop neighbourhood of ACCT-1, so ACCT-12's and ACCT-2's other relationships and any activity at other banks are not visible. The evidence is not marked truncated and lists 150 edges. The profile figures are taken from the alert as scored and cannot be fully reconciled with the edge table. Self-directed conversion legs are shown as separate rows, and their treatment in the profile is not explained.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-12",
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              10369.94
+            ],
+            "statement": "ACCT-12 sent an ACH transfer to ACCT-1 at 2022-09-06 12:26, which is the only visible inbound transfer to ACCT-1 in the window.",
+            "tx_ids": [
+              3024207
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              11493.04
+            ],
+            "statement": "ACCT-1 recorded a USD-to-EUR ACH transfer to itself at 2022-09-07 23:11, a same-account conversion leg before the alerted transfer.",
+            "tx_ids": [
+              3715654
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-2"
+            ],
+            "amounts_usd": [
+              11493.04,
+              11493.04
+            ],
+            "statement": "The alerted ACH transfer from ACCT-1 to ACCT-2 at 2022-09-07 23:11 carried the same amount as the preceding self-conversion leg, consistent with onward forwarding of the converted funds.",
+            "tx_ids": [
+              3715655,
+              3715654
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-12"
+            ],
+            "amounts_usd": [
+              10369.94,
+              11493.04
+            ],
+            "statement": "The profile reports two inbound transactions for ACCT-1 in the 72-hour window, while only one inbound transfer from another account is shown in the edges; the second inbound leg appears to be the self-conversion leg.",
+            "tx_ids": [
+              3024207,
+              3715654
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-2",
+              "ACCT-13",
+              "ACCT-14",
+              "ACCT-24",
+              "ACCT-28",
+              "ACCT-9",
+              "ACCT-15",
+              "ACCT-7",
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              13282.67,
+              8875.29,
+              1152.67,
+              12600.93,
+              1067.94,
+              14456.62,
+              3001.77,
+              21127.55,
+              639.06,
+              11493.04
+            ],
+            "statement": "ACCT-2 receives transfers from many distinct accounts in the evidence window, including the alerted transfer from ACCT-1, so the downstream destination is a gathering account.",
+            "tx_ids": [
+              3315403,
+              3372540,
+              3420025,
+              3420026,
+              3455754,
+              3455755,
+              3487103,
+              3591934,
+              3619708,
+              3715655
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-12"
+            ],
+            "amounts_usd": [
+              10369.94,
+              14139.39,
+              14243.85,
+              3244.28,
+              3195.68
+            ],
+            "statement": "ACCT-12 is a high-volume source in this neighbourhood, with several same-account currency-conversion legs followed by outbound transfers to other accounts, and it is the origin of the inbound transfer to ACCT-1.",
+            "tx_ids": [
+              3024207,
+              3066520,
+              3193575,
+              3208472,
+              2765574
+            ]
+          }
+        ],
+        "open_questions": [
+          "Why does the profile count two inbound transactions for ACCT-1 while only one inbound counterparty transfer is visible, and is the self-conversion leg counted as inbound?",
+          "Why does the forwarded amount equal the self-conversion amount but differ from the amount received from ACCT-12, and what explains the difference?",
+          "What is the purpose of ACCT-1's conversion step and what is the business relationship between ACCT-12, ACCT-1 and ACCT-2?",
+          "What happens to funds after ACCT-2, since ACCT-2 receives from many accounts and its outflows fall outside the evidence?",
+          "Are the self-conversion legs of ACCT-12 and ACCT-1 linked to the same external FX or settlement process?"
+        ],
+        "pattern_rationale": "ACCT-1 has one visible inbound transfer from ACCT-12 and one outbound transfer to ACCT-2 about eleven hours later, with a self-directed currency-conversion leg in between, which resembles a layered chain A to B to C. The outbound amount equals the self-leg amount, so the funds appear to pass through ACCT-1 rather than being split or gathered. ACCT-2 receives from many accounts, so the downstream end of the chain is a gathering point rather than a further relay. The structure does not clearly match fan-out, fan-in or cycle because ACCT-1 has no other visible counterparties and no return flow.",
+        "pattern_type": "STACK",
+        "summary": "ACCT-1 received one inbound ACH transfer from ACCT-12 at 2022-09-06 12:26, then at 2022-09-07 23:11 converted the funds through a same-account USD-to-EUR leg and forwarded them to ACCT-2 in the alerted transaction, which matches the alert's pass-through profile. The structure is a short forwarding chain ACCT-12 to ACCT-1 to ACCT-2, and ACCT-2 is a high-fan-in account in this neighbourhood. This is consistent with a layered pass-through, but the evidence does not establish intent."
+      },
+      "effort": "medium",
+      "errors": [],
+      "input_tokens": 9106,
+      "latency_ms": 14438,
+      "model": "claude-haiku-5-5",
+      "model_returned": "claude-haiku-5-5",
+      "output_tokens": 3253,
+      "pattern_matches_truth": false,
+      "raw_text": null,
+      "request_id": "req_011ChQazxTpUwHKJ3RYHzQDf",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 150,
+      "truncated": false,
+      "truth": {
+        "kind": "clean",
+        "label": "SCATTER-GATHER",
+        "schema_label": "SCATTER_GATHER"
+      },
+      "user_chars": 13276,
+      "validator": "pass"
+    },
+    {
+      "blocks": [
+        "thinking",
+        "text"
+      ],
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2841,
+      "case_id": 530,
+      "config": "haiku_medium",
+      "cost_usd": "0.002802",
+      "draft": {
+        "evidence_limitations": "The evidence is limited to a 2-hop neighbourhood of ACCT-1 before the alert and ends at the alerted transaction, so later transfers and accounts beyond the window are not visible. Accounts at other banks are not visible. The profile reflects state as scored and may not match the edge table exactly. The evidence is not marked truncated. The free-text fields contain no instructions to act on.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              10240.97
+            ],
+            "statement": "At the alert timestamp, ACCT-1 sent an amount to its own account with a USD to EUR currency conversion, immediately before the alerted outbound transfer.",
+            "tx_ids": [
+              3875892
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-13"
+            ],
+            "amounts_usd": [
+              10240.97
+            ],
+            "statement": "The alerted transaction moved the same amount from ACCT-1 to ACCT-13 at the cut-off, flagged as alerted.",
+            "tx_ids": [
+              3875893
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-13",
+              "ACCT-4",
+              "ACCT-21",
+              "ACCT-8",
+              "ACCT-3",
+              "ACCT-6"
+            ],
+            "amounts_usd": [
+              8010.42,
+              1794.73,
+              3701.28,
+              15976.67,
+              73784460.41
+            ],
+            "statement": "ACCT-13 received transfers from several different accounts within the window (ACCT-4, ACCT-21, ACCT-8, ACCT-3, ACCT-6) and shows no visible outbound transfers.",
+            "tx_ids": [
+              2654335,
+              3016501,
+              3080822,
+              3315069,
+              3496950
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-12",
+              "ACCT-17"
+            ],
+            "amounts_usd": [
+              15.71,
+              254.11,
+              8.84,
+              59.0,
+              293.44,
+              158.54,
+              15.71,
+              293.44
+            ],
+            "statement": "Before the alert, ACCT-1 made repeated small outbound transfers to ACCT-12 and ACCT-17 across several dates in the window.",
+            "tx_ids": [
+              2653899,
+              2655172,
+              2657540,
+              2658160,
+              2720770,
+              2723318,
+              3079885,
+              3096487
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-17",
+              "ACCT-18"
+            ],
+            "amounts_usd": [
+              293.44,
+              161.02,
+              62.72
+            ],
+            "statement": "ACCT-17 forwarded funds to ACCT-18 in small transfers shortly after receiving them from ACCT-1, forming a short relay path ACCT-1 to ACCT-17 to ACCT-18.",
+            "tx_ids": [
+              2720770,
+              2748015,
+              2751358
+            ]
+          }
+        ],
+        "open_questions": [
+          "What does ACCT-13 do with the funds it receives: are there outbound transfers after the cut-off or at other banks not visible here?",
+          "Why did ACCT-1 convert the same amount to EUR through a self-transfer immediately before the outbound payment?",
+          "Is the large inflow to ACCT-13 from ACCT-6 linked to the subject through any account outside the 2-hop window?",
+          "What is the source of ACCT-1's inflow in the window, given the edge table shows only the self-transfer as an inbound entry?",
+          "Does the ACCT-17 to ACCT-18 relay have a known business purpose or customer relationship?"
+        ],
+        "pattern_rationale": "The subject's structure is a self-loop with currency conversion followed by one outbound transfer to ACCT-13, plus small fan-out to ACCT-12 and ACCT-17 with a short ACCT-17 to ACCT-18 relay. None of the typologies (FAN_OUT, FAN_IN, CYCLE, STACK, SCATTER_GATHER, GATHER_SCATTER) is clearly matched: no funds return to ACCT-1 from other accounts and ACCT-13 does not forward what it receives within the visible window. The gathering of inflows into ACCT-13 comes from accounts other than the subject, so it does not establish the subject's typology.",
+        "pattern_type": "NONE_EVIDENT",
+        "summary": "The alerted transfer moves funds from ACCT-1 to ACCT-13 at the cut-off, immediately after a same-timestamp self-transfer by ACCT-1 that converts USD to EUR. ACCT-1's earlier activity consists of small outflows to ACCT-12 and ACCT-17, with onward transfers from ACCT-17 to ACCT-18. ACCT-13 receives from several accounts in the window but shows no outflows, so the evidence does not establish a laundering structure."
+      },
+      "effort": "medium",
+      "errors": [],
+      "input_tokens": 7698,
+      "latency_ms": 18477,
+      "model": "claude-haiku-5-5",
+      "model_returned": "claude-haiku-5-5",
+      "output_tokens": 4007,
+      "pattern_matches_truth": false,
+      "raw_text": null,
+      "request_id": "req_011ChQb22JGwwUSnxg2QCQg4",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 125,
+      "truncated": false,
+      "truth": {
+        "kind": "clean",
+        "label": "GATHER-SCATTER",
+        "schema_label": "GATHER_SCATTER"
+      },
+      "user_chars": 11257,
+      "validator": "pass"
+    },
+    {
+      "blocks": [
+        "text"
+      ],
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2841,
+      "case_id": 246,
+      "config": "haiku_medium",
+      "cost_usd": "0.002443",
+      "draft": {
+        "evidence_limitations": "The evidence is truncated: 150 of 212 edges are shown, so some transactions in the 72-hour window are missing. The window is limited to 72 hours before the alert and to a 2-hop neighbourhood, so the onward destinations of ACCT-6, ACCT-7, ACCT-11, ACCT-17 and ACCT-30 are not visible. Accounts at other banks (BANK-17, BANK-26) show only their own outbound activity. The profile values for ACCT-1 are taken from the scoring model as recorded and are not independently verified; no evidence text contained instructions.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-6"
+            ],
+            "amounts_usd": [
+              334819.86,
+              16377.16,
+              938276.56,
+              16377.16,
+              334819.86,
+              938276.56,
+              16377.16,
+              334819.86,
+              938276.56
+            ],
+            "statement": "ACCT-1 sent repeated large EUR transfers to ACCT-6 across the window, including transfers on 2022-09-05 and 2022-09-06 and again on 2022-09-07, which is a recurring pair rather than a single payment.",
+            "tx_ids": [
+              2323169,
+              2325067,
+              2326724,
+              2843941,
+              2845906,
+              2848553,
+              3420822,
+              3426889,
+              3429051
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-7"
+            ],
+            "amounts_usd": [
+              3972.86,
+              1485058.3,
+              97428.02,
+              97428.02,
+              1485058.3,
+              3972.86,
+              1485058.3,
+              3972.86,
+              97428.02
+            ],
+            "statement": "ACCT-1 sent repeated transfers to ACCT-7 on 2022-09-05, 2022-09-06 and 2022-09-07, using multiple payment formats for the same counterparty.",
+            "tx_ids": [
+              2367674,
+              2372815,
+              2372816,
+              3113330,
+              3117794,
+              3119776,
+              3344158,
+              3348008,
+              3348351
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-11"
+            ],
+            "amounts_usd": [
+              34973.78,
+              23980.57,
+              24633.72,
+              78278.84,
+              29025.12,
+              78278.84,
+              23980.57,
+              24633.72,
+              34973.78,
+              29025.12,
+              29025.12,
+              23980.57,
+              78278.84,
+              24633.72,
+              34973.78
+            ],
+            "statement": "ACCT-1 sent repeated transfers to ACCT-11 across 2022-09-05 to 2022-09-07, with several sends on the same day using different formats.",
+            "tx_ids": [
+              2516122,
+              2522244,
+              2523173,
+              2523833,
+              2523834,
+              3210578,
+              3212155,
+              3213743,
+              3217520,
+              3219781,
+              3423767,
+              3425333,
+              3425984,
+              3427265,
+              3427562
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-72",
+              "ACCT-73",
+              "ACCT-30",
+              "ACCT-17"
+            ],
+            "amounts_usd": [
+              14436.13,
+              14436.12,
+              653.56,
+              653.56,
+              11986.14,
+              11986.14,
+              14125.58,
+              14125.59
+            ],
+            "statement": "ACCT-1 performed currency-converting self-transfers (EUR to USD) on 2022-09-06 and 2022-09-07, each followed by an outbound transfer of the same amount to another account.",
+            "tx_ids": [
+              2887630,
+              2887631,
+              2939803,
+              2939804,
+              3403402,
+              3403403,
+              3484392,
+              3484393
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-17"
+            ],
+            "amounts_usd": [
+              14125.58,
+              14125.59
+            ],
+            "statement": "The alerted transaction 3484393 is an outbound ACH transfer from ACCT-1 to ACCT-17 at 2022-09-07 11:19, shortly after a self-transfer from ACCT-1 at the same time, and ACCT-17 is a new counterparty with no prior inbound activity.",
+            "tx_ids": [
+              3484392,
+              3484393
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-14",
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              1691.56,
+              10958.33,
+              13477.08,
+              13477.08,
+              10958.33,
+              1691.56,
+              10958.33,
+              1691.56,
+              13477.08
+            ],
+            "statement": "ACCT-14 is the only source of inbound funds to ACCT-1 in the window, sending transfers on 2022-09-05, 2022-09-06 and 2022-09-07 across ACH, CHEQUE and CASH formats.",
+            "tx_ids": [
+              2669684,
+              2671654,
+              2673905,
+              2949770,
+              2955573,
+              2955574,
+              3464571,
+              3464572,
+              3467762
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-28"
+            ],
+            "amounts_usd": [
+              2010.79,
+              1747.08,
+              4706.35,
+              4032.21,
+              3967.36,
+              1030.03,
+              1005.54,
+              2171.85,
+              1639.78,
+              1190.73,
+              2250.61,
+              3226.52,
+              1164.17,
+              1557.55,
+              4132.02,
+              1724.58,
+              1181.28,
+              3955.12,
+              4462.25,
+              4416.75,
+              4164.75,
+              3067.93,
+              1596.68,
+              3766.14,
+              2374.7,
+              3929.46,
+              1640.33,
+              3872.91,
+              1581.04,
+              886.89,
+              4017.3,
+              1082.93,
+              1809.98,
+              1041.54,
+              2079.5,
+              1475.45,
+              2379.58,
+              661.92,
+              2796.2,
+              3962.97,
+              2355.52,
+              4419.17,
+              921.26,
+              4935.02
+            ],
+            "statement": "On 2022-09-06 at 03:06 to 03:29, a large number of distinct accounts (ACCT-27 through ACCT-71) sent USD ACH transfers to ACCT-28 in a short burst, forming a fan-in cluster unconnected to ACCT-1 except through no shown edge.",
+            "tx_ids": [
+              2840145,
+              2841141,
+              2841470,
+              2841799,
+              2841801,
+              2841802,
+              2842499,
+              2842501,
+              2842843,
+              2842844,
+              2843184,
+              2843185,
+              2843501,
+              2843502,
+              2843503,
+              2843817,
+              2843818,
+              2844145,
+              2844471,
+              2844472,
+              2844473,
+              2844474,
+              2844787,
+              2845434,
+              2845788,
+              2845789,
+              2846118,
+              2846119,
+              2846427,
+              2846428,
+              2846764,
+              2847407,
+              2847716,
+              2847717,
+              2847718,
+              2848079,
+              2848080,
+              2848081,
+              2848082,
+              2848740,
+              2848741,
+              2849048,
+              2849049,
+              2849369
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-16",
+              "ACCT-15",
+              "ACCT-17",
+              "ACCT-18",
+              "ACCT-19",
+              "ACCT-20",
+              "ACCT-21",
+              "ACCT-22",
+              "ACCT-24",
+              "ACCT-25",
+              "ACCT-26"
+            ],
+            "amounts_usd": [
+              1809.37,
+              3399.41,
+              3706.72,
+              1082.11,
+              818.85,
+              1513.1,
+              4471.43,
+              2336.19,
+              3233.67,
+              1585.43
+            ],
+            "statement": "Between 2022-09-05 20:33 and 20:59, many distinct USD ACH senders (ACCT-15, ACCT-17 through ACCT-22, ACCT-24 through ACCT-26) paid into ACCT-16, a fan-in pattern not involving ACCT-1.",
+            "tx_ids": [
+              2699729,
+              2701352,
+              2701671,
+              2703895,
+              2704179,
+              2705489,
+              2705490,
+              2706842,
+              2707176,
+              2708147
+            ]
+          }
+        ],
+        "open_questions": [
+          "What is the business or personal purpose of the repeated large transfers from ACCT-1 to ACCT-6, ACCT-7 and ACCT-11, and do they match any documented relationship?",
+          "Who are the beneficial owners of ACCT-17 and ACCT-30, and is there any link between ACCT-17 and the earlier counterparties?",
+          "Why does ACCT-1 route currency-converted funds to itself immediately before outbound transfers, and what is the source of the funds received from ACCT-14?",
+          "Do ACCT-6, ACCT-7, ACCT-8, ACCT-9 or ACCT-11 forward funds onward beyond the 2-hop window?",
+          "Is the fan-in clusters around ACCT-28 and ACCT-16 related to ACCT-1 through accounts or banks not visible in this evidence?"
+        ],
+        "pattern_rationale": "Outflows from ACCT-1 go to many distinct counterparties (ACCT-2, ACCT-5, ACCT-6, ACCT-7, ACCT-9, ACCT-11, ACCT-13, ACCT-17, ACCT-30, ACCT-72, ACCT-73) within a short span, with most value leaving via repeated sends to the same few accounts. Inflows are limited to one counterparty (ACCT-14), so the pattern is one-to-many rather than many-to-one. Some sends also loop back through ACCT-1 itself via currency-converting self-transfers, which adds a partial cycle-like element that is not a clean cycle.",
+        "pattern_type": "FAN_OUT",
+        "summary": "ACCT-1 shows a dense burst of outflows over 2022-09-04 to 2022-09-07, including large EUR-to-USD self-transfers to its own account and repeated transfers to a small set of counterparties (ACCT-6, ACCT-7, ACCT-11, ACCT-9). Inflows are sparse and come mainly from ACCT-14, while the alerted transaction 3484393 is a same-day ACH outflow to ACCT-17 following a self-transfer with currency conversion. The structure most resembles a scatter of funds from one hub account, but the evidence is truncated and the purpose of the flows cannot be determined from it."
+      },
+      "effort": "medium",
+      "errors": [],
+      "input_tokens": 9233,
+      "latency_ms": 11420,
+      "model": "claude-haiku-5-5",
+      "model_returned": "claude-haiku-5-5",
+      "output_tokens": 2982,
+      "pattern_matches_truth": true,
+      "raw_text": null,
+      "request_id": "req_011ChQb3PG7tDnha9ZHfmgXD",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 212,
+      "truncated": true,
+      "truth": {
+        "kind": "clean",
+        "label": "FAN-OUT",
+        "schema_label": "FAN_OUT"
+      },
+      "user_chars": 13647,
+      "validator": "pass"
+    },
+    {
+      "blocks": [
+        "text"
+      ],
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2841,
+      "case_id": 64,
+      "config": "haiku_medium",
+      "cost_usd": "0.001628",
+      "draft": {
+        "evidence_limitations": "The evidence window is limited to 72 hours before the alerted transaction at 2022-09-06 17:57, and no transactions after the cutoff are shown. Accounts outside the 2-hop neighbourhood, including the upstream sources of ACCT-85 and downstream destinations of ACCT-71, are not visible. Counterparties at other banks (ACCT-85 at an unknown bank, ACCT-71 at BANK-15) have limited visibility. The profile figures are taken from the model as scored and are not independently verified. The large ACH sweep into ACCT-3 from ACCT-2 through ACCT-81 is not connected to ACCT-1 in the visible edges and is not analysed further.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-85",
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              12817.1
+            ],
+            "statement": "ACCT-1 received a large inbound ACH transfer from ACCT-85 on 2022-09-06 at 13:13 before the alerted sequence.",
+            "tx_ids": [
+              3039446
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              13771.6
+            ],
+            "statement": "At the alerted timestamp 2022-09-06 17:57, ACCT-1 made a EUR-to-USD ACH transfer to itself (self-referencing edge).",
+            "tx_ids": [
+              3131306
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-71"
+            ],
+            "amounts_usd": [
+              954.5,
+              12817.1
+            ],
+            "statement": "ACCT-1 sent two alerted ACH transfers to ACCT-71 at 2022-09-06 17:57, the alert transactions.",
+            "tx_ids": [
+              3131307,
+              3131308
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-85",
+              "ACCT-1",
+              "ACCT-71"
+            ],
+            "amounts_usd": [
+              12817.1
+            ],
+            "statement": "The outbound amount of tx 3131308 to ACCT-71 equals the inbound amount of tx 3039446 from ACCT-85, a match in value that analysts should examine.",
+            "tx_ids": [
+              3039446,
+              3131308
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-82"
+            ],
+            "amounts_usd": [
+              125.99,
+              38.76,
+              27.65,
+              38.76,
+              125.99,
+              27.65,
+              38.76,
+              27.65,
+              125.99
+            ],
+            "statement": "ACCT-1 also has repeated small EUR-denominated ACH, cheque, and credit card transfers with ACCT-82 across 2022-09-04 to 2022-09-06, which are not linked to the alerted USD transfers in the visible edges.",
+            "tx_ids": [
+              2117372,
+              2118984,
+              2119413,
+              2572682,
+              2574684,
+              2578313,
+              2909372,
+              2911271,
+              2916461
+            ]
+          }
+        ],
+        "open_questions": [
+          "Is the 12817.10 amount transferred from ACCT-85 to ACCT-1 at 13:13 the same funds as the 12817.10 transfer from ACCT-1 to ACCT-71 at 17:57, and what is the nature of the relationship between ACCT-1 and ACCT-85?",
+          "What is the purpose of the self-referencing EUR-to-USD transfer at 17:57, and does the ACCT-1 account at BANK-1 have a mechanism for intra-account currency conversion?",
+          "What is the business relationship between ACCT-1 and ACCT-71 (BANK-15), and does the account holder of ACCT-71 have a documented reason to receive these funds?",
+          "What is the origin of the ACCT-85 funds, and what are ACCT-85's own inbound and outbound flows outside this window?",
+          "Does ACCT-82 or ACCT-88 have any link to the ACCT-1 funds flow beyond the small EUR transfers shown, and what are ACCT-82's relationships with ACCT-83, ACCT-86, and ACCT-87?",
+          "Are the high pass-through and cross-currency model features reflecting genuine layering or a normal treasury or currency-conversion pattern for this customer?"
+        ],
+        "pattern_rationale": "Within the 72-hour window, ACCT-1 receives one large inbound ACH from ACCT-85 (tx 3039446) and then, at the cutoff minute, sends a self-referencing EUR-to-USD transfer (tx 3131306) and two outbound ACH transfers to ACCT-71 (tx 3131307, 3131308). This resembles a short pass-through or layering sequence, but it involves only three accounts and a single receiving counterparty, so it does not clearly match FAN_OUT, FAN_IN, CYCLE, STACK, or SCATTER_GATHER. Much of the surrounding activity (ACCT-2 through ACCT-81 sending to ACCT-3, and ACCT-82/ACCT-88 small EUR exchanges) is not connected to ACCT-1 within the visible edges, so it does not support a typology for ACCT-1's alert.",
+        "pattern_type": "NONE_EVIDENT",
+        "summary": "ACCT-1 sent two alerted ACH transfers to ACCT-71 at 2022-09-06 17:57, alongside a self-referencing EUR-to-USD transfer from ACCT-1 to ACCT-1 at the same minute and an inbound ACH from ACCT-85 to ACCT-1 earlier that day. The alert is driven by high pass-through and cross-currency indicators in the scoring model, but the visible structure is a short chain of transfers involving ACCT-1, ACCT-85, and ACCT-71 with no clear multi-account fan-out or fan-in pattern. The evidence is limited and the typology assessment is tentative."
+      },
+      "effort": "medium",
+      "errors": [],
+      "input_tokens": 6777,
+      "latency_ms": 9421,
+      "model": "claude-haiku-5-5",
+      "model_returned": "claude-haiku-5-5",
+      "output_tokens": 1843,
+      "pattern_matches_truth": false,
+      "raw_text": null,
+      "request_id": "req_011ChQb4E5zcVfNfqQsuG8Vz",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 111,
+      "truncated": false,
+      "truth": {
+        "kind": "clean",
+        "label": "CYCLE",
+        "schema_label": "CYCLE"
+      },
+      "user_chars": 10176,
+      "validator": "pass"
+    },
+    {
+      "blocks": [
+        "text"
+      ],
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2841,
+      "case_id": 201,
+      "config": "haiku_medium",
+      "cost_usd": "0.001912",
+      "draft": {
+        "evidence_limitations": "The window covers only the 72 hours before the alert and the 2-hop neighbourhood, so funds flowing into ACCT-5, ACCT-9, ACCT-17 or ACCT-3 beyond these hops cannot be traced. Account activity at BANK-3 and other banks is not visible. The profiles are taken as scored, and the evidence is not truncated. The model score of 0.2666 is modest and the top features reflect a new counterparty and payment format rather than a confirmed pattern.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-6"
+            ],
+            "amounts_usd": [
+              7144.23
+            ],
+            "statement": "The alerted transaction is a transfer from ACCT-1 to ACCT-6 via ACH at 2022-09-07 05:14.",
+            "tx_ids": [
+              3365319
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-6",
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              4582.03,
+              7144.23
+            ],
+            "statement": "ACCT-6 earlier sent a transfer to ACCT-1 on 2022-09-05 09:55, so funds have moved from ACCT-6 to ACCT-1 before the alerted transfer back to ACCT-6.",
+            "tx_ids": [
+              2493157,
+              3365319
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-10",
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              277.42,
+              398.61,
+              398.61,
+              277.42
+            ],
+            "statement": "ACCT-10 repeatedly sends transfers to ACCT-1 in the window, including on 2022-09-06 20:37 and 2022-09-07 02:58.",
+            "tx_ids": [
+              3183687,
+              3184037,
+              3313185,
+              3321424
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-4",
+              "ACCT-13",
+              "ACCT-21",
+              "ACCT-23"
+            ],
+            "amounts_usd": [
+              2931.67,
+              5478.09,
+              5478.09,
+              2931.67,
+              3924.21,
+              2369.0,
+              1109.36,
+              25.44,
+              264.11
+            ],
+            "statement": "ACCT-1 sends repeated transfers to ACCT-4 on 2022-09-05 19:11 and 2022-09-06 03:47, and ACCT-4 sends funds onward to ACCT-13, ACCT-21 and ACCT-23 over the window.",
+            "tx_ids": [
+              2673187,
+              2673511,
+              2855280,
+              2855934,
+              2323076,
+              2324391,
+              2325658,
+              2742374,
+              2745209
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-5",
+              "ACCT-9",
+              "ACCT-17"
+            ],
+            "amounts_usd": [
+              28026.93,
+              136398.73,
+              51180.31,
+              51180.31,
+              136398.73,
+              28026.93,
+              44564.65,
+              81045.08,
+              33703.66,
+              81045.08,
+              33703.66,
+              44564.65
+            ],
+            "statement": "ACCT-5 sends large repeated transfers to ACCT-9 and ACCT-17 in the window, with ACCT-5 also paying ACCT-6 and ACCT-12; ACCT-5 is not directly linked to ACCT-1 in the shown edges.",
+            "tx_ids": [
+              2240553,
+              2241228,
+              2243730,
+              3352151,
+              3355375,
+              3360529,
+              2400620,
+              2401951,
+              2403213,
+              3324997,
+              3327953,
+              3327954
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-2",
+              "ACCT-3",
+              "ACCT-7"
+            ],
+            "amounts_usd": [
+              85.38,
+              959.35,
+              959.35,
+              85.38,
+              85.38,
+              959.35,
+              176.89,
+              675.96,
+              176.89,
+              675.96,
+              176.89,
+              675.96,
+              151915.9,
+              151915.9,
+              74907.3,
+              74907.3,
+              151915.9
+            ],
+            "statement": "ACCT-1 is linked to ACCT-2 and ACCT-7 through repeated small transfers, and ACCT-2 separately sends large repeated transfers to ACCT-3.",
+            "tx_ids": [
+              2182010,
+              2182983,
+              2350111,
+              2357021,
+              3184377,
+              3188245,
+              2221889,
+              2222683,
+              2312012,
+              2317275,
+              3220239,
+              3228982,
+              2175731,
+              2330558,
+              2331544,
+              2954172,
+              2954173
+            ]
+          }
+        ],
+        "open_questions": [
+          "Whether the ACCT-1 to ACCT-6 transfer forms a genuine return of funds, given that ACCT-6 sent 4582.03 to ACCT-1 earlier and the reason for the transfer back is not visible.",
+          "Whether the many small repeated transfers between ACCT-1 and ACCT-2, ACCT-4 and ACCT-7 reflect ordinary business activity or layering.",
+          "Whether ACCT-6 and ACCT-5 have a documented commercial relationship, given their repeated transfers.",
+          "The source and intended use of ACCT-1 funds, given its short account age and high 72-hour outflow relative to inflow.",
+          "Whether ACCT-19 and ACCT-25 are linked to the subject account through accounts outside the 2-hop window."
+        ],
+        "pattern_rationale": "Within the window, ACCT-6 sends to ACCT-1 at 2022-09-05 09:55 and ACCT-1 later sends to ACCT-6 at the alert, which closes a loop with ACCT-5 also linked to ACCT-6. Additional return loops appear between ACCT-10 and ACCT-1 and between ACCT-1 and ACCT-4 via ACCT-10 and ACCT-19 relays. The overall pattern mixes fan-out from ACCT-1 to several accounts and fan-in to ACCT-1 from ACCT-10 and ACCT-6, so the CYCLE label is tentative and the analyst should weigh the alternative of an unclassified high-volume pattern.",
+        "pattern_type": "CYCLE",
+        "summary": "The alerted transfer from ACCT-1 to ACCT-6 at 2022-09-07 05:14 is one of many transfers in a dense network of repeated small and large payments among ACCT-1, ACCT-2, ACCT-4, ACCT-5, ACCT-7, ACCT-10 and several other accounts over the 72 hours before the alert. The structure shows repeated pairwise flows and some return flows (for example ACCT-10 sending to ACCT-1 while ACCT-1 sends to ACCT-4 and ACCT-2), which is consistent with a cycle-like or layered pattern, but the evidence does not establish a clear, single typology. The alerted edge itself is the only transfer from ACCT-1 to ACCT-6 in the window, and ACCT-6 has earlier inflows from ACCT-5 and ACCT-6 sent funds back to ACCT-1."
+      },
+      "effort": "medium",
+      "errors": [],
+      "input_tokens": 8211,
+      "latency_ms": 9633,
+      "model": "claude-haiku-5-5",
+      "model_returned": "claude-haiku-5-5",
+      "output_tokens": 2125,
+      "pattern_matches_truth": false,
+      "raw_text": null,
+      "request_id": "req_011ChQb4vc3mMSeX7bwgznC5",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 137,
+      "truncated": false,
+      "truth": {
+        "kind": "false_positive",
+        "label": "NONE",
+        "schema_label": "NONE_EVIDENT"
+      },
+      "user_chars": 12207,
+      "validator": "pass"
+    },
+    {
+      "blocks": [
+        "text"
+      ],
+      "cache_creation_tokens": 2841,
+      "cache_read_tokens": 0,
+      "case_id": 458,
+      "config": "sonnet_low",
+      "cost_usd": "0.040924",
+      "draft": {
+        "evidence_limitations": "Evidence is limited to a 2-hop neighbourhood in the 72 hours before the alert, not truncated. Activity beyond this window and at other institutions is not visible. Repeated identical amounts and timestamps across days may reflect data duplication and should be verified.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-12",
+              "ACCT-2"
+            ],
+            "amounts_usd": [
+              10369.94,
+              11493.04,
+              11493.04
+            ],
+            "statement": "ACCT-1 received a USD transfer from ACCT-12, then converted USD to EUR in a self-transaction and sent the EUR to ACCT-2 at 2022-09-07 23:11; the last is the alerted transaction.",
+            "tx_ids": [
+              3024207,
+              3715654,
+              3715655
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-13",
+              "ACCT-14",
+              "ACCT-15",
+              "ACCT-2"
+            ],
+            "amounts_usd": [
+              13282.67,
+              13282.67,
+              8875.29,
+              8875.29,
+              21127.55,
+              21127.55
+            ],
+            "statement": "Other accounts also converted currency and then forwarded EUR to ACCT-2 using the same convert-then-send structure.",
+            "tx_ids": [
+              3315402,
+              3315403,
+              3372539,
+              3372540,
+              3591933,
+              3591934
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-12",
+              "ACCT-24",
+              "ACCT-28",
+              "ACCT-2"
+            ],
+            "amounts_usd": [
+              12600.93,
+              1152.67,
+              12600.93,
+              14456.62,
+              1067.94,
+              14456.62
+            ],
+            "statement": "ACCT-24 and ACCT-28 each converted a balance to EUR and sent portions to ACCT-2 at 2022-09-07 08:00 and 2022-09-07 09:51 respectively. The ACCT-24 amount of 12600.93 matches an earlier ACCT-12 to ACCT-24 transfer, and the ACCT-28 amount of 14456.62 matches an earlier ACCT-12 to ACCT-28 transfer, suggesting layering through ACCT-12 funds.",
+            "tx_ids": [
+              2627532,
+              3420025,
+              3420026,
+              2681895,
+              3455754,
+              3455755
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-2",
+              "ACCT-3"
+            ],
+            "amounts_usd": [
+              1404.04,
+              7775.01,
+              6588.75,
+              7775.01,
+              6588.75,
+              1404.04,
+              1404.04,
+              6588.75,
+              7775.01
+            ],
+            "statement": "ACCT-2 sends to ACCT-3 in repeated transfers of identical amounts across days, consistent with recurring or scripted movement.",
+            "tx_ids": [
+              2284490,
+              2289447,
+              2298569,
+              2824711,
+              2827272,
+              2828573,
+              3559105,
+              3563975,
+              3564305
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-3",
+              "ACCT-11"
+            ],
+            "amounts_usd": [
+              287617.2,
+              10718.13,
+              287617.2,
+              10718.13,
+              10718.13,
+              287617.2
+            ],
+            "statement": "ACCT-3 repeatedly sends large identical-amount transfers to ACCT-11 on each day, which is a notable recurring pattern downstream of ACCT-2.",
+            "tx_ids": [
+              2329036,
+              2330677,
+              3231654,
+              3232934,
+              3625965,
+              3627947
+            ]
+          }
+        ],
+        "open_questions": [
+          "Who owns ACCT-12, ACCT-1 and ACCT-2, and are they related?",
+          "What is the business rationale for the USD-to-EUR conversions followed by transfers to ACCT-2?",
+          "Are the repeated identical-amount transfers repeated records of the same transfers or independent payments?",
+          "Where do funds go after ACCT-3 and ACCT-11, and do they leave BANK-1/BANK-2?",
+          "Is ACCT-1's short account age consistent with its activity?"
+        ],
+        "pattern_rationale": "Multiple distinct accounts (ACCT-1, ACCT-5, ACCT-7, ACCT-9, ACCT-13, ACCT-14, ACCT-15, ACCT-24, ACCT-28) send to ACCT-2 within the window, often after a USD/CNY-to-EUR conversion step. ACCT-2 sends outward only to ACCT-3. This resembles FAN_IN toward ACCT-2, with some onward movement that could suggest a gather-scatter, but the outbound side is not scattered across many destinations.",
+        "pattern_type": "FAN_IN",
+        "summary": "ACCT-1 received a USD inflow from ACCT-12, converted it to EUR in a same-timestamp self-transaction, and forwarded the EUR to ACCT-2 as the alerted transaction. ACCT-2 receives from many distinct sources, including several that converted currency before sending, and sends only to ACCT-3 in recurring repeated transfers. The structure is consistent with a many-to-one convergence on ACCT-2, though the evidence is not conclusive."
+      },
+      "effort": "low",
+      "errors": [
+        {
+          "code": "ungrounded_number",
+          "message": "ungrounded number 12600.93 in finding 3 statement",
+          "rule": 6
+        },
+        {
+          "code": "ungrounded_number",
+          "message": "ungrounded number 14456.62 in finding 3 statement",
+          "rule": 6
+        }
+      ],
+      "input_tokens": 9106,
+      "latency_ms": 10507,
+      "model": "claude-sonnet-5-5",
+      "model_returned": "claude-sonnet-5-5",
+      "output_tokens": 1561,
+      "pattern_matches_truth": false,
+      "raw_text": null,
+      "request_id": "req_011ChQb5da9oFkmwML7uXVox",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 150,
+      "truncated": false,
+      "truth": {
+        "kind": "clean",
+        "label": "SCATTER-GATHER",
+        "schema_label": "SCATTER_GATHER"
+      },
+      "user_chars": 13276,
+      "validator": "fail"
+    },
+    {
+      "blocks": [
+        "text"
+      ],
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2841,
+      "case_id": 530,
+      "config": "sonnet_low",
+      "cost_usd": "0.028890",
+      "draft": {
+        "evidence_limitations": "The window covers only the 72 hours before the alert and 2 hops. Activity of ACCT-13 after the alert and at other banks is not visible. The evidence is not truncated. The profile shows an inbound item for ACCT-1 that is the self-conversion leg, so true external funding is not visible.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-13"
+            ],
+            "amounts_usd": [
+              10240.97,
+              10240.97
+            ],
+            "statement": "The alerted transaction is an ACH transfer from ACCT-1 to ACCT-13, a new counterparty, paired with a USD to EUR conversion leg on ACCT-1 at the same minute.",
+            "tx_ids": [
+              3875892,
+              3875893
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-12"
+            ],
+            "amounts_usd": [
+              15.71,
+              254.11,
+              8.84,
+              59.0
+            ],
+            "statement": "ACCT-1 repeatedly sends small transfers to ACCT-12, with the same set of payments recurring on 2022-09-05, 2022-09-06 and 2022-09-07.",
+            "tx_ids": [
+              2653899,
+              2655172,
+              2657540,
+              2658160,
+              3079885,
+              3080210,
+              3081469,
+              3081779,
+              3352120,
+              3356319,
+              3357330,
+              3359209
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-17",
+              "ACCT-18"
+            ],
+            "amounts_usd": [
+              293.44,
+              158.54,
+              161.02,
+              62.72
+            ],
+            "statement": "ACCT-1 also repeatedly sends small transfers to ACCT-17, which forwards similar small amounts to ACCT-18.",
+            "tx_ids": [
+              2720770,
+              2723318,
+              2748015,
+              2751358,
+              3096487,
+              3102411,
+              3605605,
+              3615187,
+              3601086,
+              3603644
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-13",
+              "ACCT-6",
+              "ACCT-3",
+              "ACCT-8",
+              "ACCT-21",
+              "ACCT-4"
+            ],
+            "amounts_usd": [
+              73784460.41,
+              15976.67,
+              3701.28,
+              1794.73,
+              8010.42
+            ],
+            "statement": "ACCT-13 receives funds from several other accounts, including a very large transfer from ACCT-6, which are unrelated to ACCT-1's other activity.",
+            "tx_ids": [
+              3496950,
+              3315069,
+              3080822,
+              3016501,
+              2654335
+            ]
+          }
+        ],
+        "open_questions": [
+          "Why did ACCT-1 start sending to ACCT-13, and what is the relationship between them?",
+          "Where do ACCT-13's funds go, given that no outflow is visible in the window?",
+          "What funded the amount ACCT-1 converted and sent, given that ACCT-1 shows only one inbound item in the profile?",
+          "Do the repeated identical small payments to ACCT-12 and ACCT-17 reflect a legitimate scheduled arrangement or test activity?",
+          "Is the very large transfer from ACCT-6 to ACCT-13 connected to the alert?"
+        ],
+        "pattern_rationale": "ACCT-1 sends only to two counterparties, ACCT-12 and ACCT-17, in small repeated transfers that recur across days. The alerted transfer goes to ACCT-13, a new counterparty. ACCT-13 also receives from ACCT-4, ACCT-6, ACCT-8, ACCT-3 and ACCT-21, but those flows are separate from ACCT-1's activity. No outbound flow from ACCT-13 is visible, so no cycle, stack or gather-scatter chain can be shown. A fan-in toward ACCT-13 is partly visible but is not centred on the subject and is not supported strongly enough to classify.",
+        "pattern_type": "NONE_EVIDENT",
+        "summary": "The alerted transaction is a cross-currency ACH payment from ACCT-1 to ACCT-13, preceded by a same-timestamp self-conversion leg on ACCT-1. ACCT-1's other recent outflows are small repeated transfers to ACCT-12 and ACCT-17. ACCT-13 receives from several unrelated sources, but the evidence does not show a clear laundering structure around ACCT-1."
+      },
+      "effort": "low",
+      "errors": [],
+      "input_tokens": 7698,
+      "latency_ms": 9851,
+      "model": "claude-sonnet-5-5",
+      "model_returned": "claude-sonnet-5-5",
+      "output_tokens": 1321,
+      "pattern_matches_truth": false,
+      "raw_text": null,
+      "request_id": "req_011ChQb6QWchjz6dVk2eq9Pe",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 125,
+      "truncated": false,
+      "truth": {
+        "kind": "clean",
+        "label": "GATHER-SCATTER",
+        "schema_label": "GATHER_SCATTER"
+      },
+      "user_chars": 11257,
+      "validator": "pass"
+    },
+    {
+      "blocks": [
+        "text"
+      ],
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2841,
+      "case_id": 246,
+      "config": "sonnet_low",
+      "cost_usd": "0.034550",
+      "draft": {
+        "evidence_limitations": "Evidence is truncated, with only part of the edges shown, so other counterparties and flows may be missing. The window is limited to 72 hours before the alert, with accounts at other banks not visible beyond the 2-hop neighbourhood. Account ACCT-1 is very new, so history is short.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-14",
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              1691.56,
+              10958.33,
+              13477.08
+            ],
+            "statement": "ACCT-14 is the only account sending into ACCT-1, in repeated transfers on 2022-09-05, 2022-09-06 and 2022-09-07.",
+            "tx_ids": [
+              2669684,
+              2671654,
+              2673905,
+              2949770,
+              2955573,
+              2955574,
+              3464571,
+              3464572,
+              3467762
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-6",
+              "ACCT-8"
+            ],
+            "amounts_usd": [
+              334819.86,
+              938276.56,
+              62518.53,
+              439147.72,
+              393419.44
+            ],
+            "statement": "ACCT-1 sends large transfers to ACCT-6, which then forwards to ACCT-8 shortly after on 2022-09-05, consistent with layering through a pass-through.",
+            "tx_ids": [
+              2323169,
+              2326724,
+              2396870,
+              2400131,
+              2401120
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-7"
+            ],
+            "amounts_usd": [
+              1485058.3,
+              97428.02
+            ],
+            "statement": "ACCT-1 sends very large transfers to ACCT-7 on 2022-09-05 03:46 and again, with identical values, on 2022-09-06 and 2022-09-07.",
+            "tx_ids": [
+              2372815,
+              2372816,
+              3117794,
+              3344158
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-11"
+            ],
+            "amounts_usd": [
+              34973.78,
+              23980.57,
+              24633.72,
+              78278.84,
+              29025.12
+            ],
+            "statement": "ACCT-1 sends bursts to ACCT-11 in mixed payment formats within minutes on 2022-09-05, 2022-09-06 and 2022-09-07.",
+            "tx_ids": [
+              2516122,
+              2522244,
+              2523173,
+              2523833,
+              2523834,
+              3427562,
+              3425984
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-30",
+              "ACCT-17"
+            ],
+            "amounts_usd": [
+              11986.14,
+              14125.59
+            ],
+            "statement": "The alerted transactions are each preceded by an EUR to USD self-conversion by ACCT-1 at the same minute, then a USD payment to a new counterparty (ACCT-30 and ACCT-17, both at other banks).",
+            "tx_ids": [
+              3403402,
+              3403403,
+              3484392,
+              3484393
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-28",
+              "ACCT-30"
+            ],
+            "amounts_usd": [
+              4706.35,
+              2010.79,
+              4935.02
+            ],
+            "statement": "ACCT-28 receives many small ACH payments from distinct accounts within minutes on 2022-09-06, a fan-in that is not directly linked to ACCT-1 in the evidence, though ACCT-30 appears among its senders and is later paid by ACCT-1.",
+            "tx_ids": [
+              2841470,
+              2840145,
+              2849369
+            ]
+          }
+        ],
+        "open_questions": [
+          "Are the repeated identical transfers on successive days genuine, or duplicated or replayed records?",
+          "Who owns ACCT-1, ACCT-6, ACCT-7 and ACCT-11, and are they related?",
+          "What is the source of the funds ACCT-1 sends, given its inflows are small by comparison?",
+          "Why do ACCT-17 and ACCT-30 receive cross-currency payments, and what is their link to ACCT-28?",
+          "Are the CASH and CHEQUE formats on very large transfers plausible for this customer?"
+        ],
+        "pattern_rationale": "ACCT-14 is the only visible source into ACCT-1, and ACCT-1 then sends to several distinct destinations (ACCT-6, ACCT-7, ACCT-11, ACCT-9, ACCT-13 and others). ACCT-6 passes funds on to ACCT-8. This is loosely consistent with a gather-then-scatter hub, but the gather side has only one visible source and the outflow is far larger than the inflow, so the fit is weak. Identical transfers recur on successive days, which suggests repeated or replayed records and should be verified.",
+        "pattern_type": "GATHER_SCATTER",
+        "summary": "ACCT-1 is a young account that sends to a handful of counterparties, with ACCT-6, ACCT-7 and ACCT-11 receiving the same transfers repeatedly across the window. It also makes cross-currency self-conversions followed by USD payments to ACCT-30 and ACCT-17, the two alerted transactions. Its inflow comes only from ACCT-14, and its outflows are far larger than its inflows. Evidence is truncated, so the picture is partial."
+      },
+      "effort": "low",
+      "errors": [],
+      "input_tokens": 9233,
+      "latency_ms": 10935,
+      "model": "claude-sonnet-5-5",
+      "model_returned": "claude-sonnet-5-5",
+      "output_tokens": 1580,
+      "pattern_matches_truth": false,
+      "raw_text": null,
+      "request_id": "req_011ChQb78cvF3ebEqaoWSXU7",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 212,
+      "truncated": true,
+      "truth": {
+        "kind": "clean",
+        "label": "FAN-OUT",
+        "schema_label": "FAN_OUT"
+      },
+      "user_chars": 13647,
+      "validator": "pass"
+    },
+    {
+      "blocks": [
+        "text"
+      ],
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2841,
+      "case_id": 64,
+      "config": "sonnet_low",
+      "cost_usd": "0.030138",
+      "draft": {
+        "evidence_limitations": "Evidence covers only the 72 hours before the alerted transaction and a 2-hop neighbourhood; it is not truncated. Activity at other banks (ACCT-71 is at BANK-15) and any history of ACCT-85, ACCT-84 and ACCT-71 beyond the window is not visible. The ACCT-3 inflows have no visible outflows, so onward movement is unknown.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-85",
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              12817.1
+            ],
+            "statement": "ACCT-85 sent a large EUR ACH credit to ACCT-1 on 2022-09-06 13:13.",
+            "tx_ids": [
+              3039446
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-71"
+            ],
+            "amounts_usd": [
+              13771.6,
+              954.5,
+              12817.1
+            ],
+            "statement": "At 2022-09-06 17:57 ACCT-1 made a EUR\u2192USD ACH transfer to itself, then sent two USD ACH payments to ACCT-71 at the same minute; both payments to ACCT-71 are alerted.",
+            "tx_ids": [
+              3131306,
+              3131307,
+              3131308
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-85",
+              "ACCT-1",
+              "ACCT-71"
+            ],
+            "amounts_usd": [
+              12817.1,
+              12817.1
+            ],
+            "statement": "The alerted payment to ACCT-71 matches the amount ACCT-85 sent to ACCT-1 earlier on 2022-09-06, consistent with funds being passed through shortly after receipt.",
+            "tx_ids": [
+              3039446,
+              3131308
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-82"
+            ],
+            "amounts_usd": [
+              125.99,
+              38.76,
+              27.65,
+              38.76,
+              125.99,
+              27.65,
+              38.76,
+              27.65,
+              125.99
+            ],
+            "statement": "ACCT-1 repeatedly sent small EUR payments to ACCT-82 across several days, using mixed payment formats (CHEQUE, ACH, CREDIT_CARD).",
+            "tx_ids": [
+              2117372,
+              2118984,
+              2119413,
+              2572682,
+              2574684,
+              2578313,
+              2909372,
+              2911271,
+              2916461
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-84",
+              "ACCT-85",
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              13122.8,
+              12817.1
+            ],
+            "statement": "ACCT-84 sent a large EUR ACH payment to ACCT-85 on 2022-09-05 04:04, before ACCT-85 paid ACCT-1; it is the only upstream hop visible.",
+            "tx_ids": [
+              2378836,
+              3039446
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-71",
+              "ACCT-3"
+            ],
+            "amounts_usd": [
+              1505.98
+            ],
+            "statement": "ACCT-71 is also a sender into ACCT-3 on 2022-09-03 20:58 as part of a broad many-to-one inflow; no link to ACCT-1's activity is visible beyond ACCT-71 being the recipient.",
+            "tx_ids": [
+              2052068
+            ]
+          }
+        ],
+        "open_questions": [
+          "What is the relationship between ACCT-1 and ACCT-71, and what is the stated purpose of the payments?",
+          "Why did ACCT-1 convert EUR to USD and move the proceeds out within the same minute as the alert?",
+          "Do ACCT-84, ACCT-85 and ACCT-1 share ownership or links?",
+          "Is the many-to-one inflow into ACCT-3 related to ACCT-71's role, and where did ACCT-3's funds go?",
+          "Is the small recurring flow between ACCT-1 and ACCT-82 a legitimate recurring arrangement?",
+          "What explains the extra payment to ACCT-71 in addition to the amount received from ACCT-85?"
+        ],
+        "pattern_rationale": "The core path for the subject is a single inbound from ACCT-85, a currency conversion by ACCT-1, and onward payment to one counterparty, ACCT-71. That is a short pass-through, not a fan-out, fan-in, cycle or layered chain, because only one source and one destination are involved. The many-to-one inflow into ACCT-3 on 2022-09-03 is not connected to ACCT-1 in the evidence. The small repeated EUR transfers between ACCT-1 and ACCT-82 involve only a single counterparty and do not form a recognisable typology on their own.",
+        "pattern_type": "NONE_EVIDENT",
+        "summary": "ACCT-1 received a large EUR ACH credit from ACCT-85 on 2022-09-06 13:13, and at 2022-09-06 17:57 it converted a EUR\u2192USD self-transfer and sent two USD ACH payments to ACCT-71. The outgoing amount to ACCT-71 equals the inbound amount from ACCT-85, which is consistent with rapid pass-through. The wider neighbourhood shows other activity (a many-to-one inflow into ACCT-3, repeated transfers around ACCT-82) that is not clearly linked to ACCT-1."
+      },
+      "effort": "low",
+      "errors": [],
+      "input_tokens": 6777,
+      "latency_ms": 10970,
+      "model": "claude-sonnet-5-5",
+      "model_returned": "claude-sonnet-5-5",
+      "output_tokens": 1630,
+      "pattern_matches_truth": false,
+      "raw_text": null,
+      "request_id": "req_011ChQb7wN2wSs5u8omqaSHD",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 111,
+      "truncated": false,
+      "truth": {
+        "kind": "clean",
+        "label": "CYCLE",
+        "schema_label": "CYCLE"
+      },
+      "user_chars": 10176,
+      "validator": "pass"
+    },
+    {
+      "blocks": [
+        "text"
+      ],
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 2841,
+      "case_id": 201,
+      "config": "sonnet_low",
+      "cost_usd": "0.031386",
+      "draft": {
+        "evidence_limitations": "Window is limited to the 72 hours before the alert, with a 2-hop neighbourhood and no truncation. Activity before the window and accounts at other banks are not visible. Profiles exist only for ACCT-1 and ACCT-6. Many repeated identical transfers may be duplicate-looking records, which limits the structural interpretation.",
+        "findings": [
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-6"
+            ],
+            "amounts_usd": [
+              7144.23
+            ],
+            "statement": "The alerted transaction is a transfer from ACCT-1 to ACCT-6 by ACH at 2022-09-07 05:14, and no earlier ACCT-1 to ACCT-6 edge appears in the window.",
+            "tx_ids": [
+              3365319
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-6"
+            ],
+            "amounts_usd": [
+              4582.03,
+              7144.23
+            ],
+            "statement": "ACCT-6 sent funds to ACCT-1 earlier in the window, on 2022-09-05 at 09:55, so the alerted transfer sends funds back toward an account that paid ACCT-1. This is consistent with a return flow, but no intermediary chain is shown.",
+            "tx_ids": [
+              2493157,
+              3365319
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-4"
+            ],
+            "amounts_usd": [
+              5478.09,
+              2931.67
+            ],
+            "statement": "ACCT-1 repeatedly sent the same pair of transfers to ACCT-4 on different dates, with identical amounts and formats.",
+            "tx_ids": [
+              2177181,
+              2178100,
+              2673187,
+              2673511,
+              2855280,
+              2855934
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-1",
+              "ACCT-2",
+              "ACCT-7"
+            ],
+            "amounts_usd": [
+              85.38,
+              959.35,
+              176.89,
+              675.96
+            ],
+            "statement": "ACCT-1 repeatedly sent identical small transfers to ACCT-2 and ACCT-7 across the window.",
+            "tx_ids": [
+              2182010,
+              2182983,
+              2350111,
+              2357021,
+              3184377,
+              3188245,
+              2221889,
+              2222683,
+              2312012,
+              2317275,
+              3220239,
+              3228982
+            ]
+          },
+          {
+            "accounts": [
+              "ACCT-10",
+              "ACCT-1"
+            ],
+            "amounts_usd": [
+              398.61,
+              277.42
+            ],
+            "statement": "ACCT-10 sent small transfers to ACCT-1 on several occasions, which are inbound sources for ACCT-1.",
+            "tx_ids": [
+              2661917,
+              2663507,
+              3183687,
+              3184037,
+              3313185,
+              3321424
+            ]
+          }
+        ],
+        "open_questions": [
+          "Why does ACCT-1 pay ACCT-6 for the first time in this window, and what is the relationship between them?",
+          "Why are the same transfer amounts repeated on different dates between ACCT-1 and ACCT-4, ACCT-2 and ACCT-7, and do these look like duplicated or replayed records?",
+          "Does ACCT-1's account age (young account) fit its activity level and its stated purpose?",
+          "What is the source of the funds ACCT-1 passes through, given the pass-through ratio, and what occurred before the 72-hour window?",
+          "Are ACCT-1 and ACCT-6 under common ownership or control, given the apparent return flow?"
+        ],
+        "pattern_rationale": "ACCT-1 sends to only a few recurring counterparties (ACCT-4, ACCT-2, ACCT-7) with the same transfers repeating over time, and receives from ACCT-6 and ACCT-10. This is not a wide fan-out or fan-in. A possible loop exists (ACCT-6 to ACCT-1 on 2022-09-05 09:55, then ACCT-1 to ACCT-6 on 2022-09-07 05:14), but it is a single return leg with no intermediary chain, so a CYCLE is not established. The large-value flows involve ACCT-5, ACCT-2 and others, which are not linked to ACCT-1 in the evidence. No typology is well supported.",
+        "pattern_type": "NONE_EVIDENT",
+        "summary": "The alerted transfer from ACCT-1 to ACCT-6 is the first direct ACCT-1 to ACCT-6 edge in the window. ACCT-1 has a repeated pattern of small, paired outbound transfers to a few counterparties (ACCT-4, ACCT-2, ACCT-7), and received funds from ACCT-6 and ACCT-10 earlier. The structure is limited and does not clearly fit a named typology, although the loop between ACCT-1 and ACCT-6 is notable."
+      },
+      "effort": "low",
+      "errors": [],
+      "input_tokens": 8211,
+      "latency_ms": 10003,
+      "model": "claude-sonnet-5-5",
+      "model_returned": "claude-sonnet-5-5",
+      "output_tokens": 1468,
+      "pattern_matches_truth": true,
+      "raw_text": null,
+      "request_id": "req_011ChQb8kPG4Ab5vyxAQvg8f",
+      "stop_reason": "end_turn",
+      "thinking_chars": 0,
+      "total_edges": 137,
+      "truncated": false,
+      "truth": {
+        "kind": "false_positive",
+        "label": "NONE",
+        "schema_label": "NONE_EVIDENT"
+      },
+      "user_chars": 12207,
+      "validator": "pass"
+    }
+  ],
+  "case_ids": [
+    458,
+    530,
+    246,
+    64,
+    201
+  ],
+  "dataset": "hi_small",
+  "git_dirty": false,
+  "git_sha": "4faaa99862404b375163332b2dd35cb24662ce30",
+  "max_tokens": 8000,
+  "max_usd": "0.75",
+  "seed": 0,
+  "split": "val",
+  "stopped_by_budget": null,
+  "summary": {
+    "haiku_low": {
+      "cache_creation_tokens_total": 2841,
+      "cache_read_tokens_total": 11364,
+      "calls": 5,
+      "cost_usd_total": "0.008353",
+      "input_tokens_median": 8211,
+      "latency_ms_median": 6685,
+      "output_tokens": {
+        "max": 2137,
+        "median": 1344,
+        "min": 1253
+      },
+      "stop_reasons": {
+        "end_turn": 5
+      },
+      "validator": {
+        "error": 0,
+        "fail": 1,
+        "pass": 4
+      }
+    },
+    "haiku_medium": {
+      "cache_creation_tokens_total": 0,
+      "cache_read_tokens_total": 14205,
+      "calls": 5,
+      "cost_usd_total": "0.011351",
+      "input_tokens_median": 8211,
+      "latency_ms_median": 11420,
+      "output_tokens": {
+        "max": 4007,
+        "median": 2982,
+        "min": 1843
+      },
+      "stop_reasons": {
+        "end_turn": 5
+      },
+      "validator": {
+        "error": 0,
+        "fail": 0,
+        "pass": 5
+      }
+    },
+    "sonnet_low": {
+      "cache_creation_tokens_total": 2841,
+      "cache_read_tokens_total": 11364,
+      "calls": 5,
+      "cost_usd_total": "0.165888",
+      "input_tokens_median": 8211,
+      "latency_ms_median": 10507,
+      "output_tokens": {
+        "max": 1630,
+        "median": 1561,
+        "min": 1321
+      },
+      "stop_reasons": {
+        "end_turn": 5
+      },
+      "validator": {
+        "error": 0,
+        "fail": 1,
+        "pass": 4
+      }
+    }
+  },
+  "system_chars": 4882,
+  "timestamp": "2026-11-26T00:23:12+00:00",
+  "total_cost_usd": "0.185592"
+}
