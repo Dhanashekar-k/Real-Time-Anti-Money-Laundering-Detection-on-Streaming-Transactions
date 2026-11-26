@@ -333,6 +333,86 @@ def read_matrix(
     return SplitMatrix(x, meta, names, pd.DataFrame(exact))
 
 
+def read_examples_matrix(
+    ds: str,
+    examples: pd.DataFrame,
+    *,
+    warehouse: Path | None = None,
+    batch_rows: int = DEFAULT_BATCH_ROWS,
+    spill_to: Path | None = None,
+) -> SplitMatrix:
+    """The features of the rows of a training set (M07), with the labels the set carries.
+
+    `examples` holds `tx_id` and `y`; no label and no split is read here. The result is laid out as
+    `read_matrix` lays out a split (float32, NaN = null, rows in tx_id order), which is what lets a
+    retrain with no new rows reproduce the champion tree for tree.
+    """
+    wh = warehouse or common.WAREHOUSE
+    names = feature_names()
+    ex = examples[["tx_id", "y"]].sort_values("tx_id", ignore_index=True)
+    if ex["tx_id"].duplicated().any():
+        raise ValueError("a transaction appears twice in the examples")
+    n = len(ex)
+    if n == 0:
+        raise ValueError("no examples")
+    ex = ex.assign(pos=np.arange(n, dtype=np.int64))
+    src = f"read_parquet('{_glob(wh, ds, 'features_tx', False)}')"
+
+    wfd: int | None = None
+    con = common.duckdb_connection()
+    try:
+        con.register("examples", ex)
+        ((found, distinct),) = con.execute(
+            f"SELECT count(*), count(DISTINCT f.tx_id) FROM {src} f "
+            "JOIN examples e ON e.tx_id = f.tx_id"
+        ).fetchall()
+        if found != n or distinct != n:
+            raise ValueError(
+                f"{n} examples but features_tx matches {found} rows ({distinct} distinct ids)"
+            )
+        feats = ", ".join(f"f.{c}" for c in names)
+        sql = (
+            f"SELECT e.pos, f.tx_id, f.event_ts_ms, f.owner_bank_id AS bank, e.y, {feats} "
+            f"FROM {src} f JOIN examples e ON e.tx_id = f.tx_id"
+        )
+
+        x: np.ndarray | None = None
+        offset = 0
+        if spill_to is None:
+            x = np.empty((n, len(names)), dtype=np.float32)
+        else:
+            spill_to.parent.mkdir(parents=True, exist_ok=True)
+            probe = np.lib.format.open_memmap(
+                spill_to, mode="w+", dtype=np.float32, shape=(n, len(names))
+            )
+            offset = int(probe.offset)
+            del probe
+            wfd = os.open(spill_to, os.O_WRONLY)
+        pieces: list[pd.DataFrame] = []
+        for batch in con.sql(sql).to_arrow_reader(batch_rows):
+            pos = batch.column("pos").to_numpy(zero_copy_only=False).astype(np.int64)
+            block = np.empty((batch.num_rows, len(names)), dtype=np.float32)
+            for j, name in enumerate(names):
+                col = batch.column(name)
+                block[:, j] = col.cast(pa.float32(), safe=False).to_numpy(zero_copy_only=False)
+            if x is not None:
+                x[pos] = block
+            else:
+                _pwrite_rows(wfd, offset, block, pos)
+            piece = batch.select(["pos", "tx_id", "event_ts_ms", "bank", "y"]).to_pandas()
+            pieces.append(piece)
+    finally:
+        con.close()
+        if wfd is not None:
+            os.close(wfd)
+    if spill_to is not None:
+        x = RowFile(spill_to)
+    meta = pd.concat(pieces, ignore_index=True).sort_values("pos", ignore_index=True)
+    if not np.array_equal(meta["pos"].to_numpy(), np.arange(n)):
+        raise RuntimeError("row positions are not a permutation of 0..n-1")
+    return SplitMatrix(x, meta.drop(columns="pos"), names)
+
+
 def _pwrite_rows(fd: int, offset: int, block: np.ndarray, pos: np.ndarray) -> None:
     """Write the rows of `block` at row positions `pos`, one write per run of consecutive rows."""
     order = np.argsort(pos, kind="stable")

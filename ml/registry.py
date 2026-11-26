@@ -1,16 +1,19 @@
 """Which registered model is a dataset's champion (D50).
 
 All models live in one MLflow registered model, `aml-xgb`. Each dataset has its own alias,
-`champion_<ds>`, so training one dataset cannot take the champion away from another. The bare
-`champion` alias is kept for the scorer (M5) and follows HI-Small only, the dataset whose
-thresholds are in `config/thresholds.yaml`. Evaluation and analysis scripts must resolve a model
-through this module, never through the bare alias (`tests/ml/test_registry.py` scans for it).
+`champion_<ds>`, so training one dataset cannot take the champion away from another.
+
+The bare `champion` alias is the SERVING alias: the scorer follows it, it is HI-Small only, and
+since M07 the promotion gate moves it (`ml/promote.py`), so it can differ from
+`champion_hi_small`. Evaluation and analysis scripts must resolve a model through this module,
+never through the bare alias (`tests/ml/test_registry.py` scans for it).
 """
 
 from typing import Any
 
 MODEL_NAME = "aml-xgb"
 SCORER_ALIAS = "champion"  # follows hi_small; for the scorer, not for evaluation
+CHALLENGER_ALIAS = "challenger"  # the latest retrained hi_small model (M07), promoted or not
 SCORER_DATASET = "hi_small"
 
 
@@ -48,3 +51,12 @@ def check_matches(ds: str, version: str, expected: str, source: str) -> None:
             f"{champion_alias(ds)} points at version {version}, but {source} was written for "
             f"version {expected}"
         )
+
+
+def serving_version(client: Any) -> str:
+    """The version the scorer serves: what a challenger is compared with (M07). A promotion moves
+    this alias only; `champion_<ds>` stays where M02 put it, so M02 and M06 still verify."""
+    try:
+        return str(client.get_model_version_by_alias(MODEL_NAME, SCORER_ALIAS).version)
+    except Exception as exc:  # MLflow raises its own exception type
+        raise RuntimeError(f"{MODEL_NAME} has no alias {SCORER_ALIAS}: nothing is serving") from exc
