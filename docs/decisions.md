@@ -575,6 +575,15 @@ Run `e1f309b` (clean tree), 330 of 330 calls, no failed call, all `end_turn`, co
 - **Hallucinated entities, drafts of 55 with an ungrounded tx, account or amount** (before -> after): Haiku low 3 -> 4, Haiku medium 1 -> 3, Sonnet low 2 -> 3; with a rule 6 error: 7 -> 9, 12 -> 8, 0 -> 1.
 - **`max_tokens`:** no truncation; the largest output was 5,919 tokens (Haiku medium).
 
+### D65 targeted check: pre-registration (written and committed before its first call)
+- **Owner's budget rule (from here on):** no more multi-config rounds. Only Haiku-low targeted checks (cents); the credits are kept for the eval.
+- **One more prompt edit, the last** (owner's text, added word for word; the intermediary and fan-in paragraphs stay): "Naming a typology requires a real, anchored structure ...". New prompt blob `0671777f126edde89d57eaf2bf3f700babb7c6dd`. Original: blob `39a428186bf20da1a0e4e2366240c56071ebf4c1` (the file at `6d1ff4a`). Tuned, not a candidate: `b28708c`.
+- **Run:** the new prompt only, Haiku low only, validation cases, one attempt each, no retry: 35 calls, `--max-usd 0.25` enforced by the harness (`eval/m06_targeted_check.py`).
+- **Cases** (seed 0): the tuning run's 15 false positives (4, 10, 47, 63, 87, 102, 140, 142, 150, 220, 454, 478, 543, 617, 636) and 20 of its 40 well-covered cases by the same round-robin over the types, 3 each of six types and the 2 STACK (37, 61, 84, 169, 173, 186, 236, 240, 300, 388, 392, 463, 480, 521, 528, 589, 602, 613, 622, 669). The evidence is checked to be the same size as in the tuning run.
+- **Decision rule (owner's):** FREEZE the new prompt if its false-pattern count on the 15 false positives is at most 8 (the original named a pattern on 12 of 15) AND at least 4 of the 20 well-covered cases are correct. OTHERWISE FREEZE THE ORIGINAL (`39a4281`) and record the over-calling as a measured finding that the eval reports. Either way, no more prompt rounds.
+- **Definitions** as in the tuning pre-registration, with one point fixed by CC for this rule: a false positive with NO draft counts as a false pattern (it did not answer `NONE_EVIDENT`). The rule is applied only once all 35 calls are recorded.
+- **Limits, stated in advance:** the 15 false positives are the ones whose tuning results prompted this edit, so this is not a test on fresh cases; the 12 of 15 it is compared with comes from the same cases; each case is drafted once (no temperature is set, so a repeat could differ); 15 and 20 cases give wide intervals.
+
 ## D-versions — Pinned versions
 Observed on 2026-11-21 during M0 (arm64 Mac, Docker Desktop engine 29.4.1). Python packages are exact in `uv.lock`; image tags are in `infra/compose/docker-compose.yml`. "TBD" = not installed or not checked yet, with the milestone that will.
 
