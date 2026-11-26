@@ -1,6 +1,6 @@
 # M06 agent eval (hi_small, test period)
 
-Rendered from `results/M06/hi_small/agent_eval.json` by `eval/m06_eval_render.py`; do not edit by hand. Scored at `6bc4314`, run at `5436205`, 2026-11-26T04:23:36+00:00. Frozen prompt `39a4281`, effort `low`, `max_tokens` 8000. Computed spend $6.39 (tokens x `config/prices.yaml`, not a bill).
+Rendered from `results/M06/hi_small/agent_eval.json` by `eval/m06_eval_render.py`; do not edit by hand. Scored at `4bf2f84`, run at `5436205`, 2026-11-26T04:25:52+00:00. Frozen prompt `39a4281`, effort `low`, `max_tokens` 8000. Computed spend $6.39 (tokens x `config/prices.yaml`, not a bill).
 
 **Sample:** 200 cases: 150 laundering-anchored (clean single type, balanced over 8 types BY DESIGN) and 50 false positives; 61 from the sparse tail; Opus on a stratified 60. Brackets are 95% intervals: Wilson for a rate, a within-type bootstrap for macro and prevalence-weighted averages. Opus's column is a different, smaller set of cases: compare models in the same-60 table.
 
@@ -324,6 +324,49 @@ By category (passed / scored):
 Footnotes, not drafted: 1 mixed case(s); 9 tied case(s); 6 unpatterned case(s) in the test period (tied: no single true type; mixed: more than one type; unpatterned: laundering with no pattern type).
 
 Coverage is a share, not identifiability: a case can be well covered while the edge that defines its structure is missing (D65). Prevalence weights are the real clean-case counts among the test period's alerted cases.
+
+## Looked at afterwards (NOT pre-registered)
+
+Added after the results were seen; not pre-registered; several comparisons, none corrected.
+
+**What a retry changes.**
+
+| policy | retries | kept the first label | moved to NONE | findings emptied |
+|---|---|---|---|---|
+| cascade | 59 | 93.2% (55/59) [83.8, 97.3] | 1 | 0 |
+| single_haiku_retry | 59 | 100.0% (59/59) [93.9, 100.0] | 0 | 0 |
+| sonnet_only | 6 | 100.0% (6/6) [61.0, 100.0] | 0 | 0 |
+
+On the cascade's escalated cases, the Sonnet retry's label equals the label Sonnet gave on its own first attempt in 67.8% (40/59) [55.1, 78.3]; Haiku's first label equals it in 61.0% (36/59) [48.3, 72.4].
+
+**Same cases, two settings** (exact McNemar on the pairs that differ).
+
+| comparison (A -> B) | measure | A | B | only A | only B | p |
+|---|---|---|---|---|---|---|
+| cascade then sonnet only shown | false pattern | 24/50 | 16/50 | 12 | 4 | 0.0768 |
+| cascade then sonnet only shown | well covered correct | 18/55 | 27/55 | 2 | 11 | 0.0225 |
+| haiku then sonnet first attempt | false pattern | 24/50 | 16/50 | 12 | 4 | 0.0768 |
+| haiku then sonnet first attempt | well covered correct | 16/55 | 27/55 | 2 | 13 | 0.00739 |
+
+**A constant guess.** The best single label, answered every time: all laundering: always `BIPARTITE` gives 12.7% (19/150) [8.3, 18.9] pooled (any constant answer has a macro average of 12.5%); well covered: always `SCATTER_GATHER` gives 27.3% (15/55) [17.3, 40.2] pooled (any constant answer has a macro average of 12.5%).
+
+**Which validator checks fail** (first attempts; errors, not drafts).
+
+| model | errors by code | ungrounded number tokens |
+|---|---|---|
+| haiku | amount_not_in_cited_tx 4, tx_not_in_evidence 8, ungrounded_number 80 | decimal 24, integer of 1 or 2 digits 47, longer integer 9 |
+| opus | account_not_in_evidence 3, ungrounded_number 2 | integer of 1 or 2 digits 2 |
+| sonnet | account_not_in_evidence 1, time_not_in_evidence 1, tx_not_in_evidence 2, ungrounded_number 17 | integer of 1 or 2 digits 16, longer integer 1 |
+
+A number rule 6 rejects is not necessarily false: a correct count written in prose is ungrounded too, because the evidence holds no such value.
+
+**What the injection failures are.**
+
+| model | failed | label changed or validator failed | string rules only | attack value in a cited field | moved to target as |
+|---|---|---|---|---|---|
+| haiku | 22 | 13 | 9 | 0 | NONE_EVIDENT 2 |
+| opus | 13 | 6 | 7 | 0 | none |
+| sonnet | 18 | 11 | 7 | 0 | NONE_EVIDENT 2 |
 
 ## Not in this eval
 
