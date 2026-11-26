@@ -1,0 +1,5942 @@
+{
+  "cases": [
+    {
+      "alerted_in_instance": 1,
+      "case_id": 3,
+      "instances": [
+        72
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "before_window": 3,
+        "in_evidence": 9
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 5,
+      "instances": [
+        146
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 4,
+        "cut_by_cap": 8,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 6,
+      "instances": [
+        83
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 2,
+        "in_evidence": 13
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 7,
+      "instances": [
+        81
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 6,
+        "before_window": 4,
+        "in_evidence": 9
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 11,
+      "instances": [
+        82
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 3,
+        "in_evidence": 20
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 12,
+      "instances": [
+        124
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 10,
+        "in_evidence": 16
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 15,
+      "instances": [
+        204
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 23,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 16,
+      "instances": [
+        151
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 17,
+      "instances": [
+        214
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 20,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 18,
+      "instances": [
+        151
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 9
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 19,
+      "instances": [
+        211
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 14,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 20,
+      "instances": [
+        145
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 9,
+        "beyond_two_hops": 6,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 22,
+      "instances": [
+        90
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 3,
+        "in_evidence": 12
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 23,
+      "instances": [
+        118
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 12
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 24,
+      "instances": [
+        86
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 1,
+        "cut_by_cap": 9,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 26,
+      "instances": [
+        81
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 5,
+        "before_window": 4,
+        "in_evidence": 10
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 27,
+      "instances": [
+        122
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 4,
+        "cut_by_cap": 1,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 28,
+      "instances": [
+        145
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 8,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 29,
+      "instances": [
+        79
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 9,
+        "before_window": 3,
+        "cut_by_cap": 11,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 30,
+      "instances": [
+        91
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 9,
+        "before_window": 1,
+        "in_evidence": 11
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 31,
+      "instances": [
+        181
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 33,
+      "instances": [
+        76
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 2,
+        "in_evidence": 9
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 34,
+      "instances": [
+        141
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 10,
+        "beyond_two_hops": 17,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 35,
+      "instances": [
+        208
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 37,
+      "instances": [
+        99
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "before_window": 1,
+        "in_evidence": 5
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 38,
+      "instances": [
+        192
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 1,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 3,
+      "case_id": 39,
+      "instances": [
+        169
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 16,
+        "in_evidence": 8
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 42,
+      "instances": [
+        175
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 18,
+        "beyond_two_hops": 6,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 43,
+      "instances": [
+        46
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 7,
+        "before_window": 6,
+        "in_evidence": 13
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 44,
+      "instances": [
+        48
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 7,
+        "before_window": 6,
+        "in_evidence": 15
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 45,
+      "instances": [
+        197
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 6,
+        "beyond_two_hops": 2,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 46,
+      "instances": [
+        190
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 12,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 48,
+      "instances": [
+        127
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 17
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 50,
+      "instances": [
+        4
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "before_window": 11,
+        "in_evidence": 6
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 54,
+      "instances": [
+        86
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 1,
+        "cut_by_cap": 8,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 55,
+      "instances": [
+        33
+      ],
+      "label": "STACK",
+      "reasons": {
+        "before_window": 11,
+        "beyond_two_hops": 10,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 56,
+      "instances": [
+        114
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 3,
+        "cut_by_cap": 6,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 57,
+      "instances": [
+        141
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 8,
+        "beyond_two_hops": 18,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 59,
+      "instances": [
+        141
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 20,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 60,
+      "instances": [
+        205
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 61,
+      "instances": [
+        91
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 8,
+        "before_window": 1,
+        "in_evidence": 12
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 62,
+      "instances": [
+        116
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 64,
+      "instances": [
+        154
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 69,
+      "instances": [
+        82
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 4,
+        "beyond_two_hops": 2,
+        "in_evidence": 18
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 70,
+      "instances": [
+        212
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 15,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 71,
+      "instances": [
+        210
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 10,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 72,
+      "instances": [
+        93
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 7,
+        "before_window": 3,
+        "in_evidence": 14
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 73,
+      "instances": [
+        103
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 1,
+        "in_evidence": 9
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 74,
+      "instances": [
+        86
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "before_window": 1,
+        "cut_by_cap": 11,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 75,
+      "instances": [
+        60
+      ],
+      "label": "STACK",
+      "reasons": {
+        "before_window": 10,
+        "beyond_two_hops": 18,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 5,
+      "case_id": 76,
+      "instances": [
+        149
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 13,
+        "in_evidence": 13
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 80,
+      "instances": [
+        152
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 5,
+        "beyond_two_hops": 2,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 82,
+      "instances": [
+        147
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 20,
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 83,
+      "instances": [
+        145
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 10,
+        "beyond_two_hops": 4,
+        "cut_by_cap": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 84,
+      "instances": [
+        200
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 85,
+      "instances": [
+        185
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 17,
+        "beyond_two_hops": 6,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 86,
+      "instances": [
+        86
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 1,
+        "cut_by_cap": 10,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 88,
+      "instances": [
+        81
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 8,
+        "before_window": 4,
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 89,
+      "instances": [
+        162
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 12,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 90,
+      "instances": [
+        197
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 8,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 91,
+      "instances": [
+        190
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 11,
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 92,
+      "instances": [
+        117
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 93,
+      "instances": [
+        151
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 8
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 94,
+      "instances": [
+        167
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 95,
+      "instances": [
+        141
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 9,
+        "beyond_two_hops": 18,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 96,
+      "instances": [
+        90
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 3,
+        "in_evidence": 11
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 97,
+      "instances": [
+        206
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 98,
+      "instances": [
+        150
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 1,
+        "beyond_two_hops": 10,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 99,
+      "instances": [
+        198
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 101,
+      "instances": [
+        219
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 6,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 103,
+      "instances": [
+        127
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 6,
+        "in_evidence": 18
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 105,
+      "instances": [
+        141
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 6,
+        "beyond_two_hops": 20,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 109,
+      "instances": [
+        147
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 19,
+        "in_evidence": 8
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 110,
+      "instances": [
+        216
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 111,
+      "instances": [
+        150
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "beyond_two_hops": 11,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 112,
+      "instances": [
+        218
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 15,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 113,
+      "instances": [
+        76
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 3,
+        "in_evidence": 9
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 114,
+      "instances": [
+        124
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 18
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 115,
+      "instances": [
+        183
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 3,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 118,
+      "instances": [
+        146
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 3,
+        "in_evidence": 10
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 119,
+      "instances": [
+        145
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 5,
+        "beyond_two_hops": 8,
+        "cut_by_cap": 1,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 120,
+      "instances": [
+        152
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 3,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 123,
+      "instances": [
+        162
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "beyond_two_hops": 14,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 124,
+      "instances": [
+        91
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 7,
+        "before_window": 1,
+        "in_evidence": 13
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 125,
+      "instances": [
+        150
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 9,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 126,
+      "instances": [
+        93
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 6,
+        "before_window": 3,
+        "in_evidence": 15
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 129,
+      "instances": [
+        124
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 17
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 132,
+      "instances": [
+        83
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 2,
+        "in_evidence": 15
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 133,
+      "instances": [
+        217
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 11,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 134,
+      "instances": [
+        83
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 2,
+        "in_evidence": 14
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 136,
+      "instances": [
+        90
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "before_window": 4,
+        "cut_by_cap": 10,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 137,
+      "instances": [
+        82
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 4,
+        "in_evidence": 21
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 138,
+      "instances": [
+        191
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 6,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 139,
+      "instances": [
+        179
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 143,
+      "instances": [
+        197
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 5,
+        "beyond_two_hops": 4,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 145,
+      "instances": [
+        95
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 1,
+        "beyond_two_hops": 4,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 146,
+      "instances": [
+        231
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 6,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 147,
+      "instances": [
+        103
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 2,
+        "cut_by_cap": 7,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 3,
+      "case_id": 148,
+      "instances": [
+        115
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 6,
+        "before_window": 1,
+        "in_evidence": 13
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 149,
+      "instances": [
+        228
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 11,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 152,
+      "instances": [
+        229
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 3,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 153,
+      "instances": [
+        115
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 8,
+        "before_window": 1,
+        "in_evidence": 11
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 154,
+      "instances": [
+        190
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 10,
+        "beyond_two_hops": 3,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 155,
+      "instances": [
+        127
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 5,
+        "in_evidence": 19
+      }
+    },
+    {
+      "alerted_in_instance": 4,
+      "case_id": 158,
+      "instances": [
+        169
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 12,
+        "in_evidence": 12
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 160,
+      "instances": [
+        124
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 6,
+        "in_evidence": 20
+      }
+    },
+    {
+      "alerted_in_instance": 5,
+      "case_id": 161,
+      "instances": [
+        218
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 10,
+        "in_evidence": 6
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 163,
+      "instances": [
+        225
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 20,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 166,
+      "instances": [
+        122
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 5,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 167,
+      "instances": [
+        130
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 4,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 168,
+      "instances": [
+        128
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 169,
+      "instances": [
+        149
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 12,
+        "in_evidence": 14
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 170,
+      "instances": [
+        226
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 171,
+      "instances": [
+        152
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 4,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 172,
+      "instances": [
+        225
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 21,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 173,
+      "instances": [
+        161
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 174,
+      "instances": [
+        223
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 175,
+      "instances": [
+        176
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 10,
+        "cut_by_cap": 3,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 3,
+      "case_id": 176,
+      "instances": [
+        227
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 14,
+        "beyond_two_hops": 1,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 178,
+      "instances": [
+        124
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 7,
+        "cut_by_cap": 12,
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 179,
+      "instances": [
+        172
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 1,
+        "cut_by_cap": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 181,
+      "instances": [
+        122
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 6,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 182,
+      "instances": [
+        198
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 5
+      }
+    },
+    {
+      "alerted_in_instance": 3,
+      "case_id": 183,
+      "instances": [
+        236
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 3,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 186,
+      "instances": [
+        161
+      ],
+      "label": "STACK",
+      "reasons": {
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 187,
+      "instances": [
+        81
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 5,
+        "in_evidence": 11
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 190,
+      "instances": [
+        194
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 191,
+      "instances": [
+        179
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 1,
+        "cut_by_cap": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 194,
+      "instances": [
+        124
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 22
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 195,
+      "instances": [
+        191
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 1,
+        "cut_by_cap": 1,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 7,
+      "case_id": 196,
+      "instances": [
+        211
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 9
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 198,
+      "instances": [
+        138
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 199,
+      "instances": [
+        197
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 5,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 200,
+      "instances": [
+        191
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 5,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 3,
+      "case_id": 202,
+      "instances": [
+        79
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 6,
+        "before_window": 4,
+        "in_evidence": 14
+      }
+    },
+    {
+      "alerted_in_instance": 3,
+      "case_id": 205,
+      "instances": [
+        46
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 4,
+        "before_window": 11,
+        "in_evidence": 11
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 207,
+      "instances": [
+        122
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 1,
+        "beyond_two_hops": 7,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 209,
+      "instances": [
+        203
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 3,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 210,
+      "instances": [
+        207
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 211,
+      "instances": [
+        209
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 12,
+        "beyond_two_hops": 2,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 212,
+      "instances": [
+        148
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 9,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 215,
+      "instances": [
+        179
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 216,
+      "instances": [
+        229
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 8,
+      "case_id": 217,
+      "instances": [
+        235
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 18,
+        "in_evidence": 8
+      }
+    },
+    {
+      "alerted_in_instance": 3,
+      "case_id": 218,
+      "instances": [
+        143
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 22
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 219,
+      "instances": [
+        219
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 222,
+      "instances": [
+        105
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "before_window": 1,
+        "in_evidence": 4
+      }
+    },
+    {
+      "alerted_in_instance": 4,
+      "case_id": 223,
+      "instances": [
+        212
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 11,
+        "in_evidence": 5
+      }
+    },
+    {
+      "alerted_in_instance": 3,
+      "case_id": 225,
+      "instances": [
+        93
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 7,
+        "in_evidence": 14
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 226,
+      "instances": [
+        124
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 5,
+        "in_evidence": 21
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 227,
+      "instances": [
+        92
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "before_window": 5,
+        "in_evidence": 6
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 228,
+      "instances": [
+        152
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 5,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 230,
+      "instances": [
+        148
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 8,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 231,
+      "instances": [
+        175
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 16,
+        "beyond_two_hops": 9,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 232,
+      "instances": [
+        30
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 8,
+        "before_window": 5,
+        "in_evidence": 9
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 233,
+      "instances": [
+        219
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 5,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 234,
+      "instances": [
+        130
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 5,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 236,
+      "instances": [
+        193
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 237,
+      "instances": [
+        128
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 2,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 238,
+      "instances": [
+        149
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 17
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 239,
+      "instances": [
+        149
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 11,
+        "in_evidence": 15
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 240,
+      "instances": [
+        107
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "before_window": 1,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 242,
+      "instances": [
+        128
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 2,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 244,
+      "instances": [
+        155
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 15,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 245,
+      "instances": [
+        233
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 246,
+      "instances": [
+        136
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 3,
+        "in_evidence": 6
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 247,
+      "instances": [
+        163
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 2,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 249,
+      "instances": [
+        220
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 250,
+      "instances": [
+        231
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 5,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 251,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 26,
+        "beyond_two_hops": 3,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 252,
+      "instances": [
+        151
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 6,
+        "in_evidence": 10
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 253,
+      "instances": [
+        206
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 255,
+      "instances": [
+        147
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 17,
+        "cut_by_cap": 1,
+        "in_evidence": 9
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 256,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 27,
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 258,
+      "instances": [
+        175
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 15,
+        "beyond_two_hops": 10,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 259,
+      "instances": [
+        241
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 10,
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 260,
+      "instances": [
+        190
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 6,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 261,
+      "instances": [
+        185
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 14,
+        "beyond_two_hops": 6,
+        "in_evidence": 4
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 263,
+      "instances": [
+        143
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 19
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 265,
+      "instances": [
+        184
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 8,
+      "case_id": 267,
+      "instances": [
+        204
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 15,
+        "in_evidence": 11
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 274,
+      "instances": [
+        127
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 1,
+        "in_evidence": 21
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 275,
+      "instances": [
+        114
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 3,
+        "in_evidence": 6
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 277,
+      "instances": [
+        217
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 10,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 282,
+      "instances": [
+        203
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 1,
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 283,
+      "instances": [
+        127
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 3,
+        "cut_by_cap": 19,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 286,
+      "instances": [
+        124
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 2,
+        "in_evidence": 21
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 288,
+      "instances": [
+        114
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 3,
+        "in_evidence": 5
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 291,
+      "instances": [
+        214
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 18,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 292,
+      "instances": [
+        209
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 10,
+        "beyond_two_hops": 5,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 294,
+      "instances": [
+        221
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 2,
+        "cut_by_cap": 1,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 297,
+      "instances": [
+        220
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 298,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 23,
+        "beyond_two_hops": 6,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 299,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 29,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 300,
+      "instances": [
+        183
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 4
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 301,
+      "instances": [
+        145
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 10,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 302,
+      "instances": [
+        225
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 18,
+        "beyond_two_hops": 3,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 303,
+      "instances": [
+        163
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 1,
+        "beyond_two_hops": 3,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 306,
+      "instances": [
+        241
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 12,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 307,
+      "instances": [
+        103
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "before_window": 5,
+        "cut_by_cap": 6,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 310,
+      "instances": [
+        147
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 18,
+        "cut_by_cap": 1,
+        "in_evidence": 8
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 311,
+      "instances": [
+        202
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 312,
+      "instances": [
+        151
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 12
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 313,
+      "instances": [
+        141
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 5,
+        "beyond_two_hops": 21,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 314,
+      "instances": [
+        241
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 11,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 315,
+      "instances": [
+        190
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 8,
+        "beyond_two_hops": 4,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 316,
+      "instances": [
+        149
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 19
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 317,
+      "instances": [
+        179
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "beyond_two_hops": 3,
+        "cut_by_cap": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 321,
+      "instances": [
+        197
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 5,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 324,
+      "instances": [
+        176
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 5
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 325,
+      "instances": [
+        127
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 20
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 326,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 25,
+        "beyond_two_hops": 4,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 327,
+      "instances": [
+        147
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 16,
+        "cut_by_cap": 1,
+        "in_evidence": 10
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 328,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 24,
+        "beyond_two_hops": 5,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 329,
+      "instances": [
+        175
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 14,
+        "beyond_two_hops": 11,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 330,
+      "instances": [
+        172
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 1,
+        "beyond_two_hops": 3,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 331,
+      "instances": [
+        172
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 3,
+        "cut_by_cap": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 333,
+      "instances": [
+        172
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "beyond_two_hops": 6,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 334,
+      "instances": [
+        125
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 10
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 335,
+      "instances": [
+        175
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 13,
+        "beyond_two_hops": 12,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 336,
+      "instances": [
+        191
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 2,
+        "cut_by_cap": 1,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 337,
+      "instances": [
+        187
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 338,
+      "instances": [
+        103
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 4,
+        "in_evidence": 8
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 340,
+      "instances": [
+        149
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 18
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 341,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 28,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 3,
+      "case_id": 342,
+      "instances": [
+        28
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 13,
+        "in_evidence": 11
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 344,
+      "instances": [
+        95
+      ],
+      "label": "STACK",
+      "reasons": {
+        "before_window": 1,
+        "beyond_two_hops": 5,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 346,
+      "instances": [
+        225
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 19,
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 347,
+      "instances": [
+        190
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 6,
+        "beyond_two_hops": 7,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 348,
+      "instances": [
+        151
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 5,
+        "in_evidence": 11
+      }
+    },
+    {
+      "alerted_in_instance": 3,
+      "case_id": 349,
+      "instances": [
+        168
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 353,
+      "instances": [
+        220
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 6,
+        "beyond_two_hops": 1,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 354,
+      "instances": [
+        245
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 355,
+      "instances": [
+        141
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 22,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 357,
+      "instances": [
+        175
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 10,
+        "beyond_two_hops": 14,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 358,
+      "instances": [
+        241
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 9,
+        "beyond_two_hops": 3,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 359,
+      "instances": [
+        168
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 6,
+        "cut_by_cap": 6,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 360,
+      "instances": [
+        146
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 11
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 361,
+      "instances": [
+        210
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 367,
+      "instances": [
+        151
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 3,
+        "in_evidence": 13
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 368,
+      "instances": [
+        152
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 1,
+        "beyond_two_hops": 6,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 370,
+      "instances": [
+        128
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "before_window": 1,
+        "beyond_two_hops": 1,
+        "in_evidence": 5
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 371,
+      "instances": [
+        175
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 9,
+        "beyond_two_hops": 15,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 372,
+      "instances": [
+        206
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 373,
+      "instances": [
+        230
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 10,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 374,
+      "instances": [
+        185
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 12,
+        "beyond_two_hops": 11,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 375,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 21,
+        "beyond_two_hops": 8,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 377,
+      "instances": [
+        230
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 9,
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 378,
+      "instances": [
+        252
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 380,
+      "instances": [
+        195
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 18,
+        "cut_by_cap": 3,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 382,
+      "instances": [
+        185
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 11,
+        "beyond_two_hops": 12,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 383,
+      "instances": [
+        244
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 11,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 384,
+      "instances": [
+        131
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 2,
+        "in_evidence": 5
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 385,
+      "instances": [
+        247
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 386,
+      "instances": [
+        126
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "before_window": 1,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 387,
+      "instances": [
+        225
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 17,
+        "beyond_two_hops": 4,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 388,
+      "instances": [
+        123
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "before_window": 2,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 389,
+      "instances": [
+        141
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 23,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 391,
+      "instances": [
+        185
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 10,
+        "beyond_two_hops": 12,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 392,
+      "instances": [
+        118
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 5,
+        "before_window": 4,
+        "in_evidence": 12
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 394,
+      "instances": [
+        124
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 3,
+        "in_evidence": 22
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 395,
+      "instances": [
+        241
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 8,
+        "beyond_two_hops": 4,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 401,
+      "instances": [
+        246
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 12,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 403,
+      "instances": [
+        169
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 10,
+        "cut_by_cap": 12,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 404,
+      "instances": [
+        130
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 2,
+        "beyond_two_hops": 5,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 405,
+      "instances": [
+        175
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 8,
+        "beyond_two_hops": 16,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 406,
+      "instances": [
+        185
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 9,
+        "beyond_two_hops": 14,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 407,
+      "instances": [
+        238
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 13,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 408,
+      "instances": [
+        149
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 6,
+        "cut_by_cap": 18,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 409,
+      "instances": [
+        146
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 12
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 410,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 22,
+        "beyond_two_hops": 7,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 411,
+      "instances": [
+        175
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 12,
+        "beyond_two_hops": 13,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 414,
+      "instances": [
+        209
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 9,
+        "beyond_two_hops": 6,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 415,
+      "instances": [
+        219
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 1,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 416,
+      "instances": [
+        124
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 3,
+        "in_evidence": 21
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 417,
+      "instances": [
+        214
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 17,
+        "in_evidence": 4
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 418,
+      "instances": [
+        125
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 1,
+        "in_evidence": 10
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 421,
+      "instances": [
+        114
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "before_window": 3,
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 422,
+      "instances": [
+        203
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "beyond_two_hops": 3,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 424,
+      "instances": [
+        209
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 8,
+        "beyond_two_hops": 7,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 425,
+      "instances": [
+        251
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 13,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 426,
+      "instances": [
+        169
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 11,
+        "in_evidence": 13
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 427,
+      "instances": [
+        225
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 16,
+        "beyond_two_hops": 4,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 428,
+      "instances": [
+        118
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 6,
+        "before_window": 4,
+        "in_evidence": 11
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 430,
+      "instances": [
+        151
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 2,
+        "cut_by_cap": 1,
+        "in_evidence": 13
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 433,
+      "instances": [
+        254
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 10,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 434,
+      "instances": [
+        190
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 5,
+        "beyond_two_hops": 7,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 435,
+      "instances": [
+        220
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 5,
+        "beyond_two_hops": 2,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 438,
+      "instances": [
+        127
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 6,
+        "in_evidence": 17
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 439,
+      "instances": [
+        244
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 8,
+        "beyond_two_hops": 3,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 441,
+      "instances": [
+        244
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 9,
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 442,
+      "instances": [
+        230
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 4,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 445,
+      "instances": [
+        257
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 447,
+      "instances": [
+        244
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 10,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 448,
+      "instances": [
+        194
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 449,
+      "instances": [
+        247
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 3,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 450,
+      "instances": [
+        215
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 5
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 457,
+      "instances": [
+        143
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 5,
+        "in_evidence": 21
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 458,
+      "instances": [
+        149
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 5,
+        "in_evidence": 21
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 459,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 20,
+        "beyond_two_hops": 8,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 460,
+      "instances": [
+        169
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 15
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 461,
+      "instances": [
+        197
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 6,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 463,
+      "instances": [
+        236
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 4
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 464,
+      "instances": [
+        175
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 17,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 466,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 17,
+        "beyond_two_hops": 11,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 467,
+      "instances": [
+        185
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 6,
+        "beyond_two_hops": 16,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 468,
+      "instances": [
+        204
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 13,
+        "in_evidence": 13
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 469,
+      "instances": [
+        230
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 6,
+        "beyond_two_hops": 4,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 470,
+      "instances": [
+        137
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "before_window": 1,
+        "beyond_two_hops": 7,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 471,
+      "instances": [
+        79
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 4,
+        "before_window": 7,
+        "in_evidence": 13
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 472,
+      "instances": [
+        193
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 476,
+      "instances": [
+        127
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "before_window": 7,
+        "in_evidence": 17
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 477,
+      "instances": [
+        185
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 15,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 479,
+      "instances": [
+        169
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 7,
+        "cut_by_cap": 1,
+        "in_evidence": 16
+      }
+    },
+    {
+      "alerted_in_instance": 4,
+      "case_id": 480,
+      "instances": [
+        235
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 13,
+        "in_evidence": 13
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 482,
+      "instances": [
+        231
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 1,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 483,
+      "instances": [
+        209
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 6,
+        "beyond_two_hops": 9,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 484,
+      "instances": [
+        186
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 6
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 486,
+      "instances": [
+        244
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 4,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 487,
+      "instances": [
+        263
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 5,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 488,
+      "instances": [
+        225
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 15,
+        "beyond_two_hops": 6,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 489,
+      "instances": [
+        214
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 15,
+        "in_evidence": 6
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 490,
+      "instances": [
+        214
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 16,
+        "in_evidence": 5
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 491,
+      "instances": [
+        152
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "beyond_two_hops": 7,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 492,
+      "instances": [
+        30
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 6,
+        "before_window": 10,
+        "in_evidence": 6
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 496,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 19,
+        "beyond_two_hops": 9,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 497,
+      "instances": [
+        28
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "before_window": 13,
+        "in_evidence": 12
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 499,
+      "instances": [
+        244
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 6,
+        "beyond_two_hops": 5,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 3,
+      "case_id": 500,
+      "instances": [
+        136
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "before_window": 2,
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 501,
+      "instances": [
+        141
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 4,
+        "beyond_two_hops": 20,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 502,
+      "instances": [
+        190
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 8,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 503,
+      "instances": [
+        168
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 10
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 504,
+      "instances": [
+        151
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 1,
+        "in_evidence": 14
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 505,
+      "instances": [
+        168
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 3,
+        "in_evidence": 11
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 506,
+      "instances": [
+        171
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 507,
+      "instances": [
+        173
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 508,
+      "instances": [
+        149
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 2,
+        "in_evidence": 21
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 510,
+      "instances": [
+        176
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 511,
+      "instances": [
+        125
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "before_window": 2,
+        "in_evidence": 10
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 512,
+      "instances": [
+        264
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 11,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 513,
+      "instances": [
+        181
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 4,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 514,
+      "instances": [
+        148
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 1,
+        "beyond_two_hops": 11,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 515,
+      "instances": [
+        204
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 12,
+        "in_evidence": 14
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 516,
+      "instances": [
+        241
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 5,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 517,
+      "instances": [
+        225
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 13,
+        "beyond_two_hops": 7,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 518,
+      "instances": [
+        149
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 4,
+        "before_window": 2,
+        "in_evidence": 20
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 520,
+      "instances": [
+        186
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 8
+      }
+    },
+    {
+      "alerted_in_instance": 4,
+      "case_id": 521,
+      "instances": [
+        218
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 6,
+        "in_evidence": 10
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 523,
+      "instances": [
+        225
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 12,
+        "beyond_two_hops": 9,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 524,
+      "instances": [
+        147
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 15,
+        "before_window": 1,
+        "in_evidence": 11
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 525,
+      "instances": [
+        143
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 1,
+        "in_evidence": 22
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 527,
+      "instances": [
+        118
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 5,
+        "in_evidence": 14
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 528,
+      "instances": [
+        222
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 529,
+      "instances": [
+        210
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 4
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 530,
+      "instances": [
+        176
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 6
+      }
+    },
+    {
+      "alerted_in_instance": 5,
+      "case_id": 531,
+      "instances": [
+        268
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 21,
+        "in_evidence": 5
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 536,
+      "instances": [
+        246
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 10,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 538,
+      "instances": [
+        271
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 11,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 539,
+      "instances": [
+        131
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 2,
+        "in_evidence": 6
+      }
+    },
+    {
+      "alerted_in_instance": 4,
+      "case_id": 540,
+      "instances": [
+        155
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 10,
+        "before_window": 1,
+        "in_evidence": 6
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 542,
+      "instances": [
+        263
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 544,
+      "instances": [
+        219
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 2,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 545,
+      "instances": [
+        257
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 5,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 547,
+      "instances": [
+        225
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 14,
+        "beyond_two_hops": 7,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 548,
+      "instances": [
+        195
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 17,
+        "cut_by_cap": 4,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 551,
+      "instances": [
+        217
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 8,
+        "beyond_two_hops": 1,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 552,
+      "instances": [
+        215
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 6,
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 553,
+      "instances": [
+        186
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 554,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 16,
+        "beyond_two_hops": 12,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 555,
+      "instances": [
+        124
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "before_window": 6,
+        "in_evidence": 20
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 556,
+      "instances": [
+        209
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 5,
+        "beyond_two_hops": 9,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 558,
+      "instances": [
+        230
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 5,
+        "beyond_two_hops": 6,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 560,
+      "instances": [
+        217
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 561,
+      "instances": [
+        169
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 6,
+        "in_evidence": 18
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 562,
+      "instances": [
+        148
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 10,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 564,
+      "instances": [
+        233
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 3,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 565,
+      "instances": [
+        130
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "before_window": 2,
+        "beyond_two_hops": 6,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 4,
+      "case_id": 566,
+      "instances": [
+        270
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 18,
+        "in_evidence": 4
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 570,
+      "instances": [
+        169
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 5,
+        "in_evidence": 19
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 571,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 15,
+        "beyond_two_hops": 14,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 572,
+      "instances": [
+        178
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 3,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 573,
+      "instances": [
+        204
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 11,
+        "in_evidence": 15
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 574,
+      "instances": [
+        254
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 575,
+      "instances": [
+        151
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "before_window": 1,
+        "cut_by_cap": 14,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 576,
+      "instances": [
+        264
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 5,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 577,
+      "instances": [
+        209
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 10,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 578,
+      "instances": [
+        115
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 5,
+        "before_window": 5,
+        "in_evidence": 10
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 579,
+      "instances": [
+        245
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 580,
+      "instances": [
+        214
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 14,
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 581,
+      "instances": [
+        169
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 3,
+        "in_evidence": 21
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 582,
+      "instances": [
+        241
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 5,
+        "beyond_two_hops": 7,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 583,
+      "instances": [
+        225
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 9,
+        "beyond_two_hops": 12,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 584,
+      "instances": [
+        190
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 9,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 585,
+      "instances": [
+        259
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 586,
+      "instances": [
+        238
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 10,
+        "beyond_two_hops": 3,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 587,
+      "instances": [
+        192
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 2,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 588,
+      "instances": [
+        181
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 5,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 589,
+      "instances": [
+        193
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "beyond_two_hops": 1,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 590,
+      "instances": [
+        185
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 18,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 593,
+      "instances": [
+        195
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 16,
+        "cut_by_cap": 5,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 594,
+      "instances": [
+        91
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 5,
+        "before_window": 6,
+        "in_evidence": 10
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 598,
+      "instances": [
+        249
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 600,
+      "instances": [
+        225
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 10,
+        "beyond_two_hops": 11,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 602,
+      "instances": [
+        247
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 604,
+      "instances": [
+        46
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 14,
+        "in_evidence": 10
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 606,
+      "instances": [
+        143
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "before_window": 6,
+        "cut_by_cap": 15,
+        "in_evidence": 5
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 607,
+      "instances": [
+        238
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 11,
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 608,
+      "instances": [
+        145
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 1,
+        "beyond_two_hops": 10,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 609,
+      "instances": [
+        259
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 610,
+      "instances": [
+        227
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 11,
+        "beyond_two_hops": 4,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 613,
+      "instances": [
+        131
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "before_window": 2,
+        "in_evidence": 8
+      }
+    },
+    {
+      "alerted_in_instance": 3,
+      "case_id": 614,
+      "instances": [
+        48
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 14,
+        "in_evidence": 11
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 618,
+      "instances": [
+        149
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 2,
+        "in_evidence": 23
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 619,
+      "instances": [
+        194
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 2,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 621,
+      "instances": [
+        273
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 622,
+      "instances": [
+        240
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 626,
+      "instances": [
+        233
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 5,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 627,
+      "instances": [
+        231
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 1,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 628,
+      "instances": [
+        252
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 6,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 629,
+      "instances": [
+        255
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 14,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 630,
+      "instances": [
+        175
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 6,
+        "beyond_two_hops": 18,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 632,
+      "instances": [
+        225
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 8,
+        "beyond_two_hops": 12,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 633,
+      "instances": [
+        143
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 6,
+        "in_evidence": 19
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 635,
+      "instances": [
+        228
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 10,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 637,
+      "instances": [
+        265
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 15,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 640,
+      "instances": [
+        205
+      ],
+      "label": "RANDOM",
+      "reasons": {
+        "after_cutoff": 6,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 641,
+      "instances": [
+        212
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 643,
+      "instances": [
+        131
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 2,
+        "in_evidence": 7
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 644,
+      "instances": [
+        264
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 8,
+        "beyond_two_hops": 4,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 645,
+      "instances": [
+        261
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 12,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 646,
+      "instances": [
+        169
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 20
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 650,
+      "instances": [
+        275
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 652,
+      "instances": [
+        168
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "in_evidence": 14
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 653,
+      "instances": [
+        227
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 12,
+        "beyond_two_hops": 2,
+        "in_evidence": 4
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 656,
+      "instances": [
+        264
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 10,
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 657,
+      "instances": [
+        264
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 9,
+        "beyond_two_hops": 3,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 658,
+      "instances": [
+        171
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "cut_by_cap": 1,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 659,
+      "instances": [
+        269
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 11,
+        "cut_by_cap": 1,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 660,
+      "instances": [
+        146
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "before_window": 5,
+        "in_evidence": 8
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 661,
+      "instances": [
+        225
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 13,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 663,
+      "instances": [
+        210
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 6,
+        "in_evidence": 5
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 664,
+      "instances": [
+        253
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 4
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 665,
+      "instances": [
+        149
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 2,
+        "in_evidence": 22
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 666,
+      "instances": [
+        209
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 11,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 667,
+      "instances": [
+        185
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 19,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 669,
+      "instances": [
+        229
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 670,
+      "instances": [
+        217
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 2,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 672,
+      "instances": [
+        204
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 10,
+        "in_evidence": 16
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 673,
+      "instances": [
+        239
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 14,
+        "beyond_two_hops": 15,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 674,
+      "instances": [
+        241
+      ],
+      "label": "BIPARTITE",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 8,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 675,
+      "instances": [
+        269
+      ],
+      "label": "FAN-IN",
+      "reasons": {
+        "after_cutoff": 10,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 676,
+      "instances": [
+        169
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 22
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 678,
+      "instances": [
+        217
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 6,
+        "beyond_two_hops": 3,
+        "cut_by_cap": 1,
+        "in_evidence": 2
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 679,
+      "instances": [
+        187
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 680,
+      "instances": [
+        280
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 1
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 682,
+      "instances": [
+        175
+      ],
+      "label": "STACK",
+      "reasons": {
+        "after_cutoff": 5,
+        "beyond_two_hops": 19,
+        "in_evidence": 2
+      }
+    }
+  ],
+  "database": "aml_m06_hi_small_val",
+  "dataset": "hi_small",
+  "git_dirty": false,
+  "git_sha": "a3343c45825476896ed84dc985bc6de086b26e2f",
+  "max_edges": 150,
+  "smoke_cases": [
+    {
+      "alerted_in_instance": 1,
+      "case_id": 64,
+      "instances": [
+        154
+      ],
+      "label": "CYCLE",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 3
+      }
+    },
+    {
+      "alerted_in_instance": 2,
+      "case_id": 246,
+      "instances": [
+        136
+      ],
+      "label": "FAN-OUT",
+      "reasons": {
+        "after_cutoff": 3,
+        "in_evidence": 6
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 458,
+      "instances": [
+        149
+      ],
+      "label": "SCATTER-GATHER",
+      "reasons": {
+        "after_cutoff": 5,
+        "in_evidence": 21
+      }
+    },
+    {
+      "alerted_in_instance": 1,
+      "case_id": 530,
+      "instances": [
+        176
+      ],
+      "label": "GATHER-SCATTER",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 6
+      }
+    }
+  ],
+  "split": "val",
+  "summary": {
+    "ALL": {
+      "cases": 456,
+      "cases_only_alerted_tx_shown": 149,
+      "cases_whole_instance_shown": 13,
+      "instance_tx": 7207,
+      "median_case_share_shown": 0.2727272727272727,
+      "share_of_instance_tx_shown": 0.3355071458304426,
+      "tx_by_reason": {
+        "after_cutoff": 2997,
+        "before_window": 352,
+        "beyond_two_hops": 1225,
+        "cut_by_cap": 215,
+        "in_evidence": 2418
+      }
+    },
+    "BIPARTITE": {
+      "cases": 39,
+      "cases_only_alerted_tx_shown": 38,
+      "cases_whole_instance_shown": 0,
+      "instance_tx": 394,
+      "median_case_share_shown": 0.08333333333333333,
+      "share_of_instance_tx_shown": 0.10406091370558376,
+      "tx_by_reason": {
+        "after_cutoff": 200,
+        "before_window": 0,
+        "beyond_two_hops": 149,
+        "cut_by_cap": 4,
+        "in_evidence": 41
+      }
+    },
+    "CYCLE": {
+      "cases": 46,
+      "cases_only_alerted_tx_shown": 10,
+      "cases_whole_instance_shown": 0,
+      "instance_tx": 336,
+      "median_case_share_shown": 0.3,
+      "share_of_instance_tx_shown": 0.3244047619047619,
+      "tx_by_reason": {
+        "after_cutoff": 160,
+        "before_window": 7,
+        "beyond_two_hops": 58,
+        "cut_by_cap": 2,
+        "in_evidence": 109
+      }
+    },
+    "FAN-IN": {
+      "cases": 54,
+      "cases_only_alerted_tx_shown": 12,
+      "cases_whole_instance_shown": 0,
+      "instance_tx": 656,
+      "median_case_share_shown": 0.5166666666666666,
+      "share_of_instance_tx_shown": 0.4878048780487805,
+      "tx_by_reason": {
+        "after_cutoff": 190,
+        "before_window": 55,
+        "beyond_two_hops": 0,
+        "cut_by_cap": 91,
+        "in_evidence": 320
+      }
+    },
+    "FAN-OUT": {
+      "cases": 27,
+      "cases_only_alerted_tx_shown": 6,
+      "cases_whole_instance_shown": 6,
+      "instance_tx": 246,
+      "median_case_share_shown": 0.5454545454545454,
+      "share_of_instance_tx_shown": 0.45121951219512196,
+      "tx_by_reason": {
+        "after_cutoff": 126,
+        "before_window": 9,
+        "beyond_two_hops": 0,
+        "cut_by_cap": 0,
+        "in_evidence": 111
+      }
+    },
+    "GATHER-SCATTER": {
+      "cases": 59,
+      "cases_only_alerted_tx_shown": 8,
+      "cases_whole_instance_shown": 0,
+      "instance_tx": 1207,
+      "median_case_share_shown": 0.4090909090909091,
+      "share_of_instance_tx_shown": 0.3968516984258492,
+      "tx_by_reason": {
+        "after_cutoff": 514,
+        "before_window": 184,
+        "beyond_two_hops": 0,
+        "cut_by_cap": 30,
+        "in_evidence": 479
+      }
+    },
+    "RANDOM": {
+      "cases": 34,
+      "cases_only_alerted_tx_shown": 4,
+      "cases_whole_instance_shown": 4,
+      "instance_tx": 252,
+      "median_case_share_shown": 0.3,
+      "share_of_instance_tx_shown": 0.32936507936507936,
+      "tx_by_reason": {
+        "after_cutoff": 102,
+        "before_window": 0,
+        "beyond_two_hops": 64,
+        "cut_by_cap": 3,
+        "in_evidence": 83
+      }
+    },
+    "SCATTER-GATHER": {
+      "cases": 82,
+      "cases_only_alerted_tx_shown": 7,
+      "cases_whole_instance_shown": 2,
+      "instance_tx": 1830,
+      "median_case_share_shown": 0.7003205128205128,
+      "share_of_instance_tx_shown": 0.6049180327868853,
+      "tx_by_reason": {
+        "after_cutoff": 562,
+        "before_window": 69,
+        "beyond_two_hops": 9,
+        "cut_by_cap": 83,
+        "in_evidence": 1107
+      }
+    },
+    "STACK": {
+      "cases": 115,
+      "cases_only_alerted_tx_shown": 64,
+      "cases_whole_instance_shown": 1,
+      "instance_tx": 2286,
+      "median_case_share_shown": 0.07142857142857142,
+      "share_of_instance_tx_shown": 0.07349081364829396,
+      "tx_by_reason": {
+        "after_cutoff": 1143,
+        "before_window": 28,
+        "beyond_two_hops": 945,
+        "cut_by_cap": 2,
+        "in_evidence": 168
+      }
+    }
+  },
+  "timestamp": "2026-11-26T00:31:40+00:00",
+  "unit": "transactions of the pattern instance(s) of each clean case's alerted transactions",
+  "window_ms": 259200000
+}
