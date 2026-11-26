@@ -28,6 +28,7 @@ The M02 test metrics are not recomputed by anything that reads through here.
 
 from __future__ import annotations
 
+import re
 import subprocess
 import warnings
 from collections.abc import Mapping
@@ -55,6 +56,7 @@ READERS: Mapping[str, str] = MappingProxyType(
 )
 
 _KEY = object()  # only `open_access` holds it
+_DATASET = re.compile(r"[a-z]+(_[a-z]+)*")
 
 
 class FinalRequired(RuntimeError):
@@ -68,11 +70,10 @@ class DirtyTree(RuntimeError):
 class Access:
     """Permission for one reader to read one dataset's test-period labels. Made by `open_access`."""
 
-    def __init__(self, reader: str, ds: str, reason: str, results_root: Path, key: object) -> None:
+    def __init__(self, reader: str, ds: str, reason: str, key: object) -> None:
         if key is not _KEY:
             raise PermissionError("an access object is made by open_access() only")
         self.reader, self.ds, self.reason = reader, ds, reason
-        self.results_root = results_root
         self.lines: list[str] = []  # what was logged, for the caller's results file
 
 
@@ -96,9 +97,7 @@ def _require_clean() -> None:
         )
 
 
-def open_access(
-    reader: str, ds: str, reason: str, *, final: bool, results_root: Path | None = None
-) -> Access:
+def open_access(reader: str, ds: str, reason: str, *, final: bool) -> Access:
     """Permission to read test-period labels. Nothing is read or logged yet."""
     if reader not in READERS:
         raise PermissionError(f"{reader!r} is not a registered reader of test-period labels")
@@ -107,7 +106,7 @@ def open_access(
     if not reason.strip() or "\n" in reason:
         raise ValueError("the reason must be one non-empty line")
     _require_clean()
-    return Access(reader, ds, reason.strip(), results_root or LOG_ROOT, _KEY)
+    return Access(reader, ds, reason.strip(), _KEY)
 
 
 def _log(access: Access, detail: str) -> None:
@@ -120,7 +119,7 @@ def _log(access: Access, detail: str) -> None:
         f"{stamp} git={_git_sha()} ds={access.ds} "
         f"reason=[{access.reader}] {access.reason}; {detail}"
     )
-    folder = access.results_root / access.ds
+    folder = LOG_ROOT / access.ds  # fixed: a caller cannot send the record somewhere else
     folder.mkdir(parents=True, exist_ok=True)
     with open(folder / "test_access_log.txt", "a") as fh:
         fh.write(line + "\n")
@@ -137,11 +136,9 @@ def _require(access: Any, ds: str) -> Access:
     return access
 
 
-def record_derived_read(access: Any, *, what: str, test_rows: int) -> None:
-    """Log that test-period labels were loaded from somewhere other than the raw table."""
-    if not isinstance(access, Access):
-        raise PermissionError("test-period labels need an access object")
-    _log(access, f"derived read: {what}; test_rows={int(test_rows)}")
+def record_derived_read(access: Any, *, ds: str, what: str, test_rows: int) -> None:
+    """Log that test-period labels of `ds` were loaded from somewhere other than the raw table."""
+    _log(_require(access, ds), f"derived read: {what}; test_rows={int(test_rows)}")
 
 
 def read_labels(
@@ -159,6 +156,8 @@ def read_labels(
     `.attrs["test_rows"]` says how many of them are test-period rows.
     If any row in the range is in the test split, `access` is required and the read is logged first.
     """
+    if not _DATASET.fullmatch(ds):  # it goes into a path inside SQL
+        raise ValueError(f"not a dataset name: {ds!r}")
     lo, hi = int(lo_ms), int(hi_ms)
     if lo >= hi:
         raise ValueError(f"empty range [{lo}, {hi})")

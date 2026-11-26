@@ -1,7 +1,7 @@
 """The promotion gate (M07 §3).
 
     uv run python -m ml.promote --ds hi_small --run-dir results/M07/hi_small/retrain/<build_id> \
-        [--db aml_m07_hi_small] [--dry-run]
+        [--db aml_m07_hi_small] [--dry-run | --move-held]
 
 The challenger takes the serving alias only if ALL five hold against the model that serves now:
 
@@ -18,6 +18,14 @@ as MLflow tags and into `gate.json`.
 
 A promotion moves only `champion`, the alias the scorer follows. It changes no threshold: those are
 proposed and approved by people (loop 4), and the scorer should not swap before they are.
+
+One verdict: check 4 is a timing, so rerunning a gate until it passes would loosen it. A version
+with a verdict is not gated again, and neither is another version trained on the same rows against
+the same champion. A preview (`--dry-run`) leaves no verdict; every preview is kept.
+
+While the scorer's swap guard (the `TODO(human)` of D60) is unwritten, a pass is recorded but
+HELD: moving the alias then would stop a running alert service (D59). `--move-held` moves it later
+from the recorded verdict, without evaluating again.
 """
 
 from __future__ import annotations
@@ -31,6 +39,7 @@ import sys
 import time
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -47,6 +56,8 @@ TIME_FACTOR = 1.5
 TIMING_ROWS = 10_000
 TIMING_REPEATS = 7
 _SLACK = 1e-12  # float noise at an exact tolerance edge, nothing more
+SERVICE_FILE = Path(__file__).resolve().parents[1] / "services" / "scorer" / "service.py"
+SWAP_GUARD_MARKER = "TODO(human) [M07, D60]"
 
 
 @dataclass(frozen=True)
@@ -255,20 +266,90 @@ def thresholds_from_db(dbname: str, champion_version: str) -> dict[str, float]:
     return {bank: t.value for bank, t in current.items()}
 
 
-# --- applying -------------------------------------------------------------------------------------
+# --- one verdict, and applying it -----------------------------------------------------------------
 
 
-def apply(client: Any, version: str, decision: Decision, *, dry_run: bool) -> None:
+def swap_guard_written(service_file: Path = SERVICE_FILE) -> bool:
+    return SWAP_GUARD_MARKER not in service_file.read_text()
+
+
+def refuse_a_second_verdict(
+    client: Any, version: str, content_sha256: str, champion_version: str
+) -> None:
+    mine = client.get_model_version(registry.MODEL_NAME, version).tags
+    if mine.get("gate"):
+        raise RuntimeError(f"version {version} already has a verdict: {mine['gate']}")
+    for other in client.search_model_versions(f"name='{registry.MODEL_NAME}'"):
+        tags = other.tags
+        if (
+            str(other.version) != str(version)
+            and tags.get("gate")
+            and tags.get("content_sha256") == content_sha256
+            and tags.get("gate_champion") == str(champion_version)
+        ):
+            raise RuntimeError(
+                f"version {other.version} was trained on the same rows and already has a verdict "
+                f"against version {champion_version}: {tags['gate']}"
+            )
+
+
+def gate_path(run_dir: Path, *, dry_run: bool, stamp: str) -> Path:
+    if dry_run:
+        return run_dir / f"gate_dry_run_{stamp}.json"
+    path = run_dir / "gate.json"
+    if path.exists():
+        raise RuntimeError(f"{path} exists: a verdict's record (gate.json) is never overwritten")
+    return path
+
+
+def apply(
+    client: Any,
+    version: str,
+    decision: Decision,
+    *,
+    champion_version: str,
+    dry_run: bool,
+    hold: bool,
+) -> None:
     if dry_run:
         return
-    if decision.promote:
-        client.set_registered_model_alias(registry.MODEL_NAME, registry.SCORER_ALIAS, version)
-        client.set_model_version_tag(registry.MODEL_NAME, version, "gate", "passed")
-    else:
-        client.set_model_version_tag(registry.MODEL_NAME, version, "gate", "rejected")
-        client.set_model_version_tag(
-            registry.MODEL_NAME, version, "gate_reasons", " | ".join(decision.reasons)
+    name = registry.MODEL_NAME
+    if not decision.promote:
+        client.set_model_version_tag(name, version, "gate_reasons", " | ".join(decision.reasons))
+    elif not hold:
+        client.set_registered_model_alias(name, registry.SCORER_ALIAS, version)
+    client.set_model_version_tag(name, version, "gate_champion", str(champion_version))
+    client.set_model_version_tag(
+        name, version, "gate", "passed" if decision.promote else "rejected"
+    )
+
+
+def move_held(
+    client: Any, doc: dict[str, Any], *, serving: str, guard_written: bool
+) -> dict[str, Any]:
+    """Move the serving alias for a recorded, held pass. Nothing is evaluated again."""
+    version = str(doc["challenger"]["model_version"])
+    if not guard_written:
+        raise RuntimeError("the scorer's swap guard is still unwritten")
+    if not doc["promote"]:
+        raise RuntimeError("this challenger did not pass the gate")
+    if doc["serving_alias_moved"] or not doc["held"]:
+        raise RuntimeError("the alias was already moved for this verdict")
+    if str(serving) != str(doc["champion"]["model_version"]):
+        raise RuntimeError(
+            f"version {serving} is serving, but the verdict was against "
+            f"{doc['champion']['model_version']}: it no longer applies"
         )
+    verdict = client.get_model_version(registry.MODEL_NAME, version).tags.get("gate")
+    if verdict != "passed":
+        raise RuntimeError(f"the registry's verdict for version {version} is {verdict!r}")
+    client.set_registered_model_alias(registry.MODEL_NAME, registry.SCORER_ALIAS, version)
+    return {
+        **doc,
+        "held": False,
+        "serving_alias_moved": True,
+        "moved_at": datetime.now(UTC).isoformat(timespec="seconds"),
+    }
 
 
 # --- the run --------------------------------------------------------------------------------------
@@ -298,6 +379,11 @@ def run(ds: str, run_dir: Path, *, db: str | None = None, dry_run: bool = False)
     challenger_version = str(trained["selection"]["model_version"])
     if champion_version == challenger_version:
         raise RuntimeError(f"version {challenger_version} is already serving")
+    out = gate_path(run_dir, dry_run=dry_run, stamp=datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ"))
+    if not dry_run:  # before anything is evaluated
+        refuse_a_second_verdict(
+            client, challenger_version, trained["build"]["content_sha256"], champion_version
+        )
     c_booster, c_best, c_spec, c_fx, _ = load(champion_version)
     x_booster, x_best, x_spec, x_fx, x_run = load(challenger_version)
     if x_run != trained["selection"]["mlflow_run_id"]:
@@ -334,7 +420,7 @@ def run(ds: str, run_dir: Path, *, db: str | None = None, dry_run: bool = False)
         infer_seconds=timings.challenger_median, scores=x_scores, **common_kw,
     )  # fmt: skip
     decision = decide(champion, challenger)
-    apply(client, challenger_version, decision, dry_run=dry_run)
+    held = decision.promote and not dry_run and not swap_guard_written()
 
     def margin(name: str) -> float | None:
         a, b = getattr(champion, name), getattr(challenger, name)
@@ -367,9 +453,32 @@ def run(ds: str, run_dir: Path, *, db: str | None = None, dry_run: bool = False)
         "checks": [asdict(c) for c in decision.checks],
         "promote": decision.promote,
         "reasons": decision.reasons,
-        "serving_alias_moved": decision.promote and not dry_run,
+        "held": held,
+        "serving_alias_moved": False,
     }
-    common.write_json(run_dir / ("gate_dry_run.json" if dry_run else "gate.json"), doc)
+    common.write_json(out, doc)  # the record exists before anything moves
+    apply(
+        client, challenger_version, decision,
+        champion_version=champion_version, dry_run=dry_run, hold=held,
+    )  # fmt: skip
+    if decision.promote and not dry_run and not held:
+        doc["serving_alias_moved"] = True
+        common.write_json(out, doc)
+    return doc
+
+
+def run_move_held(run_dir: Path) -> dict[str, Any]:
+    import mlflow
+    from mlflow import MlflowClient
+
+    mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5001"))
+    client = MlflowClient()
+    path = run_dir / "gate.json"
+    doc = move_held(
+        client, json.loads(path.read_text()),
+        serving=registry.serving_version(client), guard_written=swap_guard_written(),
+    )  # fmt: skip
+    common.write_json(path, doc)
     return doc
 
 
@@ -378,14 +487,23 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ds", default="hi_small")
     p.add_argument("--run-dir", required=True, type=Path)
     p.add_argument("--db", help="read the current thresholds from this case database")
-    p.add_argument("--dry-run", action="store_true", help="decide and record; change nothing")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="decide and record; change nothing")
+    mode.add_argument(
+        "--move-held", action="store_true", help="move the alias for a recorded, held pass"
+    )
     args = p.parse_args(argv)
-    doc = run(args.ds, args.run_dir, db=args.db, dry_run=args.dry_run)
+    if args.move_held:
+        doc = run_move_held(args.run_dir)
+    else:
+        doc = run(args.ds, args.run_dir, db=args.db, dry_run=args.dry_run)
     # notify: a log line (M07 §3). A rejection is a normal outcome, not a failure.
     print(
         json.dumps(
             {
-                "event": "promoted" if doc["serving_alias_moved"] else "not_promoted",
+                "event": "promoted"
+                if doc["serving_alias_moved"]
+                else ("held_until_swap_guard" if doc["held"] else "not_promoted"),
                 "gate_passed": doc["promote"],
                 "dry_run": doc["dry_run"],
                 "champion": doc["champion"]["model_version"],

@@ -72,43 +72,113 @@ def test_a_labelled_row_without_features_is_an_error(tmp_path: Path) -> None:
         data.read_examples_matrix("hi_small", rows, warehouse=tmp_path)
 
 
-def _rows() -> pd.DataFrame:
+T1, T2, BURN = 1_000, 2_000, 100
+
+
+def _rows(ts=(500, 600), y=(0, 1), source=("ground_truth", "analyst_decision")) -> pd.DataFrame:
     return pd.DataFrame(
         {
-            "tx_id": [1, 2],
-            "event_ts_ms": [10, 20],
-            "y": np.array([0, 1], dtype="int32"),
-            "label_source": ["ground_truth", "analyst_decision"],
+            "tx_id": range(1, len(ts) + 1),
+            "event_ts_ms": ts,
+            "y": np.array(y, dtype="int32"),
+            "label_source": source,
         }
     )
 
 
+def _check(rows: pd.DataFrame, doc: dict) -> None:
+    retrain.check_build(rows, doc, gate_lo_ms=T1, gate_hi_ms=T2, burn_in_end_ms=BURN)
+
+
+def _doc(rows: pd.DataFrame) -> dict:
+    return {"rows": len(rows), "content_sha256": bts.content_hash(rows)}
+
+
 def test_a_loaded_build_must_match_what_the_builder_recorded() -> None:
     rows = _rows()
-    doc = {"rows": 2, "content_sha256": bts.content_hash(rows)}
-    retrain.check_build(rows, doc)
+    doc = _doc(rows)
+    _check(rows, doc)
     with pytest.raises(RuntimeError, match="rows"):
-        retrain.check_build(rows.iloc[:1], doc)
+        _check(rows.iloc[:1], doc)
     changed = rows.assign(y=np.array([1, 1], dtype="int32"))
     with pytest.raises(RuntimeError, match="content"):
-        retrain.check_build(changed, doc)
+        _check(changed, doc)
 
 
-def test_a_build_with_test_period_truth_needs_the_gate(tmp_path: Path, monkeypatch) -> None:
-    doc = {"build_id": "b1", "test_period_ground_truth_rows": 5}
-    with pytest.raises(PermissionError):
-        retrain.record_test_labels(doc, None)
+@pytest.mark.parametrize("ts", [(500, T1), (500, T2 - 1), (500, BURN - 1)])
+def test_a_build_holding_a_gate_window_or_burn_in_row_is_refused(ts: tuple) -> None:
+    """Checked again where it matters: a stale split.json or a hand-made build must not train."""
+    rows = _rows(ts=ts)
+    with pytest.raises(RuntimeError, match="gate window|burn-in"):
+        _check(rows, _doc(rows))
+
+
+@pytest.fixture()
+def stored_build(monkeypatch, tmp_path: Path):
+    """One ground-truth row is a test-period row; the fixture records which columns were read."""
+    rows = _rows(ts=(500, T2 + 5, T2 + 9), y=(0, 1, 1),
+                 source=("ground_truth", "ground_truth", "analyst_decision"))  # fmt: skip
+    reads: list[tuple[str, ...]] = []
+
+    def scan(ds: str, build_id: str, columns) -> pd.DataFrame:
+        reads.append(tuple(columns))
+        return rows[list(columns)].iloc[::-1].reset_index(drop=True)
+
+    monkeypatch.setattr(retrain, "_scan_build", scan)
+    monkeypatch.setattr(retrain, "_test_start_ms", lambda ds: T2)
     monkeypatch.setattr(holdout_gate, "_is_dirty", lambda: False)
-    access = holdout_gate.open_access(
-        "ml.retrain", "hi_small", "unit test", final=True, results_root=tmp_path
-    )
+    monkeypatch.setattr(holdout_gate, "LOG_ROOT", tmp_path)
+    return rows, reads
+
+
+def test_the_loader_itself_refuses_test_labels_without_access(stored_build) -> None:
+    """Whoever calls it: it looks at the stored rows, not at what a caller says about them."""
+    _, reads = stored_build
+    with pytest.raises(PermissionError):
+        retrain.load_build("hi_small", "b1")
+    assert reads and all("y" not in columns for columns in reads)  # no label was read
+
+
+def test_with_access_the_loader_logs_before_it_reads_a_label(stored_build) -> None:
+    rows, reads = stored_build
+    access = holdout_gate.open_access("ml.retrain", "hi_small", "unit test", final=True)
     with pytest.warns(UserWarning):
-        retrain.record_test_labels(doc, access)
-    assert "build b1" in access.lines[0] and "test_rows=5" in access.lines[0]
+        got = retrain.load_build("hi_small", "b1", access=access)
+    assert "build b1" in access.lines[0] and "test_rows=1" in access.lines[0]
+    assert got["tx_id"].tolist() == rows["tx_id"].tolist()  # back in tx_id order
+    assert "y" not in reads[0] and "y" in reads[-1]
 
 
-def test_a_build_without_test_period_truth_needs_no_access() -> None:
-    retrain.record_test_labels({"build_id": "b0", "test_period_ground_truth_rows": 0}, None)
+def test_decisions_on_test_period_alerts_are_not_ground_truth(stored_build, monkeypatch) -> None:
+    only = _rows(ts=(500, T2 + 9))
+    monkeypatch.setattr(retrain, "_scan_build", lambda d, b, c: only[list(c)])
+    assert len(retrain.load_build("hi_small", "b2")) == 2  # no access needed
+
+
+# --- the versions a challenger records (gate check 3) ---------------------------------------------
+
+
+class _Spec:
+    def __init__(self, spec: int, fx: int) -> None:
+        self.spec_version, self.fx_version_required = spec, fx
+
+
+def _features(spec: int, fx: int) -> dict:
+    return {"config": {"spec_version": spec, "fx_version_required": fx}}
+
+
+def test_a_challenger_records_the_codes_versions_not_the_champions() -> None:
+    """Copying the champion's record made gate check 3 compare a value with itself."""
+    assert retrain.versions_for_run(_Spec(2, 3), _features(2, 3)) == (2, 3)
+    import inspect
+
+    assert "champion_doc" not in inspect.signature(retrain.versions_for_run).parameters
+
+
+@pytest.mark.parametrize("built", [(1, 3), (2, 2)])
+def test_features_built_with_other_versions_than_the_code_are_refused(built: tuple) -> None:
+    with pytest.raises(RuntimeError, match="rebuild"):
+        retrain.versions_for_run(_Spec(2, 3), _features(*built))
 
 
 def test_retraining_is_refused_if_the_feature_table_changed_since_the_champion() -> None:
@@ -123,9 +193,10 @@ def test_label_statistics_become_registry_tags() -> None:
         "build_id": "b1", "config": {"as_of": "2022-09-08", "label_delay_days": 2},
         "rows": 10, "positives": 3,
         "by_source": {"ground_truth": {"rows": 10, "positives": 3}},
-        "test_period_ground_truth_rows": 0,
+        "test_period_ground_truth_rows": 0, "content_sha256": "abc",
     }  # fmt: skip
     tags = retrain.build_tags(doc)
+    assert tags["content_sha256"] == "abc"
     assert tags["as_of"] == "2022-09-08" and tags["build_id"] == "b1"
     assert tags["rows_ground_truth"] == "10" and tags["rows_analyst_decision"] == "0"
     assert tags["positives_analyst_decision"] == "0"

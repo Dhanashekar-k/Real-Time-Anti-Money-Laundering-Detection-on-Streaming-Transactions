@@ -225,10 +225,10 @@ def test_once_truth_reaches_the_test_period_the_gate_is_required(
     with pytest.raises(PermissionError):
         _truth_for(tmp_path, sep(10))  # truth up to 2022-09-08, whose evening is test data
     monkeypatch.setattr(holdout_gate, "_is_dirty", lambda: False)
+    monkeypatch.setattr(holdout_gate, "LOG_ROOT", tmp_path / "log")
     access = holdout_gate.open_access(
-        "batch.spark.build_training_set", "hi_small", "unit test",
-        final=True, results_root=tmp_path / "log",
-    )  # fmt: skip
+        "batch.spark.build_training_set", "hi_small", "unit test", final=True
+    )
     with pytest.warns(UserWarning):
         gt, test_rows = _truth_for(tmp_path, sep(10), access=access)
     assert gt["tx_id"].tolist() == [1, 2, 3, 4, 5] and test_rows == 1

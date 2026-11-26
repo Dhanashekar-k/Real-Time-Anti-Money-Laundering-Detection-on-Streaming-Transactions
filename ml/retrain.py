@@ -4,8 +4,9 @@
 
 The recipe is the champion's, fixed: the variant and seed of `results/M02/<ds>/train.json` and
 `best_iteration + 1` boosting rounds. There is no validation set and no early stopping, so the
-challenger never sees the promotion gate's set (D71). With no new rows it reproduces the
-champion's trees, which is the control for the whole loop.
+challenger never sees the promotion gate's set (D71). With no new rows it should reproduce the
+champion's trees, which is the control for the whole loop: a unit test shows it on synthetic data;
+on HI-Small it is TBD (not measured) until the M07 step 4 risk check.
 
 This is NOT `ml.train.run`: it moves no champion alias and writes nothing under results/M02/. It
 registers a model version, points `challenger` at it and writes
@@ -13,9 +14,11 @@ registers a model version, points `challenger` at it and writes
 next.
 
 It refuses to run on a dirty tree (a version trained from uncommitted code can never be attested),
-and if `features_tx` is not the snapshot the champion was trained on. A build whose ground truth
-reaches the test period holds test-period labels, so loading it needs `--test-access` and is logged
-through `eval.holdout_gate`.
+and if `features_tx` is not the snapshot the champion was trained on, or was built with other spec
+or FX versions than the code has now (those versions are what the challenger records, and what gate
+check 3 compares with the serving model's). A build whose ground truth reaches the test period holds
+test-period labels: `load_build`, the only reader of a stored build, then requires
+`--test-access` and logs the read through `eval.holdout_gate` before any label is read.
 """
 
 from __future__ import annotations
@@ -40,6 +43,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from batch.spark import build_training_set as bts
 from batch.spark import common
 from eval import holdout_gate
+from features.spec import load_spec
 from ml import data, drift_baseline, metrics, registry, thresholds, train
 
 READER = "ml.retrain"
@@ -84,11 +88,26 @@ def fit_challenger(
 # --- checks on the inputs -------------------------------------------------------------------------
 
 
-def check_build(rows: pd.DataFrame, build_doc: Mapping[str, Any]) -> None:
+def check_build(
+    rows: pd.DataFrame,
+    build_doc: Mapping[str, Any],
+    *,
+    gate_lo_ms: int,
+    gate_hi_ms: int,
+    burn_in_end_ms: int,
+) -> None:
+    """The stored rows are the ones the builder recorded, and none may not be trained on."""
     if len(rows) != build_doc["rows"]:
         raise RuntimeError(f"the table holds {len(rows)} rows, the build made {build_doc['rows']}")
     if bts.content_hash(rows) != build_doc["content_sha256"]:
         raise RuntimeError("the table's content differs from the hash the builder recorded")
+    ts = rows["event_ts_ms"]
+    in_gate = int(((ts >= gate_lo_ms) & (ts < gate_hi_ms)).sum())
+    if in_gate:
+        raise RuntimeError(f"the build holds {in_gate} rows of the promotion gate window")
+    early = int((ts < burn_in_end_ms).sum())
+    if early:
+        raise RuntimeError(f"the build holds {early} rows of the burn-in")
 
 
 def check_features_unchanged(champion_doc: Mapping[str, Any], snapshot_now: int | None) -> None:
@@ -100,19 +119,24 @@ def check_features_unchanged(champion_doc: Mapping[str, Any], snapshot_now: int 
         )
 
 
-def record_test_labels(build_doc: Mapping[str, Any], access: Any) -> None:
-    """Call BEFORE loading a build: logs it if its ground truth includes test-period rows."""
-    test_rows = int(build_doc["test_period_ground_truth_rows"])
-    if test_rows:
-        holdout_gate.record_derived_read(
-            access, what=f"build {build_doc['build_id']}", test_rows=test_rows
+def versions_for_run(spec: Any, features_doc: Mapping[str, Any]) -> tuple[int, int]:
+    """(spec_version, fx_version) of a challenger: the code's, and the feature table must match."""
+    code = (int(spec.spec_version), int(spec.fx_version_required))
+    built = features_doc["config"]
+    table = (int(built["spec_version"]), int(built["fx_version_required"]))
+    if table != code:
+        raise RuntimeError(
+            f"features_tx was built with (spec, fx) = {table}, the code is at {code}: rebuild the "
+            "features before retraining"
         )
+    return code
 
 
 def build_tags(build_doc: Mapping[str, Any]) -> dict[str, str]:
     """The MLflow tags of a retrained version: where its labels came from."""
     tags = {
         "build_id": build_doc["build_id"],
+        "content_sha256": build_doc["content_sha256"],  # same rows = same model (one verdict)
         "as_of": build_doc["config"]["as_of"],
         "label_delay_days": str(build_doc["config"]["label_delay_days"]),
         "test_period_ground_truth_rows": str(build_doc["test_period_ground_truth_rows"]),
@@ -124,18 +148,41 @@ def build_tags(build_doc: Mapping[str, Any]) -> dict[str, str]:
     return tags
 
 
-def load_build_rows(ds: str, build_id: str) -> pd.DataFrame:
-    """One build, read through the Iceberg catalog (the table has a snapshot per build)."""
+def _scan_build(ds: str, build_id: str, columns: Any) -> pd.DataFrame:
+    """Some columns of one stored build, through the Iceberg catalog (a snapshot per build)."""
     from pyiceberg.catalog.sql import SqlCatalog
     from pyiceberg.expressions import EqualTo
 
     catalog = SqlCatalog("lake", uri=common.pyiceberg_uri(), warehouse=f"file://{common.WAREHOUSE}")
-    table = catalog.load_table(f"aml_{ds}.training_examples")
+    table = catalog.load_table(bts.table_name(ds).removeprefix("lake."))
     arrow = table.scan(
-        row_filter=EqualTo("build_id", build_id), selected_fields=tuple(bts.COLUMNS)
+        row_filter=EqualTo("build_id", build_id), selected_fields=tuple(columns)
     ).to_arrow()
-    frame = arrow.to_pandas()[bts.COLUMNS]
-    frame["label_source"] = frame["label_source"].astype(str)
+    return arrow.to_pandas()[list(columns)]
+
+
+def _test_start_ms(ds: str) -> int:
+    doc = json.loads((common.ROOT / "results" / "M01" / ds / "split.json").read_text())
+    return int(doc["t2_ms"])
+
+
+def load_build(ds: str, build_id: str, *, access: Any = None) -> pd.DataFrame:
+    """One stored build in tx_id order. The only reader of stored labels.
+
+    It first reads when each row is from and where its label came from, no label. If any
+    ground-truth row is a test-period row, it requires `access` and logs the read, then reads the
+    labels. It looks at the stored rows themselves, not at what a results file says about them.
+    (Rows labelled by an analyst are not ground truth.)
+    """
+    keys = _scan_build(ds, build_id, ("event_ts_ms", "label_source"))
+    is_truth = keys["label_source"].astype(str) == bts.GROUND_TRUTH
+    test_rows = int((is_truth & (keys["event_ts_ms"] >= _test_start_ms(ds))).sum())
+    if test_rows:
+        holdout_gate.record_derived_read(
+            access, ds=ds, what=f"build {build_id}", test_rows=test_rows
+        )
+    frame = _scan_build(ds, build_id, bts.COLUMNS)
+    frame = frame.assign(label_source=frame["label_source"].astype(str))
     return frame.sort_values("tx_id", ignore_index=True)
 
 
@@ -161,6 +208,8 @@ def run(ds: str, build_id: str, *, test_access: bool, results_root: Path | None 
     if build_doc["dataset"] != ds or build_doc["build_id"] != build_id or build_doc["git_dirty"]:
         raise RuntimeError(f"build {build_id}: wrong dataset or id, or built from a dirty tree")
     recipe = recipe_from(champion_doc)
+    features_doc = json.loads((common.ROOT / "results" / "M02" / ds / "features.json").read_text())
+    spec_version, fx_version = versions_for_run(load_spec(), features_doc)
     snapshot = train._table_snapshot(ds, "features_tx")
     check_features_unchanged(champion_doc, snapshot)
 
@@ -169,9 +218,13 @@ def run(ds: str, build_id: str, *, test_access: bool, results_root: Path | None 
         access = holdout_gate.open_access(
             READER, ds, f"M07 retrain on training set {build_id}", final=True
         )
-    record_test_labels(build_doc, access)  # before the labels are loaded
-    rows = load_build_rows(ds, build_id)
-    check_build(rows, build_doc)
+    rows = load_build(ds, build_id, access=access)  # logs first if it holds test-period truth
+    split_doc = json.loads((common.ROOT / "results" / "M01" / ds / "split.json").read_text())
+    check_build(
+        rows, build_doc,
+        gate_lo_ms=int(split_doc["t1_ms"]), gate_hi_ms=int(split_doc["t2_ms"]),
+        burn_in_end_ms=int(champion_doc["config"]["burn_in_end_ms"]),
+    )  # fmt: skip
 
     names = data.feature_names()
     spill = common.DATA_ROOT / "tmp" / f"retrain_{ds}"
@@ -204,8 +257,6 @@ def run(ds: str, build_id: str, *, test_access: bool, results_root: Path | None 
         )
         for bank, g in val_frame.groupby("bank", sort=True)
     }
-    spec_version = int(champion_doc["config"]["spec_version"])
-    fx_version = int(champion_doc["config"]["fx_version"])
     baseline = drift_baseline.assemble(
         feature_part,
         val_scores=scores,
@@ -284,7 +335,7 @@ def run(ds: str, build_id: str, *, test_access: bool, results_root: Path | None 
                 "variant": recipe.variant,
                 "rule": "the champion's variant and seed, best_iteration + 1 rounds, no early "
                 "stopping; nothing is selected on the gate set",
-                "champion": {
+                "model": {  # the challenger's own record (not the champion's)
                     "variant": recipe.variant,
                     "seed": recipe.seed,
                     "best_iteration": best,

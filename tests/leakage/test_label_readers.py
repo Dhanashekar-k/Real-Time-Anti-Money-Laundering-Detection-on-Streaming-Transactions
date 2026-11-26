@@ -68,6 +68,39 @@ RAW_TABLE = {
 }
 
 
+# may name a pattern type: ground truth too (CLAUDE.md rule 2)
+PATTERN_TYPE = {
+    "batch/spark/eda.py",
+    "batch/spark/patterns.py",
+    "eval/holdout_gate.py",
+    "eval/m06_case_truth.py",
+    "eval/m06_eval_posthoc.py",
+    "eval/m06_eval_score.py",
+    "eval/m06_feasibility.py",
+    "eval/m06_fp_neighbourhood.py",
+    "eval/m06_injection.py",
+    "eval/m06_smoke.py",
+    "eval/m06_smoke_coverage.py",
+    "eval/m06_tuning_report.py",
+    "eval/model_eval.py",
+    "eval/pattern_gap.py",
+    "ml/data.py",
+    "ml/drift_baseline.py",  # lists it as forbidden
+    "services/agent/models.py",  # the DRAFT's suggested pattern (agent output schema)
+    "services/agent/validator.py",
+}
+
+# may name the pattern table's files
+PATTERN_TABLE = {
+    "eval/holdout_gate.py",
+    "eval/m06_case_truth.py",
+    "eval/m06_feasibility.py",
+    "eval/m06_fp_neighbourhood.py",
+    "eval/m06_smoke_coverage.py",
+    "eval/pattern_gap.py",
+}
+
+
 def sources(root: Path = ROOT, folders: tuple[str, ...] = FOLDERS) -> list[Path]:
     return sorted(p for f in folders for p in (root / f).rglob("*.py"))
 
@@ -95,6 +128,38 @@ def test_only_listed_files_name_the_raw_table() -> None:
 def test_only_the_builder_and_the_retrain_step_name_the_training_table() -> None:
     allowed = {"batch/spark/build_training_set.py", "ml/retrain.py", "eval/holdout_gate.py"}
     assert mentioning("training_examples") - allowed == set()
+
+
+def test_the_scan_finds_a_reader_that_goes_through_another_module(tmp_path: Path) -> None:
+    """The two ways round the first version of this list: borrow the retrain step's loader, or
+    read the pattern files. Neither names the label, the raw table or the training table."""
+    (tmp_path / "eval").mkdir()
+    (tmp_path / "eval" / "borrow.py").write_text("from ml.retrain import load_build\n")
+    (tmp_path / "eval" / "pat.py").write_text("q = 'aml_hi_small/patterns/data/x.parquet'\n")
+    (tmp_path / "eval" / "spark.py").write_text("from batch.spark import build_training_set\n")
+    assert mentioning("load_build", tmp_path) == {"eval/borrow.py"}
+    assert mentioning("patterns/", tmp_path) == {"eval/pat.py"}
+    assert mentioning("build_training_set", tmp_path) == {"eval/spark.py"}
+
+
+def test_only_the_retrain_step_loads_a_stored_build() -> None:
+    assert mentioning("load_build") - {"ml/retrain.py"} == set()
+
+
+def test_only_listed_files_use_the_builder_module() -> None:
+    """Its `table_name` is the other way to the stored labels."""
+    allowed = {
+        "batch/spark/build_training_set.py",
+        "eval/holdout_gate.py",
+        "ml/retrain.py",
+        "ops/nightly.py",
+    }
+    assert mentioning("build_training_set") - allowed == set()
+
+
+def test_only_listed_files_name_pattern_types_or_the_pattern_table() -> None:
+    assert mentioning("pattern_type") - PATTERN_TYPE == set()
+    assert mentioning("patterns/") - PATTERN_TABLE == set()
 
 
 def test_only_the_registered_readers_use_the_gate() -> None:

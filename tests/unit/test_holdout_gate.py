@@ -26,9 +26,10 @@ def warehouse(tmp_path: Path) -> Path:
 
 
 @pytest.fixture(autouse=True)
-def _clean_tree(monkeypatch) -> None:
+def _clean_tree(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setattr(gate, "_is_dirty", lambda: False)
     monkeypatch.setattr(gate, "_git_sha", lambda: "abc1234")
+    monkeypatch.setattr(gate, "LOG_ROOT", tmp_path)  # never the repository's own log
 
 
 def log_lines(root: Path) -> list[str]:
@@ -42,7 +43,7 @@ def read(warehouse: Path, lo: int, hi: int, **kw):
 
 def opened(tmp_path: Path, reader: str = "eval.prequential", **kw) -> "gate.Access":
     kw.setdefault("final", True)
-    return gate.open_access(reader, "hi_small", "unit test", results_root=tmp_path, **kw)
+    return gate.open_access(reader, "hi_small", "unit test", **kw)
 
 
 # --- ranges that do not reach the test period -------------------------------------------------
@@ -109,9 +110,7 @@ def test_pattern_types_come_with_the_same_gate(warehouse: Path, tmp_path: Path) 
 
 
 def test_access_for_another_dataset_is_refused(warehouse: Path, tmp_path: Path) -> None:
-    access = gate.open_access(
-        "eval.prequential", "hi_medium", "unit test", final=True, results_root=tmp_path
-    )
+    access = gate.open_access("eval.prequential", "hi_medium", "unit test", final=True)
     with pytest.raises(PermissionError, match="hi_medium"):
         read(warehouse, START, END_MS, access=access)
 
@@ -142,7 +141,7 @@ def test_an_unregistered_reader_is_refused(tmp_path: Path) -> None:
 @pytest.mark.parametrize("reason", ["", "   ", "two\nlines"])
 def test_a_reason_is_one_non_empty_line(tmp_path: Path, reason: str) -> None:
     with pytest.raises(ValueError, match="reason"):
-        gate.open_access("eval.prequential", "hi_small", reason, final=True, results_root=tmp_path)
+        gate.open_access("eval.prequential", "hi_small", reason, final=True)
 
 
 def test_a_dirty_tree_is_refused_with_no_override(tmp_path: Path, monkeypatch) -> None:
@@ -163,7 +162,7 @@ def test_a_tree_that_becomes_dirty_after_opening_cannot_read(
 
 def test_an_access_object_cannot_be_constructed_directly() -> None:
     with pytest.raises(PermissionError):
-        gate.Access("eval.prequential", "hi_small", "forged", Path("."), object())
+        gate.Access("eval.prequential", "hi_small", "forged", object())
 
 
 # --- labels that arrive by another route ------------------------------------------------------
@@ -173,14 +172,34 @@ def test_a_derived_read_of_test_labels_is_logged_too(tmp_path: Path) -> None:
     """A training-set build holds test-period labels: whoever loads it records that."""
     access = opened(tmp_path, reader="ml.retrain")
     with pytest.warns(UserWarning):
-        gate.record_derived_read(access, what="build b1", test_rows=7)
+        gate.record_derived_read(access, ds="hi_small", what="build b1", test_rows=7)
     (line,) = log_lines(tmp_path)
     assert "[ml.retrain] unit test" in line and "build b1" in line and "test_rows=7" in line
 
 
 def test_a_derived_read_without_access_is_refused() -> None:
     with pytest.raises(PermissionError):
-        gate.record_derived_read(None, what="build b1", test_rows=7)
+        gate.record_derived_read(None, ds="hi_small", what="build b1", test_rows=7)
+
+
+def test_a_derived_read_of_another_dataset_is_refused(tmp_path: Path) -> None:
+    access = opened(tmp_path, reader="ml.retrain")
+    with pytest.raises(PermissionError, match="hi_small"):
+        gate.record_derived_read(access, ds="hi_medium", what="build b1", test_rows=7)
+    assert log_lines(tmp_path) == []
+
+
+def test_the_log_location_cannot_be_chosen_by_a_caller() -> None:
+    """A read of the real lake must not be loggable somewhere else."""
+    import inspect
+
+    assert "results_root" not in inspect.signature(gate.open_access).parameters
+
+
+@pytest.mark.parametrize("bad", ["hi_small/../x", "x' OR '1", "HI SMALL"])
+def test_a_dataset_name_cannot_carry_sql_or_a_path(warehouse: Path, bad: str) -> None:
+    with pytest.raises(ValueError, match="dataset"):
+        gate.read_labels(bad, lo_ms=0, hi_ms=1, warehouse=warehouse)
 
 
 def test_the_readers_are_exactly_the_named_modules() -> None:
