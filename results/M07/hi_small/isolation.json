@@ -1,0 +1,40 @@
+{
+  "checks_in_file": 28,
+  "checks_reported_passed": 28,
+  "git_dirty": false,
+  "git_sha": "64b3ef702837e8ea85c38be031293aa0dec1a948",
+  "negative_controls": {
+    "api_granted_the_outbox": {
+      "caught": true,
+      "check": "T11"
+    },
+    "audit_actor_unchecked": {
+      "caught": true,
+      "check": "T14"
+    },
+    "decision_draft_unbound": {
+      "caught": true,
+      "check": "T15"
+    },
+    "feedback_draft_unbound": {
+      "caught": true,
+      "check": "T17"
+    },
+    "maker_checker_case_sensitive": {
+      "caught": true,
+      "check": "T25"
+    },
+    "qa_verdict_rewritable": {
+      "caught": true,
+      "check": "T23"
+    },
+    "rls_disabled_on_cases": {
+      "caught": true,
+      "check": "T1"
+    }
+  },
+  "passed": true,
+  "postgres_version": "17.12 (Debian 17.12-1.pgdg13+1)",
+  "raised": null,
+  "timestamp": "2026-11-26T07:15:22+00:00"
+}
