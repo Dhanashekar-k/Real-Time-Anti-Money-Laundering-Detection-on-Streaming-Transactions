@@ -83,6 +83,7 @@ def test_with_access_the_rows_come_back_and_the_read_is_logged_first(
     with pytest.warns(UserWarning, match="test"):
         df = read(warehouse, START, END_MS, access=access)
     assert df["tx_id"].tolist() == list(range(12))
+    assert df.attrs["test_rows"] == 4
     (line,) = log_lines(tmp_path)
     assert "git=abc1234" in line and "ds=hi_small" in line
     assert "[eval.prequential] unit test" in line

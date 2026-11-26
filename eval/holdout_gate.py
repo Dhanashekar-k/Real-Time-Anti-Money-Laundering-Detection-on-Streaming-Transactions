@@ -156,6 +156,7 @@ def read_labels(
     """Labels of the transactions with `lo_ms <= event_ts_ms < hi_ms`, in `tx_id` order.
 
     Columns: tx_id, event_ts_ms, bank, y, in_gate_window, and pattern_type with `patterns=True`.
+    `.attrs["test_rows"]` says how many of them are test-period rows.
     If any row in the range is in the test split, `access` is required and the read is logged first.
     """
     lo, hi = int(lo_ms), int(hi_ms)
@@ -186,10 +187,12 @@ def read_labels(
                 "ON p.tx_id = r.tx_id"
             )
             column = ", p.pattern_type"
-        return con.execute(
+        frame = con.execute(
             f"SELECT r.tx_id, r.event_ts_ms, r.owner_bank_id AS bank, r.is_laundering AS y, "
             f"r.split = 'val' AS in_gate_window{column} "
             f"FROM {raw} r {join} WHERE {allowed} ORDER BY r.tx_id"
         ).fetchdf()
+        frame.attrs["test_rows"] = int(test_rows)  # how many of the rows are test-period rows
+        return frame
     finally:
         con.close()
