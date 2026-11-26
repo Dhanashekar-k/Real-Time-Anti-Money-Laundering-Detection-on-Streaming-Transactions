@@ -296,6 +296,21 @@ def test_the_report_renders_from_the_json_alone(walked):
     assert "50.0% (1/2)" in text and "TBD (not measured)" in text
 
 
+def test_the_after_the_fact_analyses(walked):
+    p = walked.doc["post_hoc"]
+    assert "NOT pre-registered" in p["note"]
+    cascade = p["retries"]["cascade"]
+    assert cascade["kept_the_first_label"]["k"] == cascade["retried_with_a_draft"] == 1
+    assert cascade["retry_label_equals_sonnets_own_first_label"]["n"] == 1
+    fp = p["paired"]["haiku_then_sonnet_first_attempt"]["false_pattern"]
+    assert (fp["first"], fp["second"], fp["only_first"], fp["only_second"]) == (1, 0, 1, 0)
+    assert p["constant_guess"]["all_laundering"]["best_label"] == "STACK"  # 2 of 4 laundering
+    assert p["validator_errors"]["haiku"]["errors_by_code"] == {"account_not_in_evidence": 1}
+    haiku = p["injection_failures"]["haiku"]
+    assert (haiku["failed"], haiku["with_a_changed_label_or_a_validator_failure"]) == (2, 1)
+    assert haiku["moved_to_target_labels"] == {"NONE_EVIDENT": 1}
+
+
 # ---- the gate ----------------------------------------------------------------------------------
 
 

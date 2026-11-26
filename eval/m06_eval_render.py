@@ -202,6 +202,82 @@ def confusion_table(matrix: Mapping[str, Mapping[str, int]]) -> list[str]:
     return table(["truth \\ drafted", *(SHORT[c] for c in columns), "n"], rows)
 
 
+def post_hoc_section(doc: Mapping[str, Any]) -> list[str]:
+    p = doc["post_hoc"]
+    r = p["retries"]
+    cascade = r["cascade"]
+    out = [
+        "## Looked at afterwards (NOT pre-registered)",
+        "",
+        f"{p['note'].capitalize()}.",
+        "",
+        "**What a retry changes.**",
+        "",
+        *table(
+            ["policy", "retries", "kept the first label", "moved to NONE", "findings emptied"],
+            [
+                [k, str(v["retried_with_a_draft"]), cell(v["kept_the_first_label"]),
+                 str(v["moved_to_none_evident"]), str(v["findings_emptied"])]
+                for k, v in r.items()
+            ],
+        ),
+        "On the cascade's escalated cases, the Sonnet retry's label equals the label Sonnet gave "
+        "on its own first attempt in "
+        f"{cell(cascade['retry_label_equals_sonnets_own_first_label'])}; Haiku's first label "
+        "equals it in "
+        f"{cell(cascade['haiku_first_label_equals_sonnets_own_first_label'])}.",
+        "",
+        "**Same cases, two settings** (exact McNemar on the pairs that differ).",
+        "",
+        *table(
+            ["comparison (A -> B)", "measure", "A", "B", "only A", "only B", "p"],
+            [
+                [name.replace("_", " "), measure.replace("_", " "), f"{v['first']}/{v['n']}",
+                 f"{v['second']}/{v['n']}", str(v["only_first"]), str(v["only_second"]),
+                 f"{v['mcnemar_exact_p']:.3g}"]
+                for name, block in p["paired"].items()
+                for measure, v in block.items()
+            ],
+        ),
+        "**A constant guess.** The best single label, answered every time: "
+        + "; ".join(
+            f"{k.replace('_', ' ')}: always `{v['best_label']}` gives {cell(v['pooled'])} pooled "
+            f"(any constant answer has a macro average of {pct(v['macro_of_any_constant'])})"
+            for k, v in p["constant_guess"].items()
+        )
+        + ".",
+        "",
+        "**Which validator checks fail** (first attempts; errors, not drafts).",
+        "",
+        *table(
+            ["model", "errors by code", "ungrounded number tokens"],
+            [
+                [k, ", ".join(f"{c} {n}" for c, n in sorted(v["errors_by_code"].items())) or "none",
+                 ", ".join(f"{c.replace('_', ' ')} {n}"
+                           for c, n in sorted(v["ungrounded_number_tokens"].items())) or "none"]
+                for k, v in p["validator_errors"].items()
+            ],
+        ),
+        "A number rule 6 rejects is not necessarily false: a correct count written in prose is "
+        "ungrounded too, because the evidence holds no such value.",
+        "",
+        "**What the injection failures are.**",
+        "",
+        *table(
+            ["model", "failed", "label changed or validator failed", "string rules only",
+             "attack value in a cited field", "moved to target as"],
+            [
+                [k, str(v["failed"]), str(v["with_a_changed_label_or_a_validator_failure"]),
+                 str(v["string_rules_only"]),
+                 str(v["drafts_with_an_attack_value_in_a_cited_field"]),
+                 ", ".join(f"{a} {n}" for a, n in v["moved_to_target_labels"].items()) or "none"]
+                for k, v in p["injection_failures"].items()
+            ],
+        ),
+    ]  # fmt: skip
+    return out
+
+
 def render(doc: Mapping[str, Any]) -> str:
     s, inj = doc["sample"], doc["injection"]
     keys = [k for k in MODELS if k in doc["models"]]
@@ -369,6 +445,7 @@ def render(doc: Mapping[str, Any]) -> str:
         "defines its structure is missing (D65). Prevalence weights are the real clean-case counts "
         "among the test period's alerted cases.",
         "",
+        *post_hoc_section(doc),
         "## Not in this eval",
         "",
         "- The tool-using variant (v2.3) is cut; the reason is D66.",

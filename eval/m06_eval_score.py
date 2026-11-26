@@ -17,7 +17,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from eval import agent_eval, m06_eval_batch, m06_injection
+from eval import agent_eval, m06_eval_batch, m06_eval_posthoc, m06_injection
 from eval import m06_eval_metrics as metrics
 from eval.m06_edge_distribution import percentile
 from eval.m06_tuning_report import rate
@@ -240,6 +240,7 @@ def policy_block(
         "shown": quality(shown_rows, *weights),
         "last_draft_whatever_the_validator_said": quality(last_rows, *weights),
         "shown_to_analyst": metrics.hallucination(shown_items),
+        "predictions": {str(r["case_id"]): r["predicted"] for r in shown_rows},
         "usd_per_1000_cases_batch": _per_thousand(batch_cost, n),
         "usd_per_1000_cases_standard_rates": _per_thousand(standard, n),
     }
@@ -392,7 +393,7 @@ def score(
     for r in rows:
         name = r["custom_id"].split("-")[0]
         spend[name] = spend.get(name, Decimal(0)) + Decimal(r["cost_usd"])
-    return {
+    doc = {
         "sample": {
             "cases": len(cases),
             "laundering": sum(c["kind"] == "clean" for c in cases),
@@ -429,6 +430,7 @@ def score(
             "note": "computed from logged tokens and config/prices.yaml, not billed amounts",
         },
     }
+    return {**doc, "post_hoc": m06_eval_posthoc.post_hoc(sample, replies, doc)}
 
 
 def main(ds: str, *, allow_dirty: bool = False) -> int:
