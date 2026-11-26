@@ -257,7 +257,7 @@ agent-eval: ## M6 eval on the TEST period: STEP=prepare|price|run|score|render (
 	$(require_ds)
 	$(ssd_check)
 	uv run python -m eval.agent_eval $(or $(STEP),price) --ds $(DS) $(if $(SPEND),--spend) $(if $(MAX_USD),--max-usd $(MAX_USD))
-retrain: ## M7: training set as of AS_OF -> challenger -> gate [DB= TEST_ACCESS=1 DRY=1] (needs make up, the SSD, a clean tree)
+retrain: ## M7: training set as of AS_OF -> challenger -> gate [DB= TEST_ACCESS=1 DRY=1 = gate preview only; a model version is still registered] (needs make up, the SSD, a clean tree)
 	$(ssd_check)
 	@test -n "$(AS_OF)" || { echo "usage: make retrain AS_OF=2022-09-08 [DB=aml_m07_hi_small] [TEST_ACCESS=1] [DRY=1]" >&2; exit 2; }
 	uv run python -m ops.nightly --ds $(or $(DS),hi_small) --as-of "$(AS_OF)" $(if $(DB),--db $(DB),) $(if $(filter 1,$(TEST_ACCESS)),--test-access,) $(if $(filter 1,$(DRY)),--dry-run,)
