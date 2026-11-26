@@ -430,7 +430,7 @@ def score(
             "note": "computed from logged tokens and config/prices.yaml, not billed amounts",
         },
     }
-    return {**doc, "post_hoc": m06_eval_posthoc.post_hoc(sample, replies, doc)}
+    return {**doc, "post_hoc": m06_eval_posthoc.post_hoc(sample, replies, doc, rows)}
 
 
 def main(ds: str, *, allow_dirty: bool = False) -> int:
