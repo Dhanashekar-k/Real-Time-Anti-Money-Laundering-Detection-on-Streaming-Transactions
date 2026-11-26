@@ -105,6 +105,69 @@ def _uncapped(evidence: Any) -> Iterator[None]:
         evidence.MAX_EDGES = old
 
 
+def pattern_instances(ds: str) -> tuple[dict[int, list[tuple[int, int]]], dict[int, list]]:
+    """attempt_id -> its (tx_id, event_ts_ms), and tx_id -> its (attempt_id, pattern type)."""
+    from batch.spark import common
+
+    wh = common.WAREHOUSE / f"aml_{ds}"
+    con = common.duckdb_connection()
+    patterns = f"read_parquet('{wh}/patterns/data/[0-9]*.parquet')"
+    raw = f"read_parquet('{wh}/raw_transactions/data/*/[0-9]*.parquet')"
+    members = con.execute(
+        f"SELECT p.attempt_id, p.pattern_type, p.tx_id, r.event_ts_ms "  # noqa: S608 - fixed paths
+        f"FROM {patterns} p JOIN {raw} r USING (tx_id)"
+    ).fetchall()
+    instances: dict[int, list[tuple[int, int]]] = {}
+    of_tx: dict[int, list[tuple[int, str]]] = {}
+    for attempt, ptype, tx_id, ts in members:
+        instances.setdefault(attempt, []).append((tx_id, ts))
+        of_tx.setdefault(tx_id, []).append((attempt, ptype))
+    return instances, of_tx
+
+
+def coverage_rows(
+    conn: Any,
+    source: Any,
+    labels: Mapping[int, str],
+    instances: Mapping[int, Sequence[tuple[int, int]]],
+    of_tx: Mapping[int, Sequence[tuple[int, str]]],
+) -> list[dict[str, Any]]:
+    """One row per clean case of `labels` (case_id -> IBM pattern name): coverage and band."""
+    from services.agent import evidence
+
+    rows: list[dict[str, Any]] = []
+    for case_id, label in sorted(labels.items()):
+        case = evidence.load_case_input(conn, case_id)
+        shown, _ = evidence.build_evidence(case, source)
+        with _uncapped(evidence):
+            full, _ = evidence.build_evidence(case, source)
+        alerted = {a.tx_id for a in case.alerts}
+        attempts = {a for t in alerted for a, ptype in of_tx.get(t, []) if ptype == label}
+        union = dict(m for a in attempts for m in instances[a])
+        if not union:
+            raise SystemExit(f"case {case_id}: no pattern instance for its label {label}")
+        reasons = classify(
+            sorted(union.items()),
+            as_of_tx_id=shown.as_of_tx_id,
+            as_of_ts_ms=shown.as_of_ts_ms,
+            window_ms=evidence.WINDOW_MS,
+            found={e.tx_id for e in full.edges},
+            kept={e.tx_id for e in shown.edges},
+        )
+        rows.append(
+            {
+                "case_id": case_id,
+                "label": label,
+                "instances": sorted(attempts),
+                "alerted_in_instance": len(alerted & set(union)),
+                "reasons": reasons,
+                "coverage": case_share(reasons),
+                "band": band(case_share(reasons)),
+            }
+        )
+    return rows
+
+
 def main(argv: list[str] | None = None) -> int:
     from batch.spark import common
     from eval import m06_common
@@ -123,60 +186,17 @@ def main(argv: list[str] | None = None) -> int:
     truth = json.loads((results / m06_common.result_name("case_truth", "val")).read_text())
     clean = {c["case_id"]: c["label"] for c in truth["cases"] if c["kind"] == "clean"}
 
-    wh = common.WAREHOUSE / f"aml_{args.ds}"
-    con = common.duckdb_connection()
-    patterns = f"read_parquet('{wh}/patterns/data/[0-9]*.parquet')"
-    raw = f"read_parquet('{wh}/raw_transactions/data/*/[0-9]*.parquet')"
-    members = con.execute(
-        f"SELECT p.attempt_id, p.pattern_type, p.tx_id, r.event_ts_ms "  # noqa: S608 - fixed paths
-        f"FROM {patterns} p JOIN {raw} r USING (tx_id)"
-    ).fetchall()
-    instances: dict[int, list[tuple[int, int]]] = {}
-    of_tx: dict[int, list[tuple[int, str]]] = {}
-    for attempt, ptype, tx_id, ts in members:
-        instances.setdefault(attempt, []).append((tx_id, ts))
-        of_tx.setdefault(tx_id, []).append((attempt, ptype))
-
+    instances, of_tx = pattern_instances(args.ds)
     name = m06_common.case_db_name(args.ds, "val")
     pool = db.service_pool(dbname=name)
-    rows: list[dict[str, Any]] = []
     try:
         with pool.connection() as conn:
             source = evidence.ArrowTxSource(
                 evidence.IcebergDayLoader(evidence.open_lake_table(args.ds))
             )
-            for case_id, label in sorted(clean.items()):
-                case = evidence.load_case_input(conn, case_id)
-                shown, _ = evidence.build_evidence(case, source)
-                with _uncapped(evidence):
-                    full, _ = evidence.build_evidence(case, source)
-                alerted = {a.tx_id for a in case.alerts}
-                attempts = {a for t in alerted for a, ptype in of_tx.get(t, []) if ptype == label}
-                union = dict(m for a in attempts for m in instances[a])
-                if not union:
-                    raise SystemExit(f"case {case_id}: no pattern instance for its label {label}")
-                rows.append(
-                    {
-                        "case_id": case_id,
-                        "label": label,
-                        "instances": sorted(attempts),
-                        "alerted_in_instance": len(alerted & set(union)),
-                        "reasons": classify(
-                            sorted(union.items()),
-                            as_of_tx_id=shown.as_of_tx_id,
-                            as_of_ts_ms=shown.as_of_ts_ms,
-                            window_ms=evidence.WINDOW_MS,
-                            found={e.tx_id for e in full.edges},
-                            kept={e.tx_id for e in shown.edges},
-                        ),
-                    }
-                )
+            rows = coverage_rows(conn, source, clean, instances, of_tx)
     finally:
         pool.close()
-
-    for r in rows:
-        r["coverage"] = case_share(r["reasons"])
-        r["band"] = band(r["coverage"])
 
     smoke_path = results / "smoke_val.json"
     smoke_ids = json.loads(smoke_path.read_text())["case_ids"] if smoke_path.exists() else []
