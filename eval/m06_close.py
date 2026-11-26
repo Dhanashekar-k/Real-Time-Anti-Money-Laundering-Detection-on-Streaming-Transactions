@@ -3,8 +3,9 @@
     uv run python -m eval.m06_close --ds hi_small     # needs `make up` and the SSD
 
 Writes results/M06/<ds>/dod.json. The tests run WITHOUT the app's API key in their environment, so
-nothing here can make a paid call. The identifier check reads the stored alias maps of the eval
-cases (test period: behind the freeze gate, and logged) and the validation ones; it reads no label.
+nothing here can make a paid call. The identifier check reads the two account columns of the whole
+dataset and counts the stored alias maps (the test period is in both: behind the freeze gate, and
+logged); it reads no label.
 """
 
 from __future__ import annotations
@@ -90,28 +91,41 @@ def run_tests(args: list[str]) -> dict[str, Any]:
             **counts}  # fmt: skip
 
 
-def stored_account_keys(ds: str) -> tuple[set[str], dict[str, int]]:
-    """Every real account key in the stored alias maps of the eval and validation case stores."""
+def stored_alias_map_cases(ds: str) -> dict[str, int]:
+    """How many cases of each case store hold an alias map (it is stored there and only there)."""
     from services.common import db
 
-    keys: set[str] = set()
     cases: dict[str, int] = {}
     for split in m06_common.SPLITS:
         pool = db.service_pool(dbname=m06_common.case_db_name(ds, split))
         try:
             with pool.connection() as conn:
-                rows = conn.execute("SELECT evidence -> 'alias_map' FROM case_evidence").fetchall()
+                cases[split] = conn.execute(
+                    "SELECT count(*) FROM case_evidence WHERE evidence ? 'alias_map'"
+                ).fetchone()[0]
         finally:
             pool.close()
-        cases[split] = len(rows)
-        for (alias_map,) in rows:
-            keys |= set(alias_map["accounts"])
-    return keys, cases
+    return cases
+
+
+def lake_account_keys(ds: str) -> set[str]:
+    """Every account key of the dataset: the two account columns of the lake, nothing else. Not only
+    the stored cases' accounts, because the validation runs stored no evidence."""
+    import pyarrow.compute as pc
+
+    from services.agent import evidence
+
+    columns = ("sender_key", "receiver_key")
+    table = evidence.open_lake_table(ds).scan(selected_fields=columns).to_arrow()
+    keys: set[str] = set()
+    for name in columns:
+        keys |= set(pc.unique(table.column(name)).to_pylist())
+    return keys
 
 
 def identifier_scan(ds: str, results: Path) -> dict[str, Any]:
-    keys, cases = stored_account_keys(ds)
-    ids = account_ids(keys)
+    cases = stored_alias_map_cases(ds)
+    ids = account_ids(lake_account_keys(ds))
     files = [*sorted(results.glob("*.json*")), ROOT / "docs" / "agent_eval.md", ROOT / "README.md"]
     per_file, alias_map_files = {}, []
     for path in files:
@@ -122,13 +136,14 @@ def identifier_scan(ds: str, results: Path) -> dict[str, Any]:
         if re.search(r'"alias_map"\s*:', text):
             alias_map_files.append(path.name)
     return {
-        "stored_cases_with_alias_maps": cases,
-        "distinct_real_account_ids": len(ids),
+        "cases_with_a_stored_alias_map": cases,
+        "distinct_real_account_ids_in_the_dataset": len(ids),
         "files_scanned": len(per_file),
         "files_with_a_real_account_id": {k: v for k, v in per_file.items() if v},
         "model_traffic_files": {k: per_file[k] for k in MODEL_TRAFFIC if k in per_file},
         "files_with_an_alias_map": alias_map_files,
-        "note": "account ids only; bank codes are short numbers and are covered by the prompt test",
+        "note": "account ids only, matched as whole tokens against every account of the dataset; "
+        "bank codes are short numbers and are covered by the prompt test",
     }
 
 
@@ -207,7 +222,12 @@ def items(ds: str, results: Path) -> list[dict[str, Any]]:
         "no real IDs in prompts (test green); the alias map never leaves Postgres",
         {
             "the 50-case request test": prompt_test["ok"],
-            "stored alias maps were read": scan["distinct_real_account_ids"] > 0,
+            "the dataset's account ids were read": scan["distinct_real_account_ids_in_the_dataset"]
+            > 0,
+            "every expected traffic file was scanned": set(scan["model_traffic_files"])
+            == set(MODEL_TRAFFIC),
+            "the eval's alias maps are in Postgres": scan["cases_with_a_stored_alias_map"]["test"]
+            > 0,
             "no real account id in model traffic": not any(scan["model_traffic_files"].values()),
             "no alias map in any result file": not scan["files_with_an_alias_map"],
         },
@@ -286,8 +306,8 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("the working tree has uncommitted code changes: commit, or --allow-dirty")
     line = m06_common.log_test_access(
         args.ds,
-        "M06 close: the stored alias maps of the eval's test-period cases are read to check that "
-        f"no real account id left Postgres; no label is read; frozen prompt {frozen[:7]}",
+        "M06 close: the lake's two account columns (all periods) are read, and stored alias maps "
+        f"counted, to check no real account id left; no label is read; frozen prompt {frozen[:7]}",
         prov,
     )
     results = agent_eval.files(args.ds)["result"].parent
