@@ -59,7 +59,9 @@ def test_nothing_else_reads_the_test_split() -> None:
         r"""split\W{0,12}(==|=|in)\W{0,4}['"]test['"]|['"]test['"]\s*\)?\s*==\s*\w*split"""
     )
     offenders = []
-    for folder in ("ml", "batch", "features", "services", "ops"):
+    # eval/ is not scanned for this string (its M06 modules filter on the split, logged);
+    # tests/leakage/test_label_readers.py covers who may read labels there (D70)
+    for folder in ("ml", "batch", "features", "services", "ops", "airflow", "stream"):
         for path in (ROOT / folder).rglob("*.py"):
             if path == ROOT / "ml" / "data.py":
                 continue  # the refusal itself: `if split == "test" and not allow_test: raise`

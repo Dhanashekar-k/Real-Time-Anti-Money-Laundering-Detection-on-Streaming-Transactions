@@ -176,7 +176,7 @@ def test_extra_raw_columns_for_the_rules(warehouse: Path) -> None:
 def test_only_the_evaluation_module_may_ask_for_the_test_split() -> None:
     root = Path(__file__).resolve().parents[2]
     offenders = []
-    for folder in ("ml", "batch", "features", "services", "ops", "eval"):
+    for folder in ("ml", "batch", "features", "services", "ops", "eval", "airflow", "stream"):
         for path in (root / folder).rglob("*.py"):
             if "allow_test=True" in path.read_text() and path.name != "model_eval.py":
                 offenders.append(str(path.relative_to(root)))
