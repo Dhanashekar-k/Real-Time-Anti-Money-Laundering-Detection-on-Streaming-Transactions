@@ -662,6 +662,16 @@ Accepted (M06 close review, 2026-11-26; code in `2ec9ef7`).
 - **Residual:** a retried job starts again from the first call and may pay again.
 - **Revisit when:** adding resume from saved attempts or a spending limit; check the claim before that first write too.
 
+## D68 — Only a person accepts a commit into the provenance list
+Accepted (owner, 2026-11-26, M07 plan review). Changes who writes `config/provenance_accepted.yaml`; the gate's logic (D59) is unchanged.
+- **Context.** The gate refuses a model when a later commit touches `features/ batch/ ml/` unless that commit is on the list. If the author of the code also adds it to the list, the gate only ever sees "accepted", and the thing it should guarantee (a person reviewed what changed after training) is not guaranteed. Both commits that had touched the list before this decision, `ad1e84b` and `1a4c8f1`, carry a Claude co-author line. Git cannot show who read the diffs behind the three entries they hold.
+- **Decision.** Claude never edits the file (no SHA, no reason text, no shell edit, no drafted entry), in any permission mode. It hands over the full SHAs, the changed files and a `git show <sha> -- features batch ml` command, then stops whatever needs the attestation, without `--allow-unattested`. The owner reads each diff, writes the entry and its reason, and commits the file themselves without a Claude co-author line.
+- **The three earlier entries** are part of the owner's first M07 review: re-signed in the owner's own commit, or removed. **Until then they are not shown to be human-reviewed.** M05 and M06 results that used the attestation relied on them.
+- **Tripwire.** `tests/unit/test_provenance_acceptance.py` fails when a commit after `1b14379` touches the list and has a Claude co-author line (CI now fetches full history so it runs there). It catches slips and proves nothing about who reviewed: the trailer can be left off, and all commits use the owner's git identity. Nothing technical stops an edit; the control is the rule.
+- **Alternatives:** a signed commit by a key Claude cannot use (stronger; not set up). A second reviewer account on a protected branch (needs a remote workflow this repo does not have).
+- **Consequences:** M07 commits under `ml/` and `batch/` come in review batches, and runs that need the attestation wait for them.
+- **Revisit when:** the repo gets branch protection or commit signing.
+
 ## D-versions — Pinned versions
 Observed on 2026-11-21 during M0 (arm64 Mac, Docker Desktop engine 29.4.1). Python packages are exact in `uv.lock`; image tags are in `infra/compose/docker-compose.yml`. "TBD" = not installed or not checked yet, with the milestone that will.
 
