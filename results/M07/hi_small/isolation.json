@@ -1,28 +1,76 @@
 {
-  "checks_in_file": 28,
-  "checks_reported_passed": 28,
+  "checks_in_file": 32,
+  "checks_reported_passed": 32,
   "git_dirty": false,
-  "git_sha": "64b3ef702837e8ea85c38be031293aa0dec1a948",
+  "git_sha": "d945351ba19f1ddb8d2cef9e6a853b930454eb6a",
   "negative_controls": {
     "api_granted_the_outbox": {
       "caught": true,
       "check": "T11"
     },
+    "api_marks_the_eval_set": {
+      "caught": true,
+      "check": "T18"
+    },
+    "api_sets_audit_time": {
+      "caught": true,
+      "check": "T32"
+    },
+    "api_sets_decision_time": {
+      "caught": true,
+      "check": "T30"
+    },
+    "api_sets_study_time": {
+      "caught": true,
+      "check": "T31"
+    },
+    "applied_without_a_decider": {
+      "caught": true,
+      "check": "T27"
+    },
+    "approval_crosses_banks": {
+      "caught": true,
+      "check": "T29"
+    },
+    "approval_used_twice": {
+      "caught": true,
+      "check": "T28"
+    },
     "audit_actor_unchecked": {
       "caught": true,
       "check": "T14"
+    },
+    "audit_bank_unchecked": {
+      "caught": true,
+      "check": "T13"
     },
     "decision_draft_unbound": {
       "caught": true,
       "check": "T15"
     },
+    "decision_reason_unchecked": {
+      "caught": true,
+      "check": "T16"
+    },
     "feedback_draft_unbound": {
       "caught": true,
       "check": "T17"
     },
+    "feedback_reason_unchecked": {
+      "caught": true,
+      "check": "T19"
+    },
     "maker_checker_case_sensitive": {
       "caught": true,
       "check": "T25"
+    },
+    "proposal_carries_a_decider": {
+      "caught": true,
+      "check": "T26"
+    },
+    "qa_simulated_prefix_open": {
+      "caught": true,
+      "check": "T21"
     },
     "qa_verdict_rewritable": {
       "caught": true,
@@ -31,10 +79,14 @@
     "rls_disabled_on_cases": {
       "caught": true,
       "check": "T1"
+    },
+    "study_reviewer_unchecked": {
+      "caught": true,
+      "check": "T20"
     }
   },
   "passed": true,
   "postgres_version": "17.12 (Debian 17.12-1.pgdg13+1)",
   "raised": null,
-  "timestamp": "2026-11-26T07:15:22+00:00"
+  "timestamp": "2026-11-26T07:55:25+00:00"
 }
