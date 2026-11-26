@@ -97,8 +97,8 @@ test: ## unit and golden/leakage tests (no services needed)
 itest: ## integration tests (need `make up`)
 	uv run pytest -m integration
 
-test-rls: ## tenant-isolation tests on a throwaway database (need `make up`)
-	uv run pytest -m integration tests/integration/test_contracts_db.py -k "rls or schema"
+test-rls: ## tenant-isolation tests on a throwaway database (need `make up`); writes results/M07/hi_small/isolation.json
+	uv run pytest -m integration tests/integration/test_contracts_db.py -k "rls or schema or migrated"
 	uv run python -m eval.m05_isolation --ds hi_small
 
 topics: ## create Kafka topics (idempotent; fails on drift; needs `make up`)

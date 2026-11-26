@@ -1,6 +1,7 @@
 """Postgres contracts against the local stack (`make up`): schema, init, tenant isolation."""
 
 import os
+import subprocess
 import uuid
 from collections.abc import Iterator
 from pathlib import Path
@@ -8,6 +9,8 @@ from pathlib import Path
 import psycopg
 import pytest
 from psycopg import sql
+
+from eval.m05_isolation import CONTROLS_2_3
 
 pytestmark = pytest.mark.integration
 
@@ -114,6 +117,16 @@ def _security_snapshot(dbname: str) -> dict[str, list[tuple]]:
             "WHERE table_schema = 'public' AND grantee IN ('aml_api', 'aml_service') "
             "ORDER BY 1, 2, 3"
         ),
+        # contract 2.3 rules live in constraints too (maker-checker, draft-of-case, reason codes)
+        "constraints": (
+            "SELECT conrelid::regclass::text, conname, pg_get_constraintdef(oid) "
+            "FROM pg_constraint WHERE connamespace = 'public'::regnamespace "
+            "AND contype IN ('c', 'f', 'u', 'p') ORDER BY 1, 2"
+        ),
+        "columns": (
+            "SELECT table_name, column_name, data_type, is_nullable "
+            "FROM information_schema.columns WHERE table_schema = 'public' ORDER BY 1, 2"
+        ),
     }
     with _connect(dbname) as conn:
         return {name: conn.execute(q).fetchall() for name, q in queries.items()}
@@ -129,6 +142,49 @@ def test_live_aml_security_matches_the_contract(throwaway_db: str) -> None:
             f"live `aml` {part} differ from contracts/postgres_schema.sql: the database was "
             "initialised from an older contract. Apply the change, or `make nuke-local && make up`."
         )
+
+
+CONTRACT_2_2 = "1b14379:contracts/postgres_schema.sql"
+
+
+def test_a_2_2_database_is_migrated_to_exactly_the_new_contract(throwaway_db: str) -> None:
+    """The schema file is also the migration: over the committed 2.2 file it must end in the same
+    policies, grants, constraints and columns as a fresh one, and a second run changes nothing."""
+    old = subprocess.run(
+        ["git", "show", CONTRACT_2_2], cwd=CONTRACTS.parent, capture_output=True, text=True
+    )
+    if old.returncode:
+        pytest.skip("contract 2.2 is not in this clone (shallow checkout)")
+    with _connect(throwaway_db) as conn:
+        conn.execute(old.stdout)
+    _apply(throwaway_db, "postgres_schema.sql")
+    migrated = _security_snapshot(throwaway_db)
+    _apply(throwaway_db, "postgres_schema.sql")
+    assert _security_snapshot(throwaway_db) == migrated
+
+    name = f"{throwaway_db}_fresh"
+    with _connect("postgres") as admin:
+        admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    try:
+        _apply(name, "postgres_schema.sql")
+        fresh = _security_snapshot(name)
+    finally:
+        with _connect("postgres") as admin:
+            admin.execute(
+                sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name))
+            )
+    for part in fresh:
+        assert migrated[part] == fresh[part], f"migrated {part} differ from a fresh database"
+
+
+@pytest.mark.parametrize("control", sorted(CONTROLS_2_3))
+def test_rls_test_catches_each_broken_2_3_rule(throwaway_db: str, control: str) -> None:
+    """Negative controls: with one new rule broken, the isolation test must fail."""
+    _apply(throwaway_db, "postgres_schema.sql")
+    with _connect(throwaway_db) as conn:
+        conn.execute(CONTROLS_2_3[control])
+    with pytest.raises(psycopg.errors.RaiseException):
+        _apply(throwaway_db, "rls_isolation_test.sql")
 
 
 @pytest.mark.parametrize(

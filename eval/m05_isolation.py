@@ -1,4 +1,5 @@
-"""M05 v2 evidence: the tenant-isolation test result -> results/M05/<ds>/isolation.json.
+"""Tenant-isolation evidence: the test result -> results/M07/<ds>/isolation.json (contract 2.3).
+M05's file, results/M05/<ds>/isolation.json, records contract 2.2 and is left as it was.
 
     uv run python -m eval.m05_isolation [--ds hi_small]
 
@@ -23,6 +24,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 CONTRACTS = Path(__file__).resolve().parents[1] / "contracts"
 _NOTICE = re.compile(r"all (\d+) checks passed")
 _CHECK_ID = re.compile(r"'(T\d+)\b")
+
+# One deliberately broken rule per contract 2.3 addition; the SQL test must catch each of them.
+CONTROLS_2_3 = {
+    "audit_actor_unchecked": (
+        "DROP POLICY audit_write ON audit_log; "
+        "CREATE POLICY audit_write ON audit_log FOR INSERT TO aml_api WITH CHECK (true)"
+    ),
+    "decision_draft_unbound": "ALTER TABLE decisions DROP CONSTRAINT decisions_draft_of_case",
+    "feedback_draft_unbound": (
+        "ALTER TABLE draft_feedback DROP CONSTRAINT draft_feedback_draft_of_case"
+    ),
+    "qa_verdict_rewritable": (
+        "DROP POLICY qa_review ON qa_samples; "
+        "CREATE POLICY qa_review ON qa_samples FOR UPDATE TO aml_api "
+        "USING (bank_id = current_setting('app.bank_id', true)) "
+        "WITH CHECK (reviewer = current_setting('app.user_id', true) "
+        "AND reviewer NOT LIKE 'sim:%')"
+    ),
+    "maker_checker_case_sensitive": (
+        "ALTER TABLE approvals DROP CONSTRAINT approvals_maker_checker; "
+        "ALTER TABLE approvals ADD CONSTRAINT approvals_maker_checker "
+        "CHECK (decided_by IS NULL OR decided_by <> proposed_by)"
+    ),
+}
 
 
 def count_checks(sql_text: str) -> int:
@@ -75,6 +100,7 @@ def run_isolation(admin: Any, make_db: Any, drop_db: Any) -> dict[str, Any]:
     for label, breakage in {
         "rls_disabled_on_cases": "ALTER TABLE cases DISABLE ROW LEVEL SECURITY",
         "api_granted_the_outbox": "GRANT SELECT ON case_jobs TO aml_api",
+        **CONTROLS_2_3,
     }.items():
         name = fresh()
         try:
@@ -115,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
 
     doc = run_isolation(admin, make_db, drop_db)
     doc.update(common.provenance())
-    out = args.out or common.ROOT / "results" / "M05" / args.ds / "isolation.json"
+    out = args.out or common.ROOT / "results" / "M07" / args.ds / "isolation.json"
     common.write_json(out, doc)
     print(
         f"wrote {out}: {doc['checks_reported_passed']}/{doc['checks_in_file']} checks, "

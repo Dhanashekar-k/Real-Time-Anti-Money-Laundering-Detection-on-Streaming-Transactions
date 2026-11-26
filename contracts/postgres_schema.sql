@@ -1,7 +1,10 @@
 -- stream-aml case store (database: aml). Applied at compose start and in the EKS init Job.
--- Contract version 2.2 (M06, D63): case_drafts.stop_reason. 2.1 (M05, D60): bank_thresholds.model_version.
--- The file is also the migration: applied to a database of an older shape it adds the column (2.2) or
--- adds and backfills it (2.1; see the end of the bank_thresholds block).
+-- Contract version 2.3 (M07, D69): case-less audit rows, drafts bound to their case, reason codes,
+-- QA review rules and columns, stricter maker-checker. 2.2 (M06, D63): case_drafts.stop_reason.
+-- 2.1 (M05, D60): bank_thresholds.model_version.
+-- The file is also the migration: applied to a database of an older shape it adds what is missing
+-- (2.3: the block "Contract 2.3" below; 2.2: a column; 2.1: a column and its backfill). A 2.3 rule
+-- that existing rows break makes the file FAIL rather than skip it or guess.
 -- Idempotency: alerts keyed by tx_id; one case per (bank, subject account, replay day);
 -- case_jobs is the transactional outbox for draft generation (claimed with FOR UPDATE SKIP LOCKED).
 
@@ -226,6 +229,75 @@ UPDATE bank_thresholds
  WHERE model_version IS NULL;
 ALTER TABLE bank_thresholds ALTER COLUMN model_version SET NOT NULL;
 
+-- Contract 2.3 (M07, D69) ------------------------------------------------------------
+-- Written as ALTERs so that the same statements build a fresh database and migrate a 2.2 one.
+
+-- An audit row with no case (a threshold proposal, an approval) names its bank itself.
+ALTER TABLE audit_log ADD COLUMN IF NOT EXISTS bank_id TEXT;
+CREATE INDEX IF NOT EXISTS audit_bank_idx ON audit_log (bank_id, at) WHERE case_id IS NULL;
+
+-- A decision or a piece of feedback can only cite a draft of its own case. A foreign key, not a
+-- policy: it binds the services too.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'case_drafts_draft_of_case') THEN
+        ALTER TABLE case_drafts ADD CONSTRAINT case_drafts_draft_of_case UNIQUE (draft_id, case_id);
+    END IF;
+END
+$$;
+ALTER TABLE decisions DROP CONSTRAINT IF EXISTS decisions_draft_of_case;
+ALTER TABLE decisions ADD CONSTRAINT decisions_draft_of_case
+    FOREIGN KEY (draft_id, case_id) REFERENCES case_drafts (draft_id, case_id);
+ALTER TABLE draft_feedback DROP CONSTRAINT IF EXISTS draft_feedback_draft_of_case;
+ALTER TABLE draft_feedback ADD CONSTRAINT draft_feedback_draft_of_case
+    FOREIGN KEY (draft_id, case_id) REFERENCES case_drafts (draft_id, case_id);
+
+-- Reason codes. services/api repeats these lists; a test compares the two.
+ALTER TABLE decisions DROP CONSTRAINT IF EXISTS decisions_reason_code;
+ALTER TABLE decisions ADD CONSTRAINT decisions_reason_code CHECK (
+    (decision = 'escalate' AND reason_code IN
+        ('layering_pattern', 'structuring', 'unexplained_flow', 'other_suspicious'))
+    OR (decision = 'dismiss' AND reason_code IN
+        ('legitimate_activity', 'internal_transfer', 'insufficient_evidence', 'other_benign'))
+);
+ALTER TABLE draft_feedback DROP CONSTRAINT IF EXISTS draft_feedback_reason_codes;
+ALTER TABLE draft_feedback ADD CONSTRAINT draft_feedback_reason_codes CHECK (
+    reason_codes <@ ARRAY['wrong_pattern', 'ungrounded_claim', 'wrong_amount', 'missing_evidence',
+                          'unclear', 'other']::text[]
+);
+
+-- What a QA reviewer sees. Below-threshold transactions have no `alerts` row to read it from.
+-- NOT NULL fails on a table that already holds rows without these values (there are none yet).
+ALTER TABLE qa_samples ADD COLUMN IF NOT EXISTS event_ts_ms BIGINT;
+ALTER TABLE qa_samples ADD COLUMN IF NOT EXISTS sender_key TEXT;
+ALTER TABLE qa_samples ADD COLUMN IF NOT EXISTS receiver_key TEXT;
+ALTER TABLE qa_samples ADD COLUMN IF NOT EXISTS amount_paid_usd_cents BIGINT;
+ALTER TABLE qa_samples ADD COLUMN IF NOT EXISTS feature_values JSONB;
+ALTER TABLE qa_samples ADD COLUMN IF NOT EXISTS top_contribs JSONB;
+ALTER TABLE qa_samples ADD COLUMN IF NOT EXISTS model_version TEXT;
+ALTER TABLE qa_samples ADD COLUMN IF NOT EXISTS case_id BIGINT REFERENCES cases(case_id);
+ALTER TABLE qa_samples ALTER COLUMN event_ts_ms SET NOT NULL;
+ALTER TABLE qa_samples ALTER COLUMN sender_key SET NOT NULL;
+ALTER TABLE qa_samples ALTER COLUMN receiver_key SET NOT NULL;
+ALTER TABLE qa_samples ALTER COLUMN amount_paid_usd_cents SET NOT NULL;
+ALTER TABLE qa_samples ALTER COLUMN feature_values SET NOT NULL;
+ALTER TABLE qa_samples ALTER COLUMN top_contribs SET NOT NULL;
+ALTER TABLE qa_samples ALTER COLUMN model_version SET NOT NULL;
+
+-- Maker-checker: the same name in another case or with outer spaces is the same person, and nothing
+-- leaves 'proposed' without somebody having decided it. Names are typed, not authenticated: this
+-- stops a slip, not a person who types a second name.
+ALTER TABLE approvals DROP CONSTRAINT IF EXISTS approvals_maker_checker;
+ALTER TABLE approvals ADD CONSTRAINT approvals_maker_checker
+    CHECK (decided_by IS NULL OR lower(btrim(decided_by)) <> lower(btrim(proposed_by)));
+ALTER TABLE approvals DROP CONSTRAINT IF EXISTS approvals_decided_has_decider;
+ALTER TABLE approvals ADD CONSTRAINT approvals_decided_has_decider
+    CHECK (status = 'proposed' OR (decided_by IS NOT NULL AND btrim(decided_by) <> ''));
+
+-- One approval produces at most one threshold row (the applier can run twice).
+CREATE UNIQUE INDEX IF NOT EXISTS bank_thresholds_approval_once
+    ON bank_thresholds (bank_id, approval_id) WHERE approval_id IS NOT NULL;
+
 -- Row-level security ---------------------------------------------------------------
 ALTER TABLE cases           ENABLE ROW LEVEL SECURITY;  ALTER TABLE cases           FORCE ROW LEVEL SECURITY;
 ALTER TABLE alerts          ENABLE ROW LEVEL SECURITY;  ALTER TABLE alerts          FORCE ROW LEVEL SECURITY;
@@ -250,10 +322,20 @@ DROP POLICY IF EXISTS tenant_alerts ON alerts;
 CREATE POLICY tenant_alerts ON alerts TO aml_api
     USING (bank_id = current_setting('app.bank_id', true));
 
+-- QA samples: read your bank's; give one verdict, under your own name, never over another one.
+-- 'sim:' is the prefix of the simulated reviewer (which runs as a service), so the API refuses it:
+-- real and simulated reviews stay separable.
 DROP POLICY IF EXISTS tenant_qa ON qa_samples;
-CREATE POLICY tenant_qa ON qa_samples TO aml_api
-    USING (bank_id = current_setting('app.bank_id', true))
-    WITH CHECK (bank_id = current_setting('app.bank_id', true));
+DROP POLICY IF EXISTS qa_read ON qa_samples;
+CREATE POLICY qa_read ON qa_samples FOR SELECT TO aml_api
+    USING (bank_id = current_setting('app.bank_id', true));
+DROP POLICY IF EXISTS qa_review ON qa_samples;
+CREATE POLICY qa_review ON qa_samples FOR UPDATE TO aml_api
+    USING (bank_id = current_setting('app.bank_id', true) AND reviewed_at IS NULL)
+    WITH CHECK (bank_id = current_setting('app.bank_id', true)
+                AND reviewer = current_setting('app.user_id', true)
+                AND reviewer NOT LIKE 'sim:%'
+                AND verdict IS NOT NULL AND reviewed_at IS NOT NULL);
 
 DROP POLICY IF EXISTS tenant_thresholds ON bank_thresholds;
 CREATE POLICY tenant_thresholds ON bank_thresholds FOR SELECT TO aml_api
@@ -278,15 +360,31 @@ CREATE POLICY tenant_decisions ON decisions TO aml_api
                         AND c.bank_id = current_setting('app.bank_id', true))
                 AND reviewer = current_setting('app.user_id', true));
 
+-- Audit rows: a case row belongs to the case's bank, a case-less row to its own bank_id. The API
+-- writes only as the signed-in reviewer, and a bank_id it sets must be the tenant's.
 DROP POLICY IF EXISTS tenant_audit ON audit_log;
-CREATE POLICY tenant_audit ON audit_log TO aml_api
-    USING (EXISTS (SELECT 1 FROM cases c WHERE c.case_id = audit_log.case_id
-                   AND c.bank_id = current_setting('app.bank_id', true)));
+DROP POLICY IF EXISTS audit_read ON audit_log;
+CREATE POLICY audit_read ON audit_log FOR SELECT TO aml_api
+    USING (CASE WHEN case_id IS NULL
+                THEN bank_id = current_setting('app.bank_id', true)
+                ELSE EXISTS (SELECT 1 FROM cases c WHERE c.case_id = audit_log.case_id
+                             AND c.bank_id = current_setting('app.bank_id', true)) END);
+DROP POLICY IF EXISTS audit_write ON audit_log;
+CREATE POLICY audit_write ON audit_log FOR INSERT TO aml_api
+    WITH CHECK (actor = 'reviewer:' || current_setting('app.user_id', true)
+                AND (bank_id IS NULL OR bank_id = current_setting('app.bank_id', true))
+                AND CASE WHEN case_id IS NULL
+                         THEN bank_id IS NOT NULL
+                         ELSE EXISTS (SELECT 1 FROM cases c WHERE c.case_id = audit_log.case_id
+                                      AND c.bank_id = current_setting('app.bank_id', true)) END);
 
 DROP POLICY IF EXISTS tenant_study ON study_events;
 CREATE POLICY tenant_study ON study_events TO aml_api
     USING (EXISTS (SELECT 1 FROM cases c WHERE c.case_id = study_events.case_id
-                   AND c.bank_id = current_setting('app.bank_id', true)));
+                   AND c.bank_id = current_setting('app.bank_id', true)))
+    WITH CHECK (EXISTS (SELECT 1 FROM cases c WHERE c.case_id = study_events.case_id
+                        AND c.bank_id = current_setting('app.bank_id', true))
+                AND reviewer = current_setting('app.user_id', true));
 
 DROP POLICY IF EXISTS tenant_feedback ON draft_feedback;
 CREATE POLICY tenant_feedback ON draft_feedback TO aml_api
@@ -294,7 +392,8 @@ CREATE POLICY tenant_feedback ON draft_feedback TO aml_api
                    AND c.bank_id = current_setting('app.bank_id', true)))
     WITH CHECK (EXISTS (SELECT 1 FROM cases c WHERE c.case_id = draft_feedback.case_id
                         AND c.bank_id = current_setting('app.bank_id', true))
-                AND reviewer = current_setting('app.user_id', true));
+                AND reviewer = current_setting('app.user_id', true)
+                AND NOT in_eval_set);   -- only eval/build_eval_set.py (a service) sets it
 
 -- Approvals: anyone in the bank can see and propose; only a supervisor can decide.
 -- No FOR ALL policy here, because permissive policies are OR-ed together.
@@ -306,7 +405,8 @@ DROP POLICY IF EXISTS approvals_propose ON approvals;
 CREATE POLICY approvals_propose ON approvals FOR INSERT TO aml_api
     WITH CHECK (bank_id = current_setting('app.bank_id', true)
                 AND status = 'proposed'
-                AND proposed_by = current_setting('app.user_id', true));
+                AND proposed_by = current_setting('app.user_id', true)
+                AND decided_by IS NULL AND decided_at IS NULL);
 
 DROP POLICY IF EXISTS approvals_decide ON approvals;
 CREATE POLICY approvals_decide ON approvals FOR UPDATE TO aml_api

@@ -144,7 +144,7 @@ Numbers from `results/M05/hi_small/latency_matrix.json` (rendered in `docs/laten
 - **ALO and D58.** The ALO cell's alert set equals the offline one and its scored message count equals the EOS cells' (`scores_on_topic` counts messages, not distinct `tx_id`, so a duplicate offsetting a loss is not excluded by the count; the alert-set equality is the stronger evidence); checkpoints 71 completed, 0 failed. The D58 probe and re-run did not reproduce the original 16.7% loss, which stays unexplained (D58).
 
 ## D21 — Label-delay simulation (L = 2 days)
-Proposed (M07 §3). Ground truth is visible only for days ≤ D − L; newer labels come only from analyst decisions; `label_source` recorded. Revisit if the loop shows no effect at L = 2.
+Accepted (M07 §3; accepted with the M07 plan, 2026-11-26). Ground truth is visible only for days ≤ D − L; newer labels come only from analyst decisions; `label_source` recorded. D70 says how it is built. Revisit if the loop shows no effect at L = 2.
 
 ## D22 — Upgrade fallback
 Proposed. If the Free plan blocks Phase 5 (instance type, quota, Glue workers, credits), first shrink (6 EKS nodes, 5 Glue workers). If that still fails, upgrade to the Paid plan with a **$30 monthly spend limit**. Record the date and reason here. Alternative: stop at a smaller scale and say so in the README.
@@ -671,6 +671,16 @@ Accepted (owner, 2026-11-26, M07 plan review). Changes who writes `config/proven
 - **Alternatives:** a signed commit by a key Claude cannot use (stronger; not set up). A second reviewer account on a protected branch (needs a remote workflow this repo does not have).
 - **Consequences:** M07 commits under `ml/` and `batch/` come in review batches, and runs that need the attestation wait for them.
 - **Revisit when:** the repo gets branch protection or commit signing.
+
+## D69 — Contract 2.3: the database rules behind the M07 API
+Accepted (M07 step 1; approved by the owner with the M07 plan, 2026-11-26). `contracts/postgres_schema.sql` 2.2 → 2.3; the file migrates a 2.2 database (tested against the committed 2.2 file: same policies, grants, constraints and columns as a fresh one, and a second run changes nothing).
+- **Gaps closed, each found by reading 2.2.** (1) `aml_api` could not write or read an audit row with no case (the policy tested only the case), so a threshold proposal could not be audited: `audit_log.bank_id` and separate read and write policies; the API writes only as `reviewer:<signed-in user>`. (2) `decisions` and `draft_feedback` did not check that `draft_id` belongs to `case_id`: composite foreign keys. (3) A QA verdict could be recorded under any name and overwritten: given once, own name, and never under `sim:` (the simulated reviewer's prefix, so real and simulated reviews stay separable). (4) `aml_api` could insert `in_eval_set = true`. (5) `study_events` did not check the reviewer. (6) Maker-checker compared names exactly, so `Ann ` could approve `ann`'s change; `aml_api` could also insert a proposal with `decided_by` filled in, and nothing stopped a row leaving `proposed` with no decider. (7) One approval could produce two threshold rows.
+- **Reason codes** (the manual lists none for decisions): escalate `layering_pattern`, `structuring`, `unexplained_flow`, `other_suspicious`; dismiss `legitimate_activity`, `internal_transfer`, `insufficient_evidence`, `other_benign`. Draft feedback: the manual's six. Both are CHECK constraints.
+- **`qa_samples`** gains event time, keys, amount, feature values, SHAP, model version and `case_id`: a below-threshold transaction has no `alerts` row to show.
+- **Limit.** Names are typed, not authenticated. These rules stop a mistake and a second spelling of the same name, not a person who types a second name. A README limitation.
+- **Evidence.** `results/M07/hi_small/isolation.json` (`make test-rls`; the SQL test and one broken-rule control per new rule). `results/M05/hi_small/isolation.json` records contract 2.2 and is left as it was; `make test-rls` no longer writes there.
+- **Databases.** The live `aml` was migrated on 2026-11-26 (all its tables were empty). `aml_m06_hi_small` and `_val` stay on 2.2: M07 does not write to them.
+- **Revisit when:** authentication exists.
 
 ## D-versions — Pinned versions
 Observed on 2026-11-21 during M0 (arm64 Mac, Docker Desktop engine 29.4.1). Python packages are exact in `uv.lock`; image tags are in `infra/compose/docker-compose.yml`. "TBD" = not installed or not checked yet, with the milestone that will.
