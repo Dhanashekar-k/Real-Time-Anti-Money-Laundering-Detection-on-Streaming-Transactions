@@ -559,6 +559,22 @@ Recorded (M06, 2026-11-26 UTC). Paid, approved by the owner for the smoke only. 
 - **Definitions:** correct = the first-attempt draft's `pattern_type` equals the truth; no draft counts as wrong; the validator's verdict does not change the classification. False-pattern (over-call) = a false-positive case whose draft's `pattern_type` is not `NONE_EVIDENT`; cases with no draft are counted separately. Also first-attempt validator pass. 95% Wilson intervals; before/after as discordant pairs with an exact two-sided McNemar p.
 - **Freeze rule** (set by CC before the run; the owner may override): freeze the tuned prompt, UNLESS for any config the number of correct well-covered cases falls, or the false-pattern count rises by 2 or more of 15. In that case stop and ask instead of freezing.
 
+### D65 tuning run: results. THE FREEZE RULE TRIGGERED; the prompt is NOT frozen
+Run `e1f309b` (clean tree), 330 of 330 calls, no failed call, all `end_turn`, computed cost $3.387366 (priced beforehand at $3.344429 expected, $4.460729 high; `tuning_price.json`). Sources: `tuning_val_calls.jsonl`, `tuning_val.json`, `fp_neighbourhood_val.json`. Validation cases only; no test-period call. Before = prompt blob `39a4281` (commit `6d1ff4a`); after = blob `b28708c` (commit `5588eba`).
+
+| before -> after | Haiku low | Haiku medium | Sonnet low |
+|---|---|---|---|
+| well-covered correct (of 40) | 6 -> 10 (p 0.22) | 7 -> 14 (p 0.039) | 11 -> 13 (p 0.50) |
+| false-pattern over-calls (of 15) | **12 -> 15** (p 0.25) | 15 -> 15 | 8 -> 9 |
+| first-attempt validator pass (of 55) | 45 -> 43 | 42 -> 44 | 53 -> 51 |
+
+- **Freeze rule:** Haiku low's false-pattern count rose by 3, so the tuned prompt is not frozen; `frozen_prompt_sha` stays `null` and the owner decides. The file in the tree is the tuned one.
+- **The targeted confusion did not improve.** SCATTER_GATHER correct (of 6): Haiku low 0 -> 0, Haiku medium 0 -> 2, Sonnet low 0 -> 0. The gains are in GATHER_SCATTER and, for medium and Sonnet, FAN_IN (to 7 of 7). `NONE_EVIDENT` answers on well-covered cases fell (9 -> 4, 3 -> 0, 12 -> 9), so part of the gain may be a greater readiness to name a pattern; this run cannot separate the two. RANDOM is 0 of 6 in all six settings. One p below 0.05 among several comparisons is weak evidence.
+- **False patterns are high with either prompt, and the metric is not confounded here.** 14 of the 15 tuning false positives have NO laundering transaction in their evidence; on those 14 the over-calls were Haiku low 11 -> 14, Haiku medium 14 -> 14, Sonnet low 7 -> 8. (Of all 83 val false positives, 12 have a laundering edge in evidence and 6 a patterned one.) STACK is the most frequent Haiku over-call. Hypothesis, NOT tested: the typology definitions set no bar, and a 2-hop neighbourhood nearly always holds some chain or fan.
+- **Haiku low or medium (settled: LOW, as accepted).** After: correct 10 vs 14 (p 0.34), over-calls 15 vs 15, validator pass 43 vs 44, computed cost per call $0.001361 vs $0.002358, median latency 6.6 vs 15.6 s. In the cascade medium cut escalations from 12 to 11 of 55 (0.018), below the 0.033 it needs to pay for itself; with the old prompt it escalated more (13 vs 10).
+- **Hallucinated entities, drafts of 55 with an ungrounded tx, account or amount** (before -> after): Haiku low 3 -> 4, Haiku medium 1 -> 3, Sonnet low 2 -> 3; with a rule 6 error: 7 -> 9, 12 -> 8, 0 -> 1.
+- **`max_tokens`:** no truncation; the largest output was 5,919 tokens (Haiku medium).
+
 ## D-versions — Pinned versions
 Observed on 2026-11-21 during M0 (arm64 Mac, Docker Desktop engine 29.4.1). Python packages are exact in `uv.lock`; image tags are in `infra/compose/docker-compose.yml`. "TBD" = not installed or not checked yet, with the milestone that will.
 
