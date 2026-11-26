@@ -13,8 +13,8 @@ frozen_prompt_sha: null  # set by the owner when system_v1.md is frozen; the eva
 # One explicit operating point for every model (D61): the effort is fixed, thinking stays at each
 # model's default, no temperature is sent.
 effort: low
-# PLACEHOLDER. Thinking tokens count as output, so this is generous. It is replaced by the value
-# measured on the 5-case smoke (about p95 x 1.5) BEFORE the full eval.
+# Accepted by the owner after the 5-case smoke (D65; replaces D61's "p95 x 1.5"): no call stopped at
+# the cap, the ceiling is not billed unless used, and Opus has not been run. Thinking counts as output.
 max_tokens: 8000
 cache_ttl: 5m            # "5m" or "1h" (the 1 h TTL suits batches, which can outlast five minutes)
 

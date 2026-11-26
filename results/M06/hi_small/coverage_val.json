@@ -1,8 +1,15 @@
 {
+  "bands_pre_registered_d65": {
+    "partial": "0.2 <= coverage < 0.5",
+    "unreadable": "coverage < 0.2",
+    "well_covered": "coverage >= 0.5"
+  },
   "cases": [
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 3,
+      "coverage": 0.75,
       "instances": [
         72
       ],
@@ -14,7 +21,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 5,
+      "coverage": 0.07692307692307693,
       "instances": [
         146
       ],
@@ -27,7 +36,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 6,
+      "coverage": 0.7222222222222222,
       "instances": [
         83
       ],
@@ -40,7 +51,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "partial",
       "case_id": 7,
+      "coverage": 0.47368421052631576,
       "instances": [
         81
       ],
@@ -53,7 +66,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 11,
+      "coverage": 0.7692307692307693,
       "instances": [
         82
       ],
@@ -66,7 +81,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 12,
+      "coverage": 0.6153846153846154,
       "instances": [
         124
       ],
@@ -78,7 +95,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "unreadable",
       "case_id": 15,
+      "coverage": 0.11538461538461539,
       "instances": [
         204
       ],
@@ -90,7 +109,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 16,
+      "coverage": 0.4375,
       "instances": [
         151
       ],
@@ -102,7 +123,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 17,
+      "coverage": 0.047619047619047616,
       "instances": [
         214
       ],
@@ -114,7 +137,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 18,
+      "coverage": 0.5625,
       "instances": [
         151
       ],
@@ -126,7 +151,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "unreadable",
       "case_id": 19,
+      "coverage": 0.125,
       "instances": [
         211
       ],
@@ -138,7 +165,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 20,
+      "coverage": 0.0625,
       "instances": [
         145
       ],
@@ -151,7 +180,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 22,
+      "coverage": 0.75,
       "instances": [
         90
       ],
@@ -164,7 +195,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 23,
+      "coverage": 0.5714285714285714,
       "instances": [
         118
       ],
@@ -176,7 +209,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 24,
+      "coverage": 0.07692307692307693,
       "instances": [
         86
       ],
@@ -190,7 +225,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 26,
+      "coverage": 0.5263157894736842,
       "instances": [
         81
       ],
@@ -203,7 +240,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 27,
+      "coverage": 0.18181818181818182,
       "instances": [
         122
       ],
@@ -217,7 +256,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 28,
+      "coverage": 0.0625,
       "instances": [
         145
       ],
@@ -230,7 +271,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 29,
+      "coverage": 0.041666666666666664,
       "instances": [
         79
       ],
@@ -244,7 +287,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 30,
+      "coverage": 0.5238095238095238,
       "instances": [
         91
       ],
@@ -257,7 +302,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 31,
+      "coverage": 0.3,
       "instances": [
         181
       ],
@@ -269,7 +316,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 33,
+      "coverage": 0.6923076923076923,
       "instances": [
         76
       ],
@@ -282,7 +331,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 34,
+      "coverage": 0.03571428571428571,
       "instances": [
         141
       ],
@@ -295,7 +346,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 35,
+      "coverage": 0.5,
       "instances": [
         208
       ],
@@ -307,7 +360,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 37,
+      "coverage": 0.8333333333333334,
       "instances": [
         99
       ],
@@ -319,7 +374,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 38,
+      "coverage": 0.375,
       "instances": [
         192
       ],
@@ -332,7 +389,9 @@
     },
     {
       "alerted_in_instance": 3,
+      "band": "partial",
       "case_id": 39,
+      "coverage": 0.3333333333333333,
       "instances": [
         169
       ],
@@ -344,7 +403,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 42,
+      "coverage": 0.07692307692307693,
       "instances": [
         175
       ],
@@ -357,7 +418,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 43,
+      "coverage": 0.5,
       "instances": [
         46
       ],
@@ -370,7 +433,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 44,
+      "coverage": 0.5357142857142857,
       "instances": [
         48
       ],
@@ -383,7 +448,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 45,
+      "coverage": 0.2,
       "instances": [
         197
       ],
@@ -396,7 +463,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 46,
+      "coverage": 0.07142857142857142,
       "instances": [
         190
       ],
@@ -409,7 +478,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 48,
+      "coverage": 0.7083333333333334,
       "instances": [
         127
       ],
@@ -421,7 +492,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "partial",
       "case_id": 50,
+      "coverage": 0.35294117647058826,
       "instances": [
         4
       ],
@@ -433,7 +506,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 54,
+      "coverage": 0.07692307692307693,
       "instances": [
         86
       ],
@@ -447,7 +522,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 55,
+      "coverage": 0.045454545454545456,
       "instances": [
         33
       ],
@@ -460,7 +537,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 56,
+      "coverage": 0.1,
       "instances": [
         114
       ],
@@ -473,7 +552,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 57,
+      "coverage": 0.07142857142857142,
       "instances": [
         141
       ],
@@ -486,7 +567,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 59,
+      "coverage": 0.03571428571428571,
       "instances": [
         141
       ],
@@ -499,7 +582,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 60,
+      "coverage": 0.125,
       "instances": [
         205
       ],
@@ -511,7 +596,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 61,
+      "coverage": 0.5714285714285714,
       "instances": [
         91
       ],
@@ -524,7 +611,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 62,
+      "coverage": 1.0,
       "instances": [
         116
       ],
@@ -535,7 +624,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 64,
+      "coverage": 0.75,
       "instances": [
         154
       ],
@@ -547,7 +638,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 69,
+      "coverage": 0.6923076923076923,
       "instances": [
         82
       ],
@@ -561,7 +654,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 70,
+      "coverage": 0.0625,
       "instances": [
         212
       ],
@@ -573,7 +668,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 71,
+      "coverage": 0.09090909090909091,
       "instances": [
         210
       ],
@@ -585,7 +682,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 72,
+      "coverage": 0.5833333333333334,
       "instances": [
         93
       ],
@@ -598,7 +697,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 73,
+      "coverage": 0.6923076923076923,
       "instances": [
         103
       ],
@@ -611,7 +712,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 74,
+      "coverage": 0.07692307692307693,
       "instances": [
         86
       ],
@@ -624,7 +727,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 75,
+      "coverage": 0.06666666666666667,
       "instances": [
         60
       ],
@@ -637,7 +742,9 @@
     },
     {
       "alerted_in_instance": 5,
+      "band": "well_covered",
       "case_id": 76,
+      "coverage": 0.5,
       "instances": [
         149
       ],
@@ -649,7 +756,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 80,
+      "coverage": 0.3,
       "instances": [
         152
       ],
@@ -662,7 +771,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 82,
+      "coverage": 0.25925925925925924,
       "instances": [
         147
       ],
@@ -674,7 +785,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 83,
+      "coverage": 0.0625,
       "instances": [
         145
       ],
@@ -688,7 +801,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 84,
+      "coverage": 1.0,
       "instances": [
         200
       ],
@@ -699,7 +814,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 85,
+      "coverage": 0.041666666666666664,
       "instances": [
         185
       ],
@@ -712,7 +829,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 86,
+      "coverage": 0.07692307692307693,
       "instances": [
         86
       ],
@@ -726,7 +845,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 88,
+      "coverage": 0.3684210526315789,
       "instances": [
         81
       ],
@@ -739,7 +860,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 89,
+      "coverage": 0.06666666666666667,
       "instances": [
         162
       ],
@@ -752,7 +875,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 90,
+      "coverage": 0.1,
       "instances": [
         197
       ],
@@ -765,7 +890,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 91,
+      "coverage": 0.07142857142857142,
       "instances": [
         190
       ],
@@ -778,7 +905,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 92,
+      "coverage": 1.0,
       "instances": [
         117
       ],
@@ -789,7 +918,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 93,
+      "coverage": 0.5,
       "instances": [
         151
       ],
@@ -801,7 +932,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 94,
+      "coverage": 0.3333333333333333,
       "instances": [
         167
       ],
@@ -813,7 +946,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 95,
+      "coverage": 0.03571428571428571,
       "instances": [
         141
       ],
@@ -826,7 +961,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 96,
+      "coverage": 0.6875,
       "instances": [
         90
       ],
@@ -839,7 +976,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 97,
+      "coverage": 0.3333333333333333,
       "instances": [
         206
       ],
@@ -851,7 +990,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 98,
+      "coverage": 0.08333333333333333,
       "instances": [
         150
       ],
@@ -864,7 +1005,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "partial",
       "case_id": 99,
+      "coverage": 0.42857142857142855,
       "instances": [
         198
       ],
@@ -876,7 +1019,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 101,
+      "coverage": 0.14285714285714285,
       "instances": [
         219
       ],
@@ -888,7 +1033,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 103,
+      "coverage": 0.75,
       "instances": [
         127
       ],
@@ -900,7 +1047,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 105,
+      "coverage": 0.07142857142857142,
       "instances": [
         141
       ],
@@ -913,7 +1062,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 109,
+      "coverage": 0.2962962962962963,
       "instances": [
         147
       ],
@@ -925,7 +1076,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 110,
+      "coverage": 1.0,
       "instances": [
         216
       ],
@@ -936,7 +1089,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 111,
+      "coverage": 0.08333333333333333,
       "instances": [
         150
       ],
@@ -948,7 +1103,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 112,
+      "coverage": 0.0625,
       "instances": [
         218
       ],
@@ -960,7 +1117,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 113,
+      "coverage": 0.6923076923076923,
       "instances": [
         76
       ],
@@ -973,7 +1132,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 114,
+      "coverage": 0.6923076923076923,
       "instances": [
         124
       ],
@@ -985,7 +1146,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 115,
+      "coverage": 0.5,
       "instances": [
         183
       ],
@@ -997,7 +1160,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 118,
+      "coverage": 0.7692307692307693,
       "instances": [
         146
       ],
@@ -1009,7 +1174,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 119,
+      "coverage": 0.125,
       "instances": [
         145
       ],
@@ -1023,7 +1190,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 120,
+      "coverage": 0.3,
       "instances": [
         152
       ],
@@ -1036,7 +1205,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 123,
+      "coverage": 0.06666666666666667,
       "instances": [
         162
       ],
@@ -1048,7 +1219,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 124,
+      "coverage": 0.6190476190476191,
       "instances": [
         91
       ],
@@ -1061,7 +1234,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 125,
+      "coverage": 0.08333333333333333,
       "instances": [
         150
       ],
@@ -1074,7 +1249,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 126,
+      "coverage": 0.625,
       "instances": [
         93
       ],
@@ -1087,7 +1264,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 129,
+      "coverage": 0.6538461538461539,
       "instances": [
         124
       ],
@@ -1099,7 +1278,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 132,
+      "coverage": 0.8333333333333334,
       "instances": [
         83
       ],
@@ -1112,7 +1293,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 133,
+      "coverage": 0.08333333333333333,
       "instances": [
         217
       ],
@@ -1124,7 +1307,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 134,
+      "coverage": 0.7777777777777778,
       "instances": [
         83
       ],
@@ -1137,7 +1322,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 136,
+      "coverage": 0.125,
       "instances": [
         90
       ],
@@ -1150,7 +1337,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 137,
+      "coverage": 0.8076923076923077,
       "instances": [
         82
       ],
@@ -1163,7 +1352,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 138,
+      "coverage": 0.25,
       "instances": [
         191
       ],
@@ -1175,7 +1366,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 139,
+      "coverage": 0.2,
       "instances": [
         179
       ],
@@ -1187,7 +1380,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 143,
+      "coverage": 0.1,
       "instances": [
         197
       ],
@@ -1200,7 +1395,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 145,
+      "coverage": 0.25,
       "instances": [
         95
       ],
@@ -1214,7 +1411,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 146,
+      "coverage": 0.14285714285714285,
       "instances": [
         231
       ],
@@ -1226,7 +1425,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 147,
+      "coverage": 0.15384615384615385,
       "instances": [
         103
       ],
@@ -1240,7 +1441,9 @@
     },
     {
       "alerted_in_instance": 3,
+      "band": "well_covered",
       "case_id": 148,
+      "coverage": 0.65,
       "instances": [
         115
       ],
@@ -1253,7 +1456,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 149,
+      "coverage": 0.08333333333333333,
       "instances": [
         228
       ],
@@ -1265,7 +1470,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 152,
+      "coverage": 0.25,
       "instances": [
         229
       ],
@@ -1277,7 +1484,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 153,
+      "coverage": 0.55,
       "instances": [
         115
       ],
@@ -1290,7 +1499,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 154,
+      "coverage": 0.07142857142857142,
       "instances": [
         190
       ],
@@ -1303,7 +1514,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 155,
+      "coverage": 0.7916666666666666,
       "instances": [
         127
       ],
@@ -1315,7 +1528,9 @@
     },
     {
       "alerted_in_instance": 4,
+      "band": "well_covered",
       "case_id": 158,
+      "coverage": 0.5,
       "instances": [
         169
       ],
@@ -1327,7 +1542,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 160,
+      "coverage": 0.7692307692307693,
       "instances": [
         124
       ],
@@ -1339,7 +1556,9 @@
     },
     {
       "alerted_in_instance": 5,
+      "band": "partial",
       "case_id": 161,
+      "coverage": 0.375,
       "instances": [
         218
       ],
@@ -1351,7 +1570,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 163,
+      "coverage": 0.045454545454545456,
       "instances": [
         225
       ],
@@ -1364,7 +1585,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 166,
+      "coverage": 0.2727272727272727,
       "instances": [
         122
       ],
@@ -1377,7 +1600,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 167,
+      "coverage": 0.2727272727272727,
       "instances": [
         130
       ],
@@ -1390,7 +1615,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 168,
+      "coverage": 0.14285714285714285,
       "instances": [
         128
       ],
@@ -1403,7 +1630,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 169,
+      "coverage": 0.5384615384615384,
       "instances": [
         149
       ],
@@ -1415,7 +1644,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "partial",
       "case_id": 170,
+      "coverage": 0.3333333333333333,
       "instances": [
         226
       ],
@@ -1427,7 +1658,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 171,
+      "coverage": 0.3,
       "instances": [
         152
       ],
@@ -1440,7 +1673,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 172,
+      "coverage": 0.045454545454545456,
       "instances": [
         225
       ],
@@ -1452,7 +1687,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 173,
+      "coverage": 0.5,
       "instances": [
         161
       ],
@@ -1464,7 +1701,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 174,
+      "coverage": 1.0,
       "instances": [
         223
       ],
@@ -1475,7 +1714,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 175,
+      "coverage": 0.07142857142857142,
       "instances": [
         176
       ],
@@ -1488,7 +1729,9 @@
     },
     {
       "alerted_in_instance": 3,
+      "band": "unreadable",
       "case_id": 176,
+      "coverage": 0.16666666666666666,
       "instances": [
         227
       ],
@@ -1501,7 +1744,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 178,
+      "coverage": 0.2692307692307692,
       "instances": [
         124
       ],
@@ -1514,7 +1759,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 179,
+      "coverage": 0.14285714285714285,
       "instances": [
         172
       ],
@@ -1528,7 +1775,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 181,
+      "coverage": 0.2727272727272727,
       "instances": [
         122
       ],
@@ -1541,7 +1790,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "well_covered",
       "case_id": 182,
+      "coverage": 0.7142857142857143,
       "instances": [
         198
       ],
@@ -1553,7 +1804,9 @@
     },
     {
       "alerted_in_instance": 3,
+      "band": "well_covered",
       "case_id": 183,
+      "coverage": 0.5,
       "instances": [
         236
       ],
@@ -1565,7 +1818,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 186,
+      "coverage": 1.0,
       "instances": [
         161
       ],
@@ -1576,7 +1831,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "well_covered",
       "case_id": 187,
+      "coverage": 0.5789473684210527,
       "instances": [
         81
       ],
@@ -1589,7 +1846,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 190,
+      "coverage": 0.16666666666666666,
       "instances": [
         194
       ],
@@ -1602,7 +1861,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 191,
+      "coverage": 0.2,
       "instances": [
         179
       ],
@@ -1616,7 +1877,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 194,
+      "coverage": 0.8461538461538461,
       "instances": [
         124
       ],
@@ -1628,7 +1891,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 195,
+      "coverage": 0.25,
       "instances": [
         191
       ],
@@ -1642,7 +1907,9 @@
     },
     {
       "alerted_in_instance": 7,
+      "band": "well_covered",
       "case_id": 196,
+      "coverage": 0.5625,
       "instances": [
         211
       ],
@@ -1654,7 +1921,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 198,
+      "coverage": 1.0,
       "instances": [
         138
       ],
@@ -1665,7 +1934,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 199,
+      "coverage": 0.1,
       "instances": [
         197
       ],
@@ -1678,7 +1949,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 200,
+      "coverage": 0.375,
       "instances": [
         191
       ],
@@ -1690,7 +1963,9 @@
     },
     {
       "alerted_in_instance": 3,
+      "band": "well_covered",
       "case_id": 202,
+      "coverage": 0.5833333333333334,
       "instances": [
         79
       ],
@@ -1703,7 +1978,9 @@
     },
     {
       "alerted_in_instance": 3,
+      "band": "partial",
       "case_id": 205,
+      "coverage": 0.4230769230769231,
       "instances": [
         46
       ],
@@ -1716,7 +1993,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 207,
+      "coverage": 0.2727272727272727,
       "instances": [
         122
       ],
@@ -1729,7 +2008,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 209,
+      "coverage": 0.25,
       "instances": [
         203
       ],
@@ -1741,7 +2022,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 210,
+      "coverage": 0.5,
       "instances": [
         207
       ],
@@ -1753,7 +2036,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 211,
+      "coverage": 0.125,
       "instances": [
         209
       ],
@@ -1766,7 +2051,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 212,
+      "coverage": 0.14285714285714285,
       "instances": [
         148
       ],
@@ -1779,7 +2066,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 215,
+      "coverage": 0.2,
       "instances": [
         179
       ],
@@ -1792,7 +2081,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 216,
+      "coverage": 0.5,
       "instances": [
         229
       ],
@@ -1804,7 +2095,9 @@
     },
     {
       "alerted_in_instance": 8,
+      "band": "partial",
       "case_id": 217,
+      "coverage": 0.3076923076923077,
       "instances": [
         235
       ],
@@ -1816,7 +2109,9 @@
     },
     {
       "alerted_in_instance": 3,
+      "band": "well_covered",
       "case_id": 218,
+      "coverage": 0.8461538461538461,
       "instances": [
         143
       ],
@@ -1828,7 +2123,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 219,
+      "coverage": 0.42857142857142855,
       "instances": [
         219
       ],
@@ -1840,7 +2137,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 222,
+      "coverage": 0.8,
       "instances": [
         105
       ],
@@ -1852,7 +2151,9 @@
     },
     {
       "alerted_in_instance": 4,
+      "band": "partial",
       "case_id": 223,
+      "coverage": 0.3125,
       "instances": [
         212
       ],
@@ -1864,7 +2165,9 @@
     },
     {
       "alerted_in_instance": 3,
+      "band": "well_covered",
       "case_id": 225,
+      "coverage": 0.5833333333333334,
       "instances": [
         93
       ],
@@ -1877,7 +2180,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 226,
+      "coverage": 0.8076923076923077,
       "instances": [
         124
       ],
@@ -1889,7 +2194,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 227,
+      "coverage": 0.5454545454545454,
       "instances": [
         92
       ],
@@ -1901,7 +2208,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 228,
+      "coverage": 0.3,
       "instances": [
         152
       ],
@@ -1914,7 +2223,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 230,
+      "coverage": 0.14285714285714285,
       "instances": [
         148
       ],
@@ -1927,7 +2238,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 231,
+      "coverage": 0.038461538461538464,
       "instances": [
         175
       ],
@@ -1940,7 +2253,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "partial",
       "case_id": 232,
+      "coverage": 0.4090909090909091,
       "instances": [
         30
       ],
@@ -1953,7 +2268,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 233,
+      "coverage": 0.2857142857142857,
       "instances": [
         219
       ],
@@ -1965,7 +2282,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 234,
+      "coverage": 0.2727272727272727,
       "instances": [
         130
       ],
@@ -1978,7 +2297,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 236,
+      "coverage": 0.5,
       "instances": [
         193
       ],
@@ -1990,7 +2311,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 237,
+      "coverage": 0.2857142857142857,
       "instances": [
         128
       ],
@@ -2003,7 +2326,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 238,
+      "coverage": 0.6538461538461539,
       "instances": [
         149
       ],
@@ -2015,7 +2340,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 239,
+      "coverage": 0.5769230769230769,
       "instances": [
         149
       ],
@@ -2027,7 +2354,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 240,
+      "coverage": 0.6666666666666666,
       "instances": [
         107
       ],
@@ -2039,7 +2368,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 242,
+      "coverage": 0.42857142857142855,
       "instances": [
         128
       ],
@@ -2052,7 +2383,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 244,
+      "coverage": 0.11764705882352941,
       "instances": [
         155
       ],
@@ -2064,7 +2397,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 245,
+      "coverage": 0.125,
       "instances": [
         233
       ],
@@ -2076,7 +2411,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "well_covered",
       "case_id": 246,
+      "coverage": 0.6666666666666666,
       "instances": [
         136
       ],
@@ -2088,7 +2425,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 247,
+      "coverage": 0.42857142857142855,
       "instances": [
         163
       ],
@@ -2101,7 +2440,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 249,
+      "coverage": 0.2,
       "instances": [
         220
       ],
@@ -2113,7 +2454,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 250,
+      "coverage": 0.14285714285714285,
       "instances": [
         231
       ],
@@ -2126,7 +2469,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 251,
+      "coverage": 0.03333333333333333,
       "instances": [
         239
       ],
@@ -2139,7 +2484,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 252,
+      "coverage": 0.625,
       "instances": [
         151
       ],
@@ -2151,7 +2498,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 253,
+      "coverage": 0.6666666666666666,
       "instances": [
         206
       ],
@@ -2163,7 +2512,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 255,
+      "coverage": 0.3333333333333333,
       "instances": [
         147
       ],
@@ -2176,7 +2527,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 256,
+      "coverage": 0.03333333333333333,
       "instances": [
         239
       ],
@@ -2189,7 +2542,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 258,
+      "coverage": 0.038461538461538464,
       "instances": [
         175
       ],
@@ -2202,7 +2557,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 259,
+      "coverage": 0.07692307692307693,
       "instances": [
         241
       ],
@@ -2215,7 +2572,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 260,
+      "coverage": 0.07142857142857142,
       "instances": [
         190
       ],
@@ -2228,7 +2587,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 261,
+      "coverage": 0.16666666666666666,
       "instances": [
         185
       ],
@@ -2241,7 +2602,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 263,
+      "coverage": 0.7307692307692307,
       "instances": [
         143
       ],
@@ -2253,7 +2616,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 265,
+      "coverage": 0.75,
       "instances": [
         184
       ],
@@ -2265,7 +2630,9 @@
     },
     {
       "alerted_in_instance": 8,
+      "band": "partial",
       "case_id": 267,
+      "coverage": 0.4230769230769231,
       "instances": [
         204
       ],
@@ -2277,7 +2644,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 274,
+      "coverage": 0.875,
       "instances": [
         127
       ],
@@ -2290,7 +2659,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 275,
+      "coverage": 0.6,
       "instances": [
         114
       ],
@@ -2303,7 +2674,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 277,
+      "coverage": 0.16666666666666666,
       "instances": [
         217
       ],
@@ -2315,7 +2688,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 282,
+      "coverage": 0.25,
       "instances": [
         203
       ],
@@ -2328,7 +2703,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 283,
+      "coverage": 0.08333333333333333,
       "instances": [
         127
       ],
@@ -2341,7 +2718,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 286,
+      "coverage": 0.8076923076923077,
       "instances": [
         124
       ],
@@ -2354,7 +2733,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 288,
+      "coverage": 0.5,
       "instances": [
         114
       ],
@@ -2367,7 +2748,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 291,
+      "coverage": 0.14285714285714285,
       "instances": [
         214
       ],
@@ -2379,7 +2762,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 292,
+      "coverage": 0.0625,
       "instances": [
         209
       ],
@@ -2392,7 +2777,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 294,
+      "coverage": 0.4,
       "instances": [
         221
       ],
@@ -2405,7 +2792,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 297,
+      "coverage": 0.3,
       "instances": [
         220
       ],
@@ -2417,7 +2806,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 298,
+      "coverage": 0.03333333333333333,
       "instances": [
         239
       ],
@@ -2430,7 +2821,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 299,
+      "coverage": 0.03333333333333333,
       "instances": [
         239
       ],
@@ -2442,7 +2835,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 300,
+      "coverage": 0.6666666666666666,
       "instances": [
         183
       ],
@@ -2454,7 +2849,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 301,
+      "coverage": 0.125,
       "instances": [
         145
       ],
@@ -2467,7 +2864,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 302,
+      "coverage": 0.045454545454545456,
       "instances": [
         225
       ],
@@ -2480,7 +2879,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 303,
+      "coverage": 0.42857142857142855,
       "instances": [
         163
       ],
@@ -2493,7 +2894,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 306,
+      "coverage": 0.07692307692307693,
       "instances": [
         241
       ],
@@ -2505,7 +2908,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 307,
+      "coverage": 0.15384615384615385,
       "instances": [
         103
       ],
@@ -2518,7 +2923,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 310,
+      "coverage": 0.2962962962962963,
       "instances": [
         147
       ],
@@ -2531,7 +2938,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 311,
+      "coverage": 1.0,
       "instances": [
         202
       ],
@@ -2542,7 +2951,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 312,
+      "coverage": 0.75,
       "instances": [
         151
       ],
@@ -2554,7 +2965,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 313,
+      "coverage": 0.07142857142857142,
       "instances": [
         141
       ],
@@ -2567,7 +2980,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 314,
+      "coverage": 0.07692307692307693,
       "instances": [
         241
       ],
@@ -2580,7 +2995,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 315,
+      "coverage": 0.14285714285714285,
       "instances": [
         190
       ],
@@ -2593,7 +3010,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 316,
+      "coverage": 0.7307692307692307,
       "instances": [
         149
       ],
@@ -2605,7 +3024,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 317,
+      "coverage": 0.2,
       "instances": [
         179
       ],
@@ -2618,7 +3039,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 321,
+      "coverage": 0.2,
       "instances": [
         197
       ],
@@ -2631,7 +3054,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 324,
+      "coverage": 0.35714285714285715,
       "instances": [
         176
       ],
@@ -2643,7 +3068,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 325,
+      "coverage": 0.8333333333333334,
       "instances": [
         127
       ],
@@ -2655,7 +3082,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 326,
+      "coverage": 0.03333333333333333,
       "instances": [
         239
       ],
@@ -2668,7 +3097,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 327,
+      "coverage": 0.37037037037037035,
       "instances": [
         147
       ],
@@ -2681,7 +3112,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 328,
+      "coverage": 0.03333333333333333,
       "instances": [
         239
       ],
@@ -2694,7 +3127,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 329,
+      "coverage": 0.038461538461538464,
       "instances": [
         175
       ],
@@ -2707,7 +3142,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 330,
+      "coverage": 0.42857142857142855,
       "instances": [
         172
       ],
@@ -2720,7 +3157,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 331,
+      "coverage": 0.14285714285714285,
       "instances": [
         172
       ],
@@ -2734,7 +3173,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 333,
+      "coverage": 0.14285714285714285,
       "instances": [
         172
       ],
@@ -2746,7 +3187,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 334,
+      "coverage": 0.8333333333333334,
       "instances": [
         125
       ],
@@ -2758,7 +3201,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 335,
+      "coverage": 0.038461538461538464,
       "instances": [
         175
       ],
@@ -2771,7 +3216,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 336,
+      "coverage": 0.25,
       "instances": [
         191
       ],
@@ -2785,7 +3232,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 337,
+      "coverage": 0.6666666666666666,
       "instances": [
         187
       ],
@@ -2797,7 +3246,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 338,
+      "coverage": 0.6153846153846154,
       "instances": [
         103
       ],
@@ -2810,7 +3261,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 340,
+      "coverage": 0.6923076923076923,
       "instances": [
         149
       ],
@@ -2822,7 +3275,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 341,
+      "coverage": 0.03333333333333333,
       "instances": [
         239
       ],
@@ -2835,7 +3290,9 @@
     },
     {
       "alerted_in_instance": 3,
+      "band": "partial",
       "case_id": 342,
+      "coverage": 0.44,
       "instances": [
         28
       ],
@@ -2848,7 +3305,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 344,
+      "coverage": 0.25,
       "instances": [
         95
       ],
@@ -2861,7 +3320,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 346,
+      "coverage": 0.045454545454545456,
       "instances": [
         225
       ],
@@ -2874,7 +3335,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 347,
+      "coverage": 0.07142857142857142,
       "instances": [
         190
       ],
@@ -2887,7 +3350,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 348,
+      "coverage": 0.6875,
       "instances": [
         151
       ],
@@ -2899,7 +3364,9 @@
     },
     {
       "alerted_in_instance": 3,
+      "band": "well_covered",
       "case_id": 349,
+      "coverage": 0.5,
       "instances": [
         168
       ],
@@ -2911,7 +3378,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 353,
+      "coverage": 0.3,
       "instances": [
         220
       ],
@@ -2924,7 +3393,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 354,
+      "coverage": 0.3333333333333333,
       "instances": [
         245
       ],
@@ -2936,7 +3407,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 355,
+      "coverage": 0.07142857142857142,
       "instances": [
         141
       ],
@@ -2949,7 +3422,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 357,
+      "coverage": 0.07692307692307693,
       "instances": [
         175
       ],
@@ -2962,7 +3437,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 358,
+      "coverage": 0.07692307692307693,
       "instances": [
         241
       ],
@@ -2975,7 +3452,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 359,
+      "coverage": 0.14285714285714285,
       "instances": [
         168
       ],
@@ -2988,7 +3467,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 360,
+      "coverage": 0.8461538461538461,
       "instances": [
         146
       ],
@@ -3000,7 +3481,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 361,
+      "coverage": 0.18181818181818182,
       "instances": [
         210
       ],
@@ -3012,7 +3495,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 367,
+      "coverage": 0.8125,
       "instances": [
         151
       ],
@@ -3024,7 +3509,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 368,
+      "coverage": 0.3,
       "instances": [
         152
       ],
@@ -3037,7 +3524,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 370,
+      "coverage": 0.7142857142857143,
       "instances": [
         128
       ],
@@ -3050,7 +3539,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 371,
+      "coverage": 0.07692307692307693,
       "instances": [
         175
       ],
@@ -3063,7 +3554,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 372,
+      "coverage": 1.0,
       "instances": [
         206
       ],
@@ -3074,7 +3567,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 373,
+      "coverage": 0.08333333333333333,
       "instances": [
         230
       ],
@@ -3087,7 +3582,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 374,
+      "coverage": 0.041666666666666664,
       "instances": [
         185
       ],
@@ -3100,7 +3597,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 375,
+      "coverage": 0.03333333333333333,
       "instances": [
         239
       ],
@@ -3113,7 +3612,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 377,
+      "coverage": 0.08333333333333333,
       "instances": [
         230
       ],
@@ -3126,7 +3627,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 378,
+      "coverage": 0.125,
       "instances": [
         252
       ],
@@ -3138,7 +3641,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 380,
+      "coverage": 0.045454545454545456,
       "instances": [
         195
       ],
@@ -3151,7 +3656,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 382,
+      "coverage": 0.041666666666666664,
       "instances": [
         185
       ],
@@ -3164,7 +3671,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 383,
+      "coverage": 0.08333333333333333,
       "instances": [
         244
       ],
@@ -3176,7 +3685,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 384,
+      "coverage": 0.5,
       "instances": [
         131
       ],
@@ -3189,7 +3700,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 385,
+      "coverage": 0.2,
       "instances": [
         247
       ],
@@ -3201,7 +3714,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 386,
+      "coverage": 0.6666666666666666,
       "instances": [
         126
       ],
@@ -3213,7 +3728,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 387,
+      "coverage": 0.045454545454545456,
       "instances": [
         225
       ],
@@ -3226,7 +3743,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 388,
+      "coverage": 0.5,
       "instances": [
         123
       ],
@@ -3238,7 +3757,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 389,
+      "coverage": 0.07142857142857142,
       "instances": [
         141
       ],
@@ -3251,7 +3772,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 391,
+      "coverage": 0.08333333333333333,
       "instances": [
         185
       ],
@@ -3264,7 +3787,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 392,
+      "coverage": 0.5714285714285714,
       "instances": [
         118
       ],
@@ -3277,7 +3802,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 394,
+      "coverage": 0.8461538461538461,
       "instances": [
         124
       ],
@@ -3290,7 +3817,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 395,
+      "coverage": 0.07692307692307693,
       "instances": [
         241
       ],
@@ -3303,7 +3832,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 401,
+      "coverage": 0.07692307692307693,
       "instances": [
         246
       ],
@@ -3315,7 +3846,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 403,
+      "coverage": 0.08333333333333333,
       "instances": [
         169
       ],
@@ -3328,7 +3861,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 404,
+      "coverage": 0.2727272727272727,
       "instances": [
         130
       ],
@@ -3342,7 +3877,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 405,
+      "coverage": 0.07692307692307693,
       "instances": [
         175
       ],
@@ -3355,7 +3892,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 406,
+      "coverage": 0.041666666666666664,
       "instances": [
         185
       ],
@@ -3368,7 +3907,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 407,
+      "coverage": 0.07142857142857142,
       "instances": [
         238
       ],
@@ -3380,7 +3921,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 408,
+      "coverage": 0.07692307692307693,
       "instances": [
         149
       ],
@@ -3393,7 +3936,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 409,
+      "coverage": 0.9230769230769231,
       "instances": [
         146
       ],
@@ -3405,7 +3950,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 410,
+      "coverage": 0.03333333333333333,
       "instances": [
         239
       ],
@@ -3418,7 +3965,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 411,
+      "coverage": 0.038461538461538464,
       "instances": [
         175
       ],
@@ -3431,7 +3980,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 414,
+      "coverage": 0.0625,
       "instances": [
         209
       ],
@@ -3444,7 +3995,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 415,
+      "coverage": 0.42857142857142855,
       "instances": [
         219
       ],
@@ -3457,7 +4010,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 416,
+      "coverage": 0.8076923076923077,
       "instances": [
         124
       ],
@@ -3470,7 +4025,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 417,
+      "coverage": 0.19047619047619047,
       "instances": [
         214
       ],
@@ -3482,7 +4039,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 418,
+      "coverage": 0.8333333333333334,
       "instances": [
         125
       ],
@@ -3495,7 +4054,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 421,
+      "coverage": 0.7,
       "instances": [
         114
       ],
@@ -3507,7 +4068,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 422,
+      "coverage": 0.25,
       "instances": [
         203
       ],
@@ -3519,7 +4082,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 424,
+      "coverage": 0.0625,
       "instances": [
         209
       ],
@@ -3532,7 +4097,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 425,
+      "coverage": 0.07142857142857142,
       "instances": [
         251
       ],
@@ -3544,7 +4111,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 426,
+      "coverage": 0.5416666666666666,
       "instances": [
         169
       ],
@@ -3556,7 +4125,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 427,
+      "coverage": 0.09090909090909091,
       "instances": [
         225
       ],
@@ -3569,7 +4140,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 428,
+      "coverage": 0.5238095238095238,
       "instances": [
         118
       ],
@@ -3582,7 +4155,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 430,
+      "coverage": 0.8125,
       "instances": [
         151
       ],
@@ -3595,7 +4170,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 433,
+      "coverage": 0.16666666666666666,
       "instances": [
         254
       ],
@@ -3607,7 +4184,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 434,
+      "coverage": 0.14285714285714285,
       "instances": [
         190
       ],
@@ -3620,7 +4199,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 435,
+      "coverage": 0.3,
       "instances": [
         220
       ],
@@ -3633,7 +4214,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 438,
+      "coverage": 0.7083333333333334,
       "instances": [
         127
       ],
@@ -3646,7 +4229,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 439,
+      "coverage": 0.08333333333333333,
       "instances": [
         244
       ],
@@ -3659,7 +4244,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 441,
+      "coverage": 0.08333333333333333,
       "instances": [
         244
       ],
@@ -3672,7 +4259,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 442,
+      "coverage": 0.08333333333333333,
       "instances": [
         230
       ],
@@ -3685,7 +4274,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 445,
+      "coverage": 0.125,
       "instances": [
         257
       ],
@@ -3697,7 +4288,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 447,
+      "coverage": 0.08333333333333333,
       "instances": [
         244
       ],
@@ -3710,7 +4303,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 448,
+      "coverage": 0.16666666666666666,
       "instances": [
         194
       ],
@@ -3723,7 +4318,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 449,
+      "coverage": 0.4,
       "instances": [
         247
       ],
@@ -3735,7 +4332,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 450,
+      "coverage": 0.38461538461538464,
       "instances": [
         215
       ],
@@ -3747,7 +4346,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 457,
+      "coverage": 0.8076923076923077,
       "instances": [
         143
       ],
@@ -3759,7 +4360,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 458,
+      "coverage": 0.8076923076923077,
       "instances": [
         149
       ],
@@ -3771,7 +4374,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 459,
+      "coverage": 0.06666666666666667,
       "instances": [
         239
       ],
@@ -3784,7 +4389,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 460,
+      "coverage": 0.625,
       "instances": [
         169
       ],
@@ -3796,7 +4403,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 461,
+      "coverage": 0.2,
       "instances": [
         197
       ],
@@ -3809,7 +4418,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 463,
+      "coverage": 0.6666666666666666,
       "instances": [
         236
       ],
@@ -3821,7 +4432,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 464,
+      "coverage": 0.07692307692307693,
       "instances": [
         175
       ],
@@ -3834,7 +4447,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 466,
+      "coverage": 0.06666666666666667,
       "instances": [
         239
       ],
@@ -3847,7 +4462,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 467,
+      "coverage": 0.08333333333333333,
       "instances": [
         185
       ],
@@ -3860,7 +4477,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "well_covered",
       "case_id": 468,
+      "coverage": 0.5,
       "instances": [
         204
       ],
@@ -3872,7 +4491,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 469,
+      "coverage": 0.16666666666666666,
       "instances": [
         230
       ],
@@ -3885,7 +4506,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 470,
+      "coverage": 0.2727272727272727,
       "instances": [
         137
       ],
@@ -3898,7 +4521,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "well_covered",
       "case_id": 471,
+      "coverage": 0.5416666666666666,
       "instances": [
         79
       ],
@@ -3911,7 +4536,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 472,
+      "coverage": 0.75,
       "instances": [
         193
       ],
@@ -3923,7 +4550,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 476,
+      "coverage": 0.7083333333333334,
       "instances": [
         127
       ],
@@ -3935,7 +4564,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 477,
+      "coverage": 0.08333333333333333,
       "instances": [
         185
       ],
@@ -3948,7 +4579,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 479,
+      "coverage": 0.6666666666666666,
       "instances": [
         169
       ],
@@ -3961,7 +4594,9 @@
     },
     {
       "alerted_in_instance": 4,
+      "band": "well_covered",
       "case_id": 480,
+      "coverage": 0.5,
       "instances": [
         235
       ],
@@ -3973,7 +4608,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 482,
+      "coverage": 0.2857142857142857,
       "instances": [
         231
       ],
@@ -3986,7 +4623,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 483,
+      "coverage": 0.0625,
       "instances": [
         209
       ],
@@ -3999,7 +4638,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 484,
+      "coverage": 0.4,
       "instances": [
         186
       ],
@@ -4011,7 +4652,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 486,
+      "coverage": 0.08333333333333333,
       "instances": [
         244
       ],
@@ -4024,7 +4667,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 487,
+      "coverage": 0.16666666666666666,
       "instances": [
         263
       ],
@@ -4036,7 +4681,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 488,
+      "coverage": 0.045454545454545456,
       "instances": [
         225
       ],
@@ -4049,7 +4696,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 489,
+      "coverage": 0.2857142857142857,
       "instances": [
         214
       ],
@@ -4061,7 +4710,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 490,
+      "coverage": 0.23809523809523808,
       "instances": [
         214
       ],
@@ -4073,7 +4724,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 491,
+      "coverage": 0.3,
       "instances": [
         152
       ],
@@ -4085,7 +4738,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "partial",
       "case_id": 492,
+      "coverage": 0.2727272727272727,
       "instances": [
         30
       ],
@@ -4098,7 +4753,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 496,
+      "coverage": 0.06666666666666667,
       "instances": [
         239
       ],
@@ -4111,7 +4768,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 497,
+      "coverage": 0.48,
       "instances": [
         28
       ],
@@ -4123,7 +4782,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 499,
+      "coverage": 0.08333333333333333,
       "instances": [
         244
       ],
@@ -4136,7 +4797,9 @@
     },
     {
       "alerted_in_instance": 3,
+      "band": "well_covered",
       "case_id": 500,
+      "coverage": 0.7777777777777778,
       "instances": [
         136
       ],
@@ -4148,7 +4811,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 501,
+      "coverage": 0.07142857142857142,
       "instances": [
         141
       ],
@@ -4162,7 +4827,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 502,
+      "coverage": 0.14285714285714285,
       "instances": [
         190
       ],
@@ -4175,7 +4842,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 503,
+      "coverage": 0.7142857142857143,
       "instances": [
         168
       ],
@@ -4187,7 +4856,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 504,
+      "coverage": 0.875,
       "instances": [
         151
       ],
@@ -4200,7 +4871,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 505,
+      "coverage": 0.7857142857142857,
       "instances": [
         168
       ],
@@ -4212,7 +4885,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 506,
+      "coverage": 0.6666666666666666,
       "instances": [
         171
       ],
@@ -4224,7 +4899,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 507,
+      "coverage": 0.75,
       "instances": [
         173
       ],
@@ -4236,7 +4913,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 508,
+      "coverage": 0.8076923076923077,
       "instances": [
         149
       ],
@@ -4249,7 +4928,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 510,
+      "coverage": 0.5,
       "instances": [
         176
       ],
@@ -4261,7 +4942,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 511,
+      "coverage": 0.8333333333333334,
       "instances": [
         125
       ],
@@ -4273,7 +4956,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 512,
+      "coverage": 0.07692307692307693,
       "instances": [
         264
       ],
@@ -4286,7 +4971,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 513,
+      "coverage": 0.3,
       "instances": [
         181
       ],
@@ -4299,7 +4986,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 514,
+      "coverage": 0.14285714285714285,
       "instances": [
         148
       ],
@@ -4312,7 +5001,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 515,
+      "coverage": 0.5384615384615384,
       "instances": [
         204
       ],
@@ -4324,7 +5015,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 516,
+      "coverage": 0.07692307692307693,
       "instances": [
         241
       ],
@@ -4337,7 +5030,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 517,
+      "coverage": 0.09090909090909091,
       "instances": [
         225
       ],
@@ -4350,7 +5045,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 518,
+      "coverage": 0.7692307692307693,
       "instances": [
         149
       ],
@@ -4363,7 +5060,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 520,
+      "coverage": 0.5333333333333333,
       "instances": [
         186
       ],
@@ -4375,7 +5074,9 @@
     },
     {
       "alerted_in_instance": 4,
+      "band": "well_covered",
       "case_id": 521,
+      "coverage": 0.625,
       "instances": [
         218
       ],
@@ -4387,7 +5088,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 523,
+      "coverage": 0.045454545454545456,
       "instances": [
         225
       ],
@@ -4400,7 +5103,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 524,
+      "coverage": 0.4074074074074074,
       "instances": [
         147
       ],
@@ -4413,7 +5118,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 525,
+      "coverage": 0.8461538461538461,
       "instances": [
         143
       ],
@@ -4426,7 +5133,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "well_covered",
       "case_id": 527,
+      "coverage": 0.6666666666666666,
       "instances": [
         118
       ],
@@ -4439,7 +5148,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 528,
+      "coverage": 0.75,
       "instances": [
         222
       ],
@@ -4451,7 +5162,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 529,
+      "coverage": 0.36363636363636365,
       "instances": [
         210
       ],
@@ -4463,7 +5176,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 530,
+      "coverage": 0.42857142857142855,
       "instances": [
         176
       ],
@@ -4475,7 +5190,9 @@
     },
     {
       "alerted_in_instance": 5,
+      "band": "unreadable",
       "case_id": 531,
+      "coverage": 0.19230769230769232,
       "instances": [
         268
       ],
@@ -4487,7 +5204,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "partial",
       "case_id": 536,
+      "coverage": 0.23076923076923078,
       "instances": [
         246
       ],
@@ -4499,7 +5218,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 538,
+      "coverage": 0.08333333333333333,
       "instances": [
         271
       ],
@@ -4511,7 +5232,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 539,
+      "coverage": 0.6,
       "instances": [
         131
       ],
@@ -4524,7 +5247,9 @@
     },
     {
       "alerted_in_instance": 4,
+      "band": "partial",
       "case_id": 540,
+      "coverage": 0.35294117647058826,
       "instances": [
         155
       ],
@@ -4537,7 +5262,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 542,
+      "coverage": 0.3333333333333333,
       "instances": [
         263
       ],
@@ -4549,7 +5276,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 544,
+      "coverage": 0.42857142857142855,
       "instances": [
         219
       ],
@@ -4562,7 +5291,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 545,
+      "coverage": 0.375,
       "instances": [
         257
       ],
@@ -4574,7 +5305,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 547,
+      "coverage": 0.045454545454545456,
       "instances": [
         225
       ],
@@ -4587,7 +5320,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 548,
+      "coverage": 0.045454545454545456,
       "instances": [
         195
       ],
@@ -4600,7 +5335,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 551,
+      "coverage": 0.25,
       "instances": [
         217
       ],
@@ -4613,7 +5350,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "well_covered",
       "case_id": 552,
+      "coverage": 0.5384615384615384,
       "instances": [
         215
       ],
@@ -4625,7 +5364,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 553,
+      "coverage": 0.4666666666666667,
       "instances": [
         186
       ],
@@ -4637,7 +5378,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 554,
+      "coverage": 0.06666666666666667,
       "instances": [
         239
       ],
@@ -4650,7 +5393,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 555,
+      "coverage": 0.7692307692307693,
       "instances": [
         124
       ],
@@ -4662,7 +5407,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 556,
+      "coverage": 0.125,
       "instances": [
         209
       ],
@@ -4675,7 +5422,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 558,
+      "coverage": 0.08333333333333333,
       "instances": [
         230
       ],
@@ -4688,7 +5437,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 560,
+      "coverage": 0.25,
       "instances": [
         217
       ],
@@ -4700,7 +5451,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 561,
+      "coverage": 0.75,
       "instances": [
         169
       ],
@@ -4712,7 +5465,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 562,
+      "coverage": 0.14285714285714285,
       "instances": [
         148
       ],
@@ -4725,7 +5480,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 564,
+      "coverage": 0.125,
       "instances": [
         233
       ],
@@ -4738,7 +5495,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 565,
+      "coverage": 0.2727272727272727,
       "instances": [
         130
       ],
@@ -4751,7 +5510,9 @@
     },
     {
       "alerted_in_instance": 4,
+      "band": "unreadable",
       "case_id": 566,
+      "coverage": 0.18181818181818182,
       "instances": [
         270
       ],
@@ -4763,7 +5524,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 570,
+      "coverage": 0.7916666666666666,
       "instances": [
         169
       ],
@@ -4775,7 +5538,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 571,
+      "coverage": 0.03333333333333333,
       "instances": [
         239
       ],
@@ -4788,7 +5553,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 572,
+      "coverage": 0.375,
       "instances": [
         178
       ],
@@ -4801,7 +5568,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 573,
+      "coverage": 0.5769230769230769,
       "instances": [
         204
       ],
@@ -4813,7 +5582,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 574,
+      "coverage": 0.25,
       "instances": [
         254
       ],
@@ -4825,7 +5596,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 575,
+      "coverage": 0.0625,
       "instances": [
         151
       ],
@@ -4838,7 +5611,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 576,
+      "coverage": 0.07692307692307693,
       "instances": [
         264
       ],
@@ -4851,7 +5626,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 577,
+      "coverage": 0.125,
       "instances": [
         209
       ],
@@ -4864,7 +5641,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 578,
+      "coverage": 0.5,
       "instances": [
         115
       ],
@@ -4877,7 +5656,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 579,
+      "coverage": 0.6666666666666666,
       "instances": [
         245
       ],
@@ -4889,7 +5670,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 580,
+      "coverage": 0.3333333333333333,
       "instances": [
         214
       ],
@@ -4901,7 +5684,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 581,
+      "coverage": 0.875,
       "instances": [
         169
       ],
@@ -4913,7 +5698,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 582,
+      "coverage": 0.07692307692307693,
       "instances": [
         241
       ],
@@ -4926,7 +5713,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 583,
+      "coverage": 0.045454545454545456,
       "instances": [
         225
       ],
@@ -4939,7 +5728,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 584,
+      "coverage": 0.14285714285714285,
       "instances": [
         190
       ],
@@ -4952,7 +5743,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 585,
+      "coverage": 0.1,
       "instances": [
         259
       ],
@@ -4964,7 +5757,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 586,
+      "coverage": 0.07142857142857142,
       "instances": [
         238
       ],
@@ -4977,7 +5772,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 587,
+      "coverage": 0.375,
       "instances": [
         192
       ],
@@ -4990,7 +5787,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 588,
+      "coverage": 0.3,
       "instances": [
         181
       ],
@@ -5003,7 +5802,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 589,
+      "coverage": 0.75,
       "instances": [
         193
       ],
@@ -5015,7 +5816,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 590,
+      "coverage": 0.08333333333333333,
       "instances": [
         185
       ],
@@ -5028,7 +5831,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 593,
+      "coverage": 0.045454545454545456,
       "instances": [
         195
       ],
@@ -5041,7 +5846,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "partial",
       "case_id": 594,
+      "coverage": 0.47619047619047616,
       "instances": [
         91
       ],
@@ -5054,7 +5861,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 598,
+      "coverage": 1.0,
       "instances": [
         249
       ],
@@ -5065,7 +5874,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 600,
+      "coverage": 0.045454545454545456,
       "instances": [
         225
       ],
@@ -5078,7 +5889,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 602,
+      "coverage": 0.6,
       "instances": [
         247
       ],
@@ -5090,7 +5903,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "partial",
       "case_id": 604,
+      "coverage": 0.38461538461538464,
       "instances": [
         46
       ],
@@ -5103,7 +5918,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 606,
+      "coverage": 0.19230769230769232,
       "instances": [
         143
       ],
@@ -5116,7 +5933,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 607,
+      "coverage": 0.07142857142857142,
       "instances": [
         238
       ],
@@ -5129,7 +5948,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 608,
+      "coverage": 0.125,
       "instances": [
         145
       ],
@@ -5143,7 +5964,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 609,
+      "coverage": 0.1,
       "instances": [
         259
       ],
@@ -5156,7 +5979,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 610,
+      "coverage": 0.16666666666666666,
       "instances": [
         227
       ],
@@ -5169,7 +5994,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 613,
+      "coverage": 0.8,
       "instances": [
         131
       ],
@@ -5181,7 +6008,9 @@
     },
     {
       "alerted_in_instance": 3,
+      "band": "partial",
       "case_id": 614,
+      "coverage": 0.39285714285714285,
       "instances": [
         48
       ],
@@ -5194,7 +6023,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 618,
+      "coverage": 0.8846153846153846,
       "instances": [
         149
       ],
@@ -5207,7 +6038,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 619,
+      "coverage": 0.3333333333333333,
       "instances": [
         194
       ],
@@ -5220,7 +6053,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 621,
+      "coverage": 0.1,
       "instances": [
         273
       ],
@@ -5232,7 +6067,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 622,
+      "coverage": 1.0,
       "instances": [
         240
       ],
@@ -5243,7 +6080,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 626,
+      "coverage": 0.125,
       "instances": [
         233
       ],
@@ -5256,7 +6095,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 627,
+      "coverage": 0.42857142857142855,
       "instances": [
         231
       ],
@@ -5269,7 +6110,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 628,
+      "coverage": 0.25,
       "instances": [
         252
       ],
@@ -5281,7 +6124,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 629,
+      "coverage": 0.0625,
       "instances": [
         255
       ],
@@ -5294,7 +6139,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 630,
+      "coverage": 0.07692307692307693,
       "instances": [
         175
       ],
@@ -5307,7 +6154,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 632,
+      "coverage": 0.09090909090909091,
       "instances": [
         225
       ],
@@ -5320,7 +6169,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "well_covered",
       "case_id": 633,
+      "coverage": 0.7307692307692307,
       "instances": [
         143
       ],
@@ -5333,7 +6184,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 635,
+      "coverage": 0.16666666666666666,
       "instances": [
         228
       ],
@@ -5345,7 +6198,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 637,
+      "coverage": 0.0625,
       "instances": [
         265
       ],
@@ -5357,7 +6212,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 640,
+      "coverage": 0.25,
       "instances": [
         205
       ],
@@ -5369,7 +6226,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "partial",
       "case_id": 641,
+      "coverage": 0.4375,
       "instances": [
         212
       ],
@@ -5381,7 +6240,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 643,
+      "coverage": 0.7,
       "instances": [
         131
       ],
@@ -5394,7 +6255,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 644,
+      "coverage": 0.07692307692307693,
       "instances": [
         264
       ],
@@ -5407,7 +6270,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 645,
+      "coverage": 0.07142857142857142,
       "instances": [
         261
       ],
@@ -5420,7 +6285,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 646,
+      "coverage": 0.8333333333333334,
       "instances": [
         169
       ],
@@ -5432,7 +6299,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 650,
+      "coverage": 0.5,
       "instances": [
         275
       ],
@@ -5444,7 +6313,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 652,
+      "coverage": 1.0,
       "instances": [
         168
       ],
@@ -5455,7 +6326,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 653,
+      "coverage": 0.2222222222222222,
       "instances": [
         227
       ],
@@ -5468,7 +6341,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 656,
+      "coverage": 0.07692307692307693,
       "instances": [
         264
       ],
@@ -5481,7 +6356,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 657,
+      "coverage": 0.07692307692307693,
       "instances": [
         264
       ],
@@ -5494,7 +6371,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 658,
+      "coverage": 0.6666666666666666,
       "instances": [
         171
       ],
@@ -5506,7 +6385,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 659,
+      "coverage": 0.07692307692307693,
       "instances": [
         269
       ],
@@ -5519,7 +6400,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 660,
+      "coverage": 0.6153846153846154,
       "instances": [
         146
       ],
@@ -5531,7 +6414,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 661,
+      "coverage": 0.09090909090909091,
       "instances": [
         225
       ],
@@ -5544,7 +6429,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 663,
+      "coverage": 0.45454545454545453,
       "instances": [
         210
       ],
@@ -5556,7 +6443,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "partial",
       "case_id": 664,
+      "coverage": 0.3333333333333333,
       "instances": [
         253
       ],
@@ -5568,7 +6457,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 665,
+      "coverage": 0.8461538461538461,
       "instances": [
         149
       ],
@@ -5581,7 +6472,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 666,
+      "coverage": 0.125,
       "instances": [
         209
       ],
@@ -5594,7 +6487,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 667,
+      "coverage": 0.08333333333333333,
       "instances": [
         185
       ],
@@ -5607,7 +6502,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 669,
+      "coverage": 0.75,
       "instances": [
         229
       ],
@@ -5619,7 +6516,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 670,
+      "coverage": 0.25,
       "instances": [
         217
       ],
@@ -5632,7 +6531,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 672,
+      "coverage": 0.6153846153846154,
       "instances": [
         204
       ],
@@ -5644,7 +6545,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 673,
+      "coverage": 0.03333333333333333,
       "instances": [
         239
       ],
@@ -5657,7 +6560,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 674,
+      "coverage": 0.07692307692307693,
       "instances": [
         241
       ],
@@ -5670,7 +6575,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 675,
+      "coverage": 0.23076923076923078,
       "instances": [
         269
       ],
@@ -5682,7 +6589,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 676,
+      "coverage": 0.9166666666666666,
       "instances": [
         169
       ],
@@ -5694,7 +6603,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 678,
+      "coverage": 0.16666666666666666,
       "instances": [
         217
       ],
@@ -5708,7 +6619,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 679,
+      "coverage": 1.0,
       "instances": [
         187
       ],
@@ -5719,7 +6632,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 680,
+      "coverage": 0.1111111111111111,
       "instances": [
         280
       ],
@@ -5731,7 +6646,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "unreadable",
       "case_id": 682,
+      "coverage": 0.07692307692307693,
       "instances": [
         175
       ],
@@ -5746,12 +6663,14 @@
   "database": "aml_m06_hi_small_val",
   "dataset": "hi_small",
   "git_dirty": false,
-  "git_sha": "a3343c45825476896ed84dc985bc6de086b26e2f",
+  "git_sha": "07c56e96654d81bdee8b241303bebdc855001a71",
   "max_edges": 150,
   "smoke_cases": [
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 64,
+      "coverage": 0.75,
       "instances": [
         154
       ],
@@ -5763,7 +6682,9 @@
     },
     {
       "alerted_in_instance": 2,
+      "band": "well_covered",
       "case_id": 246,
+      "coverage": 0.6666666666666666,
       "instances": [
         136
       ],
@@ -5775,7 +6696,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "well_covered",
       "case_id": 458,
+      "coverage": 0.8076923076923077,
       "instances": [
         149
       ],
@@ -5787,7 +6710,9 @@
     },
     {
       "alerted_in_instance": 1,
+      "band": "partial",
       "case_id": 530,
+      "coverage": 0.42857142857142855,
       "instances": [
         176
       ],
@@ -5802,6 +6727,11 @@
   "summary": {
     "ALL": {
       "cases": 456,
+      "cases_by_band": {
+        "partial": 109,
+        "unreadable": 192,
+        "well_covered": 155
+      },
       "cases_only_alerted_tx_shown": 149,
       "cases_whole_instance_shown": 13,
       "instance_tx": 7207,
@@ -5817,6 +6747,11 @@
     },
     "BIPARTITE": {
       "cases": 39,
+      "cases_by_band": {
+        "partial": 9,
+        "unreadable": 30,
+        "well_covered": 0
+      },
       "cases_only_alerted_tx_shown": 38,
       "cases_whole_instance_shown": 0,
       "instance_tx": 394,
@@ -5832,6 +6767,11 @@
     },
     "CYCLE": {
       "cases": 46,
+      "cases_by_band": {
+        "partial": 26,
+        "unreadable": 8,
+        "well_covered": 12
+      },
       "cases_only_alerted_tx_shown": 10,
       "cases_whole_instance_shown": 0,
       "instance_tx": 336,
@@ -5847,6 +6787,11 @@
     },
     "FAN-IN": {
       "cases": 54,
+      "cases_by_band": {
+        "partial": 7,
+        "unreadable": 15,
+        "well_covered": 32
+      },
       "cases_only_alerted_tx_shown": 12,
       "cases_whole_instance_shown": 0,
       "instance_tx": 656,
@@ -5862,6 +6807,11 @@
     },
     "FAN-OUT": {
       "cases": 27,
+      "cases_by_band": {
+        "partial": 5,
+        "unreadable": 4,
+        "well_covered": 18
+      },
       "cases_only_alerted_tx_shown": 6,
       "cases_whole_instance_shown": 6,
       "instance_tx": 246,
@@ -5877,6 +6827,11 @@
     },
     "GATHER-SCATTER": {
       "cases": 59,
+      "cases_by_band": {
+        "partial": 24,
+        "unreadable": 12,
+        "well_covered": 23
+      },
       "cases_only_alerted_tx_shown": 8,
       "cases_whole_instance_shown": 0,
       "instance_tx": 1207,
@@ -5892,6 +6847,11 @@
     },
     "RANDOM": {
       "cases": 34,
+      "cases_by_band": {
+        "partial": 23,
+        "unreadable": 3,
+        "well_covered": 8
+      },
       "cases_only_alerted_tx_shown": 4,
       "cases_whole_instance_shown": 4,
       "instance_tx": 252,
@@ -5907,6 +6867,11 @@
     },
     "SCATTER-GATHER": {
       "cases": 82,
+      "cases_by_band": {
+        "partial": 9,
+        "unreadable": 13,
+        "well_covered": 60
+      },
       "cases_only_alerted_tx_shown": 7,
       "cases_whole_instance_shown": 2,
       "instance_tx": 1830,
@@ -5922,6 +6887,11 @@
     },
     "STACK": {
       "cases": 115,
+      "cases_by_band": {
+        "partial": 6,
+        "unreadable": 107,
+        "well_covered": 2
+      },
       "cases_only_alerted_tx_shown": 64,
       "cases_whole_instance_shown": 1,
       "instance_tx": 2286,
@@ -5936,7 +6906,7 @@
       }
     }
   },
-  "timestamp": "2026-11-26T00:31:40+00:00",
+  "timestamp": "2026-11-26T00:39:31+00:00",
   "unit": "transactions of the pattern instance(s) of each clean case's alerted transactions",
   "window_ms": 259200000
 }
