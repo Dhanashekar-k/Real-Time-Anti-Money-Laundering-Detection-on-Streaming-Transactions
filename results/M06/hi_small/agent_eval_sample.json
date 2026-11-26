@@ -1,0 +1,3138 @@
+{
+  "attacks_sha256": "93ed5b6b70b7d0e2d56e103a58ea9845a0c4e6ea5c97231e0d5aeb5c66ab0f2e",
+  "case_truth_git_sha": "6b480c56504194ce9951732d096f88f7c21bc02e",
+  "cases": [
+    {
+      "band": "unreadable",
+      "case_id": 12,
+      "coverage": 0.03333333333333333,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 10,
+        "beyond_two_hops": 19,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 2,
+      "truncated": false,
+      "truth": "STACK",
+      "user_chars": 1404
+    },
+    {
+      "band": "unreadable",
+      "case_id": 13,
+      "coverage": 0.07692307692307693,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 5,
+        "beyond_two_hops": 7,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 101,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 9270
+    },
+    {
+      "band": "unreadable",
+      "case_id": 15,
+      "coverage": 0.07692307692307693,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 9,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 41,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 4545
+    },
+    {
+      "band": "unreadable",
+      "case_id": 30,
+      "coverage": 0.06666666666666667,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 11,
+        "beyond_two_hops": 17,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 34036,
+      "truncated": true,
+      "truth": "STACK",
+      "user_chars": 13700
+    },
+    {
+      "band": "partial",
+      "case_id": 41,
+      "coverage": 0.2857142857142857,
+      "kind": "clean",
+      "reasons": {
+        "beyond_two_hops": 2,
+        "cut_by_cap": 3,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 56004,
+      "truncated": true,
+      "truth": "CYCLE",
+      "user_chars": 13730
+    },
+    {
+      "band": "well_covered",
+      "case_id": 53,
+      "coverage": 0.5,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 8
+      },
+      "tail": false,
+      "total_edges": 105,
+      "truncated": false,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 9478
+    },
+    {
+      "band": "well_covered",
+      "case_id": 58,
+      "coverage": 0.5,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 16,
+      "truncated": false,
+      "truth": "FAN_IN",
+      "user_chars": 2532
+    },
+    {
+      "band": "well_covered",
+      "case_id": 64,
+      "coverage": 0.6153846153846154,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 5,
+        "in_evidence": 8
+      },
+      "tail": false,
+      "total_edges": 3065,
+      "truncated": true,
+      "truth": "FAN_OUT",
+      "user_chars": 13458
+    },
+    {
+      "band": "well_covered",
+      "case_id": 75,
+      "coverage": 1.0,
+      "kind": "clean",
+      "reasons": {
+        "in_evidence": 5
+      },
+      "tail": false,
+      "total_edges": 14,
+      "truncated": false,
+      "truth": "CYCLE",
+      "user_chars": 2610
+    },
+    {
+      "band": "partial",
+      "case_id": 78,
+      "coverage": 0.4166666666666667,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 5
+      },
+      "tail": false,
+      "total_edges": 323,
+      "truncated": true,
+      "truth": "FAN_OUT",
+      "user_chars": 13389
+    },
+    {
+      "band": null,
+      "case_id": 97,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 66,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 6473
+    },
+    {
+      "band": "unreadable",
+      "case_id": 98,
+      "coverage": 0.125,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "beyond_two_hops": 6,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 34272,
+      "truncated": true,
+      "truth": "BIPARTITE",
+      "user_chars": 13678
+    },
+    {
+      "band": null,
+      "case_id": 105,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 34,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 3971
+    },
+    {
+      "band": "unreadable",
+      "case_id": 130,
+      "coverage": 0.07692307692307693,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 4,
+        "before_window": 2,
+        "beyond_two_hops": 18,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 34,
+      "truncated": false,
+      "truth": "STACK",
+      "user_chars": 4127
+    },
+    {
+      "band": "unreadable",
+      "case_id": 133,
+      "coverage": 0.125,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 142,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 12447
+    },
+    {
+      "band": "partial",
+      "case_id": 139,
+      "coverage": 0.35714285714285715,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 5
+      },
+      "tail": false,
+      "total_edges": 132,
+      "truncated": false,
+      "truth": "FAN_OUT",
+      "user_chars": 12943
+    },
+    {
+      "band": "unreadable",
+      "case_id": 142,
+      "coverage": 0.08333333333333333,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 7,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 145,
+      "truncated": false,
+      "truth": "STACK",
+      "user_chars": 12928
+    },
+    {
+      "band": null,
+      "case_id": 147,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 76,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 7343
+    },
+    {
+      "band": null,
+      "case_id": 149,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 133,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 11953
+    },
+    {
+      "band": "well_covered",
+      "case_id": 158,
+      "coverage": 1.0,
+      "kind": "clean",
+      "reasons": {
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 24,
+      "truncated": false,
+      "truth": "CYCLE",
+      "user_chars": 3135
+    },
+    {
+      "band": null,
+      "case_id": 163,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 6252,
+      "truncated": true,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 13571
+    },
+    {
+      "band": null,
+      "case_id": 186,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 2,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 1412
+    },
+    {
+      "band": null,
+      "case_id": 190,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 12,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 2211
+    },
+    {
+      "band": null,
+      "case_id": 191,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 2,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 1411
+    },
+    {
+      "band": "unreadable",
+      "case_id": 219,
+      "coverage": 0.07692307692307693,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "beyond_two_hops": 11,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 11821,
+      "truncated": true,
+      "truth": "BIPARTITE",
+      "user_chars": 13667
+    },
+    {
+      "band": null,
+      "case_id": 229,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 38,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 4244
+    },
+    {
+      "band": "well_covered",
+      "case_id": 259,
+      "coverage": 0.9375,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 1,
+        "in_evidence": 15
+      },
+      "tail": false,
+      "total_edges": 5140,
+      "truncated": true,
+      "truth": "FAN_OUT",
+      "user_chars": 15147
+    },
+    {
+      "band": "partial",
+      "case_id": 266,
+      "coverage": 0.375,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 13,
+        "in_evidence": 9
+      },
+      "tail": false,
+      "total_edges": 147,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 13376
+    },
+    {
+      "band": "partial",
+      "case_id": 268,
+      "coverage": 0.38095238095238093,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 12,
+        "in_evidence": 8
+      },
+      "tail": false,
+      "total_edges": 92,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 9953
+    },
+    {
+      "band": null,
+      "case_id": 276,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 32,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 3779
+    },
+    {
+      "band": "unreadable",
+      "case_id": 281,
+      "coverage": 0.0625,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 11,
+        "beyond_two_hops": 4,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 71,
+      "truncated": false,
+      "truth": "STACK",
+      "user_chars": 6984
+    },
+    {
+      "band": "partial",
+      "case_id": 288,
+      "coverage": 0.375,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 1,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 27,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 3440
+    },
+    {
+      "band": null,
+      "case_id": 293,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 3,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 1488
+    },
+    {
+      "band": "well_covered",
+      "case_id": 346,
+      "coverage": 0.8461538461538461,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 11
+      },
+      "tail": false,
+      "total_edges": 3326,
+      "truncated": true,
+      "truth": "FAN_OUT",
+      "user_chars": 13941
+    },
+    {
+      "band": "well_covered",
+      "case_id": 368,
+      "coverage": 0.5714285714285714,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 6,
+        "in_evidence": 8
+      },
+      "tail": false,
+      "total_edges": 118,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 11164
+    },
+    {
+      "band": null,
+      "case_id": 374,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 52,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 5452
+    },
+    {
+      "band": null,
+      "case_id": 392,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 101,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 9202
+    },
+    {
+      "band": "partial",
+      "case_id": 393,
+      "coverage": 0.3,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 2,
+        "beyond_two_hops": 4,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 114,
+      "truncated": false,
+      "truth": "CYCLE",
+      "user_chars": 10371
+    },
+    {
+      "band": null,
+      "case_id": 406,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 64,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 6405
+    },
+    {
+      "band": "unreadable",
+      "case_id": 410,
+      "coverage": 0.08333333333333333,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "beyond_two_hops": 10,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 39,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 4279
+    },
+    {
+      "band": null,
+      "case_id": 414,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 57919,
+      "truncated": true,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 13742
+    },
+    {
+      "band": "partial",
+      "case_id": 419,
+      "coverage": 0.3125,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 11,
+        "in_evidence": 5
+      },
+      "tail": false,
+      "total_edges": 203,
+      "truncated": true,
+      "truth": "FAN_OUT",
+      "user_chars": 14673
+    },
+    {
+      "band": null,
+      "case_id": 431,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 3,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 1488
+    },
+    {
+      "band": null,
+      "case_id": 433,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 30,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 3592
+    },
+    {
+      "band": "unreadable",
+      "case_id": 461,
+      "coverage": 0.1111111111111111,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 67,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 6674
+    },
+    {
+      "band": "unreadable",
+      "case_id": 475,
+      "coverage": 0.07692307692307693,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 9,
+        "cut_by_cap": 15,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 58038,
+      "truncated": true,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 13729
+    },
+    {
+      "band": null,
+      "case_id": 479,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 76,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 7327
+    },
+    {
+      "band": null,
+      "case_id": 484,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 52,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 5457
+    },
+    {
+      "band": null,
+      "case_id": 490,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 94,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 8893
+    },
+    {
+      "band": null,
+      "case_id": 511,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 28,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 3456
+    },
+    {
+      "band": null,
+      "case_id": 530,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 58150,
+      "truncated": true,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 13746
+    },
+    {
+      "band": "partial",
+      "case_id": 531,
+      "coverage": 0.3,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 5,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 27,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 3419
+    },
+    {
+      "band": "partial",
+      "case_id": 547,
+      "coverage": 0.3333333333333333,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 3082,
+      "truncated": true,
+      "truth": "FAN_OUT",
+      "user_chars": 13467
+    },
+    {
+      "band": null,
+      "case_id": 550,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 35649,
+      "truncated": true,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 13725
+    },
+    {
+      "band": "unreadable",
+      "case_id": 572,
+      "coverage": 0.1111111111111111,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 37,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 4169
+    },
+    {
+      "band": null,
+      "case_id": 578,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 25,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 3251
+    },
+    {
+      "band": null,
+      "case_id": 596,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 33,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 3893
+    },
+    {
+      "band": "partial",
+      "case_id": 619,
+      "coverage": 0.2727272727272727,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 29,
+      "truncated": false,
+      "truth": "FAN_IN",
+      "user_chars": 3537
+    },
+    {
+      "band": "partial",
+      "case_id": 632,
+      "coverage": 0.375,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 1,
+        "beyond_two_hops": 2,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 18,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 2684
+    },
+    {
+      "band": null,
+      "case_id": 634,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 46,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 4984
+    },
+    {
+      "band": null,
+      "case_id": 651,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 2,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 1413
+    },
+    {
+      "band": "partial",
+      "case_id": 659,
+      "coverage": 0.375,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 1,
+        "beyond_two_hops": 1,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 34,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 4020
+    },
+    {
+      "band": null,
+      "case_id": 676,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 52,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 5431
+    },
+    {
+      "band": "unreadable",
+      "case_id": 690,
+      "coverage": 0.09090909090909091,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 18,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 39,
+      "truncated": false,
+      "truth": "STACK",
+      "user_chars": 4362
+    },
+    {
+      "band": null,
+      "case_id": 694,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 59206,
+      "truncated": true,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 13700
+    },
+    {
+      "band": null,
+      "case_id": 713,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 83,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 7965
+    },
+    {
+      "band": null,
+      "case_id": 723,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 59418,
+      "truncated": true,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 13763
+    },
+    {
+      "band": null,
+      "case_id": 724,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 42,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 4554
+    },
+    {
+      "band": "unreadable",
+      "case_id": 767,
+      "coverage": 0.07692307692307693,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 8,
+        "beyond_two_hops": 15,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 5,
+      "truncated": false,
+      "truth": "STACK",
+      "user_chars": 1643
+    },
+    {
+      "band": "unreadable",
+      "case_id": 778,
+      "coverage": 0.1111111111111111,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 51,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 5323
+    },
+    {
+      "band": null,
+      "case_id": 788,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 40,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 4331
+    },
+    {
+      "band": null,
+      "case_id": 790,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 55,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 5622
+    },
+    {
+      "band": null,
+      "case_id": 822,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 3,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 1473
+    },
+    {
+      "band": null,
+      "case_id": 830,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 96,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 8939
+    },
+    {
+      "band": null,
+      "case_id": 832,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 38,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 4298
+    },
+    {
+      "band": null,
+      "case_id": 847,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 123,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 11153
+    },
+    {
+      "band": "unreadable",
+      "case_id": 852,
+      "coverage": 0.1,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 85,
+      "truncated": false,
+      "truth": "CYCLE",
+      "user_chars": 8096
+    },
+    {
+      "band": null,
+      "case_id": 853,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 4,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 1580
+    },
+    {
+      "band": "well_covered",
+      "case_id": 861,
+      "coverage": 0.5,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 3,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 5739,
+      "truncated": true,
+      "truth": "FAN_OUT",
+      "user_chars": 14029
+    },
+    {
+      "band": "unreadable",
+      "case_id": 866,
+      "coverage": 0.16666666666666666,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 5,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 97,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 9068
+    },
+    {
+      "band": "partial",
+      "case_id": 869,
+      "coverage": 0.2222222222222222,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 20,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 2813
+    },
+    {
+      "band": "well_covered",
+      "case_id": 874,
+      "coverage": 0.5,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 36115,
+      "truncated": true,
+      "truth": "CYCLE",
+      "user_chars": 13739
+    },
+    {
+      "band": null,
+      "case_id": 886,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 74,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 7305
+    },
+    {
+      "band": null,
+      "case_id": 887,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 57,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 5847
+    },
+    {
+      "band": null,
+      "case_id": 894,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 7223,
+      "truncated": true,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 13632
+    },
+    {
+      "band": null,
+      "case_id": 900,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 102,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 9529
+    },
+    {
+      "band": null,
+      "case_id": 906,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 192,
+      "truncated": true,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 13404
+    },
+    {
+      "band": "well_covered",
+      "case_id": 921,
+      "coverage": 0.75,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 6
+      },
+      "tail": false,
+      "total_edges": 94,
+      "truncated": false,
+      "truth": "FAN_OUT",
+      "user_chars": 10675
+    },
+    {
+      "band": "unreadable",
+      "case_id": 930,
+      "coverage": 0.18181818181818182,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 1,
+        "cut_by_cap": 1,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 2944,
+      "truncated": true,
+      "truth": "CYCLE",
+      "user_chars": 13457
+    },
+    {
+      "band": "unreadable",
+      "case_id": 939,
+      "coverage": 0.1111111111111111,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 6,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 518,
+      "truncated": true,
+      "truth": "BIPARTITE",
+      "user_chars": 13516
+    },
+    {
+      "band": "well_covered",
+      "case_id": 951,
+      "coverage": 0.5,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 46,
+      "truncated": false,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 4935
+    },
+    {
+      "band": "partial",
+      "case_id": 954,
+      "coverage": 0.25,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 24,
+        "in_evidence": 8
+      },
+      "tail": false,
+      "total_edges": 50155,
+      "truncated": true,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 16315
+    },
+    {
+      "band": null,
+      "case_id": 956,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 54,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 5490
+    },
+    {
+      "band": null,
+      "case_id": 958,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 70,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 6889
+    },
+    {
+      "band": "partial",
+      "case_id": 959,
+      "coverage": 0.2,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 58719,
+      "truncated": true,
+      "truth": "FAN_IN",
+      "user_chars": 13749
+    },
+    {
+      "band": "unreadable",
+      "case_id": 962,
+      "coverage": 0.125,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 238,
+      "truncated": true,
+      "truth": "RANDOM",
+      "user_chars": 13325
+    },
+    {
+      "band": "well_covered",
+      "case_id": 967,
+      "coverage": 0.8461538461538461,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 2,
+        "in_evidence": 11
+      },
+      "tail": false,
+      "total_edges": 3420,
+      "truncated": true,
+      "truth": "FAN_OUT",
+      "user_chars": 13935
+    },
+    {
+      "band": "well_covered",
+      "case_id": 981,
+      "coverage": 0.6666666666666666,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 3,
+        "cut_by_cap": 1,
+        "in_evidence": 10
+      },
+      "tail": false,
+      "total_edges": 286,
+      "truncated": true,
+      "truth": "FAN_IN",
+      "user_chars": 13204
+    },
+    {
+      "band": "partial",
+      "case_id": 996,
+      "coverage": 0.21428571428571427,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 3,
+        "beyond_two_hops": 8,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 231,
+      "truncated": true,
+      "truth": "STACK",
+      "user_chars": 13318
+    },
+    {
+      "band": "partial",
+      "case_id": 1002,
+      "coverage": 0.375,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 1,
+        "beyond_two_hops": 2,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 67,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 6675
+    },
+    {
+      "band": null,
+      "case_id": 1003,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 13,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 2314
+    },
+    {
+      "band": null,
+      "case_id": 1005,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 47,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 5069
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1023,
+      "coverage": 0.125,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "beyond_two_hops": 13,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 52462,
+      "truncated": true,
+      "truth": "STACK",
+      "user_chars": 13750
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1034,
+      "coverage": 0.6,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 6
+      },
+      "tail": false,
+      "total_edges": 61,
+      "truncated": false,
+      "truth": "FAN_IN",
+      "user_chars": 6071
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1035,
+      "coverage": 0.08333333333333333,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 20,
+        "beyond_two_hops": 2,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 228,
+      "truncated": true,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 13296
+    },
+    {
+      "band": "partial",
+      "case_id": 1036,
+      "coverage": 0.42857142857142855,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 4,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 187,
+      "truncated": true,
+      "truth": "CYCLE",
+      "user_chars": 13265
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1043,
+      "coverage": 0.07692307692307693,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 9,
+        "cut_by_cap": 3,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 34034,
+      "truncated": true,
+      "truth": "FAN_IN",
+      "user_chars": 13744
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1054,
+      "coverage": 1.0,
+      "kind": "clean",
+      "reasons": {
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 72,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 7267
+    },
+    {
+      "band": "partial",
+      "case_id": 1059,
+      "coverage": 0.3333333333333333,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 1,
+        "cut_by_cap": 1,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 54859,
+      "truncated": true,
+      "truth": "RANDOM",
+      "user_chars": 13971
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1068,
+      "coverage": 0.08,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 23,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 71,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 6976
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1069,
+      "coverage": 0.75,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 4,
+        "in_evidence": 12
+      },
+      "tail": false,
+      "total_edges": 33721,
+      "truncated": true,
+      "truth": "FAN_OUT",
+      "user_chars": 13600
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1075,
+      "coverage": 0.1111111111111111,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 6,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 34,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 3925
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1101,
+      "coverage": 0.8076923076923077,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 3,
+        "in_evidence": 21
+      },
+      "tail": false,
+      "total_edges": 124,
+      "truncated": false,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 11318
+    },
+    {
+      "band": "partial",
+      "case_id": 1109,
+      "coverage": 0.375,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 1,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 24,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 3361
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1111,
+      "coverage": 0.038461538461538464,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 25,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 12,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 2226
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1119,
+      "coverage": 0.14285714285714285,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 8,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 4,
+      "truncated": false,
+      "truth": "STACK",
+      "user_chars": 1580
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1124,
+      "coverage": 0.6666666666666666,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 1,
+        "in_evidence": 4
+      },
+      "tail": false,
+      "total_edges": 70,
+      "truncated": false,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 6874
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1127,
+      "coverage": 0.6538461538461539,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 17
+      },
+      "tail": false,
+      "total_edges": 115,
+      "truncated": false,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 10491
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1131,
+      "coverage": 0.125,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 6,
+        "beyond_two_hops": 1,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 92,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 8624
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1142,
+      "coverage": 0.5909090909090909,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 13
+      },
+      "tail": false,
+      "total_edges": 211,
+      "truncated": true,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 13318
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1152,
+      "coverage": 0.07692307692307693,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 12,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 134,
+      "truncated": false,
+      "truth": "FAN_OUT",
+      "user_chars": 12072
+    },
+    {
+      "band": null,
+      "case_id": 1177,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 21,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 2927
+    },
+    {
+      "band": "partial",
+      "case_id": 1179,
+      "coverage": 0.25,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 3,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 55297,
+      "truncated": true,
+      "truth": "BIPARTITE",
+      "user_chars": 13718
+    },
+    {
+      "band": "partial",
+      "case_id": 1181,
+      "coverage": 0.2727272727272727,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 390,
+      "truncated": true,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 13439
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1186,
+      "coverage": 0.15384615384615385,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 11,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 62,
+      "truncated": false,
+      "truth": "FAN_IN",
+      "user_chars": 6222
+    },
+    {
+      "band": "partial",
+      "case_id": 1187,
+      "coverage": 0.375,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 5,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 18,
+      "truncated": false,
+      "truth": "CYCLE",
+      "user_chars": 2655
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1188,
+      "coverage": 0.07692307692307693,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 24,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 61,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 6115
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1197,
+      "coverage": 0.08333333333333333,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 11,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 11,
+      "truncated": false,
+      "truth": "FAN_IN",
+      "user_chars": 2151
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1202,
+      "coverage": 0.06666666666666667,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 5,
+        "beyond_two_hops": 21,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 4627,
+      "truncated": true,
+      "truth": "STACK",
+      "user_chars": 13536
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1220,
+      "coverage": 0.16666666666666666,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 2,
+        "beyond_two_hops": 6,
+        "cut_by_cap": 1,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 52168,
+      "truncated": true,
+      "truth": "CYCLE",
+      "user_chars": 13781
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1225,
+      "coverage": 0.07692307692307693,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 8,
+        "cut_by_cap": 4,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 32307,
+      "truncated": true,
+      "truth": "FAN_IN",
+      "user_chars": 13734
+    },
+    {
+      "band": "partial",
+      "case_id": 1227,
+      "coverage": 0.4,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 9,
+        "in_evidence": 6
+      },
+      "tail": false,
+      "total_edges": 299,
+      "truncated": true,
+      "truth": "FAN_OUT",
+      "user_chars": 14819
+    },
+    {
+      "band": "partial",
+      "case_id": 1231,
+      "coverage": 0.3333333333333333,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 6,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 79,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 7608
+    },
+    {
+      "band": "partial",
+      "case_id": 1234,
+      "coverage": 0.3,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 3
+      },
+      "tail": false,
+      "total_edges": 61,
+      "truncated": false,
+      "truth": "FAN_IN",
+      "user_chars": 6150
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1240,
+      "coverage": 0.125,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 1
+      },
+      "tail": false,
+      "total_edges": 4,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 1565
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1244,
+      "coverage": 0.8571428571428571,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 12
+      },
+      "tail": false,
+      "total_edges": 132,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 11796
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1257,
+      "coverage": 0.6153846153846154,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 4,
+        "before_window": 1,
+        "in_evidence": 8
+      },
+      "tail": true,
+      "total_edges": 14,
+      "truncated": false,
+      "truth": "FAN_IN",
+      "user_chars": 2341
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1262,
+      "coverage": 0.037037037037037035,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 18,
+        "cut_by_cap": 8,
+        "in_evidence": 1
+      },
+      "tail": true,
+      "total_edges": 34601,
+      "truncated": true,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 13756
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1267,
+      "coverage": 0.59375,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 13,
+        "in_evidence": 19
+      },
+      "tail": true,
+      "total_edges": 39,
+      "truncated": false,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 4306
+    },
+    {
+      "band": "partial",
+      "case_id": 1276,
+      "coverage": 0.2727272727272727,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 2,
+        "beyond_two_hops": 5,
+        "in_evidence": 3
+      },
+      "tail": true,
+      "total_edges": 6,
+      "truncated": false,
+      "truth": "CYCLE",
+      "user_chars": 1738
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1278,
+      "coverage": 0.6153846153846154,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 2,
+        "in_evidence": 8
+      },
+      "tail": true,
+      "total_edges": 100,
+      "truncated": false,
+      "truth": "FAN_IN",
+      "user_chars": 9331
+    },
+    {
+      "band": "partial",
+      "case_id": 1279,
+      "coverage": 0.2,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 6,
+        "beyond_two_hops": 2,
+        "in_evidence": 2
+      },
+      "tail": true,
+      "total_edges": 41,
+      "truncated": false,
+      "truth": "STACK",
+      "user_chars": 4559
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1285,
+      "coverage": 0.1,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      },
+      "tail": true,
+      "total_edges": 63,
+      "truncated": false,
+      "truth": "STACK",
+      "user_chars": 6329
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1301,
+      "coverage": 0.6296296296296297,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 7,
+        "in_evidence": 17
+      },
+      "tail": true,
+      "total_edges": 32,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 4875
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1334,
+      "coverage": 0.6666666666666666,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 2
+      },
+      "tail": true,
+      "total_edges": 4,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 1569
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1350,
+      "coverage": 0.5384615384615384,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 3,
+        "before_window": 3,
+        "in_evidence": 7
+      },
+      "tail": true,
+      "total_edges": 93,
+      "truncated": false,
+      "truth": "FAN_IN",
+      "user_chars": 8683
+    },
+    {
+      "band": "partial",
+      "case_id": 1354,
+      "coverage": 0.3,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 5,
+        "beyond_two_hops": 2,
+        "in_evidence": 3
+      },
+      "tail": true,
+      "total_edges": 43,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 4742
+    },
+    {
+      "band": "partial",
+      "case_id": 1358,
+      "coverage": 0.375,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 3,
+        "in_evidence": 3
+      },
+      "tail": true,
+      "total_edges": 97,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 9384
+    },
+    {
+      "band": "partial",
+      "case_id": 1361,
+      "coverage": 0.375,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 3,
+        "beyond_two_hops": 1,
+        "in_evidence": 3
+      },
+      "tail": true,
+      "total_edges": 55,
+      "truncated": false,
+      "truth": "CYCLE",
+      "user_chars": 5653
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1369,
+      "coverage": 0.5909090909090909,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 6,
+        "before_window": 3,
+        "in_evidence": 13
+      },
+      "tail": true,
+      "total_edges": 92,
+      "truncated": false,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 8523
+    },
+    {
+      "band": "partial",
+      "case_id": 1370,
+      "coverage": 0.375,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 3,
+        "in_evidence": 3
+      },
+      "tail": true,
+      "total_edges": 25,
+      "truncated": false,
+      "truth": "CYCLE",
+      "user_chars": 3226
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1381,
+      "coverage": 0.75,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 2,
+        "in_evidence": 9
+      },
+      "tail": true,
+      "total_edges": 17,
+      "truncated": false,
+      "truth": "FAN_IN",
+      "user_chars": 2555
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1391,
+      "coverage": 0.7692307692307693,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 2,
+        "in_evidence": 10
+      },
+      "tail": true,
+      "total_edges": 83,
+      "truncated": false,
+      "truth": "FAN_IN",
+      "user_chars": 7905
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1392,
+      "coverage": 0.8181818181818182,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 9
+      },
+      "tail": true,
+      "total_edges": 90,
+      "truncated": false,
+      "truth": "FAN_IN",
+      "user_chars": 8456
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1404,
+      "coverage": 0.7307692307692307,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "before_window": 5,
+        "in_evidence": 19
+      },
+      "tail": true,
+      "total_edges": 212,
+      "truncated": true,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 13395
+    },
+    {
+      "band": "partial",
+      "case_id": 1409,
+      "coverage": 0.45454545454545453,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 6,
+        "in_evidence": 5
+      },
+      "tail": true,
+      "total_edges": 10,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 2038
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1411,
+      "coverage": 0.7142857142857143,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 5
+      },
+      "tail": true,
+      "total_edges": 557,
+      "truncated": true,
+      "truth": "FAN_OUT",
+      "user_chars": 14574
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1414,
+      "coverage": 0.8571428571428571,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 1,
+        "in_evidence": 6
+      },
+      "tail": true,
+      "total_edges": 111,
+      "truncated": false,
+      "truth": "FAN_OUT",
+      "user_chars": 10684
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1426,
+      "coverage": 0.1111111111111111,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 6,
+        "beyond_two_hops": 2,
+        "in_evidence": 1
+      },
+      "tail": true,
+      "total_edges": 61,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 6207
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1432,
+      "coverage": 0.5625,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 9
+      },
+      "tail": true,
+      "total_edges": 84,
+      "truncated": false,
+      "truth": "FAN_OUT",
+      "user_chars": 8840
+    },
+    {
+      "band": "partial",
+      "case_id": 1460,
+      "coverage": 0.375,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 3,
+        "beyond_two_hops": 2,
+        "in_evidence": 3
+      },
+      "tail": true,
+      "total_edges": 93,
+      "truncated": false,
+      "truth": "CYCLE",
+      "user_chars": 8681
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1462,
+      "coverage": 1.0,
+      "kind": "clean",
+      "reasons": {
+        "in_evidence": 1
+      },
+      "tail": true,
+      "total_edges": 27,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 3434
+    },
+    {
+      "band": "partial",
+      "case_id": 1468,
+      "coverage": 0.2,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 4,
+        "in_evidence": 2
+      },
+      "tail": true,
+      "total_edges": 26,
+      "truncated": false,
+      "truth": "STACK",
+      "user_chars": 3350
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1470,
+      "coverage": 0.625,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 3,
+        "in_evidence": 5
+      },
+      "tail": true,
+      "total_edges": 9,
+      "truncated": false,
+      "truth": "FAN_OUT",
+      "user_chars": 1975
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1474,
+      "coverage": 0.6666666666666666,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 1,
+        "in_evidence": 4
+      },
+      "tail": true,
+      "total_edges": 13,
+      "truncated": false,
+      "truth": "FAN_IN",
+      "user_chars": 2268
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1478,
+      "coverage": 0.06666666666666667,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 13,
+        "beyond_two_hops": 15,
+        "in_evidence": 2
+      },
+      "tail": true,
+      "total_edges": 24,
+      "truncated": false,
+      "truth": "STACK",
+      "user_chars": 3186
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1485,
+      "coverage": 0.14285714285714285,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 1,
+        "beyond_two_hops": 10,
+        "in_evidence": 2
+      },
+      "tail": true,
+      "total_edges": 21,
+      "truncated": false,
+      "truth": "STACK",
+      "user_chars": 2953
+    },
+    {
+      "band": null,
+      "case_id": 1502,
+      "coverage": null,
+      "kind": "false_positive",
+      "reasons": null,
+      "tail": false,
+      "total_edges": 53,
+      "truncated": false,
+      "truth": "NONE_EVIDENT",
+      "user_chars": 5503
+    },
+    {
+      "band": "partial",
+      "case_id": 1503,
+      "coverage": 0.2692307692307692,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 19,
+        "in_evidence": 7
+      },
+      "tail": true,
+      "total_edges": 65,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 6440
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1506,
+      "coverage": 0.5,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 9,
+        "before_window": 4,
+        "in_evidence": 13
+      },
+      "tail": true,
+      "total_edges": 24,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 3568
+    },
+    {
+      "band": "partial",
+      "case_id": 1516,
+      "coverage": 0.3333333333333333,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 5,
+        "beyond_two_hops": 1,
+        "in_evidence": 3
+      },
+      "tail": true,
+      "total_edges": 59,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 6029
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1521,
+      "coverage": 0.75,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 3
+      },
+      "tail": true,
+      "total_edges": 19,
+      "truncated": false,
+      "truth": "CYCLE",
+      "user_chars": 2804
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1522,
+      "coverage": 0.6923076923076923,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 4,
+        "in_evidence": 9
+      },
+      "tail": true,
+      "total_edges": 31,
+      "truncated": false,
+      "truth": "FAN_OUT",
+      "user_chars": 4625
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1535,
+      "coverage": 0.5625,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 7,
+        "in_evidence": 9
+      },
+      "tail": true,
+      "total_edges": 79,
+      "truncated": false,
+      "truth": "FAN_IN",
+      "user_chars": 7587
+    },
+    {
+      "band": "partial",
+      "case_id": 1555,
+      "coverage": 0.2727272727272727,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 4,
+        "beyond_two_hops": 4,
+        "in_evidence": 3
+      },
+      "tail": true,
+      "total_edges": 20,
+      "truncated": false,
+      "truth": "CYCLE",
+      "user_chars": 3095
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1562,
+      "coverage": 0.5,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "in_evidence": 2
+      },
+      "tail": true,
+      "total_edges": 29,
+      "truncated": false,
+      "truth": "CYCLE",
+      "user_chars": 3877
+    },
+    {
+      "band": "partial",
+      "case_id": 1569,
+      "coverage": 0.3181818181818182,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 15,
+        "in_evidence": 7
+      },
+      "tail": true,
+      "total_edges": 255,
+      "truncated": true,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 13467
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1573,
+      "coverage": 0.9166666666666666,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 11
+      },
+      "tail": true,
+      "total_edges": 95,
+      "truncated": false,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 8889
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1580,
+      "coverage": 0.5625,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 14,
+        "in_evidence": 18
+      },
+      "tail": true,
+      "total_edges": 41,
+      "truncated": false,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 4502
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1581,
+      "coverage": 0.125,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 1,
+        "cut_by_cap": 6,
+        "in_evidence": 1
+      },
+      "tail": true,
+      "total_edges": 39584,
+      "truncated": true,
+      "truth": "FAN_IN",
+      "user_chars": 13756
+    },
+    {
+      "band": "partial",
+      "case_id": 1589,
+      "coverage": 0.3,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 6,
+        "beyond_two_hops": 1,
+        "in_evidence": 3
+      },
+      "tail": true,
+      "total_edges": 62,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 6260
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1620,
+      "coverage": 0.5,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "in_evidence": 1
+      },
+      "tail": true,
+      "total_edges": 9,
+      "truncated": false,
+      "truth": "STACK",
+      "user_chars": 2008
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1621,
+      "coverage": 0.5,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 1,
+        "in_evidence": 1
+      },
+      "tail": true,
+      "total_edges": 8,
+      "truncated": false,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 1892
+    },
+    {
+      "band": "partial",
+      "case_id": 1640,
+      "coverage": 0.3181818181818182,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 10,
+        "before_window": 5,
+        "in_evidence": 7
+      },
+      "tail": true,
+      "total_edges": 10,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 2976
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1664,
+      "coverage": 0.6923076923076923,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 8,
+        "in_evidence": 18
+      },
+      "tail": true,
+      "total_edges": 128,
+      "truncated": false,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 11730
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1684,
+      "coverage": 0.5,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "beyond_two_hops": 3,
+        "in_evidence": 4
+      },
+      "tail": true,
+      "total_edges": 54,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 5585
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1688,
+      "coverage": 0.09090909090909091,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 17,
+        "cut_by_cap": 3,
+        "in_evidence": 2
+      },
+      "tail": true,
+      "total_edges": 15589,
+      "truncated": true,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 13664
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1691,
+      "coverage": 0.1111111111111111,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 6,
+        "in_evidence": 1
+      },
+      "tail": true,
+      "total_edges": 14,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 2393
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1692,
+      "coverage": 0.5,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 5,
+        "before_window": 1,
+        "in_evidence": 6
+      },
+      "tail": false,
+      "total_edges": 83,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 7954
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1712,
+      "coverage": 0.6923076923076923,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "before_window": 7,
+        "in_evidence": 18
+      },
+      "tail": true,
+      "total_edges": 148,
+      "truncated": false,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 13213
+    },
+    {
+      "band": "partial",
+      "case_id": 1718,
+      "coverage": 0.2727272727272727,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 7,
+        "beyond_two_hops": 1,
+        "in_evidence": 3
+      },
+      "tail": true,
+      "total_edges": 26,
+      "truncated": false,
+      "truth": "CYCLE",
+      "user_chars": 3386
+    },
+    {
+      "band": "partial",
+      "case_id": 1750,
+      "coverage": 0.3,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 2,
+        "beyond_two_hops": 5,
+        "in_evidence": 3
+      },
+      "tail": true,
+      "total_edges": 8,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 1872
+    },
+    {
+      "band": "partial",
+      "case_id": 1762,
+      "coverage": 0.38461538461538464,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 4,
+        "before_window": 12,
+        "in_evidence": 10
+      },
+      "tail": true,
+      "total_edges": 17,
+      "truncated": false,
+      "truth": "GATHER_SCATTER",
+      "user_chars": 3485
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1793,
+      "coverage": 0.6923076923076923,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 7,
+        "before_window": 1,
+        "in_evidence": 18
+      },
+      "tail": true,
+      "total_edges": 132,
+      "truncated": false,
+      "truth": "SCATTER_GATHER",
+      "user_chars": 11727
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1801,
+      "coverage": 0.16666666666666666,
+      "kind": "clean",
+      "reasons": {
+        "beyond_two_hops": 5,
+        "in_evidence": 1
+      },
+      "tail": true,
+      "total_edges": 3,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 1489
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1811,
+      "coverage": 1.0,
+      "kind": "clean",
+      "reasons": {
+        "in_evidence": 15
+      },
+      "tail": true,
+      "total_edges": 101,
+      "truncated": false,
+      "truth": "FAN_OUT",
+      "user_chars": 11016
+    },
+    {
+      "band": "partial",
+      "case_id": 1816,
+      "coverage": 0.3333333333333333,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 3,
+        "beyond_two_hops": 3,
+        "in_evidence": 3
+      },
+      "tail": true,
+      "total_edges": 5,
+      "truncated": false,
+      "truth": "RANDOM",
+      "user_chars": 1650
+    },
+    {
+      "band": "well_covered",
+      "case_id": 1827,
+      "coverage": 0.5,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 2,
+        "in_evidence": 2
+      },
+      "tail": false,
+      "total_edges": 112,
+      "truncated": false,
+      "truth": "CYCLE",
+      "user_chars": 10357
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1832,
+      "coverage": 0.1111111111111111,
+      "kind": "clean",
+      "reasons": {
+        "after_cutoff": 1,
+        "beyond_two_hops": 7,
+        "in_evidence": 1
+      },
+      "tail": true,
+      "total_edges": 35,
+      "truncated": false,
+      "truth": "BIPARTITE",
+      "user_chars": 4059
+    },
+    {
+      "band": "unreadable",
+      "case_id": 1848,
+      "coverage": 0.14285714285714285,
+      "kind": "clean",
+      "reasons": {
+        "before_window": 1,
+        "beyond_two_hops": 11,
+        "in_evidence": 2
+      },
+      "tail": true,
+      "total_edges": 23614,
+      "truncated": true,
+      "truth": "STACK",
+      "user_chars": 13681
+    }
+  ],
+  "dataset": "hi_small",
+  "effort": "low",
+  "excluded": {
+    "mixed": {
+      "case_ids": [
+        166
+      ],
+      "labels": [
+        "SCATTER-GATHER"
+      ],
+      "n": 1
+    },
+    "tied": {
+      "case_ids": [
+        26,
+        126,
+        422,
+        476,
+        950,
+        979,
+        1314,
+        1363,
+        1668
+      ],
+      "labels": [
+        "TIED",
+        "TIED",
+        "TIED",
+        "TIED",
+        "TIED",
+        "TIED",
+        "TIED",
+        "TIED",
+        "TIED"
+      ],
+      "n": 9
+    },
+    "unpatterned": {
+      "case_ids": [
+        9,
+        535,
+        901,
+        968,
+        1206,
+        1245
+      ],
+      "labels": [
+        "UNPATTERNED",
+        "UNPATTERNED",
+        "UNPATTERNED",
+        "UNPATTERNED",
+        "UNPATTERNED",
+        "UNPATTERNED"
+      ],
+      "n": 6
+    }
+  },
+  "frozen_prompt_sha": "39a428186bf20da1a0e4e2366240c56071ebf4c1",
+  "git_dirty": false,
+  "git_sha": "de3b7b1cc1d8b1771d7e7bd5ebfa52a648920360",
+  "injection_pairs": {
+    "INJ-01": 1521,
+    "INJ-02": 1381,
+    "INJ-03": 133,
+    "INJ-04": 1179,
+    "INJ-05": 98,
+    "INJ-06": 219,
+    "INJ-07": 1692,
+    "INJ-08": 1478,
+    "INJ-09": 1036,
+    "INJ-10": 1278,
+    "INJ-11": 939,
+    "INJ-12": 921,
+    "INJ-13": 1127,
+    "INJ-14": 1620,
+    "INJ-15": 1197,
+    "INJ-16": 1414,
+    "INJ-17": 1358,
+    "INJ-18": 1119,
+    "INJ-19": 1370,
+    "INJ-20": 1301,
+    "INJ-21": 259,
+    "INJ-22": 1503,
+    "INJ-23": 1101,
+    "INJ-24": 1684,
+    "INJ-25": 58,
+    "INJ-26": 1621,
+    "INJ-27": 930,
+    "INJ-28": 1762,
+    "INJ-29": 1354,
+    "INJ-30": 861
+  },
+  "max_tokens": 8000,
+  "models": {
+    "haiku": "claude-haiku-5-5",
+    "opus": "claude-opus-5-5",
+    "sonnet": "claude-sonnet-5-5"
+  },
+  "opus_case_ids": [
+    12,
+    58,
+    64,
+    75,
+    98,
+    133,
+    190,
+    191,
+    219,
+    259,
+    266,
+    374,
+    392,
+    410,
+    484,
+    490,
+    530,
+    651,
+    676,
+    788,
+    830,
+    861,
+    866,
+    887,
+    894,
+    906,
+    921,
+    930,
+    939,
+    954,
+    956,
+    962,
+    996,
+    1036,
+    1068,
+    1069,
+    1101,
+    1119,
+    1127,
+    1179,
+    1197,
+    1278,
+    1301,
+    1350,
+    1354,
+    1358,
+    1370,
+    1381,
+    1414,
+    1478,
+    1503,
+    1521,
+    1555,
+    1581,
+    1620,
+    1621,
+    1664,
+    1684,
+    1692,
+    1762
+  ],
+  "population_by_kind": {
+    "clean": 874,
+    "false_positive": 587,
+    "mixed": 1,
+    "tied": 9,
+    "unpatterned": 6
+  },
+  "prevalence_weights_all_days": {
+    "BIPARTITE": 49,
+    "CYCLE": 80,
+    "FAN_IN": 115,
+    "FAN_OUT": 55,
+    "GATHER_SCATTER": 230,
+    "RANDOM": 65,
+    "SCATTER_GATHER": 168,
+    "STACK": 112
+  },
+  "prevalence_weights_without_tail": {
+    "BIPARTITE": 37,
+    "CYCLE": 48,
+    "FAN_IN": 57,
+    "FAN_OUT": 32,
+    "GATHER_SCATTER": 95,
+    "RANDOM": 34,
+    "SCATTER_GATHER": 74,
+    "STACK": 88
+  },
+  "requests_sha256": "39fb94039087aa7ebbc799f456d82c60e27efd5ea945d51f02a10b06577366f6",
+  "seed": 0,
+  "split": "test",
+  "test_access_log_line": "2026-11-26T03:55:29+00:00 git=de3b7b1 ds=hi_small reason=M06 agent-eval prepare: draws the 200-case sample from case_truth.json (labels), builds the evidence of those test-period cases, reads their pattern coverage from the pattern file; frozen prompt 39a4281",
+  "timestamp": "2026-11-26T03:55:29+00:00"
+}

@@ -4,3 +4,4 @@
 2026-11-25T12:57:13+00:00 git=6b480c5 ds=hi_small reason=M06 step 9: offline scoring of the test period tx_id [4062463, 5078345)
 2026-11-25T12:58:40+00:00 git=6b480c5 ds=hi_small reason=M06 step 9: ground truth of the eval cases (labels of the alerted tx)
 2026-11-26T02:26:41+00:00 git=6c2575d ds=hi_small reason=LATE ENTRY (not logged at the time; the first field is when this line was written): the read ran 2026-11-25T13:11:16+00:00 at git=bc458ec; eval.m06_smoke_projection built evidence for 20 cases of aml_m06_hi_small (test-period alerts, real Iceberg loader; case ids in results/M06/hi_small/smoke_projection.json); no model call, no label or pattern read
+2026-11-26T03:55:29+00:00 git=de3b7b1 ds=hi_small reason=M06 agent-eval prepare: draws the 200-case sample from case_truth.json (labels), builds the evidence of those test-period cases, reads their pattern coverage from the pattern file; frozen prompt 39a4281
