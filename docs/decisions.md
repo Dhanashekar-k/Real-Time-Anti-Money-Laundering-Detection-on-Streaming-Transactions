@@ -533,6 +533,7 @@ Accepted (M06, 2026-11-25). Nothing in this entry spent money: client and worker
 Accepted (M06, 2026-11-25). Nothing in this entry spent money. Numbers come from `results/M06/hi_small/edge_distribution_val.json` (commit `58b58ed`, clean tree): the 552 cases of the VALIDATION period (`aml_m06_hi_small_val`, `offline_volume_val.json`, `case_truth_val.json`; 682 alerts equal the independent `booster.predict` set by `tx_id`; not a test access, so nothing was added to `test_access_log.txt`). The manual's "at most 80 edges" is superseded.
 - **Distribution of `total_edges`** (the 2-hop, 72 h neighbourhood before any cap): p50 101, p90 5,676, p95 34,234, max 90,016. The rule fixed beforehand was cap = p90 at most 150; the p90 is far above 150, so the ceiling is the cap: `evidence.MAX_EDGES = 150`.
 - **Why 150 is enough for what must be shown.** Alerted edges and edges touching the subject always fit: per case, alerted edges are p95 3 (max 8) and non-alerted subject edges p95 40 (max 76), so about 43 together at p95 (a scratch probe on the same 552 cases, not a results file). So the cap only governs second-ring edges, which are ranked by amount. Raising 80 to 150 about doubles the room for them, and truncation falls from 59.8% (330 of 552 cases) to **35.3%** (195 of 552). A scratch probe (not a results file) put the rate at 300 / 500 / 1000 at 19% / 17% / 17%: about 17% of cases are hubs that truncate at any sane cap, and the prompt is told (`truncated: yes ... edges shown N of M`), the model is told to note it in `evidence_limitations`, and `truncated` and `total_edges` stay recorded on every case.
+- **Note (2026-11-26): the scratch-probe figures above have NO results file**, so they are not measurements anyone can reproduce or cite (CLAUDE.md rule 1): alerted edges p95 3 (max 8), non-alerted subject edges p95 40 (max 76), "about 43 together"; truncation at caps of 300 / 500 / 1000 (19% / 17% / 17%); and "about 17% of cases are hubs". The statements that alerted and subject edges always fit, and that a larger cap stops helping, rest on them: as measurements, TBD (not measured). The two truncation rates at caps of 80 and 150 and the `total_edges` percentiles are in `edge_distribution_val.json`.
 - **Requirement for the eval (1).** `agent-eval` reports pattern accuracy SPLIT by truncated versus not truncated, per class, and flags hub cases (`total_edges` > 1000) separately, so truncation is a measured caveat per class and not a silent confound.
 - **Known limitation (2).** Second-ring edges are ranked by amount, so a low-amount but structurally key edge (for example the closing gather leg of a scatter-gather) can be cut. A structure-aware ranking (keep the edges that close a pattern around the subject) is a possible improvement and is out of scope now.
 - **Test.** `test_the_cap_is_150_d64`; the cap tests now derive their fixtures from `MAX_EDGES`.
@@ -646,6 +647,21 @@ Accepted (M06, 2026-11-25 local; the owner's instruction for one Batch spend). *
 - **The macro and prevalence-weighted intervals are too narrow**, including those quoted above. The within-type bootstrap gets no spread from a type with one case or whose cases all score alike; on well-covered cases STACK has 1 case, BIPARTITE and RANDOM 2. Opus is averaged over 7 types, Haiku and Sonnet over 8. The pre-registered method and figures are unchanged. The pooled Wilson intervals and the paired tests do not use the bootstrap.
 - **The grounding guarantee has an exception.** Rule 6 blanks every number followed by a hop or time unit before checking, so "within 3 hours" passes whatever the evidence says, and the ungrounded-number rate leaves such numbers out. How often drafts do this: TBD (not measured). `validator.py` is human-owned and unchanged. **Revisit when:** the owner narrows the pattern to the window phrases the prompt states.
 
+### D66 reproducibility: what `frozen_prompt_sha` pins (2026-11-26)
+- **`frozen_prompt_sha` covers only `system_v1.md`.** The eval's gate checks no other file. The eval's reproducibility rests on the commit SHAs, which also pin the user template (`user_v1.jinja`), the rendering code (`prompt.py`, `timefmt.py`, `aliasing.py`, `evidence.py`), the output schema and `validator.py` (and `prices.yaml`, `uv.lock`).
+- **Three commits, each from a clean tree** (`sample_git_sha`, `run_git_sha`, `git_sha` in `agent_eval.json`): requests prepared at `de3b7b1`, run at `5436205`, the current scores written at `4f94cce`. By git blob, the template, `prompt.py`, `timefmt.py`, `aliasing.py`, `models.py`, `client.py`, the schema, `validator.py`, `prices.yaml` and `uv.lock` are the same at all three. `evidence.py` changed after preparation (the loader restores profile key order) and is the same at run and score. The prepared requests are committed with their hash, and run and score refuse stored evidence that does not render to them.
+- **Changed since:** `client.py` (a hook that stores each attempt; request building and reply parsing untouched), `config/agent.yaml` (the policy) and `validator.py`'s opening comment (no code). To reproduce the eval, check out the commits above, not HEAD.
+- **Limits.** A commit pins inputs and code, not model outputs: Haiku, sent the same request twice, gave the same label in 24 of 30. Re-scoring starts from the recorded replies and also needs the stored evidence in the local Postgres database `aml_m06_hi_small`, which git does not hold.
+
+## D67 — Draft-job ownership in the worker
+Accepted (M06 close review, 2026-11-26; code in `2ec9ef7`).
+- **Context:** a reclaimed job could be overwritten by its old worker.
+- **Decision:** check the claim's attempt number before updating the job or case; refresh active locks; save each call's record as it returns; clean up stale jobs periodically.
+- **Alternatives:** check worker names (they repeat across processes), or only lengthen the timeout.
+- **Consequences:** an old claim cannot write a result or a failure over the job or case, but can still save paid-call records. **Not checked:** the write before the first call (the stored evidence and the case's `drafting` status). A claim already lost by then (the lock unrefreshed for the whole stale limit) could set a finished case back to `drafting` (from reading the code; no test).
+- **Residual:** a retried job starts again from the first call and may pay again.
+- **Revisit when:** adding resume from saved attempts or a spending limit; check the claim before that first write too.
+
 ## D-versions — Pinned versions
 Observed on 2026-11-21 during M0 (arm64 Mac, Docker Desktop engine 29.4.1). Python packages are exact in `uv.lock`; image tags are in `infra/compose/docker-compose.yml`. "TBD" = not installed or not checked yet, with the milestone that will.
 
@@ -662,7 +678,7 @@ Observed on 2026-11-21 during M0 (arm64 Mac, Docker Desktop engine 29.4.1). Pyth
 | ML | xgboost 3.2.0, lightgbm 4.7.0, scikit-learn 1.9.1, MLflow 3.18.0 (server image `v3.18.0` + psycopg2-binary 2.9.13), pandas 3.1.1, numpy 2.4.6, pyarrow 26.0.1 |
 | Orchestration | Airflow `apache/airflow:3.4.0` (`standalone`, dev only) |
 | Observability | `prom/prometheus:v3.16.0`, `grafana/grafana:13.3.1` |
-| LLM | `anthropic` SDK 2.12.0. Model ids as listed in CLAUDE.md (not called yet, M6) |
+| LLM | `anthropic` SDK 2.12.0. Model ids as listed in CLAUDE.md (first called in M6; the draft worker's policy: D66) |
 | Services | fastapi 0.165.0, pydantic 2.14.4, psycopg 3.3.9, confluent-kafka 2.16.2, fastavro 1.13.1 |
 | Web | node v26.0.0 / npm 11.12.1 installed. Vite, React, TanStack Query, Cytoscape: TBD (M7) |
 | Tooling | uv 0.10.8, ruff 0.17.6, mypy 2.4.1, pytest 9.2.0, Terraform 1.17.2, AWS provider 6.73.0 (`.terraform.lock.hcl`, darwin_arm64 and linux_amd64) |

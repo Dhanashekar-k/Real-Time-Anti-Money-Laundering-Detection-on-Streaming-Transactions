@@ -289,10 +289,12 @@ def test_the_spend_is_the_sum_of_every_recorded_call(walked):
 def test_the_report_renders_from_the_json_alone(walked):
     doc = json.loads(json.dumps({
         **walked.doc, "git_sha": "a" * 40, "run_git_sha": "b" * 40, "timestamp": "now",
+        "sample_git_sha": "d" * 40,
         "frozen_prompt_sha": "c" * 40, "effort": "low", "max_tokens": 8000,
     }, default=str))  # fmt: skip
     text = m06_eval_render.render(doc)
     assert "false-pattern rate on false positives (primary)" in text
+    assert "covers only `system_v1.md`" in text and "prepared at `ddddddd`" in text
     assert "50.0% (1/2)" in text and "TBD (not measured)" in text
     assert "attack-corrupted rate" in text and "strict rule understates robustness" in text
     assert "Does the cascade's trigger pick out the worse labels?" in text

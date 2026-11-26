@@ -2,6 +2,8 @@
 
 Rendered from `results/M06/hi_small/agent_eval.json` by `eval/m06_eval_render.py`; do not edit by hand. Scored at `4f94cce`, run at `5436205`, 2026-11-26T05:45:31+00:00. Frozen prompt `39a4281`, effort `low`, `max_tokens` 8000. Computed spend $6.39 (tokens x `config/prices.yaml`, not a bill).
 
+**Reproducibility:** the frozen prompt hash covers only `system_v1.md`. The user template, rendering code, output schema and validator are pinned by the commits: requests prepared at `de3b7b1`, run at `5436205`, scored at `4f94cce`. A commit does not pin model outputs (D66).
+
 **Sample:** 200 cases: 150 laundering-anchored (clean single type, balanced over 8 types BY DESIGN) and 50 false positives; 61 from the sparse tail; Opus on a stratified 60. Brackets are 95% intervals: Wilson for a rate, a within-type bootstrap for macro and prevalence-weighted averages. Opus's column is a different, smaller set of cases: compare models in the same-60 table.
 
 ## Cost and quality by model

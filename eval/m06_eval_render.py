@@ -393,6 +393,11 @@ def render(doc: Mapping[str, Any]) -> str:
         f"`{doc['effort']}`, `max_tokens` {doc['max_tokens']}. Computed spend "
         f"${float(doc['spend']['total_usd']):.2f} (tokens x `config/prices.yaml`, not a bill).",
         "",
+        "**Reproducibility:** the frozen prompt hash covers only `system_v1.md`. The user "
+        "template, rendering code, output schema and validator are pinned by the commits: requests "
+        f"prepared at `{doc['sample_git_sha'][:7]}`, run at `{doc['run_git_sha'][:7]}`, scored at "
+        f"`{doc['git_sha'][:7]}`. A commit does not pin model outputs (D66).",
+        "",
         f"**Sample:** {s['cases']} cases: {s['laundering']} laundering-anchored (clean single "
         f"type, balanced over 8 types BY DESIGN) and {s['false_positives']} false positives; "
         f"{s['tail']} from the sparse tail; Opus on a stratified {s['opus_subset']}. "
