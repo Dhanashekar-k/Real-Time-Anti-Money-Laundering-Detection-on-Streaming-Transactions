@@ -1,0 +1,218 @@
+{
+  "assumptions_not_measured": {
+    "dollars": "computed from config/prices.yaml, not billed amounts",
+    "error_list_tokens": 300,
+    "high": "every call writes the 5-minute cache; every case retries; the largest output tokens observed in the smoke",
+    "injection": "30 batch calls per model, priced like ordinary cases",
+    "low": "prefix always a cache hit; retry share = the smoke's validator-fail share (5 calls, not a rate); mean output tokens",
+    "not_included": [
+      "tool-use variant (v2.3): TBD (not measured)",
+      "optional unpatterned bucket"
+    ],
+    "opus": "never run: tokens assumed equal to Sonnet low"
+  },
+  "dataset": "hi_small",
+  "git_dirty": false,
+  "git_sha": "72ac768d875cd0537c82c2fa1fd1222e4c96347a",
+  "haiku_medium_break_even": {
+    "escalation_share_drop_needed": "0.0188",
+    "extra_usd_per_case": "0.000665",
+    "meaning": "in the cascade, medium pays for itself if it lowers the share of cases that escalate to Sonnet by at least this much",
+    "sonnet_retry_usd": "0.035450"
+  },
+  "max_tokens_check": {
+    "calls_stopped_by_max_tokens": 0,
+    "max_output_times_1_5": {
+      "haiku_low": 3206,
+      "haiku_medium": 6010,
+      "sonnet_low": 2445
+    },
+    "max_output_tokens": {
+      "haiku_low": 2137,
+      "haiku_medium": 4007,
+      "sonnet_low": 1630
+    }
+  },
+  "measured_per_config": {
+    "haiku_low": {
+      "calls": 5,
+      "fail_share": "0.2",
+      "max_output": 2137,
+      "mean_input": 8205,
+      "mean_output": 1513,
+      "prefix": 2841
+    },
+    "haiku_medium": {
+      "calls": 5,
+      "fail_share": "0",
+      "max_output": 4007,
+      "mean_input": 8205,
+      "mean_output": 2842,
+      "prefix": 2841
+    },
+    "sonnet_low": {
+      "calls": 5,
+      "fail_share": "0.2",
+      "max_output": 1630,
+      "mean_input": 8205,
+      "mean_output": 1512,
+      "prefix": 2841
+    }
+  },
+  "scenarios": {
+    "high": {
+      "lines": {
+        "haiku_first_200": {
+          "batch": true,
+          "calls": 200,
+          "model": "claude-haiku-5-5",
+          "usd": "0.224400"
+        },
+        "haiku_online_50_latency": {
+          "batch": false,
+          "calls": 50,
+          "model": "claude-haiku-5-5",
+          "usd": "0.112200"
+        },
+        "injection_30_haiku": {
+          "batch": true,
+          "calls": 30,
+          "model": "claude-haiku-5-5",
+          "usd": "0.033660"
+        },
+        "injection_30_opus": {
+          "batch": true,
+          "calls": 30,
+          "model": "claude-opus-5-5",
+          "usd": "1.194360"
+        },
+        "injection_30_sonnet": {
+          "batch": true,
+          "calls": 30,
+          "model": "claude-sonnet-5-5",
+          "usd": "0.597180"
+        },
+        "opus_first_60": {
+          "batch": true,
+          "calls": 60,
+          "model": "claude-opus-5-5",
+          "usd": "2.388720"
+        },
+        "opus_retry": {
+          "batch": true,
+          "calls": 60,
+          "model": "claude-opus-5-5",
+          "usd": "2.620320"
+        },
+        "policy_cascade_sonnet_retry": {
+          "batch": true,
+          "calls": 200,
+          "model": "claude-sonnet-5-5",
+          "usd": "4.975600"
+        },
+        "policy_haiku_retry": {
+          "batch": true,
+          "calls": 200,
+          "model": "claude-haiku-5-5",
+          "usd": "0.248800"
+        },
+        "policy_sonnet_retry": {
+          "batch": true,
+          "calls": 200,
+          "model": "claude-sonnet-5-5",
+          "usd": "4.367200"
+        },
+        "sonnet_first_200": {
+          "batch": true,
+          "calls": 200,
+          "model": "claude-sonnet-5-5",
+          "usd": "3.981200"
+        }
+      },
+      "total_usd": "20.743640"
+    },
+    "low": {
+      "lines": {
+        "haiku_first_200": {
+          "batch": true,
+          "calls": 200,
+          "model": "claude-haiku-5-5",
+          "usd": "0.160600"
+        },
+        "haiku_online_50_latency": {
+          "batch": false,
+          "calls": 50,
+          "model": "claude-haiku-5-5",
+          "usd": "0.080250"
+        },
+        "injection_30_haiku": {
+          "batch": true,
+          "calls": 30,
+          "model": "claude-haiku-5-5",
+          "usd": "0.024090"
+        },
+        "injection_30_opus": {
+          "batch": true,
+          "calls": 30,
+          "model": "claude-opus-5-5",
+          "usd": "0.954420"
+        },
+        "injection_30_sonnet": {
+          "batch": true,
+          "calls": 30,
+          "model": "claude-sonnet-5-5",
+          "usd": "0.477210"
+        },
+        "opus_first_60": {
+          "batch": true,
+          "calls": 60,
+          "model": "claude-opus-5-5",
+          "usd": "1.908840"
+        },
+        "opus_retry": {
+          "batch": true,
+          "calls": 12,
+          "model": "claude-opus-5-5",
+          "usd": "0.425256"
+        },
+        "policy_cascade_sonnet_retry": {
+          "batch": true,
+          "calls": 40,
+          "model": "claude-sonnet-5-5",
+          "usd": "0.709000"
+        },
+        "policy_haiku_retry": {
+          "batch": true,
+          "calls": 40,
+          "model": "claude-haiku-5-5",
+          "usd": "0.035720"
+        },
+        "policy_sonnet_retry": {
+          "batch": true,
+          "calls": 40,
+          "model": "claude-sonnet-5-5",
+          "usd": "0.708760"
+        },
+        "sonnet_first_200": {
+          "batch": true,
+          "calls": 200,
+          "model": "claude-sonnet-5-5",
+          "usd": "3.181400"
+        }
+      },
+      "total_usd": "8.665546"
+    }
+  },
+  "source": "smoke_val.json",
+  "source_git_sha": "4faaa99862404b375163332b2dd35cb24662ce30",
+  "timestamp": "2026-11-26T00:33:11+00:00",
+  "usd_per_1000_cases_first_attempt_standard_warm_cache": {
+    "haiku_low": "1.605000",
+    "haiku_medium": "2.270000",
+    "sonnet_low": "31.814000"
+  },
+  "user_chars_per_uncached_input_token": {
+    "max": 1.5015493581230632,
+    "min": 1.4579398198989677
+  }
+}
