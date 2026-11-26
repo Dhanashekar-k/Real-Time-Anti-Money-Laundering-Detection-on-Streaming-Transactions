@@ -536,7 +536,7 @@ Accepted (M06, 2026-11-25). Nothing in this entry spent money. Numbers come from
 - **Known limitation (2).** Second-ring edges are ranked by amount, so a low-amount but structurally key edge (for example the closing gather leg of a scatter-gather) can be cut. A structure-aware ranking (keep the edges that close a pattern around the subject) is a possible improvement and is out of scope now.
 - **Test.** `test_the_cap_is_150_d64`; the cap tests now derive their fixtures from `MAX_EDGES`.
 
-## D65 — M06 smoke results and the coverage ceiling (measured; the decisions it raises are open)
+## D65 — M06 smoke results, the coverage ceiling, prompt tuning and the freeze
 Recorded (M06, 2026-11-26 UTC). Paid, approved by the owner for the smoke only. Validation period only; no test-period call. Sources: `results/M06/hi_small/smoke_val.json` (`4faaa99`, clean tree), `coverage_val.json` and `eval_cost_projection.json`. Dollars are computed from `config/prices.yaml` and API-reported tokens, not billed amounts.
 - **Calls.** 15 (5 val cases: one each SCATTER-GATHER, GATHER-SCATTER, FAN-OUT, CYCLE, false positive; Haiku low, Haiku medium, Sonnet low; one attempt each, no retry), computed total $0.185592. All stopped with `end_turn`. Validator on the first attempt: Haiku low 4/5 (the failure cites tx 2841145, which is not in the evidence, and an amount matching no cited tx), Haiku medium 5/5, Sonnet low 4/5 (two amounts written in prose, which prompt rule 3 forbids). Five calls are not a rate.
 - **Pattern label equals truth** on 1 of 5 cases in each config. Not an accuracy measurement.
@@ -583,6 +583,23 @@ Run `e1f309b` (clean tree), 330 of 330 calls, no failed call, all `end_turn`, co
 - **Decision rule (owner's):** FREEZE the new prompt if its false-pattern count on the 15 false positives is at most 8 (the original named a pattern on 12 of 15) AND at least 4 of the 20 well-covered cases are correct. OTHERWISE FREEZE THE ORIGINAL (`39a4281`) and record the over-calling as a measured finding that the eval reports. Either way, no more prompt rounds.
 - **Definitions** as in the tuning pre-registration, with one point fixed by CC for this rule: a false positive with NO draft counts as a false pattern (it did not answer `NONE_EVIDENT`). The rule is applied only once all 35 calls are recorded.
 - **Limits, stated in advance:** the 15 false positives are the ones whose tuning results prompted this edit, so this is not a test on fresh cases; the 12 of 15 it is compared with comes from the same cases; each case is drafted once (no temperature is set, so a repeat could differ); 15 and 20 cases give wide intervals.
+
+### D65 targeted check: result. FROZEN: the ORIGINAL prompt, blob `39a428186bf20da1a0e4e2366240c56071ebf4c1`
+Run `2bc0148` (clean tree), 35 of 35 calls, no failed call, all `end_turn`, computed cost $0.046307. Source: `results/M06/hi_small/targeted_check_val.json` (calls: `targeted_check_calls.jsonl`). Validation cases only. The "original" and "tuned" columns are the same 35 cases taken from the tuning run (`e1f309b`), at no new cost. All Haiku low.
+
+| same 35 cases | original `39a4281` | tuned `b28708c` | new "anchored" `0671777` |
+|---|---|---|---|
+| false patterns (of 15 false positives) | 12 | 15 | **8** (bar: at most 8, met) |
+| well-covered correct (of 20) | 2 | 5 | **3** (bar: at least 4, NOT met) |
+| `NONE_EVIDENT` on the 20 well-covered | 8 | 3 | 15 |
+| first-attempt validator pass (of 35) | 31 | 28 | 33 |
+
+- **Decision, by the rule as pre-registered:** one of the two bars failed, so the ORIGINAL prompt is frozen. `system_v1.md` is restored to the text at `6d1ff4a` and `frozen_prompt_sha` in `config/agent.yaml` is `39a428186bf20da1a0e4e2366240c56071ebf4c1`. No further prompt rounds. The intermediary, fan-in and anchored-structure paragraphs are NOT in the frozen prompt.
+- **What the bars did not show.** On these 20 well-covered cases the original itself got 2, below the bar of 4. Original against anchored: correct 2 vs 3 (only-original 2, only-anchored 3, p 1.0); false patterns 12 vs 8 (p 0.22, 95% Wilson [0.548, 0.930] and [0.301, 0.752]). Neither difference is distinguishable at this size.
+- **The anchored prompt's lower false-pattern count did not come with telling the groups apart.** It answered `NONE_EVIDENT` on 15 of 20 well-covered cases and 7 of 15 false positives (original: 8 of 20 and 3 of 15). Under both prompts the decline share was higher on the well-covered laundering cases than on the false positives.
+- **Measured finding the eval reports (owner's instruction): the frozen prompt over-calls.** On the 15 val false positives it named a pattern in 12 with Haiku low, 15 with Haiku medium and 8 with Sonnet low (tuning run, before arm); STACK was the most frequent Haiku over-call. These cases chose between prompts, so the eval's false-pattern rate on the test period is the unbiased figure.
+- **Enforcement.** `tests/unit/test_m06_targeted_check.py` fails if the file's blob differs from `frozen_prompt_sha`. The eval's own refusal and its `test_access_log.txt` line are NOT built yet (`agent-eval` is a stub).
+- **Late test-access entry** (owner's instruction): the 20-case projection of D63 (`smoke_projection.json`, `bc458ec`) built evidence for test-period cases without a log line. The line was added on 2026-11-25 local time, marked LATE ENTRY. It read no label or pattern and made no model call. Its "13 of 20 truncated" is what D63 gave as a reason to revisit the cap; the cap was then set on validation cases (D64).
 
 ## D-versions — Pinned versions
 Observed on 2026-11-21 during M0 (arm64 Mac, Docker Desktop engine 29.4.1). Python packages are exact in `uv.lock`; image tags are in `infra/compose/docker-compose.yml`. "TBD" = not installed or not checked yet, with the milestone that will.

@@ -7,8 +7,10 @@ sample_rate: 1.0         # share of cases that get a draft (hash of the case id;
 workers: 4
 policy: cascade          # single_haiku_retry | sonnet_only | cascade (D27)
 prompt_version: v1       # services/agent/prompts/{system,user}_<version>
-frozen_prompt_sha: null  # set by the owner when system_v1.md is frozen; the eval refuses to read the
-                         # test period unless the file's git sha equals it (D61)
+# FROZEN 2026-11-25 by the owner's pre-registered rule (D65): the git blob sha of system_v1.md
+# (`git hash-object`; the text at 6d1ff4a). No further prompt rounds. The eval must refuse to read
+# the test period unless the file's sha equals it (D61); a unit test already pins the two together.
+frozen_prompt_sha: 39a428186bf20da1a0e4e2366240c56071ebf4c1
 
 # One explicit operating point for every model (D61): the effort is fixed, thinking stays at each
 # model's default, no temperature is sent.
