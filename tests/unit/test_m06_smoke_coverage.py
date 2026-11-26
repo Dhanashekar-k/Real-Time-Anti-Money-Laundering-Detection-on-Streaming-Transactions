@@ -54,3 +54,44 @@ def test_the_summary_pools_the_transactions_and_counts_whole_instances():
     assert s["STACK"]["tx_by_reason"]["before_window"] == 3
     assert s["ALL"]["cases"] == 3 and s["ALL"]["instance_tx"] == 12
     assert s["ALL"]["median_case_share_shown"] == 0.75
+
+
+@pytest.mark.parametrize(
+    ("share", "want"),
+    [
+        (1.0, "well_covered"),
+        (0.5, "well_covered"),  # D65: the edge belongs to the upper band
+        (0.4999, "partial"),
+        (0.2, "partial"),
+        (0.1999, "unreadable"),
+        (0.0, "unreadable"),
+    ],
+)
+def test_the_pre_registered_coverage_bands(share, want):
+    assert cov.band(share) == want
+
+
+def test_the_band_edges_are_the_pre_registered_ones():
+    assert (cov.WELL_COVERED_MIN, cov.PARTIAL_MIN) == (0.5, 0.2)
+
+
+def test_a_case_share_is_the_instance_transactions_shown_over_all_of_them():
+    assert cov.case_share({"in_evidence": 3, "after_cutoff": 1}) == 0.75
+    assert cov.case_share({"before_window": 4}) == 0.0
+
+
+def test_the_summary_counts_the_cases_in_each_band():
+    def row(**reasons):
+        return {"label": "CYCLE", "reasons": reasons, "alerted_in_instance": 1}
+
+    rows = [
+        row(in_evidence=1, after_cutoff=1),  # 0.50
+        row(in_evidence=1, after_cutoff=3),  # 0.25
+        row(in_evidence=1, after_cutoff=9),  # 0.10
+        row(in_evidence=2),  # 1.00
+    ]
+    assert cov.summarise(rows)["CYCLE"]["cases_by_band"] == {
+        "well_covered": 2,
+        "partial": 1,
+        "unreadable": 1,
+    }

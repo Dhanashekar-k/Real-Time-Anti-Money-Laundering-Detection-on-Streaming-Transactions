@@ -26,6 +26,21 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 REASONS = ("in_evidence", "cut_by_cap", "before_window", "beyond_two_hops", "after_cutoff")
+# PRE-REGISTERED in D65, before any tuned or eval draft existed: do not move them afterwards.
+WELL_COVERED_MIN = 0.5  # share >= this: well covered
+PARTIAL_MIN = 0.2  # PARTIAL_MIN <= share < WELL_COVERED_MIN: partial; below: unreadable
+BANDS = ("well_covered", "partial", "unreadable")
+
+
+def case_share(reasons: Mapping[str, int]) -> float:
+    """The coverage of one case: the share of its pattern instance(s) that the evidence shows."""
+    return reasons.get("in_evidence", 0) / sum(reasons.values())
+
+
+def band(share: float) -> str:
+    if share >= WELL_COVERED_MIN:
+        return "well_covered"
+    return "partial" if share >= PARTIAL_MIN else "unreadable"
 
 
 def classify(
@@ -57,13 +72,15 @@ def classify(
 def _one_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     total = sum(sum(r["reasons"].values()) for r in rows)
     by_reason = {k: sum(r["reasons"].get(k, 0) for r in rows) for k in REASONS}
-    shares = [r["reasons"].get("in_evidence", 0) / sum(r["reasons"].values()) for r in rows]
+    shares = [case_share(r["reasons"]) for r in rows]
+    bands = Counter(band(s) for s in shares)
     return {
         "cases": len(rows),
         "instance_tx": total,
         "tx_by_reason": by_reason,
         "share_of_instance_tx_shown": by_reason["in_evidence"] / total,
         "median_case_share_shown": statistics.median(shares),
+        "cases_by_band": {b: bands[b] for b in BANDS},
         "cases_whole_instance_shown": sum(s == 1 for s in shares),
         "cases_only_alerted_tx_shown": sum(
             r["reasons"].get("in_evidence", 0) <= r["alerted_in_instance"] for r in rows
@@ -157,6 +174,10 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         pool.close()
 
+    for r in rows:
+        r["coverage"] = case_share(r["reasons"])
+        r["band"] = band(r["coverage"])
+
     smoke_path = results / "smoke_val.json"
     smoke_ids = json.loads(smoke_path.read_text())["case_ids"] if smoke_path.exists() else []
     doc = {
@@ -167,6 +188,11 @@ def main(argv: list[str] | None = None) -> int:
         "max_edges": evidence.MAX_EDGES,
         "window_ms": evidence.WINDOW_MS,
         "unit": "transactions of the pattern instance(s) of each clean case's alerted transactions",
+        "bands_pre_registered_d65": {
+            "well_covered": f"coverage >= {WELL_COVERED_MIN}",
+            "partial": f"{PARTIAL_MIN} <= coverage < {WELL_COVERED_MIN}",
+            "unreadable": f"coverage < {PARTIAL_MIN}",
+        },
         "summary": summarise(rows),
         "smoke_cases": [r for r in rows if r["case_id"] in smoke_ids],
         "cases": rows,
