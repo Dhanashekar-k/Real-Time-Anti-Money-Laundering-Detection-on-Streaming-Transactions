@@ -27,9 +27,14 @@ _CHECK_ID = re.compile(r"'(T\d+)\b")
 
 # One deliberately broken rule per contract 2.3 addition; the SQL test must catch each of them.
 CONTROLS_2_3 = {
+    # only the actor clause is gone: the bank rules stay, so the actor check itself must catch it
     "audit_actor_unchecked": (
         "DROP POLICY audit_write ON audit_log; "
-        "CREATE POLICY audit_write ON audit_log FOR INSERT TO aml_api WITH CHECK (true)"
+        "CREATE POLICY audit_write ON audit_log FOR INSERT TO aml_api WITH CHECK ("
+        "(bank_id IS NULL OR bank_id = current_setting('app.bank_id', true)) "
+        "AND CASE WHEN case_id IS NULL THEN bank_id IS NOT NULL ELSE EXISTS ("
+        "SELECT 1 FROM cases c WHERE c.case_id = audit_log.case_id "
+        "AND c.bank_id = current_setting('app.bank_id', true)) END)"
     ),
     "decision_draft_unbound": "ALTER TABLE decisions DROP CONSTRAINT decisions_draft_of_case",
     "feedback_draft_unbound": (
