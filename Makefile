@@ -253,7 +253,10 @@ agent-truth: ## M6 step 9: eval-only ground truth of those cases -> results/M06/
 	$(ssd_check)
 	uv run python -m eval.m06_case_truth --ds $(DS) $(if $(SPLIT),--split $(SPLIT))
 
-agent-eval: ; $(call stub,M6)
+agent-eval: ## M6 eval on the TEST period: STEP=prepare|price|run|score|render (run is the PAID one: SPEND=1, ceiling MAX_USD=15; needs make up, the SSD, the key in the environment)
+	$(require_ds)
+	$(ssd_check)
+	uv run python -m eval.agent_eval $(or $(STEP),price) --ds $(DS) $(if $(SPEND),--spend) $(if $(MAX_USD),--max-usd $(MAX_USD))
 api ui retrain airflow: ; $(call stub,M7)
 chaos reconcile drift-experiment: ; $(call stub,M8)
 results demo: ; $(call stub,M11)

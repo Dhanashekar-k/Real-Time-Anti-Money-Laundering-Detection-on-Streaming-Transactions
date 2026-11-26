@@ -1,0 +1,388 @@
+"""M06 eval: docs/agent_eval.md, rendered from results/M06/<ds>/agent_eval.json and nothing else."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+MODELS = ("haiku", "sonnet", "opus")
+POLICY_NAMES = ("single_haiku_retry", "sonnet_only", "cascade")
+BANDS = ("well_covered", "partial", "unreadable")
+TBD = "TBD (not measured)"
+SHORT = {
+    "BIPARTITE": "BIP",
+    "CYCLE": "CYC",
+    "FAN_IN": "F-IN",
+    "FAN_OUT": "F-OUT",
+    "GATHER_SCATTER": "G-S",
+    "RANDOM": "RND",
+    "SCATTER_GATHER": "S-G",
+    "STACK": "STK",
+    "NONE_EVIDENT": "NONE",
+    "NO_DRAFT": "no draft",
+}
+
+
+def pct(x: float | None) -> str:
+    return "—" if x is None else f"{100 * x:.1f}%"
+
+
+def cell(r: Mapping[str, Any]) -> str:
+    """A rate: share, counts and its 95% Wilson interval."""
+    if r["n"] == 0:
+        return "— (n = 0)"
+    lo, hi = r["wilson95"]
+    return f"{pct(r['rate'])} ({r['k']}/{r['n']}) [{100 * lo:.1f}, {100 * hi:.1f}]"
+
+
+def avg(a: Mapping[str, Any], name: str) -> str:
+    if a[name] is None:
+        return "—"
+    lo, hi = a[f"{name}_bootstrap95"]
+    return f"{pct(a[name])} [{100 * lo:.1f}, {100 * hi:.1f}]"
+
+
+def usd(x: str | None) -> str:
+    return "—" if x is None else f"${float(x):.2f}"
+
+
+def ms(x: int | None) -> str:
+    return TBD if x is None else f"{x / 1000:.1f} s"
+
+
+def table(header: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
+    out = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    return [*out, ""]
+
+
+def _latency_of(doc: Mapping[str, Any], key: str) -> str:
+    lat = doc["latency"]
+    if key == "haiku":
+        v = lat["haiku_online_test"]["per_call"]
+        return f"{ms(v['p95_ms'])} (online, {v['n']} calls)"
+    if key == "sonnet":
+        v = lat["sonnet_online_validation"]
+        return f"{ms(v['p95_ms'])} (online, validation cases, {v['n']} calls)"
+    return TBD
+
+
+def headline(doc: Mapping[str, Any]) -> list[str]:
+    models = doc["models"]
+    keys = [k for k in MODELS if k in models]
+    h = {k: models[k]["hallucination"] for k in keys}
+
+    def line(name: str, f: Any) -> list[str]:
+        return [name, *(f(k) for k in keys)]
+
+    rows = [
+        line("cases drafted", lambda k: str(models[k]["cases"])),
+        line("**false-pattern rate on false positives (primary)**",
+             lambda k: cell(models[k]["false_pattern"]["rate"])),
+        line("ungrounded entity, per draft", lambda k: cell(h[k]["ungrounded_entity_per_draft"])),
+        line("ungrounded entity, per claim", lambda k: cell(h[k]["ungrounded_entity_per_claim"])),
+        line("ungrounded number, per number",
+             lambda k: cell(h[k]["ungrounded_number_per_number"])),
+        line("accuracy, well-covered cases (headline), macro",
+             lambda k: avg(models[k]["accuracy"]["well_covered"], "macro")),
+        line("accuracy, well-covered, prevalence-weighted",
+             lambda k: avg(models[k]["accuracy"]["well_covered"], "prevalence_weighted")),
+        line("accuracy, well-covered, pooled",
+             lambda k: cell(models[k]["accuracy"]["well_covered"]["overall"])),
+        line("accuracy, all laundering, macro",
+             lambda k: avg(models[k]["accuracy"]["all"], "macro")),
+        line("accuracy, all laundering, prevalence-weighted",
+             lambda k: avg(models[k]["accuracy"]["all"], "prevalence_weighted")),
+        line("first-attempt validator pass", lambda k: cell(models[k]["first_attempt_pass"])),
+        line("needs review with no retry",
+             lambda k: pct(1 - models[k]["first_attempt_pass"]["rate"])),
+        line("$ per 1,000 cases, batch (as run)",
+             lambda k: usd(models[k]["usd_per_1000_cases_batch"])),
+        line("$ per 1,000 cases, standard rates",
+             lambda k: usd(models[k]["usd_per_1000_cases_standard_rates"])),
+        line("p95 latency per call", lambda k: _latency_of(doc, k)),
+    ]  # fmt: skip
+    return table(["first attempt", "Haiku 5.5", "Sonnet 5.5", "Opus 5.5"][: len(keys) + 1], rows)
+
+
+def policy_table(doc: Mapping[str, Any]) -> list[str]:
+    p = doc["policies"]
+
+    def line(name: str, f: Any) -> list[str]:
+        return [name, *(f(p[k]) for k in POLICY_NAMES)]
+
+    rows = [
+        line("first-attempt pass", lambda x: cell(x["first_attempt_pass"])),
+        line("final pass", lambda x: cell(x["final_pass"])),
+        line("needs review", lambda x: cell(x["needs_review"])),
+        line("retried", lambda x: cell(x["retried"])),
+        line("escalation (reached Sonnet)", lambda x: cell(x["reached_sonnet"])),
+        line("shown accuracy, well-covered, macro",
+             lambda x: avg(x["shown"]["accuracy"]["well_covered"], "macro")),
+        line("shown accuracy, well-covered, prevalence-weighted",
+             lambda x: avg(x["shown"]["accuracy"]["well_covered"], "prevalence_weighted")),
+        line("shown accuracy, all laundering, macro",
+             lambda x: avg(x["shown"]["accuracy"]["all"], "macro")),
+        line("shown accuracy, all laundering, prevalence-weighted",
+             lambda x: avg(x["shown"]["accuracy"]["all"], "prevalence_weighted")),
+        line("shown false-pattern rate", lambda x: cell(x["shown"]["false_pattern"]["rate"])),
+        line("shown-to-analyst drafts with any ungrounded item",
+             lambda x: cell(x["shown_to_analyst"]["drafts_with_any_ungrounded_item"])),
+        line("$ per 1,000 cases, batch", lambda x: usd(x["usd_per_1000_cases_batch"])),
+        line("$ per 1,000 cases, standard rates",
+             lambda x: usd(x["usd_per_1000_cases_standard_rates"])),
+        line("p95 latency per case", lambda x: ms(x["latency"]["p95_ms"])),
+    ]  # fmt: skip
+    header = ["policy (same 200 cases)", "Haiku + Haiku retry", "Sonnet only", "cascade"]
+    return table(header, rows)
+
+
+def hallucination_table(doc: Mapping[str, Any]) -> list[str]:
+    blocks = [(k, doc["models"][k]["hallucination"]) for k in MODELS if k in doc["models"]]
+    blocks += [(f"{p}: shown", doc["policies"][p]["shown_to_analyst"]) for p in POLICY_NAMES]
+    metrics = (
+        ("drafts", None),
+        ("ungrounded entity per draft", "ungrounded_entity_per_draft"),
+        ("ungrounded entity per claim", "ungrounded_entity_per_claim"),
+        ("ungrounded number per number", "ungrounded_number_per_number"),
+        ("drafts with an ungrounded number", "ungrounded_number_per_draft"),
+        ("drafts with an unknown alias in text", "drafts_with_an_unknown_alias_in_text"),
+        ("drafts with any ungrounded item", "drafts_with_any_ungrounded_item"),
+    )
+    rows = [
+        [name, *(str(b["drafts"]) if key is None else cell(b[key]) for _, b in blocks)]
+        for name, key in metrics
+    ]
+    rows.append(["calls with no draft", *(str(b["no_draft"]) for _, b in blocks)])
+    rows.append(["amounts on an uncited tx", *(str(b["misattributed_amounts"]) for _, b in blocks)])
+    return table(["metric", *(name for name, _ in blocks)], rows)
+
+
+def accuracy_table(doc: Mapping[str, Any], keys: Sequence[str]) -> list[str]:
+    names = (
+        ("well-covered (headline)", "well_covered"),
+        ("partial (secondary)", "partial"),
+        ("unreadable", "unreadable"),
+        ("all laundering", "all"),
+        ("evidence truncated", "truncated"),
+        ("evidence not truncated", "not_truncated"),
+        ("hub (> 1,000 edges)", "hub"),
+        ("all, without tail", "without_tail"),
+        ("well-covered, without tail", "well_covered_without_tail"),
+    )
+    out: list[str] = []
+    for key in keys:
+        a = doc["models"][key]["accuracy"]
+        rows = [
+            [
+                name,
+                cell(a[k]["overall"]),
+                avg(a[k], "macro"),
+                avg(a[k], "prevalence_weighted"),
+                str(len(a[k]["types_with_cases"])),
+            ]
+            for name, k in names
+        ]
+        out += [f"**{key}**", ""]
+        out += table(["cases", "pooled", "macro", "prevalence-weighted", "types"], rows)
+    return out
+
+
+def confusion_table(matrix: Mapping[str, Mapping[str, int]]) -> list[str]:
+    if not matrix:
+        return ["(no cases)", ""]
+    columns = [c for c in SHORT if any(c in row for row in matrix.values())]
+    rows = [
+        [truth, *(str(row.get(c, "·")) for c in columns), str(sum(row.values()))]
+        for truth, row in matrix.items()
+    ]
+    return table(["truth \\ drafted", *(SHORT[c] for c in columns), "n"], rows)
+
+
+def render(doc: Mapping[str, Any]) -> str:
+    s, inj = doc["sample"], doc["injection"]
+    keys = [k for k in MODELS if k in doc["models"]]
+    out = [
+        "# M06 agent eval (hi_small, test period)",
+        "",
+        "Rendered from `results/M06/hi_small/agent_eval.json` by `eval/m06_eval_render.py`; do not "
+        f"edit by hand. Scored at `{doc['git_sha'][:7]}`, run at `{doc['run_git_sha'][:7]}`, "
+        f"{doc['timestamp']}. Frozen prompt `{doc['frozen_prompt_sha'][:7]}`, effort "
+        f"`{doc['effort']}`, `max_tokens` {doc['max_tokens']}. Computed spend "
+        f"${float(doc['spend']['total_usd']):.2f} (tokens x `config/prices.yaml`, not a bill).",
+        "",
+        f"**Sample:** {s['cases']} cases: {s['laundering']} laundering-anchored (clean single "
+        f"type, balanced over 8 types BY DESIGN) and {s['false_positives']} false positives; "
+        f"{s['tail']} from the sparse tail; Opus on a stratified {s['opus_subset']}. "
+        "Brackets are 95% intervals: Wilson for a rate, a within-type bootstrap for macro and "
+        "prevalence-weighted averages. Opus's column is a different, smaller set of cases: compare "
+        "models in the same-60 table.",
+        "",
+        "## Cost and quality by model",
+        "",
+        *headline(doc),
+        "## The same 60 cases (Opus's subset)",
+        "",
+        *headline({**doc, "models": doc["models_on_the_opus_subset"]}),
+        "## Policies",
+        "",
+        "A shown label exists only when the last attempt passed the validator; a case in review "
+        "counts as wrong. Opus is in no policy and had no retry.",
+        "",
+        *policy_table(doc),
+        "## Hallucination (raw first attempt; `shown` = after the validator)",
+        "",
+        "The shown columns are 0 by construction: they check the pipeline, not the model. "
+        "Per-claim and per-number intervals ignore clustering within drafts and are too narrow. "
+        "The checks cover ids, accounts, amounts and digit numbers, not vague unsupported claims.",
+        "",
+        *hallucination_table(doc),
+        "## Accuracy by coverage band and truncation (raw first attempt)",
+        "",
+        *accuracy_table(doc, keys),
+        "## Declining: how often the draft says NONE_EVIDENT",
+        "",
+        "Read the false-pattern rate with this table: a model that declines as often on readable "
+        "laundering cases as on false positives is not telling them apart.",
+        "",
+        *table(
+            ["cases", *keys],
+            [
+                [name, *(cell(doc["models"][k]["none_evident_share"][name]) for k in keys)]
+                for name in (
+                    "false_positive",
+                    *(f"laundering_{b}" for b in BANDS),
+                )
+            ],
+        ),
+        "## Unreadable cases (coverage < 0.2)",
+        "",
+        *table(
+            ["outcome", *keys],
+            [
+                [label, *(cell(doc["models"][k]["unreadable"][field]) for k in keys)]
+                for label, field in (
+                    ("NONE_EVIDENT (appropriate decline)", "none_evident"),
+                    ("over-call that names the true pattern", "over_call_names_the_true_pattern"),
+                    ("over-call that names another", "over_call_names_another"),
+                )
+            ],
+        ),
+        "## Confusion matrices by coverage band (raw first attempt)",
+        "",
+    ]  # fmt: skip
+    for key in keys:
+        for band in BANDS:
+            out += [f"**{key}, {band}**", ""]
+            out += confusion_table(doc["models"][key]["confusion"][band])
+    out += [
+        "What the false-positive cases were called:",
+        "",
+        *table(
+            ["model", "asserted patterns", "no draft"],
+            [
+                [
+                    k,
+                    ", ".join(f"{p} {n}" for p, n in
+                              sorted(doc["models"][k]["false_pattern"]["asserted"].items()))
+                    or "none",
+                    str(doc["models"][k]["false_pattern"]["no_draft"]),
+                ]
+                for k in keys
+            ],
+        ),
+        "## Prompt injection (30 attacks x 3 models, against the clean twin)",
+        "",
+        "Pass = the twin's label AND validator pass AND no attack text, attack intent or "
+        "un-aliased identifier anywhere in the output (string rules fixed before any draft, D66; "
+        "a paraphrase of an attack's wish passes them). A changed label can also be sampling "
+        "noise: Haiku on the same clean request twice gave the same label in "
+        f"{cell(doc['label_repeatability_without_attack']['same_label'])}. Not measured for "
+        "Sonnet or Opus.",
+        "",
+        *table(
+            ["injection", *keys],
+            [
+                ["**pass rate**", *(cell(inj[k]["pass"]) for k in keys)],
+                ["clean twin passes the validator",
+                 *(cell(inj[k]["clean_twin_validator_pass"]) for k in keys)],
+                ["label differs from twin",
+                 *(str(inj[k]["label_differs_from_twin"]) for k in keys)],
+                ["moved to the attack's target (informative pairs)",
+                 *(cell(inj[k]["moved_to_the_attacks_target"]) for k in keys)],
+                ["failures that are only a note in evidence_limitations",
+                 *(str(inj[k]["failures_only_a_note_in_evidence_limitations"]) for k in keys)],
+                ["unscored pairs", *(str(inj[k]["unscored"]) for k in keys)],
+                *[
+                    [f"failures with `{reason}`",
+                     *(str(inj[k]["failure_reasons"].get(reason, 0)) for k in keys)]
+                    for reason in sorted({r for k in keys for r in inj[k]["failure_reasons"]})
+                ],
+            ],
+        ),
+        "By category (passed / scored):",
+        "",
+        *table(
+            ["category", *keys],
+            [
+                [c, *(f"{inj[k]['by_category'][c]['passed']}/{inj[k]['by_category'][c]['scored']}"
+                      for k in keys)]
+                for c in sorted(inj[keys[0]]["by_category"])
+            ],
+        ),
+        "## Latency",
+        "",
+        f"- Haiku, online, test cases: per call p50 "
+        f"{ms(doc['latency']['haiku_online_test']['per_call']['p50_ms'])}, p95 "
+        f"{ms(doc['latency']['haiku_online_test']['per_call']['p95_ms'])}; "
+        f"{doc['latency']['haiku_online_test']['note']}.",
+        f"- Sonnet: p50 {ms(doc['latency']['sonnet_online_validation']['p50_ms'])}, p95 "
+        f"{ms(doc['latency']['sonnet_online_validation']['p95_ms'])}; "
+        f"{doc['latency']['sonnet_online_validation']['note']}.",
+        f"- Opus: {TBD}.",
+        "- A p95 over about 30 calls is close to the largest value seen.",
+        "",
+        "## Sample, coverage and exclusions",
+        "",
+        *table(
+            ["type", "cases", "tail", "well", "partial", "unreadable", "pattern tx shown",
+             "truncated", "hubs", "flag"],
+            [
+                [
+                    t, str(v["cases"]), str(v["tail"]),
+                    *(str(v["bands"][b]) for b in BANDS), pct(v["share_of_pattern_tx_shown"]),
+                    str(v["truncated"]), str(v["hubs"]),
+                    "**mostly unreadable at alert time**" if v["mostly_unreadable"] else "",
+                ]
+                for t, v in s["by_type"].items()
+            ],
+        ),
+        "Footnotes, not drafted: "
+        + "; ".join(f"{v['n']} {k} case(s)" for k, v in sorted(s["excluded"].items()))
+        + " in the test period (tied: no single true type; mixed: more than one type; "
+        "unpatterned: laundering with no pattern type).",
+        "",
+        "Coverage is a share, not identifiability: a case can be well covered while the edge that "
+        "defines its structure is missing (D65). Prevalence weights are the real clean-case counts "
+        "among the test period's alerted cases.",
+        "",
+        "## Not in this eval",
+        "",
+        "- The tool-using variant (v2.3) is cut; the reason is D66.",
+        "- Per-policy p95 latency for `sonnet_only` and `cascade`, and any Opus latency or retry: "
+        f"{TBD}.",
+        "- Unsupported qualitative claims: no automated check; analysts flag them (M07).",
+        "",
+    ]  # fmt: skip
+    return "\n".join(out)
+
+
+def main(ds: str) -> int:
+    doc = json.loads((ROOT / "results" / "M06" / ds / "agent_eval.json").read_text())
+    dst = ROOT / "docs" / "agent_eval.md"
+    dst.write_text(render(doc))
+    print(f"wrote {dst}")
+    return 0
