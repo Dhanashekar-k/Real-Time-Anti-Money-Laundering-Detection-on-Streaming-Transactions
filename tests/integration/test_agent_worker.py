@@ -335,6 +335,102 @@ def test_a_stale_job_out_of_attempts_is_failed_and_its_case_needs_review(svc_poo
     ]
 
 
+# ---- the lease: a job belongs to one claim (M06 review) -----------------------------------------
+
+
+def reclaimed_by_another(pool):
+    """What a reaper followed by another process's claim leaves behind."""
+    q(pool, "UPDATE case_jobs SET attempts = attempts + 1, locked_by = 'other' RETURNING 1")
+
+
+@pytest.mark.parametrize("outcome", ["reply", "raise"])
+def test_a_claim_that_lost_its_job_writes_no_result_over_the_new_one(svc_pool, outcome):
+    _, source = seed(svc_pool, 1)
+
+    def script(request):
+        reclaimed_by_another(svc_pool)
+        if outcome == "raise":
+            raise RuntimeError("late failure")
+        return reply(good())
+
+    worker.work_once(deps(svc_pool, source, FakeLLM(script), cfg()), "agent-0")
+    assert q(svc_pool, "SELECT status, locked_by, attempts FROM case_jobs") == [
+        ("running", "other", 2)
+    ]
+    assert q(svc_pool, "SELECT status FROM cases") == [("drafting",)]
+    assert q(svc_pool, "SELECT count(*) FROM audit_log") == [(0,)]
+    # a call that returned was paid for: its row (and cost) is kept even so
+    assert q(svc_pool, "SELECT count(*) FROM case_drafts") == [(1 if outcome == "reply" else 0,)]
+
+
+def test_a_job_whose_call_outlasts_the_stale_limit_is_kept_by_its_live_worker(svc_pool):
+    _, source = seed(svc_pool, 1)
+    reaped = []
+
+    def script(request):
+        time.sleep(2.5)
+        with svc_pool.connection() as conn, conn.transaction():
+            reaped.append(worker.requeue_stale(conn, cfg(stale_after_s=1)))
+        return reply(good())
+
+    worker.work_once(deps(svc_pool, source, FakeLLM(script), cfg(stale_after_s=1)), "agent-0")
+    assert reaped == [0]
+    assert q(svc_pool, "SELECT status, attempts FROM case_jobs") == [("done", 1)]
+
+
+def test_a_paid_attempt_is_stored_even_when_the_retry_raises(svc_pool):
+    _, source = seed(svc_pool, 1)
+    calls = []
+
+    def script(request):
+        calls.append(request)
+        if len(calls) > 1:
+            raise RuntimeError("the retry timed out")
+        return reply(bad())
+
+    worker.work_once(deps(svc_pool, source, FakeLLM(script), cfg()), "agent-0")
+    assert q(svc_pool, "SELECT attempt, validator_status, cost_usd > 0 FROM case_drafts") == [
+        (1, "fail", True)
+    ]
+    assert q(svc_pool, "SELECT status FROM case_jobs") == [("queued",)]
+
+
+def test_follow_mode_reaps_a_job_that_goes_stale_after_the_start(svc_pool):
+    _, source = seed(svc_pool, 1)
+    q(svc_pool, "UPDATE case_jobs SET available_at = now() + interval '1 hour' RETURNING 1")
+    stop = threading.Event()
+    d = deps(svc_pool, source, FakeLLM(), cfg(stale_after_s=1))
+    runner = threading.Thread(
+        target=worker.run_workers, args=(d, 1), kwargs={"follow": True, "stop": stop, "idle_s": 0.1}
+    )
+    runner.start()
+    try:
+        time.sleep(0.3)  # the start-up reaper has run
+        q(
+            svc_pool,
+            "UPDATE case_jobs SET status = 'running', attempts = 1, locked_by = 'dead', "
+            "locked_at = now() - interval '10 minutes', available_at = now() RETURNING 1",
+        )
+        deadline = time.monotonic() + 10
+        while q(svc_pool, "SELECT status FROM case_jobs") != [("done",)]:
+            assert time.monotonic() < deadline, "the stale job was never taken back"
+            time.sleep(0.1)
+    finally:
+        stop.set()
+        runner.join(timeout=10)
+
+
+def test_a_worker_that_cannot_record_a_failure_is_reported_not_lost(svc_pool, monkeypatch):
+    _, source = seed(svc_pool, 1)
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("the database went away")
+
+    monkeypatch.setattr(worker, "fail_job", broken)
+    with pytest.raises(worker.WorkerError, match="the database went away"):
+        worker.run_workers(deps(svc_pool, source, FakeLLM(raising("x")), cfg()), n=1)
+
+
 # ---- the switches ------------------------------------------------------------------------------
 
 

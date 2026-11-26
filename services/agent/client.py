@@ -242,6 +242,9 @@ def _error(code: str, message: str) -> list[dict[str, Any]]:
     return [{"rule": None, "code": code, "message": message}]
 
 
+OnAttempt = Callable[[Attempt], None]
+
+
 def attempt_messages(ctx: CaseContext, prior: Attempt | None) -> list[dict[str, Any]]:
     """The turns of one attempt: the case, and on a retry the failed reply and its errors."""
     messages: list[dict[str, Any]] = [{"role": "user", "content": ctx.user}]
@@ -327,12 +330,18 @@ def _run(
     cfg: AgentConfig,
     first: str,
     second: str,
+    on_attempt: OnAttempt | None,
 ) -> CaseResult:
+    """`on_attempt` sees each attempt as soon as its call returns, before any later call."""
     attempts = [_attempt(transport, ctx, prices, cfg, model=first, number=1, prior=None)]
+    if on_attempt is not None:
+        on_attempt(attempts[0])
     if attempts[0].status == "fail":  # only a validator failure is worth another try
         attempts.append(
             _attempt(transport, ctx, prices, cfg, model=second, number=2, prior=attempts[0])
         )
+        if on_attempt is not None:
+            on_attempt(attempts[1])
     last = attempts[-1]
     passed = last.status == "pass"
     return CaseResult(
@@ -345,22 +354,42 @@ def _run(
 
 
 def single_haiku_retry(
-    transport: Transport, ctx: CaseContext, prices: Prices, cfg: AgentConfig
+    transport: Transport,
+    ctx: CaseContext,
+    prices: Prices,
+    cfg: AgentConfig,
+    *,
+    on_attempt: OnAttempt | None = None,
 ) -> CaseResult:
-    return _run(transport, ctx, prices, cfg, cfg.models["haiku"], cfg.models["haiku"])
+    haiku = cfg.models["haiku"]
+    return _run(transport, ctx, prices, cfg, haiku, haiku, on_attempt)
 
 
 def sonnet_only(
-    transport: Transport, ctx: CaseContext, prices: Prices, cfg: AgentConfig
+    transport: Transport,
+    ctx: CaseContext,
+    prices: Prices,
+    cfg: AgentConfig,
+    *,
+    on_attempt: OnAttempt | None = None,
 ) -> CaseResult:
-    return _run(transport, ctx, prices, cfg, cfg.models["sonnet"], cfg.models["sonnet"])
+    sonnet = cfg.models["sonnet"]
+    return _run(transport, ctx, prices, cfg, sonnet, sonnet, on_attempt)
 
 
-def cascade(transport: Transport, ctx: CaseContext, prices: Prices, cfg: AgentConfig) -> CaseResult:
-    return _run(transport, ctx, prices, cfg, cfg.models["haiku"], cfg.models["sonnet"])
+def cascade(
+    transport: Transport,
+    ctx: CaseContext,
+    prices: Prices,
+    cfg: AgentConfig,
+    *,
+    on_attempt: OnAttempt | None = None,
+) -> CaseResult:
+    haiku, sonnet = cfg.models["haiku"], cfg.models["sonnet"]
+    return _run(transport, ctx, prices, cfg, haiku, sonnet, on_attempt)
 
 
-POLICIES: dict[str, Callable[[Transport, CaseContext, Prices, AgentConfig], CaseResult]] = {
+POLICIES: dict[str, Callable[..., CaseResult]] = {
     "single_haiku_retry": single_haiku_retry,
     "sonnet_only": sonnet_only,
     "cascade": cascade,

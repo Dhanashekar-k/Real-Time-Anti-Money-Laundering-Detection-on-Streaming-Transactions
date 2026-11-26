@@ -5,7 +5,13 @@
 
 N workers (threads) share one Postgres pool. An exception puts the job back with a doubling backoff
 and fails it after `max_attempts` claims (the case goes to review: the UI shows the evidence
-without a narrative); a reaper requeues a job that has been `running` longer than `stale_after_s`.
+without a narrative); a reaper requeues a `running` job whose lock is older than `stale_after_s`.
+
+A claim owns its job through the job's `attempts` number, which no two claims of a job share (worker
+names repeat across processes). While a job is processed its lock is refreshed, so the reaper takes
+only jobs whose worker is gone, and a result is written only by the claim that still holds the job.
+Each model call's row is stored as soon as it returns, so a paid call stays on the books even when
+a later step fails (the next claim still drafts from the start).
 Two switches in `config/agent.yaml` bound the spend: `enabled` (false: nothing is claimed and no
 API call is made) and `sample_rate` (jobs outside the sample are skipped without a call).
 
@@ -16,13 +22,32 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import sys
 import threading
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
 
 from services.agent import client, drafts, evidence, prompt
+
+
+class LeaseLost(RuntimeError):
+    """The job was reaped and is no longer this claim's: its result must not be written."""
+
+
+class WorkerError(RuntimeError):
+    """One or more worker threads hit an error outside a job's own failure handling."""
+
+    def __init__(self, errors: list[str], counts: dict[str, int]) -> None:
+        super().__init__(f"{len(errors)} worker error(s), the first: {errors[0]}")
+        self.errors, self.counts = errors, counts
+
+
+def _log(event: str, **fields: Any) -> None:
+    print(json.dumps({"event": event, **fields}, default=str), file=sys.stderr, flush=True)
 
 
 @dataclass
@@ -40,17 +65,54 @@ def sampled(case_id: int, rate: float) -> bool:
     return int.from_bytes(digest[:8], "big") / 2**64 < rate
 
 
-def claim_job(conn: Any, worker_id: str) -> tuple[int, int] | None:
-    """Claim the oldest available draft job, or None. Run inside a transaction."""
+def claim_job(conn: Any, worker_id: str) -> tuple[int, int, int] | None:
+    """Claim the oldest available draft job: (job, case, claim number), or None. Run inside a
+    transaction. The claim number is the job's `attempts` after this claim."""
     row = conn.execute(
         "UPDATE case_jobs SET status = 'running', locked_by = %s, locked_at = now(), "
         "attempts = attempts + 1 "
         "WHERE job_id = (SELECT job_id FROM case_jobs WHERE status = 'queued' AND kind = 'draft' "
         "AND available_at <= now() ORDER BY job_id FOR UPDATE SKIP LOCKED LIMIT 1) "
-        "RETURNING job_id, case_id",
+        "RETURNING job_id, case_id, attempts",
         (worker_id,),
     ).fetchone()
-    return None if row is None else (row[0], row[1])
+    return None if row is None else (row[0], row[1], row[2])
+
+
+def holds_job(conn: Any, job_id: int, claim: int) -> bool:
+    """Whether this claim still owns the job. Locks the row until the transaction ends."""
+    row = conn.execute(
+        "SELECT 1 FROM case_jobs WHERE job_id = %s AND status = 'running' AND attempts = %s "
+        "FOR UPDATE",
+        (job_id, claim),
+    ).fetchone()
+    return row is not None
+
+
+@contextmanager
+def _lock_kept_fresh(deps: WorkerDeps, job_id: int, claim: int) -> Iterator[None]:
+    """Refresh the job's `locked_at` three times per stale limit while the block runs."""
+    done = threading.Event()
+
+    def beat() -> None:
+        while not done.wait(deps.cfg.stale_after_s / 3):
+            try:
+                with deps.pool.connection() as conn, conn.transaction():
+                    conn.execute(
+                        "UPDATE case_jobs SET locked_at = now() WHERE job_id = %s "
+                        "AND status = 'running' AND attempts = %s",
+                        (job_id, claim),
+                    )
+            except Exception as exc:  # noqa: BLE001 - the next beat tries again
+                _log("lock_refresh_failed", job_id=job_id, error=f"{type(exc).__name__}: {exc}")
+
+    thread = threading.Thread(target=beat, daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        done.set()
+        thread.join()
 
 
 def fail_job(conn: Any, job_id: int, case_id: int, error: str, cfg: client.AgentConfig) -> None:
@@ -98,7 +160,7 @@ def requeue_stale(conn: Any, cfg: client.AgentConfig) -> int:
     return len(rows)
 
 
-def _process(deps: WorkerDeps, job_id: int, case_id: int) -> None:
+def _process(deps: WorkerDeps, job_id: int, case_id: int, claim: int) -> None:
     cfg = deps.cfg
     with deps.pool.connection() as conn, conn.transaction():
         ev = evidence.build_case_evidence(conn, case_id, deps.source)
@@ -112,9 +174,17 @@ def _process(deps: WorkerDeps, job_id: int, case_id: int) -> None:
         user=prompt.render_user(ev, alerts, total, cfg.prompt_version),
         evidence=ev,
     )
-    result = client.POLICIES[cfg.policy](deps.transport, ctx, deps.prices, cfg)  # the paid part
+
+    def store(attempt: client.Attempt) -> None:
+        with deps.pool.connection() as conn, conn.transaction():
+            drafts.store_attempts(conn, case_id, cfg.prompt_version, [attempt])
+
+    result = client.POLICIES[cfg.policy](  # the paid part
+        deps.transport, ctx, deps.prices, cfg, on_attempt=store
+    )
     with deps.pool.connection() as conn, conn.transaction():
-        drafts.store_attempts(conn, case_id, cfg.prompt_version, result.attempts)
+        if not holds_job(conn, job_id, claim):
+            raise LeaseLost(f"job {job_id}: claim {claim} no longer holds it")
         drafts.finish_case(
             conn,
             case_id,
@@ -138,7 +208,7 @@ def work_once(deps: WorkerDeps, worker_id: str) -> bool:
         job = claim_job(conn, worker_id)
         if job is None:
             return False
-        job_id, case_id = job
+        job_id, case_id, claim = job
         if not sampled(case_id, deps.cfg.sample_rate):
             conn.execute(
                 "UPDATE case_jobs SET status = 'skipped', locked_by = NULL, locked_at = NULL "
@@ -147,10 +217,17 @@ def work_once(deps: WorkerDeps, worker_id: str) -> bool:
             )
             return True
     try:
-        _process(deps, job_id, case_id)
+        with _lock_kept_fresh(deps, job_id, claim):
+            _process(deps, job_id, case_id, claim)
+    except LeaseLost as exc:
+        _log("lease_lost", job_id=job_id, case_id=case_id, error=str(exc))
     except Exception as exc:  # noqa: BLE001 - any failure backs the job off, none is swallowed
+        error = f"{type(exc).__name__}: {exc}"
         with deps.pool.connection() as conn, conn.transaction():
-            fail_job(conn, job_id, case_id, f"{type(exc).__name__}: {exc}", deps.cfg)
+            if holds_job(conn, job_id, claim):
+                fail_job(conn, job_id, case_id, error, deps.cfg)
+            else:
+                _log("lease_lost", job_id=job_id, case_id=case_id, error=error)
     return True
 
 
@@ -166,6 +243,9 @@ def run_workers(
 
     Drain mode (default) ends when no job is claimable; `follow` keeps polling until `stop` is set.
     A disabled agent (`enabled: false`) returns at once: nothing is claimed, no model is called.
+    The reaper runs at the start and then every half stale limit. An error outside a job's own
+    failure handling (the database is gone) is logged; drain mode stops that thread, `follow` mode
+    waits and goes on. Either way `WorkerError` is raised once the threads have ended.
     """
     if not deps.cfg.enabled:
         return {}
@@ -173,13 +253,36 @@ def run_workers(
     stop = stop or threading.Event()
     counts: dict[str, int] = {}
     lock = threading.Lock()
-    with deps.pool.connection() as conn, conn.transaction():
-        requeue_stale(conn, deps.cfg)
+    errors: list[str] = []
+    next_reap = 0.0
+
+    def reap_if_due() -> None:
+        nonlocal next_reap
+        with lock:
+            if time.monotonic() < next_reap:
+                return
+            next_reap = time.monotonic() + deps.cfg.stale_after_s / 2
+        with deps.pool.connection() as conn, conn.transaction():
+            requeue_stale(conn, deps.cfg)
+
+    reap_if_due()
 
     def loop(worker_id: str) -> None:
         done = 0
         while not stop.is_set():
-            if work_once(deps, worker_id):
+            try:
+                reap_if_due()
+                worked = work_once(deps, worker_id)
+            except Exception as exc:  # noqa: BLE001 - reported after the join, never lost
+                error = f"{type(exc).__name__}: {exc}"
+                _log("worker_error", worker=worker_id, error=error)
+                with lock:
+                    errors.append(error)
+                if not follow:
+                    break
+                stop.wait(idle_s)
+                continue
+            if worked:
                 done += 1
             elif follow:
                 stop.wait(idle_s)
@@ -193,7 +296,10 @@ def run_workers(
         t.start()
     for t in threads:
         t.join()
-    return {k: v for k, v in counts.items() if v}
+    handled = {k: v for k, v in counts.items() if v}
+    if errors:
+        raise WorkerError(errors, handled)
+    return handled
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -227,8 +333,14 @@ def main(argv: list[str] | None = None) -> int:
         )
         deps = WorkerDeps(pool, source, client.transport_from_env(), client.load_prices(), cfg)
         t0 = time.monotonic()
-        counts = run_workers(deps, args.workers, follow=args.follow)
+        try:
+            counts, failed = run_workers(deps, args.workers, follow=args.follow), None
+        except WorkerError as exc:
+            counts, failed = exc.counts, exc
         print(f"handled {sum(counts.values())} job(s) in {time.monotonic() - t0:.1f}s: {counts}")
+        if failed is not None:
+            print(failed, file=sys.stderr)
+            return 1
     finally:
         pool.close()
     return 0
