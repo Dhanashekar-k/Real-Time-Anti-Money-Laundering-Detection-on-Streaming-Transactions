@@ -1,0 +1,32 @@
+{
+  "build_id": "asof20220908_L2_20261126T072427Z_c91e2ce",
+  "by_source": {
+    "ground_truth": {
+      "first_day": "2022-09-02",
+      "last_day": "2022-09-06",
+      "positives": 1975,
+      "rows": 1931940
+    }
+  },
+  "config": {
+    "as_of": "2022-09-08",
+    "burn_in_end_ms": 1662076800000,
+    "case_db": null,
+    "excluded_gate_window_ms": [
+      1662471360000,
+      1662653520000
+    ],
+    "label_delay_days": 2
+  },
+  "content_sha256": "b6173a6a0fe3eb707c4c52296d96a25f5da0fedd150122246ad62923681eea8e",
+  "dataset": "hi_small",
+  "decision_rows_offered": 0,
+  "git_dirty": false,
+  "git_sha": "c91e2cecb3437279931d1a3957ac1c90c32bd8be",
+  "positives": 1975,
+  "rows": 1931940,
+  "table": "lake.aml_hi_small.training_examples",
+  "test_access_log_lines": [],
+  "test_period_ground_truth_rows": 0,
+  "timestamp": "2026-11-26T07:24:27+00:00"
+}
