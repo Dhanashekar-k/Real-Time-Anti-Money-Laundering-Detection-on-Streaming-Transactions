@@ -1,0 +1,1385 @@
+{
+  "arms": {
+    "after": {
+      "haiku_low": {
+        "false_positive": {
+          "n": 15,
+          "no_draft": 0,
+          "over_call": 15,
+          "over_call_rate": {
+            "k": 15,
+            "n": 15,
+            "rate": 1.0,
+            "wilson95": [
+              0.7961166989641515,
+              1.0
+            ]
+          },
+          "over_called_as": {
+            "CYCLE": 3,
+            "FAN_IN": 4,
+            "FAN_OUT": 1,
+            "STACK": 7
+          },
+          "with_draft": 15
+        },
+        "usage": {
+          "calls": 55,
+          "cost_usd_per_call": "0.001361",
+          "cost_usd_total": "0.074851",
+          "input_tokens_mean": 5763.072727272727,
+          "latency_ms_median": 6623,
+          "output_tokens_max": 2444,
+          "output_tokens_mean": 1495.909090909091,
+          "stop_reasons": {
+            "end_turn": 55
+          }
+        },
+        "validator": {
+          "drafts_by_error_code": {
+            "amount_not_in_cited_tx": 3,
+            "tx_not_in_evidence": 1,
+            "ungrounded_number": 9
+          },
+          "drafts_by_failed_rule": {
+            "3": 1,
+            "5": 3,
+            "6": 9
+          },
+          "drafts_with_a_rule6_error": {
+            "k": 9,
+            "n": 55,
+            "rate": 0.16363636363636364,
+            "wilson95": [
+              0.08855420336092283,
+              0.2826374573905716
+            ]
+          },
+          "drafts_with_an_ungrounded_tx_account_or_amount": {
+            "k": 4,
+            "n": 55,
+            "rate": 0.07272727272727272,
+            "wilson95": [
+              0.02864406023304053,
+              0.17259940072156052
+            ]
+          },
+          "first_attempt_pass": {
+            "k": 43,
+            "n": 55,
+            "rate": 0.7818181818181819,
+            "wilson95": [
+              0.6562996597815998,
+              0.8705397595887698
+            ]
+          },
+          "outcomes": {
+            "fail": 12,
+            "pass": 43
+          }
+        },
+        "well_covered": {
+          "accuracy": {
+            "k": 10,
+            "n": 40,
+            "rate": 0.25,
+            "wilson95": [
+              0.14187118639096302,
+              0.40193961420768026
+            ]
+          },
+          "by_type": {
+            "CYCLE": {
+              "correct": 1,
+              "n": 7
+            },
+            "FAN_IN": {
+              "correct": 3,
+              "n": 7
+            },
+            "FAN_OUT": {
+              "correct": 1,
+              "n": 6
+            },
+            "GATHER_SCATTER": {
+              "correct": 4,
+              "n": 6
+            },
+            "RANDOM": {
+              "correct": 0,
+              "n": 6
+            },
+            "SCATTER_GATHER": {
+              "correct": 0,
+              "n": 6
+            },
+            "STACK": {
+              "correct": 1,
+              "n": 2
+            }
+          },
+          "confusion": {
+            "CYCLE": {
+              "CYCLE": 1,
+              "FAN_IN": 1,
+              "STACK": 5
+            },
+            "FAN_IN": {
+              "FAN_IN": 3,
+              "GATHER_SCATTER": 2,
+              "NONE_EVIDENT": 1,
+              "STACK": 1
+            },
+            "FAN_OUT": {
+              "CYCLE": 2,
+              "FAN_OUT": 1,
+              "NONE_EVIDENT": 2,
+              "STACK": 1
+            },
+            "GATHER_SCATTER": {
+              "FAN_OUT": 1,
+              "GATHER_SCATTER": 4,
+              "STACK": 1
+            },
+            "RANDOM": {
+              "CYCLE": 1,
+              "FAN_IN": 1,
+              "NONE_EVIDENT": 1,
+              "STACK": 3
+            },
+            "SCATTER_GATHER": {
+              "FAN_IN": 2,
+              "FAN_OUT": 2,
+              "GATHER_SCATTER": 1,
+              "STACK": 1
+            },
+            "STACK": {
+              "FAN_IN": 1,
+              "STACK": 1
+            }
+          },
+          "correct": 10,
+          "n": 40
+        },
+        "well_covered_by_truncation": {
+          "False": {
+            "k": 6,
+            "n": 25,
+            "rate": 0.24,
+            "wilson95": [
+              0.11496313693401444,
+              0.4342968335542908
+            ]
+          },
+          "True": {
+            "k": 4,
+            "n": 15,
+            "rate": 0.26666666666666666,
+            "wilson95": [
+              0.10897453325692374,
+              0.5195043405598057
+            ]
+          }
+        }
+      },
+      "haiku_medium": {
+        "false_positive": {
+          "n": 15,
+          "no_draft": 0,
+          "over_call": 15,
+          "over_call_rate": {
+            "k": 15,
+            "n": 15,
+            "rate": 1.0,
+            "wilson95": [
+              0.7961166989641515,
+              1.0
+            ]
+          },
+          "over_called_as": {
+            "CYCLE": 1,
+            "FAN_IN": 4,
+            "FAN_OUT": 3,
+            "GATHER_SCATTER": 2,
+            "STACK": 5
+          },
+          "with_draft": 15
+        },
+        "usage": {
+          "calls": 55,
+          "cost_usd_per_call": "0.002358",
+          "cost_usd_total": "0.129711",
+          "input_tokens_mean": 5763.072727272727,
+          "latency_ms_median": 15559,
+          "output_tokens_max": 5811,
+          "output_tokens_mean": 3503.509090909091,
+          "stop_reasons": {
+            "end_turn": 55
+          }
+        },
+        "validator": {
+          "drafts_by_error_code": {
+            "amount_not_in_cited_tx": 1,
+            "tx_not_in_evidence": 2,
+            "ungrounded_number": 8
+          },
+          "drafts_by_failed_rule": {
+            "3": 2,
+            "5": 1,
+            "6": 8
+          },
+          "drafts_with_a_rule6_error": {
+            "k": 8,
+            "n": 55,
+            "rate": 0.14545454545454545,
+            "wilson95": [
+              0.07559289147759303,
+              0.26160912931452274
+            ]
+          },
+          "drafts_with_an_ungrounded_tx_account_or_amount": {
+            "k": 3,
+            "n": 55,
+            "rate": 0.05454545454545454,
+            "wilson95": [
+              0.01872321555468448,
+              0.14853060544053792
+            ]
+          },
+          "first_attempt_pass": {
+            "k": 44,
+            "n": 55,
+            "rate": 0.8,
+            "wilson95": [
+              0.6763512084273607,
+              0.8844778509023875
+            ]
+          },
+          "outcomes": {
+            "fail": 11,
+            "pass": 44
+          }
+        },
+        "well_covered": {
+          "accuracy": {
+            "k": 14,
+            "n": 40,
+            "rate": 0.35,
+            "wilson95": [
+              0.2213452887317629,
+              0.5049411916274231
+            ]
+          },
+          "by_type": {
+            "CYCLE": {
+              "correct": 0,
+              "n": 7
+            },
+            "FAN_IN": {
+              "correct": 7,
+              "n": 7
+            },
+            "FAN_OUT": {
+              "correct": 0,
+              "n": 6
+            },
+            "GATHER_SCATTER": {
+              "correct": 4,
+              "n": 6
+            },
+            "RANDOM": {
+              "correct": 0,
+              "n": 6
+            },
+            "SCATTER_GATHER": {
+              "correct": 2,
+              "n": 6
+            },
+            "STACK": {
+              "correct": 1,
+              "n": 2
+            }
+          },
+          "confusion": {
+            "CYCLE": {
+              "FAN_IN": 1,
+              "FAN_OUT": 1,
+              "STACK": 5
+            },
+            "FAN_IN": {
+              "FAN_IN": 7
+            },
+            "FAN_OUT": {
+              "CYCLE": 2,
+              "FAN_IN": 1,
+              "SCATTER_GATHER": 1,
+              "STACK": 2
+            },
+            "GATHER_SCATTER": {
+              "FAN_OUT": 1,
+              "GATHER_SCATTER": 4,
+              "STACK": 1
+            },
+            "RANDOM": {
+              "CYCLE": 1,
+              "FAN_IN": 1,
+              "FAN_OUT": 1,
+              "STACK": 3
+            },
+            "SCATTER_GATHER": {
+              "FAN_IN": 1,
+              "FAN_OUT": 3,
+              "SCATTER_GATHER": 2
+            },
+            "STACK": {
+              "FAN_IN": 1,
+              "STACK": 1
+            }
+          },
+          "correct": 14,
+          "n": 40
+        },
+        "well_covered_by_truncation": {
+          "False": {
+            "k": 8,
+            "n": 25,
+            "rate": 0.32,
+            "wilson95": [
+              0.17205190306907978,
+              0.5158973072689775
+            ]
+          },
+          "True": {
+            "k": 6,
+            "n": 15,
+            "rate": 0.4,
+            "wilson95": [
+              0.1982449614134158,
+              0.6425316987937539
+            ]
+          }
+        }
+      },
+      "sonnet_low": {
+        "false_positive": {
+          "n": 15,
+          "no_draft": 0,
+          "over_call": 9,
+          "over_call_rate": {
+            "k": 9,
+            "n": 15,
+            "rate": 0.6,
+            "wilson95": [
+              0.357468301206246,
+              0.8017550385865841
+            ]
+          },
+          "over_called_as": {
+            "FAN_IN": 3,
+            "FAN_OUT": 2,
+            "GATHER_SCATTER": 2,
+            "STACK": 2
+          },
+          "with_draft": 15
+        },
+        "usage": {
+          "calls": 55,
+          "cost_usd_per_call": "0.027252",
+          "cost_usd_total": "1.498835",
+          "input_tokens_mean": 5763.072727272727,
+          "latency_ms_median": 10253,
+          "output_tokens_max": 1885,
+          "output_tokens_mean": 1529,
+          "stop_reasons": {
+            "end_turn": 55
+          }
+        },
+        "validator": {
+          "drafts_by_error_code": {
+            "tx_not_in_evidence": 3,
+            "ungrounded_number": 1
+          },
+          "drafts_by_failed_rule": {
+            "3": 3,
+            "6": 1
+          },
+          "drafts_with_a_rule6_error": {
+            "k": 1,
+            "n": 55,
+            "rate": 0.01818181818181818,
+            "wilson95": [
+              0.003216780454841077,
+              0.09605776062162397
+            ]
+          },
+          "drafts_with_an_ungrounded_tx_account_or_amount": {
+            "k": 3,
+            "n": 55,
+            "rate": 0.05454545454545454,
+            "wilson95": [
+              0.01872321555468448,
+              0.14853060544053792
+            ]
+          },
+          "first_attempt_pass": {
+            "k": 51,
+            "n": 55,
+            "rate": 0.9272727272727272,
+            "wilson95": [
+              0.8274005992784393,
+              0.9713559397669594
+            ]
+          },
+          "outcomes": {
+            "fail": 4,
+            "pass": 51
+          }
+        },
+        "well_covered": {
+          "accuracy": {
+            "k": 13,
+            "n": 40,
+            "rate": 0.325,
+            "wilson95": [
+              0.200845022317827,
+              0.47982253810122333
+            ]
+          },
+          "by_type": {
+            "CYCLE": {
+              "correct": 0,
+              "n": 7
+            },
+            "FAN_IN": {
+              "correct": 7,
+              "n": 7
+            },
+            "FAN_OUT": {
+              "correct": 2,
+              "n": 6
+            },
+            "GATHER_SCATTER": {
+              "correct": 4,
+              "n": 6
+            },
+            "RANDOM": {
+              "correct": 0,
+              "n": 6
+            },
+            "SCATTER_GATHER": {
+              "correct": 0,
+              "n": 6
+            },
+            "STACK": {
+              "correct": 0,
+              "n": 2
+            }
+          },
+          "confusion": {
+            "CYCLE": {
+              "GATHER_SCATTER": 1,
+              "NONE_EVIDENT": 3,
+              "STACK": 3
+            },
+            "FAN_IN": {
+              "FAN_IN": 7
+            },
+            "FAN_OUT": {
+              "CYCLE": 2,
+              "FAN_IN": 1,
+              "FAN_OUT": 2,
+              "GATHER_SCATTER": 1
+            },
+            "GATHER_SCATTER": {
+              "FAN_IN": 1,
+              "GATHER_SCATTER": 4,
+              "NONE_EVIDENT": 1
+            },
+            "RANDOM": {
+              "CYCLE": 1,
+              "FAN_OUT": 1,
+              "GATHER_SCATTER": 1,
+              "NONE_EVIDENT": 2,
+              "STACK": 1
+            },
+            "SCATTER_GATHER": {
+              "FAN_IN": 3,
+              "GATHER_SCATTER": 1,
+              "NONE_EVIDENT": 2
+            },
+            "STACK": {
+              "FAN_IN": 1,
+              "NONE_EVIDENT": 1
+            }
+          },
+          "correct": 13,
+          "n": 40
+        },
+        "well_covered_by_truncation": {
+          "False": {
+            "k": 7,
+            "n": 25,
+            "rate": 0.28,
+            "wilson95": [
+              0.14283853850956563,
+              0.47576605190361576
+            ]
+          },
+          "True": {
+            "k": 6,
+            "n": 15,
+            "rate": 0.4,
+            "wilson95": [
+              0.1982449614134158,
+              0.6425316987937539
+            ]
+          }
+        }
+      }
+    },
+    "before": {
+      "haiku_low": {
+        "false_positive": {
+          "n": 15,
+          "no_draft": 0,
+          "over_call": 12,
+          "over_call_rate": {
+            "k": 12,
+            "n": 15,
+            "rate": 0.8,
+            "wilson95": [
+              0.5481455128483065,
+              0.9295245065301844
+            ]
+          },
+          "over_called_as": {
+            "FAN_IN": 2,
+            "GATHER_SCATTER": 2,
+            "STACK": 8
+          },
+          "with_draft": 15
+        },
+        "usage": {
+          "calls": 55,
+          "cost_usd_per_call": "0.001317",
+          "cost_usd_total": "0.072458",
+          "input_tokens_mean": 5763.072727272727,
+          "latency_ms_median": 6197,
+          "output_tokens_max": 2181,
+          "output_tokens_mean": 1413.3272727272727,
+          "stop_reasons": {
+            "end_turn": 55
+          }
+        },
+        "validator": {
+          "drafts_by_error_code": {
+            "amount_not_in_cited_tx": 1,
+            "date_not_in_evidence": 1,
+            "tx_not_in_evidence": 3,
+            "ungrounded_number": 6
+          },
+          "drafts_by_failed_rule": {
+            "3": 3,
+            "5": 1,
+            "6": 7
+          },
+          "drafts_with_a_rule6_error": {
+            "k": 7,
+            "n": 55,
+            "rate": 0.12727272727272726,
+            "wilson95": [
+              0.06304210427364634,
+              0.24017027655909076
+            ]
+          },
+          "drafts_with_an_ungrounded_tx_account_or_amount": {
+            "k": 3,
+            "n": 55,
+            "rate": 0.05454545454545454,
+            "wilson95": [
+              0.01872321555468448,
+              0.14853060544053792
+            ]
+          },
+          "first_attempt_pass": {
+            "k": 45,
+            "n": 55,
+            "rate": 0.8181818181818182,
+            "wilson95": [
+              0.6966954036336236,
+              0.8981232956555033
+            ]
+          },
+          "outcomes": {
+            "fail": 10,
+            "pass": 45
+          }
+        },
+        "well_covered": {
+          "accuracy": {
+            "k": 6,
+            "n": 40,
+            "rate": 0.15,
+            "wilson95": [
+              0.07061187717320358,
+              0.2907232436648971
+            ]
+          },
+          "by_type": {
+            "CYCLE": {
+              "correct": 0,
+              "n": 7
+            },
+            "FAN_IN": {
+              "correct": 4,
+              "n": 7
+            },
+            "FAN_OUT": {
+              "correct": 0,
+              "n": 6
+            },
+            "GATHER_SCATTER": {
+              "correct": 1,
+              "n": 6
+            },
+            "RANDOM": {
+              "correct": 0,
+              "n": 6
+            },
+            "SCATTER_GATHER": {
+              "correct": 0,
+              "n": 6
+            },
+            "STACK": {
+              "correct": 1,
+              "n": 2
+            }
+          },
+          "confusion": {
+            "CYCLE": {
+              "GATHER_SCATTER": 2,
+              "STACK": 5
+            },
+            "FAN_IN": {
+              "FAN_IN": 4,
+              "GATHER_SCATTER": 1,
+              "NONE_EVIDENT": 2
+            },
+            "FAN_OUT": {
+              "CYCLE": 2,
+              "NONE_EVIDENT": 2,
+              "STACK": 2
+            },
+            "GATHER_SCATTER": {
+              "CYCLE": 1,
+              "GATHER_SCATTER": 1,
+              "NONE_EVIDENT": 1,
+              "STACK": 3
+            },
+            "RANDOM": {
+              "CYCLE": 1,
+              "NONE_EVIDENT": 1,
+              "STACK": 4
+            },
+            "SCATTER_GATHER": {
+              "FAN_IN": 1,
+              "GATHER_SCATTER": 1,
+              "NONE_EVIDENT": 2,
+              "STACK": 2
+            },
+            "STACK": {
+              "NONE_EVIDENT": 1,
+              "STACK": 1
+            }
+          },
+          "correct": 6,
+          "n": 40
+        },
+        "well_covered_by_truncation": {
+          "False": {
+            "k": 4,
+            "n": 25,
+            "rate": 0.16,
+            "wilson95": [
+              0.0640345145667644,
+              0.3465362160717886
+            ]
+          },
+          "True": {
+            "k": 2,
+            "n": 15,
+            "rate": 0.13333333333333333,
+            "wilson95": [
+              0.03736125910306537,
+              0.37881982832322364
+            ]
+          }
+        }
+      },
+      "haiku_medium": {
+        "false_positive": {
+          "n": 15,
+          "no_draft": 0,
+          "over_call": 15,
+          "over_call_rate": {
+            "k": 15,
+            "n": 15,
+            "rate": 1.0,
+            "wilson95": [
+              0.7961166989641515,
+              1.0
+            ]
+          },
+          "over_called_as": {
+            "CYCLE": 1,
+            "FAN_IN": 6,
+            "FAN_OUT": 1,
+            "STACK": 7
+          },
+          "with_draft": 15
+        },
+        "usage": {
+          "calls": 55,
+          "cost_usd_per_call": "0.002216",
+          "cost_usd_total": "0.121885",
+          "input_tokens_mean": 5763.072727272727,
+          "latency_ms_median": 14688,
+          "output_tokens_max": 5919,
+          "output_tokens_mean": 3210.836363636364,
+          "stop_reasons": {
+            "end_turn": 55
+          }
+        },
+        "validator": {
+          "drafts_by_error_code": {
+            "amount_not_in_cited_tx": 1,
+            "tx_not_in_evidence": 1,
+            "ungrounded_number": 12
+          },
+          "drafts_by_failed_rule": {
+            "3": 1,
+            "5": 1,
+            "6": 12
+          },
+          "drafts_with_a_rule6_error": {
+            "k": 12,
+            "n": 55,
+            "rate": 0.21818181818181817,
+            "wilson95": [
+              0.12946024041123025,
+              0.34370034021840024
+            ]
+          },
+          "drafts_with_an_ungrounded_tx_account_or_amount": {
+            "k": 1,
+            "n": 55,
+            "rate": 0.01818181818181818,
+            "wilson95": [
+              0.003216780454841077,
+              0.09605776062162397
+            ]
+          },
+          "first_attempt_pass": {
+            "k": 42,
+            "n": 55,
+            "rate": 0.7636363636363637,
+            "wilson95": [
+              0.6365163381083228,
+              0.8563334413026682
+            ]
+          },
+          "outcomes": {
+            "fail": 13,
+            "pass": 42
+          }
+        },
+        "well_covered": {
+          "accuracy": {
+            "k": 7,
+            "n": 40,
+            "rate": 0.175,
+            "wilson95": [
+              0.0874541374603592,
+              0.31949990331787714
+            ]
+          },
+          "by_type": {
+            "CYCLE": {
+              "correct": 0,
+              "n": 7
+            },
+            "FAN_IN": {
+              "correct": 4,
+              "n": 7
+            },
+            "FAN_OUT": {
+              "correct": 1,
+              "n": 6
+            },
+            "GATHER_SCATTER": {
+              "correct": 2,
+              "n": 6
+            },
+            "RANDOM": {
+              "correct": 0,
+              "n": 6
+            },
+            "SCATTER_GATHER": {
+              "correct": 0,
+              "n": 6
+            },
+            "STACK": {
+              "correct": 0,
+              "n": 2
+            }
+          },
+          "confusion": {
+            "CYCLE": {
+              "GATHER_SCATTER": 2,
+              "STACK": 5
+            },
+            "FAN_IN": {
+              "FAN_IN": 4,
+              "GATHER_SCATTER": 1,
+              "NONE_EVIDENT": 1,
+              "STACK": 1
+            },
+            "FAN_OUT": {
+              "CYCLE": 2,
+              "FAN_OUT": 1,
+              "NONE_EVIDENT": 1,
+              "SCATTER_GATHER": 1,
+              "STACK": 1
+            },
+            "GATHER_SCATTER": {
+              "FAN_IN": 2,
+              "GATHER_SCATTER": 2,
+              "NONE_EVIDENT": 1,
+              "STACK": 1
+            },
+            "RANDOM": {
+              "CYCLE": 1,
+              "FAN_OUT": 1,
+              "STACK": 4
+            },
+            "SCATTER_GATHER": {
+              "CYCLE": 1,
+              "FAN_IN": 2,
+              "FAN_OUT": 1,
+              "STACK": 2
+            },
+            "STACK": {
+              "FAN_IN": 2
+            }
+          },
+          "correct": 7,
+          "n": 40
+        },
+        "well_covered_by_truncation": {
+          "False": {
+            "k": 5,
+            "n": 25,
+            "rate": 0.2,
+            "wilson95": [
+              0.08860584686802572,
+              0.3913095036954033
+            ]
+          },
+          "True": {
+            "k": 2,
+            "n": 15,
+            "rate": 0.13333333333333333,
+            "wilson95": [
+              0.03736125910306537,
+              0.37881982832322364
+            ]
+          }
+        }
+      },
+      "sonnet_low": {
+        "false_positive": {
+          "n": 15,
+          "no_draft": 0,
+          "over_call": 8,
+          "over_call_rate": {
+            "k": 8,
+            "n": 15,
+            "rate": 0.5333333333333333,
+            "wilson95": [
+              0.30116980025498397,
+              0.7519046463426261
+            ]
+          },
+          "over_called_as": {
+            "FAN_IN": 3,
+            "FAN_OUT": 2,
+            "GATHER_SCATTER": 1,
+            "STACK": 2
+          },
+          "with_draft": 15
+        },
+        "usage": {
+          "calls": 55,
+          "cost_usd_per_call": "0.027084",
+          "cost_usd_total": "1.489626",
+          "input_tokens_mean": 5763.072727272727,
+          "latency_ms_median": 10130,
+          "output_tokens_max": 1984,
+          "output_tokens_mean": 1515,
+          "stop_reasons": {
+            "end_turn": 55
+          }
+        },
+        "validator": {
+          "drafts_by_error_code": {
+            "account_not_in_evidence": 1,
+            "tx_not_in_evidence": 1
+          },
+          "drafts_by_failed_rule": {
+            "3": 1,
+            "4": 1
+          },
+          "drafts_with_a_rule6_error": {
+            "k": 0,
+            "n": 55,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.06528490111708637
+            ]
+          },
+          "drafts_with_an_ungrounded_tx_account_or_amount": {
+            "k": 2,
+            "n": 55,
+            "rate": 0.03636363636363636,
+            "wilson95": [
+              0.01002954128933356,
+              0.12323463974651017
+            ]
+          },
+          "first_attempt_pass": {
+            "k": 53,
+            "n": 55,
+            "rate": 0.9636363636363636,
+            "wilson95": [
+              0.8767653602534898,
+              0.9899704587106665
+            ]
+          },
+          "outcomes": {
+            "fail": 2,
+            "pass": 53
+          }
+        },
+        "well_covered": {
+          "accuracy": {
+            "k": 11,
+            "n": 40,
+            "rate": 0.275,
+            "wilson95": [
+              0.16108016247667337,
+              0.42834955806210573
+            ]
+          },
+          "by_type": {
+            "CYCLE": {
+              "correct": 0,
+              "n": 7
+            },
+            "FAN_IN": {
+              "correct": 6,
+              "n": 7
+            },
+            "FAN_OUT": {
+              "correct": 2,
+              "n": 6
+            },
+            "GATHER_SCATTER": {
+              "correct": 3,
+              "n": 6
+            },
+            "RANDOM": {
+              "correct": 0,
+              "n": 6
+            },
+            "SCATTER_GATHER": {
+              "correct": 0,
+              "n": 6
+            },
+            "STACK": {
+              "correct": 0,
+              "n": 2
+            }
+          },
+          "confusion": {
+            "CYCLE": {
+              "FAN_IN": 1,
+              "GATHER_SCATTER": 1,
+              "NONE_EVIDENT": 3,
+              "STACK": 2
+            },
+            "FAN_IN": {
+              "FAN_IN": 6,
+              "NONE_EVIDENT": 1
+            },
+            "FAN_OUT": {
+              "CYCLE": 2,
+              "FAN_OUT": 2,
+              "GATHER_SCATTER": 1,
+              "NONE_EVIDENT": 1
+            },
+            "GATHER_SCATTER": {
+              "CYCLE": 1,
+              "FAN_IN": 1,
+              "GATHER_SCATTER": 3,
+              "NONE_EVIDENT": 1
+            },
+            "RANDOM": {
+              "CYCLE": 1,
+              "GATHER_SCATTER": 1,
+              "NONE_EVIDENT": 2,
+              "STACK": 2
+            },
+            "SCATTER_GATHER": {
+              "FAN_IN": 2,
+              "FAN_OUT": 1,
+              "GATHER_SCATTER": 1,
+              "NONE_EVIDENT": 2
+            },
+            "STACK": {
+              "NONE_EVIDENT": 2
+            }
+          },
+          "correct": 11,
+          "n": 40
+        },
+        "well_covered_by_truncation": {
+          "False": {
+            "k": 6,
+            "n": 25,
+            "rate": 0.24,
+            "wilson95": [
+              0.11496313693401444,
+              0.4342968335542908
+            ]
+          },
+          "True": {
+            "k": 5,
+            "n": 15,
+            "rate": 0.3333333333333333,
+            "wilson95": [
+              0.1517632443971473,
+              0.5828645226148023
+            ]
+          }
+        }
+      }
+    }
+  },
+  "cascade": {
+    "after": {
+      "cases": 55,
+      "escalation_share_drop_measured": 0.01818181818181818,
+      "escalation_share_drop_needed": "0.0328",
+      "escalations_validator_fail": {
+        "haiku_low": 12,
+        "haiku_medium": 11
+      },
+      "extra_usd_per_case_for_medium": "0.000997",
+      "note": "the cascade escalates only on a validator FAIL; a wrong label that passes is not escalated",
+      "projected_sonnet_retry_usd": "0.030381"
+    },
+    "before": {
+      "cases": 55,
+      "escalation_share_drop_measured": -0.05454545454545454,
+      "escalation_share_drop_needed": "0.0306",
+      "escalations_validator_fail": {
+        "haiku_low": 10,
+        "haiku_medium": 13
+      },
+      "extra_usd_per_case_for_medium": "0.000899",
+      "note": "the cascade escalates only on a validator FAIL; a wrong label that passes is not escalated",
+      "projected_sonnet_retry_usd": "0.029366"
+    }
+  },
+  "dataset": "hi_small",
+  "freeze_rule": {
+    "freeze": false,
+    "reasons_not_to_freeze": [
+      "haiku_low: false-pattern count rose 12 -> 15"
+    ]
+  },
+  "git_dirty": false,
+  "git_sha": "f428924332daafa67f53fb5b46517ea501ceb062",
+  "haiku_low_to_medium": {
+    "after": {
+      "cases_paired": 55,
+      "false_positive_over_call": {
+        "first": 15,
+        "mcnemar_exact_p": 1.0,
+        "n": 15,
+        "only_first_case_ids": [],
+        "only_second_case_ids": [],
+        "second": 15
+      },
+      "validator_pass": {
+        "first": 43,
+        "mcnemar_exact_p": 1.0,
+        "n": 55,
+        "only_first_case_ids": [
+          63,
+          134,
+          187,
+          428,
+          454
+        ],
+        "only_second_case_ids": [
+          47,
+          110,
+          173,
+          240,
+          472,
+          613
+        ],
+        "second": 44
+      },
+      "well_covered_correct": {
+        "first": 10,
+        "mcnemar_exact_p": 0.34375,
+        "n": 40,
+        "only_first_case_ids": [
+          428,
+          463,
+          669
+        ],
+        "only_second_case_ids": [
+          30,
+          134,
+          240,
+          300,
+          430,
+          508,
+          613
+        ],
+        "second": 14
+      }
+    },
+    "before": {
+      "cases_paired": 55,
+      "false_positive_over_call": {
+        "first": 12,
+        "mcnemar_exact_p": 0.25,
+        "n": 15,
+        "only_first_case_ids": [],
+        "only_second_case_ids": [
+          63,
+          102,
+          140
+        ],
+        "second": 15
+      },
+      "validator_pass": {
+        "first": 45,
+        "mcnemar_exact_p": 0.5810546875,
+        "n": 55,
+        "only_first_case_ids": [
+          4,
+          10,
+          63,
+          84,
+          134,
+          240,
+          463,
+          521
+        ],
+        "only_second_case_ids": [
+          87,
+          110,
+          430,
+          579,
+          617
+        ],
+        "second": 42
+      },
+      "well_covered_correct": {
+        "first": 6,
+        "mcnemar_exact_p": 1.0,
+        "n": 40,
+        "only_first_case_ids": [
+          186,
+          392,
+          430
+        ],
+        "only_second_case_ids": [
+          30,
+          61,
+          300,
+          500
+        ],
+        "second": 7
+      }
+    }
+  },
+  "limits": "validation cases, chosen well covered; the prompt change was designed from case 458, which is excluded; thresholds and early stopping were chosen on validation",
+  "prompt_blob_sha": {
+    "after": "b28708c30cfa144b6b64f5927e49b560879b4b5a",
+    "before": "39a428186bf20da1a0e4e2366240c56071ebf4c1"
+  },
+  "source_run_git_sha": "e1f309b2e8c8b40f685c8b546d009b4e44ac4e58",
+  "split": "val",
+  "timestamp": "2026-11-26T00:57:48+00:00",
+  "total_cost_usd": "3.387366",
+  "tuning_effect_before_to_after": {
+    "haiku_low": {
+      "cases_paired": 55,
+      "false_positive_over_call": {
+        "first": 12,
+        "mcnemar_exact_p": 0.25,
+        "n": 15,
+        "only_first_case_ids": [],
+        "only_second_case_ids": [
+          63,
+          102,
+          140
+        ],
+        "second": 15
+      },
+      "validator_pass": {
+        "first": 45,
+        "mcnemar_exact_p": 0.803619384765625,
+        "n": 55,
+        "only_first_case_ids": [
+          30,
+          37,
+          173,
+          240,
+          392,
+          472,
+          506,
+          521,
+          613
+        ],
+        "only_second_case_ids": [
+          87,
+          93,
+          187,
+          220,
+          500,
+          579,
+          617
+        ],
+        "second": 43
+      },
+      "well_covered_correct": {
+        "first": 6,
+        "mcnemar_exact_p": 0.21875,
+        "n": 40,
+        "only_first_case_ids": [
+          430
+        ],
+        "only_second_case_ids": [
+          61,
+          187,
+          428,
+          463,
+          669
+        ],
+        "second": 10
+      }
+    },
+    "haiku_medium": {
+      "cases_paired": 55,
+      "false_positive_over_call": {
+        "first": 15,
+        "mcnemar_exact_p": 1.0,
+        "n": 15,
+        "only_first_case_ids": [],
+        "only_second_case_ids": [],
+        "second": 15
+      },
+      "validator_pass": {
+        "first": 42,
+        "mcnemar_exact_p": 0.803619384765625,
+        "n": 55,
+        "only_first_case_ids": [
+          30,
+          37,
+          392,
+          428,
+          430,
+          454,
+          506
+        ],
+        "only_second_case_ids": [
+          4,
+          10,
+          47,
+          84,
+          93,
+          220,
+          240,
+          463,
+          500
+        ],
+        "second": 44
+      },
+      "well_covered_correct": {
+        "first": 7,
+        "mcnemar_exact_p": 0.0390625,
+        "n": 40,
+        "only_first_case_ids": [
+          500
+        ],
+        "only_second_case_ids": [
+          134,
+          186,
+          187,
+          240,
+          392,
+          430,
+          508,
+          613
+        ],
+        "second": 14
+      }
+    },
+    "sonnet_low": {
+      "cases_paired": 55,
+      "false_positive_over_call": {
+        "first": 8,
+        "mcnemar_exact_p": 1.0,
+        "n": 15,
+        "only_first_case_ids": [],
+        "only_second_case_ids": [
+          636
+        ],
+        "second": 9
+      },
+      "validator_pass": {
+        "first": 53,
+        "mcnemar_exact_p": 0.625,
+        "n": 55,
+        "only_first_case_ids": [
+          84,
+          500,
+          636
+        ],
+        "only_second_case_ids": [
+          311
+        ],
+        "second": 51
+      },
+      "well_covered_correct": {
+        "first": 11,
+        "mcnemar_exact_p": 0.5,
+        "n": 40,
+        "only_first_case_ids": [],
+        "only_second_case_ids": [
+          300,
+          428
+        ],
+        "second": 13
+      }
+    }
+  }
+}
