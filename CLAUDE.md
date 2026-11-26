@@ -35,7 +35,7 @@ Pipeline: replayer → two simulated banks (different formats) → config-driven
 | Postgres | 17 |
 | ML | XGBoost (latest), LightGBM (optional), MLflow 3.x (aliases `champion`, `challenger`) |
 | Orchestration | Airflow 3.x (`airflow standalone`, dev only) |
-| LLM | Anthropic Python SDK; models `claude-haiku-5-5` (default), `claude-sonnet-5-5`, `claude-opus-5-5`; structured outputs via `output_config.format` |
+| LLM | Anthropic Python SDK; models `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`; the draft worker's policy is `sonnet_only` (`config/agent.yaml`, D66), so Haiku is no longer the default; structured outputs via `output_config.format` |
 | Web | Vite + React + TypeScript, TanStack Query, Cytoscape.js |
 
 ## Data and naming conventions
