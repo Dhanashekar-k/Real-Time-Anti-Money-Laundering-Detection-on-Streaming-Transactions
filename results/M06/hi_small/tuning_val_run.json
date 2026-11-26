@@ -1,0 +1,532 @@
+{
+  "before_commit": "6d1ff4a",
+  "cases": {
+    "10": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 37,
+      "truncated": false,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 4170
+    },
+    "102": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 26,
+      "truncated": false,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 3325
+    },
+    "11": {
+      "coverage": 0.7692307692307693,
+      "kind": "clean",
+      "total_edges": 179,
+      "truncated": true,
+      "truth_label": "SCATTER_GATHER",
+      "user_chars": 13407
+    },
+    "110": {
+      "coverage": 1.0,
+      "kind": "clean",
+      "total_edges": 91,
+      "truncated": false,
+      "truth_label": "RANDOM",
+      "user_chars": 8507
+    },
+    "134": {
+      "coverage": 0.7777777777777778,
+      "kind": "clean",
+      "total_edges": 164,
+      "truncated": true,
+      "truth_label": "SCATTER_GATHER",
+      "user_chars": 13291
+    },
+    "140": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 86,
+      "truncated": false,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 8202
+    },
+    "142": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 76,
+      "truncated": false,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 7376
+    },
+    "150": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 25,
+      "truncated": false,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 3257
+    },
+    "169": {
+      "coverage": 0.5384615384615384,
+      "kind": "clean",
+      "total_edges": 81,
+      "truncated": false,
+      "truth_label": "SCATTER_GATHER",
+      "user_chars": 7699
+    },
+    "173": {
+      "coverage": 0.5,
+      "kind": "clean",
+      "total_edges": 18,
+      "truncated": false,
+      "truth_label": "STACK",
+      "user_chars": 2692
+    },
+    "174": {
+      "coverage": 1.0,
+      "kind": "clean",
+      "total_edges": 22,
+      "truncated": false,
+      "truth_label": "FAN_OUT",
+      "user_chars": 3009
+    },
+    "186": {
+      "coverage": 1.0,
+      "kind": "clean",
+      "total_edges": 89,
+      "truncated": false,
+      "truth_label": "STACK",
+      "user_chars": 8476
+    },
+    "187": {
+      "coverage": 0.5789473684210527,
+      "kind": "clean",
+      "total_edges": 246,
+      "truncated": true,
+      "truth_label": "GATHER_SCATTER",
+      "user_chars": 13519
+    },
+    "216": {
+      "coverage": 0.5,
+      "kind": "clean",
+      "total_edges": 108,
+      "truncated": false,
+      "truth_label": "CYCLE",
+      "user_chars": 10016
+    },
+    "220": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 42,
+      "truncated": false,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 4561
+    },
+    "236": {
+      "coverage": 0.5,
+      "kind": "clean",
+      "total_edges": 39,
+      "truncated": false,
+      "truth_label": "RANDOM",
+      "user_chars": 4358
+    },
+    "240": {
+      "coverage": 0.6666666666666666,
+      "kind": "clean",
+      "total_edges": 25,
+      "truncated": false,
+      "truth_label": "FAN_IN",
+      "user_chars": 3247
+    },
+    "30": {
+      "coverage": 0.5238095238095238,
+      "kind": "clean",
+      "total_edges": 157,
+      "truncated": true,
+      "truth_label": "GATHER_SCATTER",
+      "user_chars": 13280
+    },
+    "300": {
+      "coverage": 0.6666666666666666,
+      "kind": "clean",
+      "total_edges": 115,
+      "truncated": false,
+      "truth_label": "FAN_IN",
+      "user_chars": 10425
+    },
+    "311": {
+      "coverage": 1.0,
+      "kind": "clean",
+      "total_edges": 49166,
+      "truncated": true,
+      "truth_label": "RANDOM",
+      "user_chars": 13744
+    },
+    "338": {
+      "coverage": 0.6153846153846154,
+      "kind": "clean",
+      "total_edges": 87,
+      "truncated": false,
+      "truth_label": "FAN_IN",
+      "user_chars": 8318
+    },
+    "37": {
+      "coverage": 0.8333333333333334,
+      "kind": "clean",
+      "total_edges": 2145,
+      "truncated": true,
+      "truth_label": "GATHER_SCATTER",
+      "user_chars": 13416
+    },
+    "388": {
+      "coverage": 0.5,
+      "kind": "clean",
+      "total_edges": 88,
+      "truncated": false,
+      "truth_label": "FAN_OUT",
+      "user_chars": 8264
+    },
+    "392": {
+      "coverage": 0.5714285714285714,
+      "kind": "clean",
+      "total_edges": 245,
+      "truncated": true,
+      "truth_label": "GATHER_SCATTER",
+      "user_chars": 13413
+    },
+    "4": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 60,
+      "truncated": false,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 6021
+    },
+    "428": {
+      "coverage": 0.5238095238095238,
+      "kind": "clean",
+      "total_edges": 219,
+      "truncated": true,
+      "truth_label": "GATHER_SCATTER",
+      "user_chars": 13398
+    },
+    "430": {
+      "coverage": 0.8125,
+      "kind": "clean",
+      "total_edges": 189,
+      "truncated": true,
+      "truth_label": "FAN_IN",
+      "user_chars": 13348
+    },
+    "454": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 27,
+      "truncated": false,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 3437
+    },
+    "463": {
+      "coverage": 0.6666666666666666,
+      "kind": "clean",
+      "total_edges": 6256,
+      "truncated": true,
+      "truth_label": "FAN_OUT",
+      "user_chars": 13543
+    },
+    "47": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 31,
+      "truncated": false,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 3681
+    },
+    "472": {
+      "coverage": 0.75,
+      "kind": "clean",
+      "total_edges": 9,
+      "truncated": false,
+      "truth_label": "RANDOM",
+      "user_chars": 1939
+    },
+    "478": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 121,
+      "truncated": false,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 11054
+    },
+    "480": {
+      "coverage": 0.5,
+      "kind": "clean",
+      "total_edges": 152,
+      "truncated": true,
+      "truth_label": "SCATTER_GATHER",
+      "user_chars": 14562
+    },
+    "500": {
+      "coverage": 0.7777777777777778,
+      "kind": "clean",
+      "total_edges": 334,
+      "truncated": true,
+      "truth_label": "FAN_OUT",
+      "user_chars": 14380
+    },
+    "506": {
+      "coverage": 0.6666666666666666,
+      "kind": "clean",
+      "total_edges": 50,
+      "truncated": false,
+      "truth_label": "CYCLE",
+      "user_chars": 5305
+    },
+    "507": {
+      "coverage": 0.75,
+      "kind": "clean",
+      "total_edges": 59,
+      "truncated": false,
+      "truth_label": "CYCLE",
+      "user_chars": 6047
+    },
+    "508": {
+      "coverage": 0.8076923076923077,
+      "kind": "clean",
+      "total_edges": 207,
+      "truncated": true,
+      "truth_label": "SCATTER_GATHER",
+      "user_chars": 13305
+    },
+    "521": {
+      "coverage": 0.625,
+      "kind": "clean",
+      "total_edges": 38769,
+      "truncated": true,
+      "truth_label": "FAN_OUT",
+      "user_chars": 15002
+    },
+    "528": {
+      "coverage": 0.75,
+      "kind": "clean",
+      "total_edges": 17,
+      "truncated": false,
+      "truth_label": "CYCLE",
+      "user_chars": 2635
+    },
+    "543": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 33,
+      "truncated": false,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 3861
+    },
+    "579": {
+      "coverage": 0.6666666666666666,
+      "kind": "clean",
+      "total_edges": 50,
+      "truncated": false,
+      "truth_label": "CYCLE",
+      "user_chars": 5260
+    },
+    "589": {
+      "coverage": 0.75,
+      "kind": "clean",
+      "total_edges": 99,
+      "truncated": false,
+      "truth_label": "RANDOM",
+      "user_chars": 8890
+    },
+    "598": {
+      "coverage": 1.0,
+      "kind": "clean",
+      "total_edges": 95,
+      "truncated": false,
+      "truth_label": "FAN_OUT",
+      "user_chars": 9043
+    },
+    "602": {
+      "coverage": 0.6,
+      "kind": "clean",
+      "total_edges": 8,
+      "truncated": false,
+      "truth_label": "CYCLE",
+      "user_chars": 2128
+    },
+    "61": {
+      "coverage": 0.5714285714285714,
+      "kind": "clean",
+      "total_edges": 149,
+      "truncated": false,
+      "truth_label": "GATHER_SCATTER",
+      "user_chars": 13180
+    },
+    "613": {
+      "coverage": 0.8,
+      "kind": "clean",
+      "total_edges": 105,
+      "truncated": false,
+      "truth_label": "FAN_IN",
+      "user_chars": 9648
+    },
+    "617": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 3637,
+      "truncated": true,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 13493
+    },
+    "622": {
+      "coverage": 1.0,
+      "kind": "clean",
+      "total_edges": 34316,
+      "truncated": true,
+      "truth_label": "SCATTER_GATHER",
+      "user_chars": 13663
+    },
+    "63": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 40,
+      "truncated": false,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 4438
+    },
+    "636": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 78,
+      "truncated": false,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 7523
+    },
+    "669": {
+      "coverage": 0.75,
+      "kind": "clean",
+      "total_edges": 136,
+      "truncated": false,
+      "truth_label": "CYCLE",
+      "user_chars": 12335
+    },
+    "73": {
+      "coverage": 0.6923076923076923,
+      "kind": "clean",
+      "total_edges": 108,
+      "truncated": false,
+      "truth_label": "FAN_IN",
+      "user_chars": 10062
+    },
+    "84": {
+      "coverage": 1.0,
+      "kind": "clean",
+      "total_edges": 81,
+      "truncated": false,
+      "truth_label": "RANDOM",
+      "user_chars": 7765
+    },
+    "87": {
+      "coverage": null,
+      "kind": "false_positive",
+      "total_edges": 71,
+      "truncated": false,
+      "truth_label": "NONE_EVIDENT",
+      "user_chars": 7122
+    },
+    "93": {
+      "coverage": 0.5,
+      "kind": "clean",
+      "total_edges": 43,
+      "truncated": false,
+      "truth_label": "FAN_IN",
+      "user_chars": 4658
+    }
+  },
+  "dataset": "hi_small",
+  "excluded_smoke_case_ids": [
+    458,
+    530,
+    246,
+    64,
+    201
+  ],
+  "failed_calls": [],
+  "false_positive_case_ids": [
+    4,
+    10,
+    47,
+    63,
+    87,
+    102,
+    140,
+    142,
+    150,
+    220,
+    454,
+    478,
+    543,
+    617,
+    636
+  ],
+  "git_dirty": false,
+  "git_sha": "e1f309b2e8c8b40f685c8b546d009b4e44ac4e58",
+  "max_tokens": 8000,
+  "max_usd": "5",
+  "planned_calls": 330,
+  "prompt_blob_sha": {
+    "after": "b28708c30cfa144b6b64f5927e49b560879b4b5a",
+    "before": "39a428186bf20da1a0e4e2366240c56071ebf4c1"
+  },
+  "recorded_calls": 330,
+  "seed": 0,
+  "split": "val",
+  "stopped": null,
+  "system_chars": {
+    "after": 5446,
+    "before": 4882
+  },
+  "timestamp": "2026-11-26T00:43:19+00:00",
+  "total_cost_usd": "3.387366",
+  "well_covered_case_ids": [
+    11,
+    30,
+    37,
+    61,
+    73,
+    84,
+    93,
+    110,
+    134,
+    169,
+    173,
+    174,
+    186,
+    187,
+    216,
+    236,
+    240,
+    300,
+    311,
+    338,
+    388,
+    392,
+    428,
+    430,
+    463,
+    472,
+    480,
+    500,
+    506,
+    507,
+    508,
+    521,
+    528,
+    579,
+    589,
+    598,
+    602,
+    613,
+    622,
+    669
+  ]
+}
