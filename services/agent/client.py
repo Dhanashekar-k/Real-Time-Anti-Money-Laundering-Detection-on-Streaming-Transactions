@@ -242,16 +242,8 @@ def _error(code: str, message: str) -> list[dict[str, Any]]:
     return [{"rule": None, "code": code, "message": message}]
 
 
-def _attempt(
-    transport: Transport,
-    ctx: CaseContext,
-    prices: Prices,
-    cfg: AgentConfig,
-    *,
-    model: str,
-    number: int,
-    prior: Attempt | None,
-) -> Attempt:
+def attempt_messages(ctx: CaseContext, prior: Attempt | None) -> list[dict[str, Any]]:
+    """The turns of one attempt: the case, and on a retry the failed reply and its errors."""
     messages: list[dict[str, Any]] = [{"role": "user", "content": ctx.user}]
     if prior is not None:
         failed = [ValidationError(**e) for e in prior.errors]
@@ -259,11 +251,20 @@ def _attempt(
             {"role": "assistant", "content": prior.raw_text},
             {"role": "user", "content": prompt.render_retry(failed)},
         ]
-    request = build_request(model=model, system=ctx.system, messages=messages, cfg=cfg)
-    started = time.monotonic()
-    response = transport.create(request)
-    latency_ms = int((time.monotonic() - started) * 1000)
+    return messages
 
+
+def read_reply(
+    response: Any,
+    ctx: CaseContext,
+    prices: Prices,
+    *,
+    model: str,
+    number: int,
+    latency_ms: int,
+    batch: bool = False,
+) -> Attempt:
+    """Parse, validate and cost one reply, however it arrived (online, or a batch result)."""
     text = "".join(b.text for b in response.content if getattr(b, "type", None) == "text") or None
     stop = response.stop_reason
     usage = response.usage
@@ -295,9 +296,28 @@ def _attempt(
         cache_read_tokens=usage.cache_read_input_tokens or 0,
         cache_creation_tokens=usage.cache_creation_input_tokens or 0,
         latency_ms=latency_ms,
-        cost_usd=prices.cost(model, usage),
+        cost_usd=prices.cost(model, usage, batch=batch),
         request_id=getattr(response, "_request_id", None),
     )
+
+
+def _attempt(
+    transport: Transport,
+    ctx: CaseContext,
+    prices: Prices,
+    cfg: AgentConfig,
+    *,
+    model: str,
+    number: int,
+    prior: Attempt | None,
+) -> Attempt:
+    request = build_request(
+        model=model, system=ctx.system, messages=attempt_messages(ctx, prior), cfg=cfg
+    )
+    started = time.monotonic()
+    response = transport.create(request)
+    latency_ms = int((time.monotonic() - started) * 1000)
+    return read_reply(response, ctx, prices, model=model, number=number, latency_ms=latency_ms)
 
 
 def _run(
