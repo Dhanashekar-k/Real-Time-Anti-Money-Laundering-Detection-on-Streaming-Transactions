@@ -1,0 +1,80 @@
+{
+  "assumptions_not_measured": {
+    "cache": "every batch call priced as a 5-minute cache write",
+    "dollars": "computed from config/prices.yaml, not billed amounts",
+    "error_list_tokens": 300,
+    "opus": "never run: tokens assumed equal to Sonnet's; high uses twice its p95 output",
+    "retry_input": "the failed reply is counted at its output tokens, thinking included"
+  },
+  "dataset": "hi_small",
+  "expected_total_usd": "7.784928",
+  "first_phase_requests": 550,
+  "git_dirty": false,
+  "git_sha": "dcbcbea103fa0324c5423cc3e7dc1616f0a77f12",
+  "high_total_usd": "11.140616",
+  "requests_sha256": "39fb94039087aa7ebbc799f456d82c60e27efd5ea945d51f02a10b06577366f6",
+  "scenarios": {
+    "expected": {
+      "by_line_usd": {
+        "first_haiku": "0.156875",
+        "first_opus": "1.984096",
+        "first_sonnet": "3.239341",
+        "inj_haiku": "0.023978",
+        "inj_opus": "0.989604",
+        "inj_sonnet": "0.494802",
+        "online_haiku": "0.057276",
+        "retry_cascade": "0.662670",
+        "retry_haiku": "0.032190",
+        "retry_sonnet": "0.144096"
+      },
+      "total_usd": "7.784928"
+    },
+    "high": {
+      "by_line_usd": {
+        "first_haiku": "0.192991",
+        "first_opus": "3.278400",
+        "first_sonnet": "3.581523",
+        "inj_haiku": "0.029414",
+        "inj_opus": "1.636652",
+        "inj_sonnet": "0.546526",
+        "online_haiku": "0.070308",
+        "retry_cascade": "1.238178",
+        "retry_haiku": "0.066124",
+        "retry_sonnet": "0.500500"
+      },
+      "total_usd": "11.140616"
+    }
+  },
+  "timestamp": "2026-11-26T04:00:37+00:00",
+  "token_stats": {
+    "haiku": {
+      "calls": 55,
+      "chars_per_input_token_mean": 1.5092213033326034,
+      "chars_per_input_token_min": 1.4448398576512456,
+      "output_mean": 1413,
+      "output_p95": 2090,
+      "prefix_tokens": 2841,
+      "validator_fail": 10
+    },
+    "sonnet": {
+      "calls": 55,
+      "chars_per_input_token_mean": 1.5092213033326034,
+      "chars_per_input_token_min": 1.4448398576512456,
+      "output_mean": 1515,
+      "output_p95": 1812,
+      "prefix_tokens": 2841,
+      "validator_fail": 2
+    }
+  },
+  "token_stats_from": "tuning_val_calls.jsonl, before arm (the frozen prompt), validation",
+  "worst_case_by_group_usd": {
+    "first_haiku_0": "0.274750",
+    "first_haiku_1": "0.271072",
+    "first_opus_0": "6.596796",
+    "first_sonnet_0": "5.494954",
+    "first_sonnet_1": "5.421375",
+    "inj_haiku": "0.082388",
+    "inj_opus": "3.295562",
+    "inj_sonnet": "1.647781"
+  }
+}
