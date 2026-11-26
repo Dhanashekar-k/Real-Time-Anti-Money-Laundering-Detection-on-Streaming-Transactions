@@ -229,6 +229,34 @@ BEGIN
         RAISE EXCEPTION 'T26 a proposal arrived with its decider already filled in';
     EXCEPTION WHEN insufficient_privilege THEN NULL;
     END;
+
+    -- 9. The times that decide what a decision covers, and when things happened, are the server's
+    BEGIN
+        INSERT INTO decisions (case_id, reviewer, decision, reason_code, decided_at)
+        VALUES (a2_case, 'ann', 'dismiss', 'other_benign', now() + interval '1 day');
+        RAISE EXCEPTION 'T30 the API chose the time of a decision';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+        INSERT INTO study_events (case_id, reviewer, ui_mode, event, at)
+        VALUES (a_case, 'ann', 'assisted', 'view_start', now() + interval '1 day');
+        RAISE EXCEPTION 'T31 the API chose the time of a study event';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+        INSERT INTO audit_log (case_id, actor, action, at)
+        VALUES (a_case, 'reviewer:ann', 'x', now() - interval '1 day');
+        RAISE EXCEPTION 'T32 the API chose the time of an audit row';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+    BEGIN
+        INSERT INTO study_events (case_id, reviewer, ui_mode, event)
+        VALUES (a_case, 'ann', 'assisted', 'view_start');
+        INSERT INTO decisions (case_id, reviewer, decision, reason_code, view_started_at)
+        VALUES (a2_case, 'ann', 'dismiss', 'other_benign', now());
+    EXCEPTION WHEN insufficient_privilege THEN
+        RAISE EXCEPTION 'T30 an ordinary decision or study event was refused';
+    END;
 END
 $$;
 
@@ -244,6 +272,12 @@ BEGIN
     EXCEPTION WHEN check_violation THEN NULL;
     END;
     SELECT approval_id INTO id FROM approvals WHERE status = 'approved' LIMIT 1;
+    BEGIN
+        INSERT INTO bank_thresholds (bank_id, threshold_version, model_version, threshold, approval_id)
+        VALUES ('B', 'tv-cross', '3', 0.7, id);
+        RAISE EXCEPTION 'T29 bank A''s approval produced a threshold for bank B';
+    EXCEPTION WHEN foreign_key_violation THEN NULL;
+    END;
     INSERT INTO bank_thresholds (bank_id, threshold_version, model_version, threshold, approval_id)
     VALUES ('A', 'tv-first', '3', 0.7, id);
     BEGIN
@@ -253,6 +287,6 @@ BEGIN
     EXCEPTION WHEN unique_violation THEN NULL;
     END;
 
-    RAISE NOTICE 'rls_isolation_test: all 28 checks passed';
+    RAISE NOTICE 'rls_isolation_test: all 32 checks passed';
 END
 $$;

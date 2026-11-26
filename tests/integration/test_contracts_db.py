@@ -123,6 +123,16 @@ def _security_snapshot(dbname: str) -> dict[str, list[tuple]]:
             "FROM pg_constraint WHERE connamespace = 'public'::regnamespace "
             "AND contype IN ('c', 'f', 'u', 'p') ORDER BY 1, 2"
         ),
+        "indexes": (
+            "SELECT tablename, indexname, indexdef FROM pg_indexes "
+            "WHERE schemaname = 'public' ORDER BY 1, 2"
+        ),
+        "column_grants": (
+            "SELECT grantee, table_name, column_name, privilege_type "
+            "FROM information_schema.role_column_grants "
+            "WHERE table_schema = 'public' AND grantee IN ('aml_api', 'aml_service') "
+            "ORDER BY 1, 2, 3, 4"
+        ),
         "columns": (
             "SELECT table_name, column_name, data_type, is_nullable "
             "FROM information_schema.columns WHERE table_schema = 'public' ORDER BY 1, 2"
@@ -180,11 +190,31 @@ def test_a_2_2_database_is_migrated_to_exactly_the_new_contract(throwaway_db: st
 @pytest.mark.parametrize("control", sorted(CONTROLS_2_3))
 def test_rls_test_catches_each_broken_2_3_rule(throwaway_db: str, control: str) -> None:
     """Negative controls: with one new rule broken, the isolation test must fail."""
+    breakage, expected_check = CONTROLS_2_3[control]
     _apply(throwaway_db, "postgres_schema.sql")
     with _connect(throwaway_db) as conn:
-        conn.execute(CONTROLS_2_3[control])
-    with pytest.raises(psycopg.errors.RaiseException):
+        conn.execute(breakage)
+    with pytest.raises(psycopg.errors.RaiseException, match=rf"\b{expected_check}\b"):
         _apply(throwaway_db, "rls_isolation_test.sql")
+
+
+def test_a_migration_that_fails_leaves_the_old_rules_in_place(throwaway_db: str) -> None:
+    """A 2.2 row that 2.3 forbids ('ann' approved by 'Ann') stops the file with nothing changed."""
+    old = subprocess.run(
+        ["git", "show", CONTRACT_2_2], cwd=CONTRACTS.parent, capture_output=True, text=True
+    )
+    if old.returncode:
+        pytest.skip("contract 2.2 is not in this clone (shallow checkout)")
+    with _connect(throwaway_db) as conn:
+        conn.execute(old.stdout)
+        conn.execute(
+            "INSERT INTO approvals (bank_id, kind, payload, status, proposed_by, decided_by) "
+            "VALUES ('A', 'threshold_change', '{}', 'approved', 'ann', 'Ann')"
+        )
+    before = _security_snapshot(throwaway_db)
+    with pytest.raises(psycopg.errors.CheckViolation):
+        _apply(throwaway_db, "postgres_schema.sql")
+    assert _security_snapshot(throwaway_db) == before
 
 
 @pytest.mark.parametrize(

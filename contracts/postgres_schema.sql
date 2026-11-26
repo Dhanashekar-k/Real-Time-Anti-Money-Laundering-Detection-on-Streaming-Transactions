@@ -4,9 +4,12 @@
 -- 2.1 (M05, D60): bank_thresholds.model_version.
 -- The file is also the migration: applied to a database of an older shape it adds what is missing
 -- (2.3: the block "Contract 2.3" below; 2.2: a column; 2.1: a column and its backfill). A 2.3 rule
--- that existing rows break makes the file FAIL rather than skip it or guess.
+-- that existing rows break makes the file FAIL rather than skip it or guess. The whole file is one
+-- transaction, so a failure under `psql -f` leaves the old rules in place instead of half of them.
 -- Idempotency: alerts keyed by tx_id; one case per (bank, subject account, replay day);
 -- case_jobs is the transactional outbox for draft generation (claimed with FOR UPDATE SKIP LOCKED).
+
+BEGIN;
 
 CREATE TABLE IF NOT EXISTS cases (
     case_id          BIGSERIAL PRIMARY KEY,
@@ -294,9 +297,21 @@ ALTER TABLE approvals DROP CONSTRAINT IF EXISTS approvals_decided_has_decider;
 ALTER TABLE approvals ADD CONSTRAINT approvals_decided_has_decider
     CHECK (status = 'proposed' OR (decided_by IS NOT NULL AND btrim(decided_by) <> ''));
 
--- One approval produces at most one threshold row (the applier can run twice).
-CREATE UNIQUE INDEX IF NOT EXISTS bank_thresholds_approval_once
-    ON bank_thresholds (bank_id, approval_id) WHERE approval_id IS NOT NULL;
+-- One approval produces at most one threshold row (the applier can run twice), and only for the
+-- bank whose supervisor approved it: constraints, because the applier bypasses row-level security.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'approvals_of_bank') THEN
+        ALTER TABLE approvals ADD CONSTRAINT approvals_of_bank UNIQUE (approval_id, bank_id);
+    END IF;
+END
+$$;
+ALTER TABLE bank_thresholds DROP CONSTRAINT IF EXISTS bank_thresholds_approval_of_bank;
+ALTER TABLE bank_thresholds ADD CONSTRAINT bank_thresholds_approval_of_bank
+    FOREIGN KEY (approval_id, bank_id) REFERENCES approvals (approval_id, bank_id);
+DROP INDEX IF EXISTS bank_thresholds_approval_once;
+CREATE UNIQUE INDEX bank_thresholds_approval_once
+    ON bank_thresholds (approval_id) WHERE approval_id IS NOT NULL;
 
 -- Row-level security ---------------------------------------------------------------
 ALTER TABLE cases           ENABLE ROW LEVEL SECURITY;  ALTER TABLE cases           FORCE ROW LEVEL SECURITY;
@@ -421,10 +436,23 @@ CREATE POLICY approvals_decide ON approvals FOR UPDATE TO aml_api
 GRANT USAGE ON SCHEMA public TO aml_api, aml_service;
 GRANT SELECT ON cases, alerts, case_evidence, case_drafts, bank_thresholds TO aml_api;
 GRANT UPDATE (status, updated_at) ON cases TO aml_api;
-GRANT SELECT, INSERT ON decisions, audit_log, study_events, draft_feedback TO aml_api;
+GRANT SELECT ON decisions, audit_log, study_events, draft_feedback TO aml_api;
+GRANT INSERT ON draft_feedback TO aml_api;
+-- When something happened is the database's to say: `decided_at`, `study_events.at` and
+-- `audit_log.at` are not in these column lists, so they take their now() defaults. A decision labels
+-- the alerts that existed at LEAST(view_started_at, decided_at) (M07 training sets); the API can
+-- make that earlier (`view_started_at`, from its own study event), never later. The REVOKE is for a
+-- 2.2 database, which had INSERT on every column.
+REVOKE INSERT ON decisions, study_events, audit_log FROM aml_api;
+GRANT INSERT (case_id, reviewer, decision, reason_code, draft_id, edited_narrative,
+              edit_distance_ratio, ui_mode, view_started_at) ON decisions TO aml_api;
+GRANT INSERT (case_id, reviewer, ui_mode, event) ON study_events TO aml_api;
+GRANT INSERT (case_id, bank_id, actor, action, payload) ON audit_log TO aml_api;
 GRANT SELECT, UPDATE (reviewer, verdict, reviewed_at) ON qa_samples TO aml_api;
 GRANT SELECT, INSERT ON approvals TO aml_api;
 GRANT UPDATE (status, decided_by, decided_at, decision_note) ON approvals TO aml_api;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO aml_api;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO aml_service;
 GRANT USAGE, SELECT, UPDATE ON ALL SEQUENCES IN SCHEMA public TO aml_service;
+
+COMMIT;

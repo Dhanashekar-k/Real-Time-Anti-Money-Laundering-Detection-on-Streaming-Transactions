@@ -25,33 +25,98 @@ CONTRACTS = Path(__file__).resolve().parents[1] / "contracts"
 _NOTICE = re.compile(r"all (\d+) checks passed")
 _CHECK_ID = re.compile(r"'(T\d+)\b")
 
-# One deliberately broken rule per contract 2.3 addition; the SQL test must catch each of them.
-CONTROLS_2_3 = {
-    # only the actor clause is gone: the bank rules stay, so the actor check itself must catch it
-    "audit_actor_unchecked": (
-        "DROP POLICY audit_write ON audit_log; "
-        "CREATE POLICY audit_write ON audit_log FOR INSERT TO aml_api WITH CHECK ("
-        "(bank_id IS NULL OR bank_id = current_setting('app.bank_id', true)) "
-        "AND CASE WHEN case_id IS NULL THEN bank_id IS NOT NULL ELSE EXISTS ("
-        "SELECT 1 FROM cases c WHERE c.case_id = audit_log.case_id "
-        "AND c.bank_id = current_setting('app.bank_id', true)) END)"
+# One deliberately broken rule per contract 2.3 addition: (the breakage, the check that must catch
+# it). Each removes only its own rule, so the named check is what has to notice.
+_BANK = "current_setting('app.bank_id', true)"
+_USER = "current_setting('app.user_id', true)"
+_CASE = f"EXISTS (SELECT 1 FROM cases c WHERE c.case_id = {{t}}.case_id AND c.bank_id = {_BANK})"
+
+
+def _audit_write(*clauses: str) -> str:
+    return (
+        "DROP POLICY audit_write ON audit_log; CREATE POLICY audit_write ON audit_log "
+        f"FOR INSERT TO aml_api WITH CHECK ({' AND '.join(clauses)})"
+    )
+
+
+def _qa_review(using: str, check: str) -> str:
+    return (
+        "DROP POLICY qa_review ON qa_samples; CREATE POLICY qa_review ON qa_samples "
+        f"FOR UPDATE TO aml_api USING ({using}) WITH CHECK ({check})"
+    )
+
+
+_AUDIT_ACTOR = f"actor = 'reviewer:' || {_USER}"
+_AUDIT_BANK = (
+    f"(bank_id IS NULL OR bank_id = {_BANK}) AND CASE WHEN case_id IS NULL "
+    f"THEN bank_id IS NOT NULL ELSE {_CASE.format(t='audit_log')} END"
+)
+_QA_OWN = f"bank_id = {_BANK} AND reviewer = {_USER}"
+_QA_DONE = "verdict IS NOT NULL AND reviewed_at IS NOT NULL"
+
+CONTROLS_2_3: dict[str, tuple[str, str]] = {
+    "audit_bank_unchecked": (_audit_write(_AUDIT_ACTOR), "T13"),
+    "audit_actor_unchecked": (_audit_write(_AUDIT_BANK), "T14"),
+    "decision_draft_unbound": (
+        "ALTER TABLE decisions DROP CONSTRAINT decisions_draft_of_case",
+        "T15",
     ),
-    "decision_draft_unbound": "ALTER TABLE decisions DROP CONSTRAINT decisions_draft_of_case",
+    "decision_reason_unchecked": (
+        "ALTER TABLE decisions DROP CONSTRAINT decisions_reason_code",
+        "T16",
+    ),
     "feedback_draft_unbound": (
-        "ALTER TABLE draft_feedback DROP CONSTRAINT draft_feedback_draft_of_case"
+        "ALTER TABLE draft_feedback DROP CONSTRAINT draft_feedback_draft_of_case",
+        "T17",
+    ),
+    "api_marks_the_eval_set": (
+        "DROP POLICY tenant_feedback ON draft_feedback; CREATE POLICY tenant_feedback ON "
+        f"draft_feedback TO aml_api USING ({_CASE.format(t='draft_feedback')}) "
+        f"WITH CHECK ({_CASE.format(t='draft_feedback')} AND reviewer = {_USER})",
+        "T18",
+    ),
+    "feedback_reason_unchecked": (
+        "ALTER TABLE draft_feedback DROP CONSTRAINT draft_feedback_reason_codes",
+        "T19",
+    ),
+    "study_reviewer_unchecked": (
+        "DROP POLICY tenant_study ON study_events; CREATE POLICY tenant_study ON study_events "
+        f"TO aml_api USING ({_CASE.format(t='study_events')}) "
+        f"WITH CHECK ({_CASE.format(t='study_events')})",
+        "T20",
+    ),
+    "qa_simulated_prefix_open": (
+        _qa_review(f"bank_id = {_BANK} AND reviewed_at IS NULL", f"{_QA_OWN} AND {_QA_DONE}"),
+        "T21",
     ),
     "qa_verdict_rewritable": (
-        "DROP POLICY qa_review ON qa_samples; "
-        "CREATE POLICY qa_review ON qa_samples FOR UPDATE TO aml_api "
-        "USING (bank_id = current_setting('app.bank_id', true)) "
-        "WITH CHECK (reviewer = current_setting('app.user_id', true) "
-        "AND reviewer NOT LIKE 'sim:%')"
+        _qa_review(f"bank_id = {_BANK}", f"{_QA_OWN} AND reviewer NOT LIKE 'sim:%' AND {_QA_DONE}"),
+        "T23",
     ),
     "maker_checker_case_sensitive": (
         "ALTER TABLE approvals DROP CONSTRAINT approvals_maker_checker; "
         "ALTER TABLE approvals ADD CONSTRAINT approvals_maker_checker "
-        "CHECK (decided_by IS NULL OR decided_by <> proposed_by)"
+        "CHECK (decided_by IS NULL OR decided_by <> proposed_by)",
+        "T25",
     ),
+    "proposal_carries_a_decider": (
+        "DROP POLICY approvals_propose ON approvals; CREATE POLICY approvals_propose ON approvals "
+        f"FOR INSERT TO aml_api WITH CHECK (bank_id = {_BANK} AND status = 'proposed' "
+        f"AND proposed_by = {_USER})",
+        "T26",
+    ),
+    "applied_without_a_decider": (
+        "ALTER TABLE approvals DROP CONSTRAINT approvals_decided_has_decider",
+        "T27",
+    ),
+    "approval_used_twice": ("DROP INDEX bank_thresholds_approval_once", "T28"),
+    "approval_crosses_banks": (
+        "ALTER TABLE bank_thresholds DROP CONSTRAINT bank_thresholds_approval_of_bank",
+        "T29",
+    ),
+    "api_sets_decision_time": ("GRANT INSERT ON decisions TO aml_api", "T30"),
+    "api_sets_study_time": ("GRANT INSERT ON study_events TO aml_api", "T31"),
+    "api_sets_audit_time": ("GRANT INSERT ON audit_log TO aml_api", "T32"),
 }
 
 
@@ -102,9 +167,9 @@ def run_isolation(admin: Any, make_db: Any, drop_db: Any) -> dict[str, Any]:
         drop_db(name)
 
     controls = {}
-    for label, breakage in {
-        "rls_disabled_on_cases": "ALTER TABLE cases DISABLE ROW LEVEL SECURITY",
-        "api_granted_the_outbox": "GRANT SELECT ON case_jobs TO aml_api",
+    for label, (breakage, expected) in {
+        "rls_disabled_on_cases": ("ALTER TABLE cases DISABLE ROW LEVEL SECURITY", "T1"),
+        "api_granted_the_outbox": ("GRANT SELECT ON case_jobs TO aml_api", "T11"),
         **CONTROLS_2_3,
     }.items():
         name = fresh()
@@ -115,7 +180,9 @@ def run_isolation(admin: Any, make_db: Any, drop_db: Any) -> dict[str, Any]:
                     c.execute(test_sql)
                     controls[label] = {"caught": False}
                 except psycopg.errors.RaiseException as exc:
-                    controls[label] = {"caught": True, "check": str(exc).split()[0]}
+                    check = str(exc).split()[0]
+                    # caught means caught by the rule's OWN check, not by some other failure
+                    controls[label] = {"caught": check == expected, "check": check}
         finally:
             drop_db(name)
     result["negative_controls"] = controls
