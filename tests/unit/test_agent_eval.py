@@ -294,6 +294,24 @@ def test_the_report_renders_from_the_json_alone(walked):
     text = m06_eval_render.render(doc)
     assert "false-pattern rate on false positives (primary)" in text
     assert "50.0% (1/2)" in text and "TBD (not measured)" in text
+    assert "attack-corrupted rate" in text and "strict rule understates robustness" in text
+    assert "Does the cascade's trigger pick out the worse labels?" in text
+    block = m06_eval_render.readme_block({**doc, "dataset": "synthetic"})
+    for heading in ("Cost and quality by model", "what the validator guarantees",
+                    "Prompt injection", "Confusion matrices by coverage band"):  # fmt: skip
+        assert heading in block
+    assert "NOT pre-registered" in block and "does **not** cover `open_questions`" in block
+
+
+def test_only_the_marked_part_of_the_readme_is_replaced():
+    start, end = m06_eval_render.README_START, m06_eval_render.README_END
+    old = f"# title\n{start}\nold\n{end}\nafter\n"
+    new = m06_eval_render.update_readme(old, f"{start}\nnew\n{end}")
+    assert new == f"# title\n{start}\nnew\n{end}\nafter\n"
+    assert m06_eval_render.update_readme(new, f"{start}\nnew\n{end}") == new
+    for broken in ("no markers", f"{end}\n{start}", f"{start}{start}{end}"):
+        with pytest.raises(ValueError):
+            m06_eval_render.update_readme(broken, "x")
 
 
 def test_the_after_the_fact_analyses(walked):
