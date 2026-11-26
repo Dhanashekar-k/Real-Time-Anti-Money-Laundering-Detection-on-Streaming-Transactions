@@ -93,6 +93,41 @@ def pick_cases(cases: Sequence[Mapping[str, Any]], wanted: Sequence[str], seed: 
     return picked
 
 
+def call_row(
+    transport: client.Transport,
+    ctx: client.CaseContext,
+    prices: client.Prices,
+    base_cfg: client.AgentConfig,
+    config: SmokeConfig,
+    case_id: int,
+) -> dict[str, Any]:
+    """One FIRST attempt (no retry) at one config, with everything the report needs."""
+    rec = RecordingTransport(transport)
+    cfg = base_cfg.replace(effort=config.effort)
+    a = client._attempt(  # noqa: SLF001 - the single-attempt building block of the policies
+        rec, ctx, prices, cfg, model=cfg.models[config.model_key], number=1, prior=None
+    )
+    return {
+        "case_id": case_id,
+        "config": config.label,
+        "model": a.model,
+        "effort": config.effort,
+        "validator": a.status,
+        "errors": a.errors,
+        "stop_reason": a.stop_reason,
+        "input_tokens": a.input_tokens,
+        "output_tokens": a.output_tokens,
+        "cache_read_tokens": a.cache_read_tokens,
+        "cache_creation_tokens": a.cache_creation_tokens,
+        "latency_ms": a.latency_ms,
+        "cost_usd": str(a.cost_usd),
+        "request_id": a.request_id,
+        "draft": a.draft.model_dump(mode="json") if a.draft else None,
+        "raw_text": a.raw_text if a.draft is None else None,
+        **rec.last,
+    }
+
+
 def run_calls(
     transport: client.Transport,
     prices: client.Prices,
@@ -104,45 +139,17 @@ def run_calls(
     max_usd: Decimal,
 ) -> list[dict[str, Any]]:
     """One attempt per (config, case), configs in order, stopping before a call over budget."""
-    rec = RecordingTransport(transport)
     rows: list[dict[str, Any]] = []
     spent = Decimal(0)
     for c in configs:
-        cfg = base_cfg.replace(effort=c.effort)
         for case_id in case_ids:
             if spent >= max_usd:
                 raise BudgetExceeded(spent, max_usd, rows)
-            a = client._attempt(  # noqa: SLF001 - the single-attempt building block of the policies
-                rec, contexts[case_id], prices, cfg,
-                model=cfg.models[c.model_key], number=1, prior=None,
-            )  # fmt: skip
-            spent += a.cost_usd
-            rows.append(
-                {
-                    "case_id": case_id,
-                    "config": c.label,
-                    "model": a.model,
-                    "effort": c.effort,
-                    "validator": a.status,
-                    "errors": a.errors,
-                    "stop_reason": a.stop_reason,
-                    "input_tokens": a.input_tokens,
-                    "output_tokens": a.output_tokens,
-                    "cache_read_tokens": a.cache_read_tokens,
-                    "cache_creation_tokens": a.cache_creation_tokens,
-                    "latency_ms": a.latency_ms,
-                    "cost_usd": str(a.cost_usd),
-                    "request_id": a.request_id,
-                    "draft": a.draft.model_dump(mode="json") if a.draft else None,
-                    "raw_text": a.raw_text if a.draft is None else None,
-                    **rec.last,
-                }
-            )
-            print(
-                {k: rows[-1][k] for k in ("case_id", "config", "validator", "stop_reason",
-                 "input_tokens", "output_tokens", "latency_ms", "cost_usd")},
-                flush=True,
-            )  # fmt: skip
+            rows.append(call_row(transport, contexts[case_id], prices, base_cfg, c, case_id))
+            spent += Decimal(rows[-1]["cost_usd"])
+            shown = ("case_id", "config", "validator", "stop_reason", "input_tokens",
+                     "output_tokens", "latency_ms", "cost_usd")  # fmt: skip
+            print({k: rows[-1][k] for k in shown}, flush=True)
     return rows
 
 
