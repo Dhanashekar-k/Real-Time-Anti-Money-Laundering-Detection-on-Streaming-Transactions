@@ -231,12 +231,23 @@ def test_a_draft_the_validator_rejects_twice_leaves_the_case_needs_review_but_th
 def test_the_cascade_stores_both_attempts_with_their_models_and_the_case_is_ready(svc_pool):
     _, source = seed(svc_pool, 1)
     replies = iter([reply(bad()), reply(good())])
-    worker.run_workers(deps(svc_pool, source, FakeLLM(lambda r: next(replies)), cfg()), n=1)
+    llm = FakeLLM(lambda r: next(replies))
+    worker.run_workers(deps(svc_pool, source, llm, cfg(policy="cascade")), n=1)
     assert q(svc_pool, "SELECT attempt, model, validator_status FROM case_drafts ORDER BY 1") == [
         (1, HAIKU, "fail"),
         (2, SONNET, "pass"),
     ]
     assert q(svc_pool, "SELECT status FROM cases") == [("ready",)]
+
+
+def test_the_configured_policy_drafts_and_retries_on_sonnet(svc_pool):
+    _, source = seed(svc_pool, 1)
+    replies = iter([reply(bad()), reply(good())])
+    worker.run_workers(deps(svc_pool, source, FakeLLM(lambda r: next(replies)), cfg()), n=1)
+    assert q(svc_pool, "SELECT attempt, model, validator_status FROM case_drafts ORDER BY 1") == [
+        (1, SONNET, "fail"),
+        (2, SONNET, "pass"),
+    ]
 
 
 def test_a_refusal_is_needs_review_with_its_stop_reason_and_one_call(svc_pool):

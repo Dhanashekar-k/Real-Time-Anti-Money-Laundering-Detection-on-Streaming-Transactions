@@ -178,7 +178,7 @@ def test_one_explicit_effort_and_no_temperature_thinking_tools_or_fallbacks():
 def test_the_config_file_has_the_agreed_defaults():
     c = cfg()
     assert c.enabled is False  # the worker claims nothing until the owner switches it on
-    assert c.effort == "low" and c.policy == "cascade" and c.workers == 4
+    assert c.effort == "low" and c.policy == "sonnet_only" and c.workers == 4  # D66
     assert c.models == {"haiku": HAIKU, "sonnet": SONNET, "opus": "claude-opus-5-5"}
     assert (c.max_attempts, c.stale_after_s) == (3, 300)
 

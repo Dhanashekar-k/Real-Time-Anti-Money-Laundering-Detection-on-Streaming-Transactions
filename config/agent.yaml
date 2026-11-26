@@ -5,7 +5,7 @@
 enabled: false
 sample_rate: 1.0         # share of cases that get a draft (hash of the case id; D14: the scale run uses a sample)
 workers: 4
-policy: cascade          # single_haiku_retry | sonnet_only | cascade (D27)
+policy: sonnet_only      # single_haiku_retry | sonnet_only | cascade; chosen after the M06 eval (D66)
 prompt_version: v1       # services/agent/prompts/{system,user}_<version>
 # FROZEN 2026-11-25 by the owner's pre-registered rule (D65): the git blob sha of system_v1.md
 # (`git hash-object`; the text at 6d1ff4a). No further prompt rounds. The eval must refuse to read
