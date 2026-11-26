@@ -1,10 +1,9 @@
 """Deterministic validator of a case draft against its evidence (M06 §4, D11, D30).
 
-OWNER: human (CLAUDE.md rule 4). Rules 1, 2, 3, 4, 7 and `validate()` were written by CC on the
-owner's explicit instruction (D61). Rules 5, 6 and NUMBER_WHITELIST are still `TODO(human)`; the
-tests that pin the behaviour are in tests/unit/test_validator.py and are XFAIL until a body exists.
-`validate()` runs all seven rules, so it raises NotImplementedError until 5 and 6 are written: a
-half-written validator must not let drafts through.
+OWNER: human (CLAUDE.md rule 4). All seven rules are implemented, and `validate()` runs them all.
+Rules 1, 2, 3, 4, 7 and `validate()` were written by CC on the owner's explicit instruction (D61);
+rules 5 and 6 are the owner's (see below). The tests that pin the behaviour are in
+tests/unit/test_validator.py.
 
     validate(draft, evidence) -> list[ValidationError]      an empty list = the draft passes
 
