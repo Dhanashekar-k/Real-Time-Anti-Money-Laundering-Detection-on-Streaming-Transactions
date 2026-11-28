@@ -1,0 +1,140 @@
+{
+  "challenger": {
+    "build": {
+      "build_id": "asof20220910_L2_20261128T042249Z_09949e5",
+      "by_source": {
+        "ground_truth": {
+          "first_day": "2022-09-02",
+          "last_day": "2022-09-08",
+          "positives": 2162,
+          "rows": 2083922
+        }
+      },
+      "content_sha256": "b4a65d769fb82c76bf7710d50f47fb2b41be43aa11267abbeb2dfcc4fdcd6a64",
+      "git_sha": "09949e53841e4515d2bd466adbfe21e185bb894b",
+      "test_period_ground_truth_rows": 151982
+    },
+    "f1": 0.6595744680851063,
+    "finite": true,
+    "fx_version": 1,
+    "infer_seconds": 0.002650874899700284,
+    "model_version": "7",
+    "pr_auc": 0.60516944711159,
+    "spec_version": 1
+  },
+  "champion": {
+    "f1": 0.6598639455782312,
+    "finite": true,
+    "fx_version": 1,
+    "infer_seconds": 0.0026015830226242542,
+    "model_version": "3",
+    "pr_auc": 0.6046409300258362,
+    "spec_version": 1
+  },
+  "checks": [
+    {
+      "challenger": 0.60516944711159,
+      "champion": 0.6046409300258362,
+      "limit": ">= champion - 0.002",
+      "name": "pr_auc",
+      "passed": true,
+      "reason": ""
+    },
+    {
+      "challenger": 0.6595744680851063,
+      "champion": 0.6598639455782312,
+      "limit": ">= champion - 0.005",
+      "name": "f1_at_bank_thresholds",
+      "passed": true,
+      "reason": ""
+    },
+    {
+      "challenger": {
+        "fx_version": 1,
+        "spec_version": 1
+      },
+      "champion": {
+        "fx_version": 1,
+        "spec_version": 1
+      },
+      "limit": "equal to serving",
+      "name": "versions",
+      "passed": true,
+      "reason": ""
+    },
+    {
+      "challenger": 0.002650874899700284,
+      "champion": 0.0026015830226242542,
+      "limit": "<= 1.5 x champion",
+      "name": "inference_time",
+      "passed": true,
+      "reason": ""
+    },
+    {
+      "challenger": true,
+      "champion": true,
+      "limit": "no NaN or inf",
+      "name": "finite_scores",
+      "passed": true,
+      "reason": ""
+    }
+  ],
+  "config": {
+    "time_factor": 1.5,
+    "timing_repeats": 7,
+    "timing_rows": 10000,
+    "tolerances": {
+      "f1": 0.005,
+      "pr_auc": 0.002
+    }
+  },
+  "dataset": "hi_small",
+  "dry_run": true,
+  "gate_set": {
+    "name": "M1 validation split",
+    "positives": 1082,
+    "rows": 1015602
+  },
+  "git_dirty": false,
+  "git_sha": "09949e53841e4515d2bd466adbfe21e185bb894b",
+  "held": false,
+  "margins": {
+    "f1": -0.0002894774931249122,
+    "pr_auc": 0.0005285170857538546
+  },
+  "promote": true,
+  "reasons": [],
+  "score_difference": {
+    "max_abs": 0.971245288848877,
+    "rows_that_differ": 1015570
+  },
+  "serving_alias_moved": false,
+  "thresholds": {
+    "by_bank": {
+      "A": 0.2519081234931946,
+      "B": 0.2724377512931824
+    },
+    "source": "config/thresholds_hi_small.yaml"
+  },
+  "timestamp": "2026-11-28T04:23:31+00:00",
+  "timing_seconds": {
+    "challenger": [
+      0.0026758749736472964,
+      0.0025388329522684216,
+      0.0028000830207020044,
+      0.002588125062175095,
+      0.0030107080237939954,
+      0.002650874899700284,
+      0.0025952080031856894
+    ],
+    "champion": [
+      0.0026475420454517007,
+      0.002638665959239006,
+      0.002754166955128312,
+      0.0024859580444172025,
+      0.0026015830226242542,
+      0.0025577080668881536,
+      0.0025264170253649354
+    ]
+  }
+}

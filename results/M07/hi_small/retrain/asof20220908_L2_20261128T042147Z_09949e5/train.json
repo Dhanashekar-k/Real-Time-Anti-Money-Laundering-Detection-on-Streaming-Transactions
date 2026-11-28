@@ -1,0 +1,65 @@
+{
+  "build": {
+    "build_id": "asof20220908_L2_20261128T042147Z_09949e5",
+    "by_source": {
+      "ground_truth": {
+        "first_day": "2022-09-02",
+        "last_day": "2022-09-06",
+        "positives": 1975,
+        "rows": 1931940
+      }
+    },
+    "content_sha256": "b6173a6a0fe3eb707c4c52296d96a25f5da0fedd150122246ad62923681eea8e",
+    "git_sha": "09949e53841e4515d2bd466adbfe21e185bb894b",
+    "test_period_ground_truth_rows": 0
+  },
+  "config": {
+    "as_of": "2022-09-08",
+    "build_id": "asof20220908_L2_20261128T042147Z_09949e5",
+    "colsample_bytree": 0.8,
+    "dataset": "hi_small",
+    "eta": 0.1,
+    "eval_metric": "aucpr",
+    "features_tx_snapshot_id": 624341850559880368,
+    "fx_version": 1,
+    "max_depth": 6,
+    "min_child_weight": 1,
+    "num_boost_round": 170,
+    "objective": "binary:logistic",
+    "scale_pos_weight": 1.0,
+    "seed": 0,
+    "spec_version": 1,
+    "subsample": 0.8,
+    "train_positives": 1975,
+    "train_rows": 1931940,
+    "tree_method": "hist",
+    "variant": "unweighted"
+  },
+  "data": {
+    "features_tx_snapshot_id": 624341850559880368,
+    "train_positives": 1975,
+    "train_rows": 1931940,
+    "val_positives": 1082,
+    "val_rows": 1015602
+  },
+  "dataset": "hi_small",
+  "features_record": "results/M02/hi_small/features.json",
+  "git_dirty": false,
+  "git_sha": "09949e53841e4515d2bd466adbfe21e185bb894b",
+  "seconds_total": 23.1,
+  "selection": {
+    "mlflow_run_id": "8ddb0dc2821d40f4bbc801c1d9493303",
+    "model": {
+      "best_iteration": 169,
+      "seed": 0,
+      "val_pr_auc": 0.6046409300258362,
+      "val_roc_auc": 0.9853950969264542,
+      "variant": "unweighted"
+    },
+    "model_version": "6",
+    "rule": "the champion's variant and seed, best_iteration + 1 rounds, no early stopping; nothing is selected on the gate set",
+    "variant": "unweighted"
+  },
+  "test_access_log_lines": [],
+  "timestamp": "2026-11-28T04:21:55+00:00"
+}

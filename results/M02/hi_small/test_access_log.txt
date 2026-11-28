@@ -11,3 +11,5 @@
 2026-11-26T05:45:31+00:00 git=4f94cce ds=hi_small reason=M06 agent-eval score: truth labels and pattern coverage of the prepared test-period cases are compared with the recorded drafts; frozen prompt 39a4281
 2026-11-26T06:00:48+00:00 git=b83b0fb ds=hi_small reason=M06 close: the stored alias maps of the eval's test-period cases are read to check that no real account id left Postgres; no label is read; frozen prompt 39a4281
 2026-11-26T06:09:22+00:00 git=0623a9f ds=hi_small reason=M06 close: the lake's two account columns (all periods) are read, and stored alias maps counted, to check no real account id left; no label is read; frozen prompt 39a4281
+2026-11-28T04:22:49+00:00 git=09949e5 ds=hi_small reason=[batch.spark.build_training_set] M07 training set: ground truth older than the label delay, as_of=2022-09-10 label_delay_days=2; range_ms=[1662076800000,1662681600000); test_rows=151982
+2026-11-28T04:22:58+00:00 git=09949e5 ds=hi_small reason=[ml.retrain] M07 retrain on training set asof20220910_L2_20261128T042249Z_09949e5; derived read: build asof20220910_L2_20261128T042249Z_09949e5; test_rows=151982
