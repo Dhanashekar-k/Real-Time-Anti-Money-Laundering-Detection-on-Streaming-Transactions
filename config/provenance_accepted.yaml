@@ -19,3 +19,25 @@ accepted:
     reason: >-
       For features.json: the sole change under batch/ is one pathspec in git_dirty (thresholds*.yaml).
       Read at M05 start.
+  - sha: c91e2cecb3437279931d1a3957ac1c90c32bd8be
+    applies_to: [train, features]
+    reason: >-
+      M07 label-delayed training-set builder. Diff touches only batch/spark/build_training_set.py,
+      a 5-line as-of window assertion in eval/holdout_gate.py, and tests. The builder assembles retrain
+      inputs (truth to D-L, covered analyst decisions after, gate window and burn-in excluded); the
+      feature oracle (features/reference.py), money/ordering and the recorded feature table are not in
+      the diff, so fits are unaffected. Read at M07 stop A.
+  - sha: 8eb65e16ba73c5c75ac0e0e275f83b579d92d0d2
+    applies_to: [train]
+    reason: >-
+      M07 retrain with the champion's fixed recipe plus the five-check promotion gate. Diff confined to
+      ml/ (data.py, promote.py, registry.py, retrain.py) and tests; no batch/ or features/ changes, so
+      the feature table is untouched. retrain.py reuses the recorded recipe; promote.py only moves the
+      serving alias. Read at M07 stop A.
+  - sha: fc2ab957295e71b7251c3b54e25c15c03115481f
+    applies_to: [train]
+    reason: >-
+      M07 gate/retrain review fixes (self-gating build loader, three independent-version compares, one
+      gate verdict, a pass held without the swap guard, fixed log location). Diff confined to
+      eval/holdout_gate.py, ml/promote.py, ml/retrain.py and tests; no batch/ or features/ fit or
+      feature-table changes. Read at M07 stop A.
