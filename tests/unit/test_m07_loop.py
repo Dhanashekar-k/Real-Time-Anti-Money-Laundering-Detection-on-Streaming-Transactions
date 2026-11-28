@@ -118,27 +118,46 @@ def test_the_override_keeps_every_other_rule_of_a_held_move(doc: dict, verdict: 
     assert client.aliases == {}
 
 
-# --- the report refuses anything but one real pass and one real rejection ------------------------
+# --- the report takes the loop's verdict as it came, and refuses anything that is not a verdict ---
 
-PASS = {"dry_run": False, "promote": True}
+PASS = {"dry_run": False, "promote": True, "reasons": []}
 REJECT = {"dry_run": False, "promote": False, "reasons": ["r"]}
 
 
 @pytest.mark.parametrize(
-    ("passed", "rejected"),
+    ("loop", "degraded"),
     [
         ({**PASS, "dry_run": True}, REJECT),
-        ({**PASS, "promote": False}, REJECT),
-        (PASS, {**REJECT, "promote": True}),
-        (PASS, {**REJECT, "reasons": []}),
+        (PASS, {**REJECT, "dry_run": True}),
+        ({**REJECT, "reasons": []}, REJECT),
+        (PASS, PASS),
+        (REJECT, {**REJECT, "reasons": []}),
     ],
 )
-def test_the_report_needs_one_real_pass_and_one_real_rejection(
-    passed: dict, rejected: dict
+def test_the_report_refuses_previews_and_a_degraded_model_that_passed(
+    loop: dict, degraded: dict
 ) -> None:
     with pytest.raises(RuntimeError):
-        m07_loop.check_verdicts(passed, rejected)
+        m07_loop.check_verdicts(loop, degraded)
 
 
-def test_a_real_pass_and_rejection_are_accepted() -> None:
-    m07_loop.check_verdicts(PASS, REJECT)
+@pytest.mark.parametrize(("loop", "outcome"), [(PASS, "passed"), (REJECT, "rejected")])
+def test_the_loops_own_verdict_is_reported_whichever_it_is(loop: dict, outcome: str) -> None:
+    assert m07_loop.check_verdicts(loop, REJECT) == outcome
+
+
+def test_a_rejected_challenger_must_not_have_moved_the_serving_alias() -> None:
+    m07_loop.check_serving("rejected", "3", "3")
+    m07_loop.check_serving("passed", "3", "8")
+    with pytest.raises(RuntimeError, match="serving alias"):
+        m07_loop.check_serving("rejected", "3", "8")
+
+
+def test_seed_spread_comes_from_the_champions_own_training_record() -> None:
+    seeds = [{"seed": i, "val_pr_auc": v} for i, v in enumerate((0.61, 0.59, 0.62))]
+    record = {
+        "selection": {"variant": "u"},
+        "variants": {"u": {"seeds": seeds, "val_pr_auc_mean_std": [0.6067, 0.0125]}},
+    }
+    got = m07_loop.seed_spread(record)
+    assert (got["seeds"], got["min"], got["max"], got["std"]) == (3, 0.59, 0.62, 0.0125)
