@@ -40,19 +40,36 @@ def tenant_tx(pool: Any, bank_id: str, role: str, user_id: str) -> Iterator[Any]
         yield conn
 
 
-def service_dsn() -> str:
-    """The connection string of the internal services: user `aml_service`."""
+def _dsn(user: str, password: str) -> str:
     return (
-        f"postgresql://{settings.SERVICE_DB_USER}:{quote(settings.SERVICE_DB_PASSWORD, safe='')}"
+        f"postgresql://{user}:{quote(password, safe='')}"
         f"@{settings.DB_HOST}:{settings.DB_PORT}/{settings.DB_NAME}"
     )
 
 
-def service_pool(min_size: int = 1, max_size: int = 4, dbname: str | None = None) -> Any:
-    """A psycopg 3 pool for a service. `dbname` selects a scratch database (tests, runs)."""
+def _pool(dsn: str, min_size: int, max_size: int, dbname: str | None) -> Any:
     from psycopg_pool import ConnectionPool
 
-    dsn = service_dsn()
     if dbname:
         dsn = dsn.rsplit("/", 1)[0] + "/" + dbname
     return ConnectionPool(dsn, min_size=min_size, max_size=max_size, open=True)
+
+
+def service_dsn() -> str:
+    """The connection string of the internal services: user `aml_service`."""
+    return _dsn(settings.SERVICE_DB_USER, settings.SERVICE_DB_PASSWORD)
+
+
+def service_pool(min_size: int = 1, max_size: int = 4, dbname: str | None = None) -> Any:
+    """A psycopg 3 pool for a service. `dbname` selects a scratch database (tests, runs)."""
+    return _pool(service_dsn(), min_size, max_size, dbname)
+
+
+def api_dsn() -> str:
+    """The connection string of a request on a reviewer's behalf: user `aml_api`."""
+    return _dsn(settings.API_DB_USER, settings.API_DB_PASSWORD)
+
+
+def api_pool(min_size: int = 1, max_size: int = 4, dbname: str | None = None) -> Any:
+    """The pool to hand to `tenant_tx`: row-level security applies to everything on it."""
+    return _pool(api_dsn(), min_size, max_size, dbname)
