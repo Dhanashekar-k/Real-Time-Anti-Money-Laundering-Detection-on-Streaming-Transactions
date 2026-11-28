@@ -1,0 +1,602 @@
+{
+  "alert_and_draft": {
+    "case": {
+      "alerts": [
+        {
+          "event_ts_ms": 1662666120000,
+          "model_version": "3",
+          "score": 0.8428090810775757,
+          "threshold": 0.2519081234931946,
+          "threshold_version": "hi_small-v3-f1_optimal",
+          "tx_id": 4131071
+        }
+      ],
+      "bank_id": "A",
+      "case_day": "2022-09-08",
+      "case_id": 13
+    },
+    "case_db": "aml_m07_hi_small",
+    "config": {
+      "case_rule": "lowest case_id of the earliest day with evidence whose saved Sonnet reply passes the validator",
+      "skipped_cases": [
+        12
+      ]
+    },
+    "copied_from_db": "aml_m06_hi_small",
+    "dataset": "hi_small",
+    "draft": {
+      "custom_id": "first_sonnet-13",
+      "draft_id": 1,
+      "model": "claude-sonnet-5-5",
+      "new_api_calls": 0,
+      "original_cost_usd_paid_in_m06": "0.015138",
+      "prompt_version": "v1",
+      "saved_request_equals_todays": true,
+      "source_file": "results/M06/hi_small/agent_eval_calls.jsonl",
+      "validator_status": "pass"
+    },
+    "git_dirty": false,
+    "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+    "thresholds_seeded": 2,
+    "timestamp": "2026-11-28T05:20:06+00:00"
+  },
+  "config": {
+    "as_of": "2022-09-08",
+    "case_db": "aml_m07_hi_small"
+  },
+  "dataset": "hi_small",
+  "decision": {
+    "audit_rows": [
+      {
+        "action": "case_copied",
+        "actor": "system:m07_setup",
+        "at": "2026-11-28 05:20:06.636850+00:00",
+        "audit_id": 1,
+        "bank_id": null,
+        "case_id": 13,
+        "payload": {
+          "from_db": "aml_m06_hi_small"
+        }
+      },
+      {
+        "action": "draft_created",
+        "actor": "system:agent",
+        "at": "2026-11-28 05:20:06.636850+00:00",
+        "audit_id": 2,
+        "bank_id": null,
+        "case_id": 13,
+        "payload": {
+          "custom_id": "first_sonnet-13",
+          "new_api_calls": 0,
+          "replayed_from": "results/M06/hi_small/agent_eval_calls.jsonl"
+        }
+      },
+      {
+        "action": "decision_made",
+        "actor": "reviewer:synthetic-analyst",
+        "at": "2026-11-28 05:20:09.181253+00:00",
+        "audit_id": 3,
+        "bank_id": "A",
+        "case_id": 13,
+        "payload": {
+          "decision": "escalate",
+          "decision_id": 1,
+          "draft_id": 1,
+          "reason_code": "other_suspicious",
+          "ui_mode": "assisted"
+        }
+      }
+    ],
+    "case_status_after": "decided",
+    "config": {
+      "rule": "fixed: escalate / other_suspicious, whatever the case shows"
+    },
+    "connected_as": {
+      "rolbypassrls": false,
+      "user": "aml_api"
+    },
+    "dataset": "hi_small",
+    "decision_id": 1,
+    "decision_rows": [
+      {
+        "case_id": 13,
+        "decided_at": "2026-11-28 05:20:09.181253+00:00",
+        "decision": "escalate",
+        "decision_id": 1,
+        "draft_id": 1,
+        "edit_distance_ratio": null,
+        "edited_narrative": null,
+        "reason_code": "other_suspicious",
+        "reviewer": "synthetic-analyst",
+        "ui_mode": "assisted",
+        "view_started_at": "2026-11-28 05:20:09.177662+00:00"
+      }
+    ],
+    "git_dirty": false,
+    "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+    "refusals": {
+      "same_case_as_bank_B": "case 13 does not exist for this bank",
+      "second_decision": "case 13 is already decided"
+    },
+    "synthetic": true,
+    "timestamp": "2026-11-28T05:20:09+00:00"
+  },
+  "gate_degraded_challenger": {
+    "model": {
+      "build_id": "degraded_20261128T052137Z_0161b87",
+      "content_sha256": "18a2c6d73192196b7ac27e591d4f7203b8ca208c0279de301efa7c2cda5561b1",
+      "degradation": "1% of the champion's training rows, chosen by hash of tx_id",
+      "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+      "of_positives": 1975,
+      "of_rows": 1931940,
+      "positives": 20,
+      "rows": 19071,
+      "test_period_ground_truth_rows": 0
+    },
+    "verdict": {
+      "challenger": {
+        "build": {
+          "build_id": "degraded_20261128T052137Z_0161b87",
+          "content_sha256": "18a2c6d73192196b7ac27e591d4f7203b8ca208c0279de301efa7c2cda5561b1",
+          "degradation": "1% of the champion's training rows, chosen by hash of tx_id",
+          "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+          "of_positives": 1975,
+          "of_rows": 1931940,
+          "positives": 20,
+          "rows": 19071,
+          "test_period_ground_truth_rows": 0
+        },
+        "f1": 0.3248730964467005,
+        "finite": true,
+        "fx_version": 1,
+        "infer_seconds": 0.001503292005509138,
+        "model_version": "9",
+        "pr_auc": 0.2564549936601099,
+        "spec_version": 1
+      },
+      "champion": {
+        "f1": 0.6598639455782312,
+        "finite": true,
+        "fx_version": 1,
+        "infer_seconds": 0.00259750010445714,
+        "model_version": "3",
+        "pr_auc": 0.6046409300258362,
+        "spec_version": 1
+      },
+      "checks": [
+        {
+          "challenger": 0.2564549936601099,
+          "champion": 0.6046409300258362,
+          "limit": ">= champion - 0.002",
+          "name": "pr_auc",
+          "passed": false,
+          "reason": "PR-AUC 0.256455 is below the champion's 0.604641 - 0.002"
+        },
+        {
+          "challenger": 0.3248730964467005,
+          "champion": 0.6598639455782312,
+          "limit": ">= champion - 0.005",
+          "name": "f1_at_bank_thresholds",
+          "passed": false,
+          "reason": "F1 at the bank thresholds 0.324873 is below the champion's 0.659864 - 0.005"
+        },
+        {
+          "challenger": {
+            "fx_version": 1,
+            "spec_version": 1
+          },
+          "champion": {
+            "fx_version": 1,
+            "spec_version": 1
+          },
+          "limit": "equal to serving",
+          "name": "versions",
+          "passed": true,
+          "reason": ""
+        },
+        {
+          "challenger": 0.001503292005509138,
+          "champion": 0.00259750010445714,
+          "limit": "<= 1.5 x champion",
+          "name": "inference_time",
+          "passed": true,
+          "reason": ""
+        },
+        {
+          "challenger": true,
+          "champion": true,
+          "limit": "no NaN or inf",
+          "name": "finite_scores",
+          "passed": true,
+          "reason": ""
+        }
+      ],
+      "config": {
+        "time_factor": 1.5,
+        "timing_repeats": 7,
+        "timing_rows": 10000,
+        "tolerances": {
+          "f1": 0.005,
+          "pr_auc": 0.002
+        }
+      },
+      "dataset": "hi_small",
+      "dry_run": false,
+      "gate_set": {
+        "name": "M1 validation split",
+        "positives": 1082,
+        "rows": 1015602
+      },
+      "git_dirty": false,
+      "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+      "held": false,
+      "margins": {
+        "f1": -0.33499084913153077,
+        "pr_auc": -0.3481859363657263
+      },
+      "promote": false,
+      "reasons": [
+        "PR-AUC 0.256455 is below the champion's 0.604641 - 0.002",
+        "F1 at the bank thresholds 0.324873 is below the champion's 0.659864 - 0.005"
+      ],
+      "score_difference": {
+        "max_abs": 0.9957014322280884,
+        "rows_that_differ": 1015602
+      },
+      "serving_alias_moved": false,
+      "thresholds": {
+        "by_bank": {
+          "A": 0.2519081234931946,
+          "B": 0.2724377512931824
+        },
+        "source": "bank_thresholds of aml_m07_hi_small"
+      },
+      "timestamp": "2026-11-28T05:21:42+00:00",
+      "timing_seconds": {
+        "challenger": [
+          0.001464082975871861,
+          0.001503292005509138,
+          0.0014852089807391167,
+          0.0015646249521523714,
+          0.0015047499909996986,
+          0.001498292083851993,
+          0.0015168749960139394
+        ],
+        "champion": [
+          0.002708166022785008,
+          0.0026066250866279006,
+          0.0025574590545147657,
+          0.002596749924123287,
+          0.00259750010445714,
+          0.002540125045925379,
+          0.002653750008903444
+        ]
+      }
+    }
+  },
+  "gate_loop_challenger": {
+    "challenger": {
+      "build": {
+        "build_id": "asof20220908_L2_20261128T052013Z_0161b87",
+        "by_source": {
+          "analyst_decision": {
+            "first_day": "2022-09-08",
+            "last_day": "2022-09-08",
+            "positives": 1,
+            "rows": 1
+          },
+          "ground_truth": {
+            "first_day": "2022-09-02",
+            "last_day": "2022-09-06",
+            "positives": 1975,
+            "rows": 1931940
+          }
+        },
+        "content_sha256": "effded4f2b671fbac43d0f59a61882f3d3b1217e4a98e7c6dd7382b032fb2ef0",
+        "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+        "test_period_ground_truth_rows": 0
+      },
+      "f1": 0.6518010291595198,
+      "finite": true,
+      "fx_version": 1,
+      "infer_seconds": 0.002645583008415997,
+      "model_version": "8",
+      "pr_auc": 0.5998440637150607,
+      "spec_version": 1
+    },
+    "champion": {
+      "f1": 0.6598639455782312,
+      "finite": true,
+      "fx_version": 1,
+      "infer_seconds": 0.002611959003843367,
+      "model_version": "3",
+      "pr_auc": 0.6046409300258362,
+      "spec_version": 1
+    },
+    "checks": [
+      {
+        "challenger": 0.5998440637150607,
+        "champion": 0.6046409300258362,
+        "limit": ">= champion - 0.002",
+        "name": "pr_auc",
+        "passed": false,
+        "reason": "PR-AUC 0.599844 is below the champion's 0.604641 - 0.002"
+      },
+      {
+        "challenger": 0.6518010291595198,
+        "champion": 0.6598639455782312,
+        "limit": ">= champion - 0.005",
+        "name": "f1_at_bank_thresholds",
+        "passed": false,
+        "reason": "F1 at the bank thresholds 0.651801 is below the champion's 0.659864 - 0.005"
+      },
+      {
+        "challenger": {
+          "fx_version": 1,
+          "spec_version": 1
+        },
+        "champion": {
+          "fx_version": 1,
+          "spec_version": 1
+        },
+        "limit": "equal to serving",
+        "name": "versions",
+        "passed": true,
+        "reason": ""
+      },
+      {
+        "challenger": 0.002645583008415997,
+        "champion": 0.002611959003843367,
+        "limit": "<= 1.5 x champion",
+        "name": "inference_time",
+        "passed": true,
+        "reason": ""
+      },
+      {
+        "challenger": true,
+        "champion": true,
+        "limit": "no NaN or inf",
+        "name": "finite_scores",
+        "passed": true,
+        "reason": ""
+      }
+    ],
+    "config": {
+      "time_factor": 1.5,
+      "timing_repeats": 7,
+      "timing_rows": 10000,
+      "tolerances": {
+        "f1": 0.005,
+        "pr_auc": 0.002
+      }
+    },
+    "dataset": "hi_small",
+    "dry_run": false,
+    "gate_set": {
+      "name": "M1 validation split",
+      "positives": 1082,
+      "rows": 1015602
+    },
+    "git_dirty": false,
+    "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+    "held": false,
+    "margins": {
+      "f1": -0.008062916418711485,
+      "pr_auc": -0.004796866310775472
+    },
+    "promote": false,
+    "reasons": [
+      "PR-AUC 0.599844 is below the champion's 0.604641 - 0.002",
+      "F1 at the bank thresholds 0.651801 is below the champion's 0.659864 - 0.005"
+    ],
+    "score_difference": {
+      "max_abs": 0.99421626329422,
+      "rows_that_differ": 1015576
+    },
+    "serving_alias_moved": false,
+    "thresholds": {
+      "by_bank": {
+        "A": 0.2519081234931946,
+        "B": 0.2724377512931824
+      },
+      "source": "bank_thresholds of aml_m07_hi_small"
+    },
+    "timestamp": "2026-11-28T05:20:54+00:00",
+    "timing_seconds": {
+      "challenger": [
+        0.002744958968833089,
+        0.002659750054590404,
+        0.0026227079797536135,
+        0.0025881669716909528,
+        0.0026847919216379523,
+        0.002645583008415997,
+        0.002628540969453752
+      ],
+      "champion": [
+        0.002925249980762601,
+        0.0026319590397179127,
+        0.0025992089649662375,
+        0.002720167045481503,
+        0.002552082994952798,
+        0.0026057909708470106,
+        0.002611959003843367
+      ]
+    }
+  },
+  "gate_noise_context": {
+    "caveat": "seeds also differ in their early-stopped round count, unlike a retrain; the spread from adding one row to a fixed recipe is TBD (not measured)",
+    "gate_pr_auc_tolerance": 0.002,
+    "loop_pr_auc_margin": -0.004796866310775472,
+    "source": "results/M02/hi_small/train.json, the champion's variant",
+    "val_pr_auc_across_seeds": {
+      "max": 0.6222671134078644,
+      "min": 0.5928665941276671,
+      "seeds": 5,
+      "std": 0.011972126116395138
+    }
+  },
+  "git_dirty": false,
+  "git_sha": "17d0f9c26b14ffe725f7b2f50bdd4330ed190290",
+  "outcome": "rejected",
+  "phase4_exit_gate": {
+    "clauses": [
+      {
+        "clause": "the full loop runs on screen",
+        "met": false,
+        "why": "no UI and no API: driven from the command line, no screenshots"
+      },
+      {
+        "clause": "alert -> draft -> decision -> retrain -> gate",
+        "met": "mechanically",
+        "why": "one case copied from the M06 database, a draft replayed from an M06 reply, a SYNTHETIC decision; retrain and gate ran for real"
+      },
+      {
+        "clause": "new version serving, or a logged rejection",
+        "met": true,
+        "why": "the loop's own challenger (v8) was rejected on merit and the verdict is logged; no new version is serving"
+      },
+      {
+        "clause": "agent_eval.json holds every number above",
+        "met": false,
+        "why": "TBD (not measured): tool-using agent comparison (cut in M06), prequential F1, QA-sample miss-rate estimate; gate decisions are in these M07 files, not in it"
+      }
+    ],
+    "met": false
+  },
+  "real_pass_verdicts": [],
+  "retrain": {
+    "build_id": "asof20220908_L2_20261128T052013Z_0161b87",
+    "by_source": {
+      "analyst_decision": {
+        "first_day": "2022-09-08",
+        "last_day": "2022-09-08",
+        "positives": 1,
+        "rows": 1
+      },
+      "ground_truth": {
+        "first_day": "2022-09-02",
+        "last_day": "2022-09-06",
+        "positives": 1975,
+        "rows": 1931940
+      }
+    },
+    "decision_rows_offered": 1,
+    "model_version": "8",
+    "positives": 1976,
+    "rows": 1931941,
+    "test_period_ground_truth_rows": 0,
+    "train": {
+      "build": {
+        "build_id": "asof20220908_L2_20261128T052013Z_0161b87",
+        "by_source": {
+          "analyst_decision": {
+            "first_day": "2022-09-08",
+            "last_day": "2022-09-08",
+            "positives": 1,
+            "rows": 1
+          },
+          "ground_truth": {
+            "first_day": "2022-09-02",
+            "last_day": "2022-09-06",
+            "positives": 1975,
+            "rows": 1931940
+          }
+        },
+        "content_sha256": "effded4f2b671fbac43d0f59a61882f3d3b1217e4a98e7c6dd7382b032fb2ef0",
+        "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+        "test_period_ground_truth_rows": 0
+      },
+      "config": {
+        "as_of": "2022-09-08",
+        "build_id": "asof20220908_L2_20261128T052013Z_0161b87",
+        "colsample_bytree": 0.8,
+        "dataset": "hi_small",
+        "eta": 0.1,
+        "eval_metric": "aucpr",
+        "features_tx_snapshot_id": 624341850559880368,
+        "fx_version": 1,
+        "max_depth": 6,
+        "min_child_weight": 1,
+        "num_boost_round": 170,
+        "objective": "binary:logistic",
+        "scale_pos_weight": 1.0,
+        "seed": 0,
+        "spec_version": 1,
+        "subsample": 0.8,
+        "train_positives": 1976,
+        "train_rows": 1931941,
+        "tree_method": "hist",
+        "variant": "unweighted"
+      },
+      "data": {
+        "features_tx_snapshot_id": 624341850559880368,
+        "train_positives": 1976,
+        "train_rows": 1931941,
+        "val_positives": 1082,
+        "val_rows": 1015602
+      },
+      "dataset": "hi_small",
+      "features_record": "results/M02/hi_small/features.json",
+      "git_dirty": false,
+      "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+      "seconds_total": 28.9,
+      "selection": {
+        "mlflow_run_id": "ba02865cbf524df89044f2d0e87cf880",
+        "model": {
+          "best_iteration": 169,
+          "seed": 0,
+          "val_pr_auc": 0.5998440637150607,
+          "val_roc_auc": 0.9816137042271904,
+          "variant": "unweighted"
+        },
+        "model_version": "8",
+        "rule": "the champion's variant and seed, best_iteration + 1 rounds, no early stopping; nothing is selected on the gate set",
+        "variant": "unweighted"
+      },
+      "test_access_log_lines": [],
+      "timestamp": "2026-11-28T05:20:21+00:00"
+    }
+  },
+  "serving": {
+    "after": "3",
+    "alias": "champion",
+    "apps_running": [],
+    "attestation_of_serving_version": {
+      "attestable": true,
+      "problems": [],
+      "version": "3"
+    },
+    "before": "3",
+    "moved": false,
+    "override_used": false,
+    "registry_after": {
+      "aliases": {
+        "challenger": "8",
+        "champion": "3",
+        "champion_hi_medium": "5",
+        "champion_hi_small": "3"
+      },
+      "verdict_tags": {
+        "8": "rejected",
+        "9": "rejected"
+      }
+    },
+    "registry_before": {
+      "aliases": {
+        "challenger": "7",
+        "champion": "3",
+        "champion_hi_medium": "5",
+        "champion_hi_small": "3"
+      },
+      "verdict_tags": {}
+    },
+    "swap_guard_written": false
+  },
+  "timestamp": "2026-11-28T05:22:24+00:00",
+  "what_is_simulated": [
+    "the case was copied from the M06 case database, not raised by a live replay",
+    "the draft is a saved M06 reply; no model was called",
+    "the decision is synthetic, with a fixed outcome",
+    "no UI, no HTTP API, no Airflow: ops.nightly ran the steps"
+  ]
+}

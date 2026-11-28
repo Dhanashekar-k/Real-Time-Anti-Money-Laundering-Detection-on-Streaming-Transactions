@@ -1,0 +1,71 @@
+{
+  "build": {
+    "build_id": "asof20220908_L2_20261128T052013Z_0161b87",
+    "by_source": {
+      "analyst_decision": {
+        "first_day": "2022-09-08",
+        "last_day": "2022-09-08",
+        "positives": 1,
+        "rows": 1
+      },
+      "ground_truth": {
+        "first_day": "2022-09-02",
+        "last_day": "2022-09-06",
+        "positives": 1975,
+        "rows": 1931940
+      }
+    },
+    "content_sha256": "effded4f2b671fbac43d0f59a61882f3d3b1217e4a98e7c6dd7382b032fb2ef0",
+    "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+    "test_period_ground_truth_rows": 0
+  },
+  "config": {
+    "as_of": "2022-09-08",
+    "build_id": "asof20220908_L2_20261128T052013Z_0161b87",
+    "colsample_bytree": 0.8,
+    "dataset": "hi_small",
+    "eta": 0.1,
+    "eval_metric": "aucpr",
+    "features_tx_snapshot_id": 624341850559880368,
+    "fx_version": 1,
+    "max_depth": 6,
+    "min_child_weight": 1,
+    "num_boost_round": 170,
+    "objective": "binary:logistic",
+    "scale_pos_weight": 1.0,
+    "seed": 0,
+    "spec_version": 1,
+    "subsample": 0.8,
+    "train_positives": 1976,
+    "train_rows": 1931941,
+    "tree_method": "hist",
+    "variant": "unweighted"
+  },
+  "data": {
+    "features_tx_snapshot_id": 624341850559880368,
+    "train_positives": 1976,
+    "train_rows": 1931941,
+    "val_positives": 1082,
+    "val_rows": 1015602
+  },
+  "dataset": "hi_small",
+  "features_record": "results/M02/hi_small/features.json",
+  "git_dirty": false,
+  "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+  "seconds_total": 28.9,
+  "selection": {
+    "mlflow_run_id": "ba02865cbf524df89044f2d0e87cf880",
+    "model": {
+      "best_iteration": 169,
+      "seed": 0,
+      "val_pr_auc": 0.5998440637150607,
+      "val_roc_auc": 0.9816137042271904,
+      "variant": "unweighted"
+    },
+    "model_version": "8",
+    "rule": "the champion's variant and seed, best_iteration + 1 rounds, no early stopping; nothing is selected on the gate set",
+    "variant": "unweighted"
+  },
+  "test_access_log_lines": [],
+  "timestamp": "2026-11-28T05:20:21+00:00"
+}

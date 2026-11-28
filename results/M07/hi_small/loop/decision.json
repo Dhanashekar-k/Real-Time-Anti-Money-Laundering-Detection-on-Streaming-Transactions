@@ -1,0 +1,76 @@
+{
+  "audit_rows": [
+    {
+      "action": "case_copied",
+      "actor": "system:m07_setup",
+      "at": "2026-11-28 05:20:06.636850+00:00",
+      "audit_id": 1,
+      "bank_id": null,
+      "case_id": 13,
+      "payload": {
+        "from_db": "aml_m06_hi_small"
+      }
+    },
+    {
+      "action": "draft_created",
+      "actor": "system:agent",
+      "at": "2026-11-28 05:20:06.636850+00:00",
+      "audit_id": 2,
+      "bank_id": null,
+      "case_id": 13,
+      "payload": {
+        "custom_id": "first_sonnet-13",
+        "new_api_calls": 0,
+        "replayed_from": "results/M06/hi_small/agent_eval_calls.jsonl"
+      }
+    },
+    {
+      "action": "decision_made",
+      "actor": "reviewer:synthetic-analyst",
+      "at": "2026-11-28 05:20:09.181253+00:00",
+      "audit_id": 3,
+      "bank_id": "A",
+      "case_id": 13,
+      "payload": {
+        "decision": "escalate",
+        "decision_id": 1,
+        "draft_id": 1,
+        "reason_code": "other_suspicious",
+        "ui_mode": "assisted"
+      }
+    }
+  ],
+  "case_status_after": "decided",
+  "config": {
+    "rule": "fixed: escalate / other_suspicious, whatever the case shows"
+  },
+  "connected_as": {
+    "rolbypassrls": false,
+    "user": "aml_api"
+  },
+  "dataset": "hi_small",
+  "decision_id": 1,
+  "decision_rows": [
+    {
+      "case_id": 13,
+      "decided_at": "2026-11-28 05:20:09.181253+00:00",
+      "decision": "escalate",
+      "decision_id": 1,
+      "draft_id": 1,
+      "edit_distance_ratio": null,
+      "edited_narrative": null,
+      "reason_code": "other_suspicious",
+      "reviewer": "synthetic-analyst",
+      "ui_mode": "assisted",
+      "view_started_at": "2026-11-28 05:20:09.177662+00:00"
+    }
+  ],
+  "git_dirty": false,
+  "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+  "refusals": {
+    "same_case_as_bank_B": "case 13 does not exist for this bank",
+    "second_decision": "case 13 is already decided"
+  },
+  "synthetic": true,
+  "timestamp": "2026-11-28T05:20:09+00:00"
+}

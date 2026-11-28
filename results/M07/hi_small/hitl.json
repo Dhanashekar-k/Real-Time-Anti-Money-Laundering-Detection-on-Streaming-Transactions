@@ -1,0 +1,67 @@
+{
+  "config": {
+    "case_db": "aml_m07_hi_small"
+  },
+  "dataset": "hi_small",
+  "git_dirty": false,
+  "git_sha": "17d0f9c26b14ffe725f7b2f50bdd4330ed190290",
+  "loop_1_decisions": {
+    "decisions_recorded": 1,
+    "human_decisions": 0,
+    "real_gate_verdicts": [
+      {
+        "kind": "loop_challenger",
+        "model_version": "8",
+        "reasons": [
+          "PR-AUC 0.599844 is below the champion's 0.604641 - 0.002",
+          "F1 at the bank thresholds 0.651801 is below the champion's 0.659864 - 0.005"
+        ],
+        "verdict": "rejected"
+      },
+      {
+        "kind": "deliberately_degraded",
+        "model_version": "9",
+        "reasons": [
+          "PR-AUC 0.256455 is below the champion's 0.604641 - 0.002",
+          "F1 at the bank thresholds 0.324873 is below the champion's 0.659864 - 0.005"
+        ],
+        "verdict": "rejected"
+      }
+    ],
+    "refusals_exercised": [
+      "same_case_as_bank_B",
+      "second_decision"
+    ],
+    "reviewers": [
+      "synthetic-analyst"
+    ],
+    "status": "run once, synthetic",
+    "synthetic_decisions": 1
+  },
+  "loop_2_draft_feedback": {
+    "draft_accept_edit_reject_rates": "TBD (not measured)",
+    "prompt_gate_decisions": "TBD (not measured)",
+    "reason_code_distribution": "TBD (not measured)",
+    "regression_set_size": "TBD (not measured)",
+    "status": "not built (cut from this run)"
+  },
+  "loop_3_qa_sample": {
+    "miss_rate_estimate_real_reviews": "TBD (not measured)",
+    "miss_rate_estimate_simulated_reviews": "TBD (not measured)",
+    "status": "not built (cut from this run)",
+    "true_count_in_band": "TBD (not measured)"
+  },
+  "loop_4_operating_point": {
+    "median_time_to_approval": "TBD (not measured)",
+    "status": "not built (cut from this run)",
+    "threshold_changes_proposed_approved_rejected": "TBD (not measured)"
+  },
+  "note": "No human reviewed anything here. Nothing in this file measures reviewer behaviour.",
+  "rows_in_the_case_db": {
+    "approvals": 0,
+    "decisions": 1,
+    "draft_feedback": 0,
+    "qa_samples": 0
+  },
+  "timestamp": "2026-11-28T05:22:24+00:00"
+}

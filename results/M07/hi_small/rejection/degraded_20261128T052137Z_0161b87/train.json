@@ -1,0 +1,42 @@
+{
+  "build": {
+    "build_id": "degraded_20261128T052137Z_0161b87",
+    "content_sha256": "18a2c6d73192196b7ac27e591d4f7203b8ca208c0279de301efa7c2cda5561b1",
+    "degradation": "1% of the champion's training rows, chosen by hash of tx_id",
+    "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+    "of_positives": 1975,
+    "of_rows": 1931940,
+    "positives": 20,
+    "rows": 19071,
+    "test_period_ground_truth_rows": 0
+  },
+  "config": {
+    "colsample_bytree": 0.8,
+    "dataset": "hi_small",
+    "eta": 0.1,
+    "eval_metric": "aucpr",
+    "features_tx_snapshot_id": 624341850559880368,
+    "fx_version": 1,
+    "keep_fraction": 0.01,
+    "max_depth": 6,
+    "min_child_weight": 1,
+    "num_boost_round": 170,
+    "objective": "binary:logistic",
+    "salt": "m07-degraded-v1",
+    "seed": 0,
+    "spec_version": 1,
+    "subsample": 0.8,
+    "train_positives": 20,
+    "train_rows": 19071,
+    "tree_method": "hist",
+    "variant": "unweighted"
+  },
+  "dataset": "hi_small",
+  "git_dirty": false,
+  "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+  "selection": {
+    "mlflow_run_id": "979a8bf176c24835b4c43c240a075686",
+    "model_version": "9"
+  },
+  "timestamp": "2026-11-28T05:21:35+00:00"
+}

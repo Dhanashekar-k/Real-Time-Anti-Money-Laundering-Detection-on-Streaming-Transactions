@@ -1,0 +1,41 @@
+{
+  "case": {
+    "alerts": [
+      {
+        "event_ts_ms": 1662666120000,
+        "model_version": "3",
+        "score": 0.8428090810775757,
+        "threshold": 0.2519081234931946,
+        "threshold_version": "hi_small-v3-f1_optimal",
+        "tx_id": 4131071
+      }
+    ],
+    "bank_id": "A",
+    "case_day": "2022-09-08",
+    "case_id": 13
+  },
+  "case_db": "aml_m07_hi_small",
+  "config": {
+    "case_rule": "lowest case_id of the earliest day with evidence whose saved Sonnet reply passes the validator",
+    "skipped_cases": [
+      12
+    ]
+  },
+  "copied_from_db": "aml_m06_hi_small",
+  "dataset": "hi_small",
+  "draft": {
+    "custom_id": "first_sonnet-13",
+    "draft_id": 1,
+    "model": "claude-sonnet-5-5",
+    "new_api_calls": 0,
+    "original_cost_usd_paid_in_m06": "0.015138",
+    "prompt_version": "v1",
+    "saved_request_equals_todays": true,
+    "source_file": "results/M06/hi_small/agent_eval_calls.jsonl",
+    "validator_status": "pass"
+  },
+  "git_dirty": false,
+  "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+  "thresholds_seeded": 2,
+  "timestamp": "2026-11-28T05:20:06+00:00"
+}

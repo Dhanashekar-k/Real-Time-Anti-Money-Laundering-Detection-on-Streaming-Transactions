@@ -1,0 +1,140 @@
+{
+  "challenger": {
+    "build": {
+      "build_id": "degraded_20261128T052137Z_0161b87",
+      "content_sha256": "18a2c6d73192196b7ac27e591d4f7203b8ca208c0279de301efa7c2cda5561b1",
+      "degradation": "1% of the champion's training rows, chosen by hash of tx_id",
+      "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+      "of_positives": 1975,
+      "of_rows": 1931940,
+      "positives": 20,
+      "rows": 19071,
+      "test_period_ground_truth_rows": 0
+    },
+    "f1": 0.3248730964467005,
+    "finite": true,
+    "fx_version": 1,
+    "infer_seconds": 0.001503292005509138,
+    "model_version": "9",
+    "pr_auc": 0.2564549936601099,
+    "spec_version": 1
+  },
+  "champion": {
+    "f1": 0.6598639455782312,
+    "finite": true,
+    "fx_version": 1,
+    "infer_seconds": 0.00259750010445714,
+    "model_version": "3",
+    "pr_auc": 0.6046409300258362,
+    "spec_version": 1
+  },
+  "checks": [
+    {
+      "challenger": 0.2564549936601099,
+      "champion": 0.6046409300258362,
+      "limit": ">= champion - 0.002",
+      "name": "pr_auc",
+      "passed": false,
+      "reason": "PR-AUC 0.256455 is below the champion's 0.604641 - 0.002"
+    },
+    {
+      "challenger": 0.3248730964467005,
+      "champion": 0.6598639455782312,
+      "limit": ">= champion - 0.005",
+      "name": "f1_at_bank_thresholds",
+      "passed": false,
+      "reason": "F1 at the bank thresholds 0.324873 is below the champion's 0.659864 - 0.005"
+    },
+    {
+      "challenger": {
+        "fx_version": 1,
+        "spec_version": 1
+      },
+      "champion": {
+        "fx_version": 1,
+        "spec_version": 1
+      },
+      "limit": "equal to serving",
+      "name": "versions",
+      "passed": true,
+      "reason": ""
+    },
+    {
+      "challenger": 0.001503292005509138,
+      "champion": 0.00259750010445714,
+      "limit": "<= 1.5 x champion",
+      "name": "inference_time",
+      "passed": true,
+      "reason": ""
+    },
+    {
+      "challenger": true,
+      "champion": true,
+      "limit": "no NaN or inf",
+      "name": "finite_scores",
+      "passed": true,
+      "reason": ""
+    }
+  ],
+  "config": {
+    "time_factor": 1.5,
+    "timing_repeats": 7,
+    "timing_rows": 10000,
+    "tolerances": {
+      "f1": 0.005,
+      "pr_auc": 0.002
+    }
+  },
+  "dataset": "hi_small",
+  "dry_run": false,
+  "gate_set": {
+    "name": "M1 validation split",
+    "positives": 1082,
+    "rows": 1015602
+  },
+  "git_dirty": false,
+  "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+  "held": false,
+  "margins": {
+    "f1": -0.33499084913153077,
+    "pr_auc": -0.3481859363657263
+  },
+  "promote": false,
+  "reasons": [
+    "PR-AUC 0.256455 is below the champion's 0.604641 - 0.002",
+    "F1 at the bank thresholds 0.324873 is below the champion's 0.659864 - 0.005"
+  ],
+  "score_difference": {
+    "max_abs": 0.9957014322280884,
+    "rows_that_differ": 1015602
+  },
+  "serving_alias_moved": false,
+  "thresholds": {
+    "by_bank": {
+      "A": 0.2519081234931946,
+      "B": 0.2724377512931824
+    },
+    "source": "bank_thresholds of aml_m07_hi_small"
+  },
+  "timestamp": "2026-11-28T05:21:42+00:00",
+  "timing_seconds": {
+    "challenger": [
+      0.001464082975871861,
+      0.001503292005509138,
+      0.0014852089807391167,
+      0.0015646249521523714,
+      0.0015047499909996986,
+      0.001498292083851993,
+      0.0015168749960139394
+    ],
+    "champion": [
+      0.002708166022785008,
+      0.0026066250866279006,
+      0.0025574590545147657,
+      0.002596749924123287,
+      0.00259750010445714,
+      0.002540125045925379,
+      0.002653750008903444
+    ]
+  }
+}
