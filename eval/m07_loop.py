@@ -24,6 +24,7 @@ import json
 import os
 import sys
 from collections.abc import Callable, Collection, Sequence
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -121,10 +122,11 @@ def setup() -> Path:
                     prices,
                     model=reply["model"],
                     number=1,
-                    latency_ms=int(reply["latency_ms"] or 0),
+                    latency_ms=0,
                     batch=reply["mode"] == "batch",
                 )
-                attempts[case_id] = attempt
+                # a batch reply has no latency: stored as NULL, not as a 0 nobody measured
+                attempts[case_id] = replace(attempt, latency_ms=reply.get("latency_ms"))
                 return attempt.status == "pass"
 
             case_id, day = choose_case(candidates, passes, skip=SKIPPED_CASES)
