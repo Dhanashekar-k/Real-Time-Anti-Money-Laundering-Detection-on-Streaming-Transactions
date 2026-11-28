@@ -41,6 +41,8 @@ Measure: minutes to a passing mapping with the assistant vs. your manual run, an
 
 ## Part 2 — Triage study (T9 and T8b)
 
+> **Debt from M07 (D72, 2026-11-28): this study cannot run yet.** M07 cut the review UI, so neither `?mode=baseline` nor `?mode=assisted` exists, nor does the API that withholds the draft, graph and SHAP in baseline mode, nor draft editing with `edit_distance_ratio`. Only the `view_start` and decision writes exist (`services/common/decisions.py`). Build M07 §1 and §2 (study mode included) before T9.
+
 ### Protocol (write it in `docs/triage_study.md` before running)
 - **Participants:** 3–5 people (classmates or friends), 30 min each. Verbal consent. No personal data recorded; reviewers are R1…R5.
 - **Case pool:** 40 cases from the hi_small test replay with drafts that passed the validator. Balanced: 20 where the alerted transaction is truly laundering (mixed pattern types), 20 false positives. Ground truth hidden.
