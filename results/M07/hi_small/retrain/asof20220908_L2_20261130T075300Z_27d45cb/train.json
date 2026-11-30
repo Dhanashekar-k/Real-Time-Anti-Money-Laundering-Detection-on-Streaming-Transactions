@@ -1,0 +1,100 @@
+{
+  "build": {
+    "build_id": "asof20220908_L2_20261130T075300Z_27d45cb",
+    "by_source": {
+      "analyst_decision": {
+        "first_day": "2022-09-08",
+        "last_day": "2022-09-08",
+        "positives": 1,
+        "rows": 1
+      },
+      "ground_truth": {
+        "first_day": "2022-09-02",
+        "last_day": "2022-09-06",
+        "positives": 1975,
+        "rows": 1931940
+      }
+    },
+    "content_sha256": "effded4f2b671fbac43d0f59a61882f3d3b1217e4a98e7c6dd7382b032fb2ef0",
+    "git_sha": "27d45cb9783097860ac1c3860376a992ff5448ae",
+    "test_period_ground_truth_rows": 0
+  },
+  "config": {
+    "as_of": "2022-09-08",
+    "build_id": "asof20220908_L2_20261130T075300Z_27d45cb",
+    "colsample_bytree": 0.8,
+    "dataset": "hi_small",
+    "eta": 0.1,
+    "eval_metric": "aucpr",
+    "features_tx_snapshot_id": 624341850559880368,
+    "fx_version": 1,
+    "max_depth": 6,
+    "min_child_weight": 1,
+    "num_boost_round": 170,
+    "objective": "binary:logistic",
+    "scale_pos_weight": 1.0,
+    "seed": 0,
+    "spec_version": 1,
+    "subsample": 0.8,
+    "train_positives": 1976,
+    "train_rows": 1931941,
+    "tree_method": "hist",
+    "variant": "unweighted"
+  },
+  "data": {
+    "features_tx_snapshot_id": 624341850559880368,
+    "train_positives": 1976,
+    "train_rows": 1931941,
+    "val_positives": 1082,
+    "val_rows": 1015602
+  },
+  "dataset": "hi_small",
+  "features_record": "results/M02/hi_small/features.json",
+  "gate_seeds": {
+    "members": [
+      {
+        "artifact": null,
+        "seed": 0
+      },
+      {
+        "artifact": "gate_seeds/seed_1.ubj",
+        "seed": 1,
+        "sha256": "c1199b5729bb1d2f5a90e55cb80267060cee7b83ea18de751c5207fbf9baa5e3"
+      },
+      {
+        "artifact": "gate_seeds/seed_2.ubj",
+        "seed": 2,
+        "sha256": "7b0ac0a7ce30345d91b9d53045207638acaaec9d4c48ebe47dec4fe3994ffbd6"
+      },
+      {
+        "artifact": "gate_seeds/seed_3.ubj",
+        "seed": 3,
+        "sha256": "9c8564709d172781c6f4b301c52c25726792b0d502c5f736566608fcfdd84eef"
+      },
+      {
+        "artifact": "gate_seeds/seed_4.ubj",
+        "seed": 4,
+        "sha256": "20868d9c6d27153ad141bff95f8fb174f64e1ce6d39cc60b95cfea4da35b725e"
+      }
+    ],
+    "registered_seed": 0
+  },
+  "git_dirty": false,
+  "git_sha": "27d45cb9783097860ac1c3860376a992ff5448ae",
+  "seconds_total": 48.2,
+  "selection": {
+    "mlflow_run_id": "a0b4d39dc194478c802e52443fc9b6fb",
+    "model": {
+      "best_iteration": 169,
+      "seed": 0,
+      "val_pr_auc": 0.5998440637150607,
+      "val_roc_auc": 0.9816137042271904,
+      "variant": "unweighted"
+    },
+    "model_version": "11",
+    "rule": "the champion's variant and seed, best_iteration + 1 rounds, no early stopping; nothing is selected on the gate set",
+    "variant": "unweighted"
+  },
+  "test_access_log_lines": [],
+  "timestamp": "2026-11-30T07:53:08+00:00"
+}

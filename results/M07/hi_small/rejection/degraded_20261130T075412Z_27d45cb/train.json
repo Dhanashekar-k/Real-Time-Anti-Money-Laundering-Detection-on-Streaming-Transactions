@@ -1,0 +1,71 @@
+{
+  "build": {
+    "build_id": "degraded_20261130T075412Z_27d45cb",
+    "content_sha256": "18a2c6d73192196b7ac27e591d4f7203b8ca208c0279de301efa7c2cda5561b1",
+    "degradation": "1% of the champion's training rows, chosen by hash of tx_id",
+    "git_sha": "27d45cb9783097860ac1c3860376a992ff5448ae",
+    "of_positives": 1975,
+    "of_rows": 1931940,
+    "positives": 20,
+    "rows": 19071,
+    "test_period_ground_truth_rows": 0
+  },
+  "config": {
+    "colsample_bytree": 0.8,
+    "dataset": "hi_small",
+    "eta": 0.1,
+    "eval_metric": "aucpr",
+    "features_tx_snapshot_id": 624341850559880368,
+    "fx_version": 1,
+    "keep_fraction": 0.01,
+    "max_depth": 6,
+    "min_child_weight": 1,
+    "num_boost_round": 170,
+    "objective": "binary:logistic",
+    "salt": "m07-degraded-v1",
+    "seed": 0,
+    "spec_version": 1,
+    "subsample": 0.8,
+    "train_positives": 20,
+    "train_rows": 19071,
+    "tree_method": "hist",
+    "variant": "unweighted"
+  },
+  "dataset": "hi_small",
+  "gate_seeds": {
+    "members": [
+      {
+        "artifact": null,
+        "seed": 0
+      },
+      {
+        "artifact": "gate_seeds/seed_1.ubj",
+        "seed": 1,
+        "sha256": "3a9a856791c65b8e1f383bcca0c9f0286d962bca55e40b431ea4d55bfece5bdd"
+      },
+      {
+        "artifact": "gate_seeds/seed_2.ubj",
+        "seed": 2,
+        "sha256": "35847b8bd2bfd9129c1ede3434ee142ad3e3647e841d3645e870ac19c1716fe3"
+      },
+      {
+        "artifact": "gate_seeds/seed_3.ubj",
+        "seed": 3,
+        "sha256": "dd3f8c623b1c61fcf68178524ae79a697b81495ae8eee33c3518f8fb806a4293"
+      },
+      {
+        "artifact": "gate_seeds/seed_4.ubj",
+        "seed": 4,
+        "sha256": "630ef30effa2d61106cea9768d429195ddcecd3a3cd54e1d695515e64d910243"
+      }
+    ],
+    "registered_seed": 0
+  },
+  "git_dirty": false,
+  "git_sha": "27d45cb9783097860ac1c3860376a992ff5448ae",
+  "selection": {
+    "mlflow_run_id": "ec34677fbd564454a2c10810b22acce0",
+    "model_version": "12"
+  },
+  "timestamp": "2026-11-30T07:54:09+00:00"
+}
