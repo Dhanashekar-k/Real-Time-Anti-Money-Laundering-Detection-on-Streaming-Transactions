@@ -69,6 +69,7 @@ def test_a_verdict_without_a_rule_was_given_under_rule_1() -> None:
         (PASS, PASS),
         (REJECT, {**REJECT, "reasons": []}),
         (OLD_REJECT, REJECT),  # the loop's verdict must be under the current rule
+        (REJECT, OLD_REJECT),  # and so must the degraded model's
     ],
 )
 def test_the_report_refuses_what_is_not_a_current_verdict(loop: dict, degraded: dict) -> None:
@@ -78,7 +79,7 @@ def test_the_report_refuses_what_is_not_a_current_verdict(loop: dict, degraded: 
 
 @pytest.mark.parametrize(("loop", "outcome"), [(PASS, "passed"), (REJECT, "rejected")])
 def test_the_loops_own_verdict_is_reported_whichever_it_is(loop: dict, outcome: str) -> None:
-    assert m07_loop.check_verdicts(loop, OLD_REJECT) == outcome
+    assert m07_loop.check_verdicts(loop, REJECT) == outcome
 
 
 def test_the_serving_alias_moved_only_if_the_verdict_says_so() -> None:
@@ -135,3 +136,92 @@ def test_the_noise_beside_the_verdict_is_read_from_its_results_file() -> None:
     assert got["standard_error_of_a_5_seed_mean"]["pr_auc"] == pytest.approx(0.01 / 5**0.5)
     assert got["loop_margins"] == verdict["margins"]
     assert got["no_change_control"] == {"passes_both_metric_checks": False}
+
+
+# --- the no-new-rows control through the gate, and what it lets the report say --------------------
+
+
+def _noise() -> dict:
+    return {
+        "config": {"train_rows": 100, "train_positives": 10},
+        "runs": [{"seed": i, "pr_auc": 0.6 + i / 1000, "f1": 0.65} for i in range(10)],
+    }
+
+
+def _preview(**over: object) -> dict:
+    checks = [{"name": "pr_auc", "passed": False}, {"name": "finite_scores", "passed": True}]
+    return {
+        "dry_run": True,
+        "config": RULE_2,
+        "challenger": {
+            "model_version": "10",
+            "build": {"by_source": {"ground_truth": {"rows": 100, "positives": 10}}},
+        },
+        "seeds": [{"seed": i, "pr_auc": 0.6 + i / 1000, "f1": 0.65} for i in range(5)],
+        "checks": checks,
+        "promote": False,
+        "margins": {"pr_auc": -0.003, "f1": 0.0},
+        "reasons": ["r"],
+        **over,
+    }
+
+
+def test_the_control_reports_every_check_and_matches_the_noise_runs_seeds() -> None:
+    got = m07_loop.no_change_gate(_preview(), _noise())
+    assert got["checks_passed"] == {"pr_auc": False, "finite_scores": True}
+    assert got["would_pass"] is False and got["same_seed_metrics_as_the_noise_run"] is True
+    other = [{"seed": i, "pr_auc": 0.5, "f1": 0.65} for i in range(5)]
+    got = m07_loop.no_change_gate(_preview(seeds=other), _noise())
+    assert got["same_seed_metrics_as_the_noise_run"] is False
+
+
+@pytest.mark.parametrize(
+    "over",
+    [
+        {"dry_run": False},  # the control is a preview, never a verdict
+        {"config": {}},  # rule 1
+        {
+            "challenger": {
+                "model_version": "10",
+                "build": {
+                    "by_source": {
+                        "ground_truth": {"rows": 100, "positives": 10},
+                        "analyst_decision": {"rows": 1, "positives": 1},
+                    }
+                },
+            }
+        },
+        {
+            "challenger": {
+                "model_version": "10",
+                "build": {"by_source": {"ground_truth": {"rows": 99, "positives": 10}}},
+            }
+        },
+    ],
+)
+def test_a_control_that_is_not_the_champions_rows_is_refused(over: dict) -> None:
+    with pytest.raises(RuntimeError):
+        m07_loop.no_change_gate(_preview(**over), _noise())
+
+
+def test_if_nothing_new_fails_the_gate_a_rejection_is_not_blamed_on_the_new_rows() -> None:
+    control = {"would_pass": False, "checks_passed": {"pr_auc": False, "f1": True}}
+    got = m07_loop.gate_finding(control, "rejected")
+    assert got["gate_passes_a_retrain_with_no_new_rows"] is False
+    assert "not evidence that the new rows hurt" in got["reading"] and "pr_auc" in got["reading"]
+    got = m07_loop.gate_finding(control, "passed")
+    assert "not evidence" in got["reading"]
+
+
+@pytest.mark.parametrize("outcome", ["passed", "rejected"])
+def test_if_nothing_new_passes_the_reading_still_claims_no_improvement(outcome: str) -> None:
+    got = m07_loop.gate_finding({"would_pass": True, "checks_passed": {}}, outcome)
+    assert got["gate_passes_a_retrain_with_no_new_rows"] is True
+    assert "better" not in got["reading"].replace("never that it is better", "")
+
+
+def test_a_verdict_says_whether_it_was_on_the_degraded_model() -> None:
+    assert m07_loop.kind_of({"challenger": {"build": {"degradation": "1%"}}}) == (
+        "deliberately_degraded"
+    )
+    assert m07_loop.kind_of({"challenger": {"build": {}}}) == "loop_challenger"

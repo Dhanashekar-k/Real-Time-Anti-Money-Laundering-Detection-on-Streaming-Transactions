@@ -5,7 +5,8 @@
     make retrain AS_OF=<case day> DB=aml_m07_hi_small        (build, retrain, gate: a real verdict)
     uv run python -m eval.m07_degraded  +  ml.promote        (a real rejection)
     uv run python -m eval.m07_loop report --loop-run-dir D --degraded-run-dir D \
-        --earlier-run-dir D --aliases-before F          (after eval.m07_retrain_noise has run)
+        --earlier-run-dir D --no-change-run-dir D --aliases-before F
+                                                        (after eval.m07_retrain_noise has run)
 
 A pass is left HELD: nothing here moves the serving alias.
 
@@ -331,16 +332,21 @@ def gate_rule_of(verdict: dict[str, Any]) -> str:
     return str(verdict["config"].get("gate_rule", {}).get("version", "1"))
 
 
+def kind_of(verdict: dict[str, Any]) -> str:
+    degraded = "degradation" in verdict["challenger"]["build"]
+    return "deliberately_degraded" if degraded else "loop_challenger"
+
+
 def check_verdicts(loop: dict[str, Any], degraded: dict[str, Any]) -> str:
-    """Both must be real verdicts, the loop's under the current gate rule and the degraded one a
-    rejection. Returns the loop's outcome."""
+    """Both must be real verdicts under the current gate rule, and the degraded one a rejection.
+    Returns the loop's outcome."""
     from ml import promote
 
     if loop["dry_run"] or degraded["dry_run"]:
         raise RuntimeError("a preview (dry run) is not a verdict")
-    if gate_rule_of(loop) != promote.GATE_RULE:
-        raise RuntimeError(f"the loop's verdict is under gate rule {gate_rule_of(loop)}")
     for name, verdict in (("loop", loop), ("degraded", degraded)):
+        if gate_rule_of(verdict) != promote.GATE_RULE:
+            raise RuntimeError(f"the {name} verdict is under gate rule {gate_rule_of(verdict)}")
         if not verdict["promote"] and not verdict["reasons"]:
             raise RuntimeError(f"the {name} rejection has no reasons")
     if degraded["promote"]:
@@ -399,6 +405,58 @@ def noise_context(noise: dict[str, Any], verdict: dict[str, Any]) -> dict[str, A
     }
 
 
+def no_change_gate(preview: dict[str, Any], noise: dict[str, Any]) -> dict[str, Any]:
+    """All the gate's checks on a retrain that adds nothing: a preview on the champion's rows."""
+    from ml import promote
+
+    if not preview["dry_run"] or gate_rule_of(preview) != promote.GATE_RULE:
+        raise RuntimeError("the control is a preview (dry run) under the current gate rule")
+    sources = preview["challenger"]["build"]["by_source"]
+    want = {k: noise["config"][f"train_{k}"] for k in ("rows", "positives")}
+    got = {k: sources.get("ground_truth", {}).get(k) for k in want}
+    if set(sources) != {"ground_truth"} or got != want:
+        raise RuntimeError(f"the control's rows are not the champion's: {sources}")
+    same = all(
+        abs(member[m] - run[m]) <= 1e-9
+        for member, run in zip(preview["seeds"], noise["runs"], strict=False)
+        for m in ("pr_auc", "f1")
+    )
+    return {
+        "model_version": preview["challenger"]["model_version"],
+        "checks_passed": {c["name"]: c["passed"] for c in preview["checks"]},
+        "would_pass": preview["promote"],
+        "margins": preview["margins"],
+        "reasons": preview["reasons"],
+        "same_seed_metrics_as_the_noise_run": same,
+    }
+
+
+def gate_finding(control: dict[str, Any], outcome: str) -> dict[str, Any]:
+    """What the loop's verdict may be read as, given what the gate does with nothing new."""
+    if not control["would_pass"]:
+        failed = ", ".join(n for n, ok in control["checks_passed"].items() if not ok)
+        reading = (
+            f"The gate rejects a retrain that adds no rows (fails: {failed}), so it is not "
+            "self-consistent against this champion. "
+            + (
+                "The loop's rejection is not evidence that the new rows hurt the model."
+                if outcome == "rejected"
+                else "The loop's pass is not evidence that the new rows helped the model."
+            )
+        )
+    elif outcome == "rejected":
+        reading = (
+            "The gate passes a retrain that adds no rows, and rejected this one. One verdict "
+            "against one champion does not show that the added rows caused the difference."
+        )
+    else:
+        reading = (
+            "The gate passes a retrain that adds no rows, and passed this one. A pass means not "
+            "worse beyond the tolerance, never that it is better."
+        )
+    return {"gate_passes_a_retrain_with_no_new_rows": control["would_pass"], "reading": reading}
+
+
 def loop_clauses(outcome: str, verdict: dict[str, Any], served: bool) -> list[dict[str, Any]]:
     version = verdict["challenger"]["model_version"]
     if outcome == "rejected":
@@ -454,7 +512,11 @@ def _threshold_models() -> list[str]:
 
 
 def report(
-    loop_dir: Path, degraded_dir: Path, earlier_dirs: Sequence[Path], aliases_before: Path
+    loop_dir: Path,
+    degraded_dir: Path,
+    earlier_dirs: Sequence[Path],
+    control_dir: Path,
+    aliases_before: Path,
 ) -> tuple[Path, Path]:
     import mlflow
     from mlflow import MlflowClient
@@ -470,6 +532,12 @@ def report(
     outcome = check_verdicts(verdict, rejected)
     earlier = [_read(d / "gate.json") for d in earlier_dirs]  # kept as history, never rewritten
     noise = _read(common.ROOT / "results" / "M07" / DS / "retrain_noise.json")
+    previews = sorted(control_dir.glob("gate_dry_run_*.json"))
+    if len(previews) != 1 or (control_dir / "gate.json").exists():
+        raise RuntimeError(f"{control_dir}: the control is exactly one preview and no verdict")
+    control = no_change_gate(_read(previews[0]), noise)
+    control["record"] = str(previews[0].resolve().relative_to(common.ROOT))
+    finding = gate_finding(control, outcome)
     build = _read(
         common.ROOT / "results" / "M07" / DS / "builds" / f"{trained['build']['build_id']}.json"
     )
@@ -519,8 +587,13 @@ def report(
                 "gate_rule": gate_rule_of(rejected),
                 "verdict": rejected,
             },
-            "earlier_loop_verdicts": [
-                {"gate_rule": gate_rule_of(v), "superseded_by": "D73", "verdict": v}
+            "earlier_verdicts": [
+                {
+                    "kind": kind_of(v),
+                    "gate_rule": gate_rule_of(v),
+                    "superseded_by": "D73",
+                    "verdict": v,
+                }
                 for v in earlier
             ],
             "real_pass_verdicts": [
@@ -531,6 +604,8 @@ def report(
             "gate_noise_context": {
                 "source": f"results/M07/{DS}/retrain_noise.json",
                 **noise_context(noise, verdict),
+                "no_change_control_through_the_gate": control,
+                "finding": finding,
             },
             "serving": {
                 "alias": registry.SCORER_ALIAS,
@@ -556,8 +631,7 @@ def report(
         },
     )
     tbd = "TBD (not measured)"
-    verdicts = [("loop_challenger", v) for v in (*earlier, verdict)]
-    verdicts.append(("deliberately_degraded", rejected))
+    verdicts = [(kind_of(v), v) for v in (*earlier, verdict, rejected)]
     hitl = loop_path.parent / "hitl.json"
     common.write_json(
         hitl,
@@ -586,6 +660,7 @@ def report(
                     }
                     for kind, v in verdicts
                 ],
+                "gate_finding": finding,
                 "serving_state": serving_state(
                     verdict,
                     guard_written=promote.swap_guard_written(),
@@ -625,6 +700,7 @@ def main(argv: list[str] | None = None) -> int:
     rep.add_argument("--loop-run-dir", required=True, type=Path)
     rep.add_argument("--degraded-run-dir", required=True, type=Path)
     rep.add_argument("--earlier-run-dir", action="append", default=[], type=Path)
+    rep.add_argument("--no-change-run-dir", required=True, type=Path)
     rep.add_argument("--aliases-before", required=True, type=Path)
     args = p.parse_args(argv)
     if args.command == "setup":
@@ -634,7 +710,11 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(
             report(
-                args.loop_run_dir, args.degraded_run_dir, args.earlier_run_dir, args.aliases_before
+                args.loop_run_dir,
+                args.degraded_run_dir,
+                args.earlier_run_dir,
+                args.no_change_run_dir,
+                args.aliases_before,
             )
         )
     return 0
