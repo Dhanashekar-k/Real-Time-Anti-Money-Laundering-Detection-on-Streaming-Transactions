@@ -75,6 +75,118 @@ def test_a_metric_that_could_not_be_computed_fails_its_check(metric: str) -> Non
         assert not d.promote
 
 
+# --- rule 2: a seed-averaged challenger (D73) -----------------------------------------------------
+
+
+def _members(pr: list[float], f1: list[float] | None = None) -> list[promote.GateEval]:
+    f1 = f1 or [0.500] * len(pr)
+    return [challenger(pr_auc=p, f1=f) for p, f in zip(pr, f1, strict=True)]
+
+
+def test_the_gates_seeds_are_the_champions_and_the_next_four() -> None:
+    assert promote.GATE_RULE == "2"
+    assert promote.gate_seeds(0) == (0, 1, 2, 3, 4)
+    assert promote.gate_seeds(7) == (7, 8, 9, 10, 11)
+
+
+def test_the_challengers_metrics_are_the_means_over_the_seeds() -> None:
+    got = promote.average_seeds(
+        _members([0.58, 0.59, 0.60, 0.61, 0.63], [0.48, 0.49, 0.50, 0.51, 0.53]),
+        infer_seconds=0.012,
+    )
+    assert got.pr_auc == pytest.approx(0.602) and got.f1 == pytest.approx(0.502)
+    assert got.infer_seconds == 0.012 and got.finite is True
+    assert (got.spec_version, got.fx_version) == (1, 1)
+
+
+def test_one_seed_below_the_floor_does_not_reject_a_mean_that_is_above_it() -> None:
+    mean = promote.average_seeds(_members([0.58, 0.61, 0.61, 0.61, 0.61]), infer_seconds=0.01)
+    assert promote.decide(CHAMPION, mean).promote
+
+
+def test_a_mean_below_the_floor_is_rejected_even_if_one_seed_is_above_it() -> None:
+    mean = promote.average_seeds(_members([0.62, 0.59, 0.59, 0.59, 0.59]), infer_seconds=0.01)
+    d = promote.decide(CHAMPION, mean)
+    assert failed(d) == ["pr_auc"] and "mean" in d.reasons[0]
+
+
+@pytest.mark.parametrize("count", [1, 4, 6])
+def test_any_other_number_of_members_gets_no_verdict(count: int) -> None:
+    with pytest.raises(RuntimeError, match="5"):
+        promote.average_seeds(_members([0.6] * count), infer_seconds=0.01)
+
+
+def test_one_non_finite_member_fails_the_finite_check_and_both_metrics() -> None:
+    members = _members([0.61] * 5)
+    members[3] = challenger(pr_auc=None, f1=None, finite=False)
+    mean = promote.average_seeds(members, infer_seconds=0.01)
+    assert mean.finite is False and mean.pr_auc is None and mean.f1 is None
+    assert set(failed(promote.decide(CHAMPION, mean))) == {
+        "pr_auc", "f1_at_bank_thresholds", "finite_scores",
+    }  # fmt: skip
+
+
+def test_members_of_different_versions_are_not_averaged() -> None:
+    members = _members([0.61] * 5)
+    members[2] = challenger(spec_version=2)
+    with pytest.raises(RuntimeError, match="versions"):
+        promote.average_seeds(members, infer_seconds=0.01)
+
+
+def _record(seeds: list[int], registered: int = 0) -> dict:
+    return {
+        "gate_seeds": {
+            "registered_seed": registered,
+            "members": [
+                {"seed": s, "artifact": None}
+                if s == registered
+                else {"seed": s, "artifact": f"gate_seeds/seed_{s}.ubj", "sha256": f"h{s}"}
+                for s in seeds
+            ],
+        }
+    }
+
+
+def test_a_run_with_exactly_the_five_members_is_accepted() -> None:
+    got = promote.seed_members(_record([0, 1, 2, 3, 4]), recipe_seed=0)
+    assert [m["seed"] for m in got] == [0, 1, 2, 3, 4]
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        {},  # a run from before rule 2: one seed, no verdict
+        _record([0, 1, 2, 3]),
+        _record([0, 1, 2, 3, 3]),
+        _record([0, 1, 2, 3, 9]),  # a seed picked after the fact
+        _record([0, 1, 2, 3, 4], registered=2),  # the served model is not chosen from the five
+    ],
+)
+def test_other_members_are_refused(record: dict) -> None:
+    with pytest.raises(RuntimeError):
+        promote.seed_members(record, recipe_seed=0)
+
+
+def test_a_member_file_must_be_the_one_the_run_recorded(tmp_path: Path) -> None:
+    path = tmp_path / "seed_1.ubj"
+    path.write_bytes(b"not what was trained")
+    with pytest.raises(RuntimeError, match="sha256"):
+        promote.check_member_file(path, "0" * 64)
+
+
+def test_two_members_with_the_same_scores_mean_the_seed_did_not_vary() -> None:
+    a, b = np.array([0.1, 0.2]), np.array([0.1, 0.3])
+    promote.check_members_differ([a, b])
+    with pytest.raises(RuntimeError, match="seed"):
+        promote.check_members_differ([a, b, a.copy()])
+
+
+def test_five_deliberately_weak_models_are_still_rejected_on_their_mean() -> None:
+    champion = _evaluate(_train(60), 60)
+    weak = promote.average_seeds([_evaluate(_train(5), 5)] * 5, infer_seconds=0.01)
+    assert "pr_auc" in failed(promote.decide(champion, weak))
+
+
 # --- evaluation on real boosters ------------------------------------------------------------------
 
 
@@ -226,7 +338,7 @@ def test_promote_moves_only_serving_alias() -> None:
     client = FakeClient()
     _apply(client, PASS)
     assert client.aliases == [(registry.MODEL_NAME, "champion", "7")]
-    assert client.versions["7"] == {"gate": "passed", "gate_champion": "3"}
+    assert client.versions["7"] == {"gate": "passed", "gate_champion": "3", "gate_rule": "2"}
     assert not any(alias.startswith("champion_") for _, alias, _ in client.aliases)
 
 
@@ -264,9 +376,8 @@ def test_a_version_with_a_verdict_cannot_be_gated_again(verdict: str) -> None:
 
 def test_retraining_the_same_set_does_not_buy_another_try() -> None:
     """The same rows and recipe give the same trees: a new version number is not a new model."""
-    client = FakeClient(
-        {"6": {"gate": "rejected", "gate_champion": "3", "content_sha256": "h"}, "7": {}}
-    )
+    verdict = {"gate": "rejected", "gate_champion": "3", "gate_rule": "2", "content_sha256": "h"}
+    client = FakeClient({"6": verdict, "7": {}})
     with pytest.raises(RuntimeError, match="version 6"):
         promote.refuse_a_second_verdict(client, "7", "h", "3")
 
@@ -274,9 +385,11 @@ def test_retraining_the_same_set_does_not_buy_another_try() -> None:
 @pytest.mark.parametrize(
     "other",
     [
-        {"gate": "rejected", "gate_champion": "3", "content_sha256": "other-rows"},
-        {"gate": "rejected", "gate_champion": "5", "content_sha256": "h"},  # another champion
-        {"content_sha256": "h", "gate_champion": "3"},  # a preview: no verdict
+        {"gate": "rejected", "gate_champion": "3", "gate_rule": "2", "content_sha256": "other"},
+        {"gate": "rejected", "gate_champion": "5", "gate_rule": "2", "content_sha256": "h"},
+        {"content_sha256": "h", "gate_champion": "3", "gate_rule": "2"},  # a preview: no verdict
+        # a verdict under rule 1 (no gate_rule tag) does not block one under rule 2 (D73)
+        {"gate": "rejected", "gate_champion": "3", "content_sha256": "h"},
     ],
 )
 def test_other_rows_or_another_champion_or_a_preview_do_not_block(other: dict) -> None:

@@ -5,10 +5,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import pytest
+import xgboost as xgb
 
 from batch.spark import build_training_set as bts
 from eval import holdout_gate
-from ml import data, retrain, train
+from ml import data, promote, retrain, train
 from tests.ml.test_data import NAMES, _tables, _write
 
 pytestmark = pytest.mark.unit
@@ -43,6 +44,36 @@ def test_retrain_with_no_new_rows_reproduces_champion() -> None:
     got = again.inplace_predict(xv, iteration_range=(0, best + 1))
     want = champion.booster.inplace_predict(xv, iteration_range=(0, best + 1))
     assert np.array_equal(got, want)
+
+
+def test_the_five_members_differ_in_their_seed_only_and_seed_0_is_the_usual_challenger() -> None:
+    """Rule 2 (D73): the registered member is exactly what a single-seed retrain would have made."""
+    names = [f"f{i}" for i in range(8)]
+    x, y = _xy(6_000, 0)
+    xv, _ = _xy(1_000, 1)
+    recipe = retrain.Recipe("unweighted", 0, 20)
+    members = retrain.fit_gate_seeds(x, y, names, recipe, batch_rows=2_000)
+    assert list(members) == [0, 1, 2, 3, 4]
+    scores = [b.inplace_predict(xv) for b in members.values()]
+    assert len({s.tobytes() for s in scores}) == 5  # the seed does something
+    alone = retrain.fit_challenger(x, y, names, recipe, batch_rows=2_000)
+    assert np.array_equal(scores[0], alone.inplace_predict(xv))
+    assert {b.best_iteration for b in members.values()} == {19}
+
+
+def test_a_saved_member_loads_with_its_trees_names_and_best_iteration(tmp_path: Path) -> None:
+    names = [f"f{i}" for i in range(8)]
+    x, y = _xy(3_000, 0)
+    members = retrain.fit_gate_seeds(x, y, names, retrain.Recipe("unweighted", 0, 10))
+    record = retrain.save_gate_members(members, 0, tmp_path)
+    assert [m["seed"] for m in record["members"]] == [0, 1, 2, 3, 4]
+    assert record["members"][0]["artifact"] is None  # the registered model itself
+    for member in record["members"][1:]:
+        path = tmp_path / Path(member["artifact"]).name
+        promote.check_member_file(path, member["sha256"])
+        loaded = xgb.Booster(model_file=str(path))
+        assert loaded.feature_names == names and loaded.best_iteration == 9
+        assert np.array_equal(loaded.inplace_predict(x), members[member["seed"]].inplace_predict(x))
 
 
 def test_the_recipe_comes_from_the_champions_training_record() -> None:

@@ -4,8 +4,10 @@
     uv run python -m eval.m07_loop decide           (one SYNTHETIC decision, as aml_api)
     make retrain AS_OF=<case day> DB=aml_m07_hi_small        (build, retrain, gate: a real verdict)
     uv run python -m eval.m07_degraded  +  ml.promote        (a real rejection)
-    uv run python -m ops.m07_move_without_guard ...          (only if the loop's challenger passed)
-    uv run python -m eval.m07_loop report --loop-run-dir D --degraded-run-dir D --aliases-before F
+    uv run python -m eval.m07_loop report --loop-run-dir D --degraded-run-dir D \
+        --earlier-run-dir D --aliases-before F          (after eval.m07_retrain_noise has run)
+
+A pass is left HELD: nothing here moves the serving alias.
 
 What it is not: there is no UI and no HTTP API, the case is copied from the M06 case database, the
 draft is a reply M06 already paid for (no model is called), and the decision is made by this script
@@ -21,7 +23,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
+import subprocess
 import sys
 from collections.abc import Callable, Collection, Sequence
 from dataclasses import replace
@@ -323,10 +327,19 @@ def _loop_tables() -> dict[str, int]:
         pool.close()
 
 
+def gate_rule_of(verdict: dict[str, Any]) -> str:
+    return str(verdict["config"].get("gate_rule", {}).get("version", "1"))
+
+
 def check_verdicts(loop: dict[str, Any], degraded: dict[str, Any]) -> str:
-    """Both must be real verdicts and the degraded one a rejection. Returns the loop's outcome."""
+    """Both must be real verdicts, the loop's under the current gate rule and the degraded one a
+    rejection. Returns the loop's outcome."""
+    from ml import promote
+
     if loop["dry_run"] or degraded["dry_run"]:
         raise RuntimeError("a preview (dry run) is not a verdict")
+    if gate_rule_of(loop) != promote.GATE_RULE:
+        raise RuntimeError(f"the loop's verdict is under gate rule {gate_rule_of(loop)}")
     for name, verdict in (("loop", loop), ("degraded", degraded)):
         if not verdict["promote"] and not verdict["reasons"]:
             raise RuntimeError(f"the {name} rejection has no reasons")
@@ -335,34 +348,73 @@ def check_verdicts(loop: dict[str, Any], degraded: dict[str, Any]) -> str:
     return "passed" if loop["promote"] else "rejected"
 
 
-def check_serving(outcome: str, before: str, after: str) -> None:
-    if outcome == "rejected" and before != after:
-        raise RuntimeError(f"the challenger was rejected, yet the serving alias is now {after}")
+def check_serving(verdict: dict[str, Any], before: str, after: str) -> None:
+    if (before != after) != bool(verdict["serving_alias_moved"]):
+        raise RuntimeError(
+            f"the serving alias went from {before} to {after}, but the verdict says "
+            f"serving_alias_moved={verdict['serving_alias_moved']}"
+        )
 
 
-def seed_spread(champion_doc: dict[str, Any]) -> dict[str, Any]:
-    """How far the champion's own recipe moves on the gate set when only the seed changes."""
-    block = champion_doc["variants"][champion_doc["selection"]["variant"]]
-    values = [s["val_pr_auc"] for s in block["seeds"]]
+def serving_state(
+    verdict: dict[str, Any],
+    *,
+    guard_written: bool,
+    threshold_models: Sequence[str],
+    approvals: int,
+) -> dict[str, Any]:
+    """Where the verdict left serving, and for a held pass what it is waiting for."""
+    challenger = str(verdict["challenger"]["model_version"])
+    state = "moved" if verdict["serving_alias_moved"] else "unchanged"
+    out: dict[str, Any] = {"state": "held" if verdict["held"] else state}
+    if verdict["held"]:
+        out["held_because"] = (
+            "the scorer's swap guard is unwritten"
+            if not guard_written
+            else "recorded as held when the guard was unwritten; --move-held has not run"
+        )
     return {
-        "seeds": len(values),
-        "min": min(values),
-        "max": max(values),
-        "std": block["val_pr_auc_mean_std"][1],
+        **out,
+        "bank_thresholds_name_model": sorted(set(threshold_models)),
+        "thresholds_approved_for_challenger": challenger in threshold_models,
+        "approval_requests_filed": approvals,
     }
 
 
-def _loop_clauses(outcome: str, verdict: dict[str, Any], served: bool) -> list[dict[str, Any]]:
+def noise_context(noise: dict[str, Any], verdict: dict[str, Any]) -> dict[str, Any]:
+    """The measured retraining noise (D73) beside the margins it should be read against."""
+    from ml import promote
+
+    k = promote.SEED_MEMBERS
+    return {
+        "seed_noise": noise["summary"],
+        "standard_error_of_a_5_seed_mean": {
+            metric: block["std"] / math.sqrt(k) for metric, block in noise["summary"].items()
+        },
+        "no_change_control": noise["no_change_control"],
+        "loop_margins": verdict["margins"],
+        "tolerances": verdict["config"]["tolerances"],
+        "caveat": "seed noise only: the champion is one model, and the gate set's sampling noise "
+        "is TBD (not measured); a bootstrap test is future work (D73)",
+    }
+
+
+def loop_clauses(outcome: str, verdict: dict[str, Any], served: bool) -> list[dict[str, Any]]:
+    version = verdict["challenger"]["model_version"]
     if outcome == "rejected":
         third = {
             "met": True,
-            "why": f"the loop's own challenger (v{verdict['challenger']['model_version']}) was "
-            "rejected on merit and the verdict is logged; no new version is serving",
+            "why": f"the gate rejected the loop's own challenger (v{version}) and logged why; no "
+            "new version is serving",
         }
     elif served:
         third = {"met": True, "why": "an app serves the new version"}
     else:
-        third = {"met": False, "why": "the gate passed, but no app serves the new version"}
+        third = {
+            "met": False,
+            "why": f"the loop's verdict is a pass for v{version} that no app serves; earlier "
+            "logged rejections are not this verdict",
+        }
     return [
         {"clause": "the full loop runs on screen", "met": False,
          "why": "no UI and no API: driven from the command line, no screenshots"},
@@ -376,13 +428,39 @@ def _loop_clauses(outcome: str, verdict: dict[str, Any], served: bool) -> list[d
     ]  # fmt: skip
 
 
-def report(loop_dir: Path, degraded_dir: Path, aliases_before: Path) -> tuple[Path, Path]:
+def running_apps() -> list[str]:
+    """The scorer and alert service that are alive: started by `make apps`, or by hand."""
+    from ops import apps
+
+    modules = {"scorer": "services.scorer.main", "alerts": "services.alerts.main"}
+    found = []
+    for name, module in modules.items():
+        pid = apps.read_pid(name)
+        by_pid = bool(pid and apps.alive(pid))
+        by_name = subprocess.run(["pgrep", "-f", module], capture_output=True).returncode == 0
+        if by_pid or by_name:
+            found.append(name)
+    return found
+
+
+def _threshold_models() -> list[str]:
+    from services.common import db, thresholds
+
+    pool = db.service_pool(dbname=TARGET_DB, max_size=1)
+    try:
+        return [t.model_version for t in thresholds.load(pool).values()]
+    finally:
+        pool.close()
+
+
+def report(
+    loop_dir: Path, degraded_dir: Path, earlier_dirs: Sequence[Path], aliases_before: Path
+) -> tuple[Path, Path]:
     import mlflow
     from mlflow import MlflowClient
 
     from eval.m07_stop_a import registry_state
     from ml import promote
-    from ops.m07_move_without_guard import running_apps
 
     mlflow.set_tracking_uri(os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5001"))
     prepared, decided = _read(_out("setup.json")), _read(_out("decision.json"))
@@ -390,18 +468,20 @@ def report(loop_dir: Path, degraded_dir: Path, aliases_before: Path) -> tuple[Pa
     degraded = _read(degraded_dir / "train.json")
     verdict, rejected = _read(loop_dir / "gate.json"), _read(degraded_dir / "gate.json")
     outcome = check_verdicts(verdict, rejected)
+    earlier = [_read(d / "gate.json") for d in earlier_dirs]  # kept as history, never rewritten
+    noise = _read(common.ROOT / "results" / "M07" / DS / "retrain_noise.json")
     build = _read(
         common.ROOT / "results" / "M07" / DS / "builds" / f"{trained['build']['build_id']}.json"
     )
     analyst = build["by_source"].get("analyst_decision", {"rows": 0, "positives": 0})
     if analyst["rows"] != len(prepared["case"]["alerts"]):
         raise RuntimeError("the training set does not hold the decided case's alerts")
-    champion_doc = _read(common.ROOT / "results" / "M02" / DS / "train.json")
+    counts = _loop_tables()
     before = _read(aliases_before)
     after = registry_state(MlflowClient())
     serving_before = before["aliases"][registry.SCORER_ALIAS]
     serving_after = after["aliases"][registry.SCORER_ALIAS]
-    check_serving(outcome, serving_before, serving_after)
+    check_serving(verdict, serving_before, serving_after)
     attested = _attestation(serving_after)
     running = running_apps()
     served = serving_after != serving_before and bool(running) and attested["attestable"]
@@ -434,25 +514,36 @@ def report(loop_dir: Path, degraded_dir: Path, aliases_before: Path) -> tuple[Pa
                 "train": trained,
             },
             "gate_loop_challenger": verdict,
-            "gate_degraded_challenger": {"model": degraded["build"], "verdict": rejected},
+            "gate_degraded_challenger": {
+                "model": degraded["build"],
+                "gate_rule": gate_rule_of(rejected),
+                "verdict": rejected,
+            },
+            "earlier_loop_verdicts": [
+                {"gate_rule": gate_rule_of(v), "superseded_by": "D73", "verdict": v}
+                for v in earlier
+            ],
             "real_pass_verdicts": [
-                v["challenger"]["model_version"] for v in (verdict, rejected) if v["promote"]
+                v["challenger"]["model_version"]
+                for v in (*earlier, verdict, rejected)
+                if v["promote"]
             ],
             "gate_noise_context": {
-                "source": f"results/M02/{DS}/train.json, the champion's variant",
-                "val_pr_auc_across_seeds": seed_spread(champion_doc),
-                "gate_pr_auc_tolerance": verdict["config"]["tolerances"]["pr_auc"],
-                "loop_pr_auc_margin": verdict["margins"]["pr_auc"],
-                "caveat": "seeds also differ in their early-stopped round count, unlike a "
-                "retrain; the spread from adding one row to a fixed recipe is TBD (not measured)",
+                "source": f"results/M07/{DS}/retrain_noise.json",
+                **noise_context(noise, verdict),
             },
             "serving": {
                 "alias": registry.SCORER_ALIAS,
                 "before": serving_before,
                 "after": serving_after,
                 "moved": serving_after != serving_before,
+                **serving_state(
+                    verdict,
+                    guard_written=promote.swap_guard_written(),
+                    threshold_models=_threshold_models(),
+                    approvals=counts["approvals"],
+                ),
                 "swap_guard_written": promote.swap_guard_written(),
-                "override_used": bool(verdict.get("moved_without_swap_guard")),
                 "apps_running": running,
                 "attestation_of_serving_version": attested,
                 "registry_before": before,
@@ -460,13 +551,13 @@ def report(loop_dir: Path, degraded_dir: Path, aliases_before: Path) -> tuple[Pa
             },
             "phase4_exit_gate": {
                 "met": False,
-                "clauses": _loop_clauses(outcome, verdict, served),
+                "clauses": loop_clauses(outcome, verdict, served),
             },
         },
     )
-    counts = _loop_tables()
     tbd = "TBD (not measured)"
-    verdicts = (verdict, rejected)
+    verdicts = [("loop_challenger", v) for v in (*earlier, verdict)]
+    verdicts.append(("deliberately_degraded", rejected))
     hitl = loop_path.parent / "hitl.json"
     common.write_json(
         hitl,
@@ -488,13 +579,19 @@ def report(loop_dir: Path, degraded_dir: Path, aliases_before: Path) -> tuple[Pa
                     {
                         "model_version": v["challenger"]["model_version"],
                         "kind": kind,
+                        "gate_rule": gate_rule_of(v),
                         "verdict": "passed" if v["promote"] else "rejected",
+                        "held": v["held"],
                         "reasons": v["reasons"],
                     }
-                    for kind, v in zip(
-                        ("loop_challenger", "deliberately_degraded"), verdicts, strict=True
-                    )
+                    for kind, v in verdicts
                 ],
+                "serving_state": serving_state(
+                    verdict,
+                    guard_written=promote.swap_guard_written(),
+                    threshold_models=_threshold_models(),
+                    approvals=counts["approvals"],
+                ),
             },
             "loop_2_draft_feedback": {
                 "status": "not built (cut from this run)",
@@ -527,6 +624,7 @@ def main(argv: list[str] | None = None) -> int:
     rep = sub.add_parser("report")
     rep.add_argument("--loop-run-dir", required=True, type=Path)
     rep.add_argument("--degraded-run-dir", required=True, type=Path)
+    rep.add_argument("--earlier-run-dir", action="append", default=[], type=Path)
     rep.add_argument("--aliases-before", required=True, type=Path)
     args = p.parse_args(argv)
     if args.command == "setup":
@@ -534,7 +632,11 @@ def main(argv: list[str] | None = None) -> int:
     elif args.command == "decide":
         print(decide())
     else:
-        print(report(args.loop_run_dir, args.degraded_run_dir, args.aliases_before))
+        print(
+            report(
+                args.loop_run_dir, args.degraded_run_dir, args.earlier_run_dir, args.aliases_before
+            )
+        )
     return 0
 
 

@@ -5,11 +5,17 @@
 
 The challenger takes the serving alias only if ALL five hold against the model that serves now:
 
-1. PR-AUC on the gate set (the M1 validation split) >= champion's - 0.002;
-2. F1 on the gate set at the current bank thresholds >= champion's - 0.005;
+1. PR-AUC on the gate set (the M1 validation split), MEAN over five seeds, >= champion's - 0.002;
+2. F1 on the gate set at the current bank thresholds, MEAN over the seeds, >= champion's - 0.005;
 3. spec_version and fx_version equal the serving ones;
 4. inference time for 10,000 rows <= 1.5 x champion's (medians of alternating repeats);
 5. no NaN or infinite prediction on the gate set.
+
+Rule 2 (D73): one seed's result moves by more than these tolerances, so the challenger is trained
+five times on the same rows, seeds fixed (the champion's and the next four). The champion's seed is
+the model that is registered and would serve, never the best of the five; its own margins are
+recorded beside the means. The champion is a single model, so its own seed luck stays in every
+margin. A run without exactly those five members gets no verdict.
 
 Checks 1 and 2 allow a challenger to be slightly worse, so passing means "not worse beyond the
 tolerance", never "better". The gate set holds no row of any M07 training set (D70) and the
@@ -21,7 +27,8 @@ proposed and approved by people (loop 4), and the scorer should not swap before 
 
 One verdict: check 4 is a timing, so rerunning a gate until it passes would loosen it. A version
 with a verdict is not gated again, and neither is another version trained on the same rows against
-the same champion. A preview (`--dry-run`) leaves no verdict; every preview is kept.
+the same champion under the same gate rule. A preview (`--dry-run`) leaves no verdict; every
+preview is kept.
 
 While the scorer's swap guard (the `TODO(human)` of D60) is unwritten, a pass is recorded but
 HELD: moving the alias then would stop a running alert service (D59). `--move-held` moves it later
@@ -31,25 +38,30 @@ from the recorded verdict, without evaluating again.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
 import statistics
 import sys
+import tempfile
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import xgboost as xgb
 import yaml
 from sklearn.metrics import average_precision_score
 
 from batch.spark import common
 from ml import data, metrics, registry
 
+GATE_RULE = "2"  # D73. A verdict with no gate_rule tag was given under rule 1 (one seed)
+SEED_MEMBERS = 5
 PR_AUC_TOLERANCE = 0.002
 F1_TOLERANCE = 0.005
 TIME_FACTOR = 1.5
@@ -111,12 +123,13 @@ def _floor_check(
     return Check(name, ok, champion, challenger, limit, reason)
 
 
-def decide(champion: GateEval, challenger: GateEval) -> Decision:
+def decide(champion: GateEval, challenger: GateEval, *, of: str = "mean ") -> Decision:
+    """`challenger` is the seed average; `of=""` words the reasons for a single model."""
     checks = [
-        _floor_check("pr_auc", "PR-AUC", champion.pr_auc, challenger.pr_auc, PR_AUC_TOLERANCE),
+        _floor_check("pr_auc", f"{of}PR-AUC", champion.pr_auc, challenger.pr_auc, PR_AUC_TOLERANCE),
         _floor_check(
             "f1_at_bank_thresholds",
-            "F1 at the bank thresholds",
+            f"{of}F1 at the bank thresholds",
             champion.f1,
             challenger.f1,
             F1_TOLERANCE,
@@ -146,6 +159,67 @@ def decide(champion: GateEval, challenger: GateEval) -> Decision:
         )
     )  # fmt: skip
     return Decision(tuple(checks))
+
+
+# --- the five seeds of a challenger (D73) ---------------------------------------------------------
+
+
+def gate_seeds(recipe_seed: int) -> tuple[int, ...]:
+    return tuple(recipe_seed + i for i in range(SEED_MEMBERS))
+
+
+def seed_members(record: Mapping[str, Any], *, recipe_seed: int) -> list[dict[str, Any]]:
+    """The members a run's train.json records, if they are exactly the rule's; else a refusal."""
+    block = record.get("gate_seeds")
+    if not block:
+        raise RuntimeError("train.json records no seed members: no verdict from one seed (D73)")
+    members = list(block["members"])
+    want = list(gate_seeds(recipe_seed))
+    got = [int(m["seed"]) for m in members]
+    if got != want:
+        raise RuntimeError(f"the run's seeds are {got}, the rule needs {want}")
+    if int(block["registered_seed"]) != recipe_seed:
+        raise RuntimeError(f"the registered model must be the champion's seed, {recipe_seed}")
+    for member in members:
+        if (member["seed"] == recipe_seed) != (member.get("artifact") is None):
+            raise RuntimeError(f"seed {member['seed']}: only the registered model has no file")
+        if member.get("artifact") and not member.get("sha256"):
+            raise RuntimeError(f"seed {member['seed']}: no sha256 for its file")
+    return members
+
+
+def check_member_file(path: Path, sha256: str) -> None:
+    if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
+        raise RuntimeError(f"{path.name}: sha256 differs from the one the run recorded")
+
+
+def check_members_differ(scores: Sequence[np.ndarray]) -> None:
+    if len({np.asarray(s).tobytes() for s in scores}) != len(scores):
+        raise RuntimeError("two members give identical scores: the seed did not vary")
+
+
+def average_seeds(members: Sequence[GateEval], *, infer_seconds: float) -> GateEval:
+    """The challenger the checks see: mean metrics, finite only if every member is, and the
+    registered model's inference time."""
+    if len(members) != SEED_MEMBERS:
+        raise RuntimeError(f"the rule averages {SEED_MEMBERS} seeds, got {len(members)}")
+    versions = {(m.spec_version, m.fx_version) for m in members}
+    if len(versions) != 1:
+        raise RuntimeError(f"the members have different (spec, fx) versions: {sorted(versions)}")
+    ((spec_version, fx_version),) = versions
+
+    def mean(name: str) -> float | None:
+        values = [getattr(m, name) for m in members]
+        return None if any(_missing(v) for v in values) else statistics.fmean(values)
+
+    return GateEval(
+        pr_auc=mean("pr_auc"),
+        f1=mean("f1"),
+        spec_version=spec_version,
+        fx_version=fx_version,
+        infer_seconds=infer_seconds,
+        finite=all(m.finite for m in members),
+    )
 
 
 # --- evaluating one model -------------------------------------------------------------------------
@@ -286,6 +360,7 @@ def refuse_a_second_verdict(
             and tags.get("gate")
             and tags.get("content_sha256") == content_sha256
             and tags.get("gate_champion") == str(champion_version)
+            and tags.get("gate_rule", "1") == GATE_RULE
         ):
             raise RuntimeError(
                 f"version {other.version} was trained on the same rows and already has a verdict "
@@ -319,6 +394,7 @@ def apply(
     elif not hold:
         client.set_registered_model_alias(name, registry.SCORER_ALIAS, version)
     client.set_model_version_tag(name, version, "gate_champion", str(champion_version))
+    client.set_model_version_tag(name, version, "gate_rule", GATE_RULE)
     client.set_model_version_tag(
         name, version, "gate", "passed" if decision.promote else "rejected"
     )
@@ -375,6 +451,8 @@ def run(ds: str, run_dir: Path, *, db: str | None = None, dry_run: bool = False)
         best = int(booster.best_iteration)
         return booster, best, int(params["spec_version"]), int(params["fx_version"]), mv.run_id
 
+    recipe_seed = int(m02["selection"]["champion"]["seed"])
+    members = seed_members(trained, recipe_seed=recipe_seed)  # before anything is evaluated
     champion_version = registry.serving_version(client)
     challenger_version = str(trained["selection"]["model_version"])
     if champion_version == challenger_version:
@@ -395,10 +473,28 @@ def run(ds: str, run_dir: Path, *, db: str | None = None, dry_run: bool = False)
         path = common.ROOT / "config" / f"thresholds_{ds}.yaml"
         by_bank, source = thresholds_from_yaml(path, champion_version), f"config/{path.name}"
 
+    boosters: dict[int, Any] = {recipe_seed: x_booster}
+    with tempfile.TemporaryDirectory() as tmp:
+        for member in members:
+            if member["artifact"] is None:
+                continue
+            file = Path(
+                mlflow.artifacts.download_artifacts(
+                    run_id=x_run, artifact_path=member["artifact"], dst_path=tmp
+                )
+            )
+            check_member_file(file, member["sha256"])
+            booster = xgb.Booster(model_file=str(file))
+            if list(booster.feature_names) != names or int(booster.best_iteration) != x_best:
+                raise RuntimeError(f"seed {member['seed']}: other features or another tree count")
+            boosters[member["seed"]] = booster
+
     gate = data.read_matrix(ds, "val")
     y, bank = gate.meta["y"].to_numpy(), gate.meta["bank"].to_numpy()
     c_scores = predict(c_booster, c_best, gate.x)
-    x_scores = predict(x_booster, x_best, gate.x)
+    seed_scores = {m["seed"]: predict(boosters[m["seed"]], x_best, gate.x) for m in members}
+    check_members_differ(list(seed_scores.values()))
+    x_scores = seed_scores[recipe_seed]  # the model that is registered and would serve
     # the M02 champion must still reproduce its recorded validation PR-AUC on today's features
     if champion_version == str(m02["selection"]["model_version"]):
         got = float(average_precision_score(y, c_scores))
@@ -415,22 +511,40 @@ def run(ds: str, run_dir: Path, *, db: str | None = None, dry_run: bool = False)
         c_booster, c_best, spec_version=c_spec, fx_version=c_fx,
         infer_seconds=timings.champion_median, scores=c_scores, **common_kw,
     )  # fmt: skip
-    challenger = evaluate(
-        x_booster, x_best, spec_version=x_spec, fx_version=x_fx,
-        infer_seconds=timings.challenger_median, scores=x_scores, **common_kw,
-    )  # fmt: skip
+    evals = {
+        seed: evaluate(
+            boosters[seed], x_best, spec_version=x_spec, fx_version=x_fx,
+            infer_seconds=timings.challenger_median, scores=scores, **common_kw,
+        )
+        for seed, scores in seed_scores.items()
+    }  # fmt: skip
+    challenger = average_seeds(list(evals.values()), infer_seconds=timings.challenger_median)
     decision = decide(champion, challenger)
+    alone = evals[recipe_seed]
+    alone_checks = decide(champion, alone, of="").checks[:2]  # PR-AUC and F1
     held = decision.promote and not dry_run and not swap_guard_written()
 
-    def margin(name: str) -> float | None:
-        a, b = getattr(champion, name), getattr(challenger, name)
+    def margin(name: str, of: GateEval = challenger) -> float | None:
+        a, b = getattr(champion, name), getattr(of, name)
         return None if a is None or b is None else b - a
+
+    def spread(name: str) -> float | None:
+        values = [getattr(e, name) for e in evals.values()]
+        return None if any(_missing(v) for v in values) else statistics.stdev(values)
 
     doc = {
         **common.provenance(),
         "dataset": ds,
         "dry_run": dry_run,
         "config": {
+            "gate_rule": {
+                "version": GATE_RULE,
+                "decision": "D73",
+                "seeds": list(evals),
+                "registered_seed": recipe_seed,
+                "compared": "the challenger's mean over the seeds with the serving champion's "
+                "own PR-AUC and F1",
+            },
             "tolerances": {"pr_auc": PR_AUC_TOLERANCE, "f1": F1_TOLERANCE},
             "time_factor": TIME_FACTOR,
             "timing_rows": len(head),
@@ -442,9 +556,31 @@ def run(ds: str, run_dir: Path, *, db: str | None = None, dry_run: bool = False)
         "challenger": {
             "model_version": challenger_version,
             "build": trained["build"],
+            "metrics_are": f"means over {len(evals)} seeds",
             **asdict(challenger),
         },
         "margins": {"pr_auc": margin("pr_auc"), "f1": margin("f1")},
+        "seeds": [
+            {
+                "seed": seed,
+                "registered": seed == recipe_seed,
+                "pr_auc": e.pr_auc,
+                "f1": e.f1,
+                "finite": e.finite,
+                "margin_pr_auc": margin("pr_auc", e),
+                "margin_f1": margin("f1", e),
+            }
+            for seed, e in evals.items()
+        ],
+        "seed_std": {"pr_auc": spread("pr_auc"), "f1": spread("f1")},
+        "registered_model_alone": {
+            "seed": recipe_seed,
+            "pr_auc": alone.pr_auc,
+            "f1": alone.f1,
+            "margins": {"pr_auc": margin("pr_auc", alone), "f1": margin("f1", alone)},
+            "within_both_metric_tolerances": all(c.passed for c in alone_checks),
+            "note": "recorded, not a check: the verdict is on the mean (D73)",
+        },
         "score_difference": {
             "max_abs": float(np.max(np.abs(x_scores - c_scores))),
             "rows_that_differ": int(np.sum(x_scores != c_scores)),

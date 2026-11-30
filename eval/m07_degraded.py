@@ -2,10 +2,11 @@
 
     uv run python -m eval.m07_degraded            (then: ml.promote on the directory it prints)
 
-The champion's recipe (variant, seed, rounds) on a hash-chosen 1% of the champion's own training
-rows. The choice reads `tx_id` only, and the share was fixed before the gate ran. It registers a
-model version tagged as deliberately degraded, moves no alias (`challenger` stays on the latest
-real retrain) and writes `results/M07/<ds>/rejection/<id>/train.json` in the shape the gate reads.
+The champion's recipe (variant, rounds, and gate rule 2's five seeds) on a hash-chosen 1% of the
+champion's own training rows. The choice reads `tx_id` only, and the share was fixed before the
+gate ran. It registers a model version tagged as deliberately degraded, moves no alias
+(`challenger` stays on the latest real retrain) and writes
+`results/M07/<ds>/rejection/<id>/train.json` in the shape the gate reads.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ import hashlib
 import json
 import os
 import sys
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -63,7 +65,8 @@ def run(ds: str) -> Path:
     mask = keep(tx_ids, KEEP_FRACTION)
     x, y = np.asarray(matrix.x)[mask], y_all[mask]
     matrix.close()
-    booster = retrain.fit_challenger(x, y, names, recipe)
+    members = retrain.fit_gate_seeds(x, y, names, recipe)
+    booster = members[recipe.seed]
 
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     run_name = f"degraded_{stamp}_{prov['git_sha'][:7]}"
@@ -108,6 +111,9 @@ def run(ds: str) -> Path:
         info = mlflow.xgboost.log_model(
             booster, name="model", registered_model_name=registry.MODEL_NAME
         )
+        with tempfile.TemporaryDirectory() as tmp:
+            member_record = retrain.save_gate_members(members, recipe.seed, Path(tmp))
+            mlflow.log_artifacts(tmp, artifact_path="gate_seeds")
     version = str(info.registered_model_version)
     for key, value in tags.items():
         client.set_model_version_tag(registry.MODEL_NAME, version, key, value)
@@ -120,6 +126,7 @@ def run(ds: str) -> Path:
             "dataset": ds,
             "config": {**params, "keep_fraction": KEEP_FRACTION, "salt": SALT},
             "build": build,
+            "gate_seeds": member_record,
             "selection": {"model_version": version, "mlflow_run_id": active.info.run_id},
         },
     )

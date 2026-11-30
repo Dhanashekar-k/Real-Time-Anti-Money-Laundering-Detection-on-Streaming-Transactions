@@ -4,9 +4,13 @@
 
 The recipe is the champion's, fixed: the variant and seed of `results/M02/<ds>/train.json` and
 `best_iteration + 1` boosting rounds. There is no validation set and no early stopping, so the
-challenger never sees the promotion gate's set (D71). With no new rows it should reproduce the
-champion's trees, which is the control for the whole loop: a unit test shows it on synthetic data;
-on HI-Small it is TBD (not measured) until the M07 step 4 risk check.
+challenger never sees the promotion gate's set (D71). With no new rows the champion's seed
+reproduces the champion's trees, which is the control for the whole loop: a unit test shows it on
+synthetic data, `results/M07/hi_small/stop_a.json` on HI-Small.
+
+Gate rule 2 (D73) judges the mean over five seeds, so this trains five models that differ in their
+seed only. The champion's seed is the model registered as a version. The other four are stored as
+files on that version's MLflow run, with their sha256 in `train.json`; they are evaluation only.
 
 This is NOT `ml.train.run`: it moves no champion alias and writes nothing under results/M02/. It
 registers a model version, points `challenger` at it and writes
@@ -24,13 +28,15 @@ test-period labels: `load_build`, the only reader of a stored build, then requir
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
 import sys
+import tempfile
 import time
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -44,7 +50,7 @@ from batch.spark import build_training_set as bts
 from batch.spark import common
 from eval import holdout_gate
 from features.spec import load_spec
-from ml import data, drift_baseline, metrics, registry, thresholds, train
+from ml import data, drift_baseline, metrics, promote, registry, thresholds, train
 
 READER = "ml.retrain"
 
@@ -83,6 +89,36 @@ def fit_challenger(
     # early stopping would have set this; the scorer refuses a model without it, and serves 0..best
     booster.set_attr(best_iteration=str(recipe.rounds - 1))
     return booster
+
+
+def fit_gate_seeds(
+    x: Any,
+    y: np.ndarray,
+    names: list[str],
+    recipe: Recipe,
+    batch_rows: int = train.ITER_BATCH_ROWS,
+) -> dict[int, xgb.Booster]:
+    """The five challengers of gate rule 2 (D73), in seed order: only the seed differs."""
+    return {
+        seed: fit_challenger(x, y, names, replace(recipe, seed=seed), batch_rows)
+        for seed in promote.gate_seeds(recipe.seed)
+    }
+
+
+def save_gate_members(
+    members: Mapping[int, xgb.Booster], registered_seed: int, folder: Path
+) -> dict[str, Any]:
+    """Write every member but the registered one into `folder`; returns train.json's record."""
+    out = []
+    for seed, booster in members.items():
+        if seed == registered_seed:
+            out.append({"seed": seed, "artifact": None})
+            continue
+        path = folder / f"seed_{seed}.ubj"
+        booster.save_model(path)
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        out.append({"seed": seed, "artifact": f"gate_seeds/{path.name}", "sha256": digest})
+    return {"registered_seed": registered_seed, "members": out}
 
 
 # --- checks on the inputs -------------------------------------------------------------------------
@@ -233,7 +269,8 @@ def run(ds: str, build_id: str, *, test_access: bool, results_root: Path | None 
         matrix = data.read_examples_matrix(ds, rows, spill_to=spill / "train.npy")
         y = matrix.meta["y"].to_numpy()
         feature_part = drift_baseline.feature_distributions(matrix.x, names)
-        booster = fit_challenger(matrix.x, y, names, recipe)
+        members = fit_gate_seeds(matrix.x, y, names, recipe)
+        booster = members[recipe.seed]  # the one that is registered and would serve
         window = {
             "from": _iso(int(matrix.meta["event_ts_ms"].min())),
             "to": _iso(int(matrix.meta["event_ts_ms"].max())),
@@ -303,6 +340,9 @@ def run(ds: str, build_id: str, *, test_access: bool, results_root: Path | None 
         baseline["model_version"] = version  # known before the artifact is attached (D49)
         common.write_json(out / "baseline_dist.json", baseline)
         mlflow.log_artifact(str(out / "baseline_dist.json"), artifact_path="drift")
+        with tempfile.TemporaryDirectory() as tmp:
+            member_record = save_gate_members(members, recipe.seed, Path(tmp))
+            mlflow.log_artifacts(tmp, artifact_path="gate_seeds")
     for key, value in {**tags, "baseline_dist": f"runs:/{run_id}/drift/baseline_dist.json"}.items():
         client.set_model_version_tag(registry.MODEL_NAME, version, key, value)
     client.set_registered_model_alias(registry.MODEL_NAME, registry.CHALLENGER_ALIAS, version)
@@ -331,6 +371,7 @@ def run(ds: str, build_id: str, *, test_access: bool, results_root: Path | None 
                 )  # fmt: skip
             },
             "features_record": f"results/M02/{ds}/features.json",
+            "gate_seeds": member_record,
             "selection": {
                 "variant": recipe.variant,
                 "rule": "the champion's variant and seed, best_iteration + 1 rounds, no early "

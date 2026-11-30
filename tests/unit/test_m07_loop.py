@@ -1,12 +1,10 @@
-"""The minimum closed loop's helpers (M07, D72): which case, the degraded challenger's rows, and
-the serving-alias move that goes ahead without the scorer's swap guard."""
+"""The minimum closed loop's helpers (M07, D72, D73): which case, the degraded challenger's rows,
+and what the report may claim from the gate's verdicts."""
 
 import numpy as np
 import pytest
 
 from eval import m07_degraded, m07_loop
-from ml import registry
-from ops import m07_move_without_guard as override
 
 pytestmark = pytest.mark.unit
 
@@ -49,79 +47,17 @@ def test_the_kept_rows_depend_on_the_id_alone_and_repeat() -> None:
     assert np.array_equal(m07_degraded.keep(shuffled, 0.01), mask[::-1])
 
 
-# --- the move without the swap guard --------------------------------------------------------------
-
-
-class Client:
-    def __init__(self, verdict: str = "passed") -> None:
-        self.verdict, self.aliases, self.tags = verdict, {}, {}
-
-    def get_model_version(self, name, version):
-        return type("V", (), {"tags": {"gate": self.verdict}})()
-
-    def set_registered_model_alias(self, name, alias, version):
-        self.aliases[alias] = version
-
-    def set_model_version_tag(self, name, version, key, value):
-        self.tags[(version, key)] = value
-
-
-def held_doc(**over) -> dict:
-    return {
-        "promote": True, "held": True, "serving_alias_moved": False,
-        "champion": {"model_version": "3"}, "challenger": {"model_version": "8"}, **over,
-    }  # fmt: skip
-
-
-def _move(client: Client, doc: dict, **over) -> dict:
-    kw = {"serving": "3", "guard_written": False, "running": [], "reason": "owner said so", **over}
-    return override.move_without_guard(client, doc, **kw)
-
-
-def test_the_move_is_recorded_as_made_without_the_guard() -> None:
-    client = Client()
-    out = _move(client, held_doc())
-    assert client.aliases == {registry.SCORER_ALIAS: "8"}
-    assert out["serving_alias_moved"] and not out["held"]
-    assert out["moved_without_swap_guard"]["reason"] == "owner said so"
-    assert client.tags[("8", "moved_without_swap_guard")] == "owner said so"
-
-
-@pytest.mark.parametrize(
-    ("over", "match"),
-    [
-        ({"running": ["alerts"]}, "running"),
-        ({"reason": "  "}, "reason"),
-        ({"guard_written": True}, "--move-held"),
-        ({"serving": "5"}, "no longer applies"),
-    ],
-)
-def test_the_override_refuses(over: dict, match: str) -> None:
-    client = Client()
-    with pytest.raises(RuntimeError, match=match):
-        _move(client, held_doc(), **over)
-    assert client.aliases == {} and client.tags == {}
-
-
-@pytest.mark.parametrize(
-    ("doc", "verdict"),
-    [
-        (held_doc(promote=False, held=False), "rejected"),
-        (held_doc(), "rejected"),
-        (held_doc(serving_alias_moved=True), "passed"),
-    ],
-)
-def test_the_override_keeps_every_other_rule_of_a_held_move(doc: dict, verdict: str) -> None:
-    client = Client(verdict)
-    with pytest.raises(RuntimeError):
-        _move(client, doc)
-    assert client.aliases == {}
-
-
 # --- the report takes the loop's verdict as it came, and refuses anything that is not a verdict ---
 
-PASS = {"dry_run": False, "promote": True, "reasons": []}
-REJECT = {"dry_run": False, "promote": False, "reasons": ["r"]}
+RULE_2 = {"gate_rule": {"version": "2"}}
+PASS = {"dry_run": False, "promote": True, "reasons": [], "config": RULE_2}
+REJECT = {"dry_run": False, "promote": False, "reasons": ["r"], "config": RULE_2}
+OLD_REJECT = {"dry_run": False, "promote": False, "reasons": ["r"], "config": {}}
+
+
+def test_a_verdict_without_a_rule_was_given_under_rule_1() -> None:
+    assert m07_loop.gate_rule_of(OLD_REJECT) == "1"
+    assert m07_loop.gate_rule_of(PASS) == "2"
 
 
 @pytest.mark.parametrize(
@@ -132,32 +68,70 @@ REJECT = {"dry_run": False, "promote": False, "reasons": ["r"]}
         ({**REJECT, "reasons": []}, REJECT),
         (PASS, PASS),
         (REJECT, {**REJECT, "reasons": []}),
+        (OLD_REJECT, REJECT),  # the loop's verdict must be under the current rule
     ],
 )
-def test_the_report_refuses_previews_and_a_degraded_model_that_passed(
-    loop: dict, degraded: dict
-) -> None:
+def test_the_report_refuses_what_is_not_a_current_verdict(loop: dict, degraded: dict) -> None:
     with pytest.raises(RuntimeError):
         m07_loop.check_verdicts(loop, degraded)
 
 
 @pytest.mark.parametrize(("loop", "outcome"), [(PASS, "passed"), (REJECT, "rejected")])
 def test_the_loops_own_verdict_is_reported_whichever_it_is(loop: dict, outcome: str) -> None:
-    assert m07_loop.check_verdicts(loop, REJECT) == outcome
+    assert m07_loop.check_verdicts(loop, OLD_REJECT) == outcome
 
 
-def test_a_rejected_challenger_must_not_have_moved_the_serving_alias() -> None:
-    m07_loop.check_serving("rejected", "3", "3")
-    m07_loop.check_serving("passed", "3", "8")
+def test_the_serving_alias_moved_only_if_the_verdict_says_so() -> None:
+    held = {"serving_alias_moved": False}
+    m07_loop.check_serving(held, "3", "3")
+    m07_loop.check_serving({"serving_alias_moved": True}, "3", "8")
     with pytest.raises(RuntimeError, match="serving alias"):
-        m07_loop.check_serving("rejected", "3", "8")
+        m07_loop.check_serving(held, "3", "8")
+    with pytest.raises(RuntimeError, match="serving alias"):
+        m07_loop.check_serving({"serving_alias_moved": True}, "3", "3")
 
 
-def test_seed_spread_comes_from_the_champions_own_training_record() -> None:
-    seeds = [{"seed": i, "val_pr_auc": v} for i, v in enumerate((0.61, 0.59, 0.62))]
-    record = {
-        "selection": {"variant": "u"},
-        "variants": {"u": {"seeds": seeds, "val_pr_auc_mean_std": [0.6067, 0.0125]}},
+def test_a_held_pass_is_a_state_of_its_own_and_says_what_it_waits_for() -> None:
+    verdict = {"held": True, "serving_alias_moved": False, "challenger": {"model_version": "10"}}
+    got = m07_loop.serving_state(verdict, guard_written=False, threshold_models=["3"], approvals=0)
+    assert got["state"] == "held"
+    assert got["held_because"] == "the scorer's swap guard is unwritten"
+    assert got["bank_thresholds_name_model"] == ["3"]
+    assert got["thresholds_approved_for_challenger"] is False
+    assert got["approval_requests_filed"] == 0
+
+
+@pytest.mark.parametrize(
+    ("verdict", "state"),
+    [
+        ({"held": False, "serving_alias_moved": False}, "unchanged"),
+        ({"held": False, "serving_alias_moved": True}, "moved"),
+    ],
+)
+def test_the_other_serving_states(verdict: dict, state: str) -> None:
+    doc = {**verdict, "challenger": {"model_version": "10"}}
+    got = m07_loop.serving_state(doc, guard_written=True, threshold_models=["3"], approvals=0)
+    assert got["state"] == state and "held_because" not in got
+
+
+def _third(outcome: str, served: bool) -> dict:
+    verdict = {"challenger": {"model_version": "10"}}
+    return m07_loop.loop_clauses(outcome, verdict, served)[2]
+
+
+def test_a_held_pass_does_not_meet_new_version_serving_or_a_rejection() -> None:
+    assert _third("passed", served=False)["met"] is False
+    assert _third("passed", served=True)["met"] is True
+    assert _third("rejected", served=False)["met"] is True
+
+
+def test_the_noise_beside_the_verdict_is_read_from_its_results_file() -> None:
+    noise = {
+        "summary": {"pr_auc": {"std": 0.01}, "f1": {"std": 0.005}},
+        "no_change_control": {"passes_both_metric_checks": False},
     }
-    got = m07_loop.seed_spread(record)
-    assert (got["seeds"], got["min"], got["max"], got["std"]) == (3, 0.59, 0.62, 0.0125)
+    verdict = {"margins": {"pr_auc": -0.003, "f1": 0.001}, "config": {"tolerances": {"x": 1}}}
+    got = m07_loop.noise_context(noise, verdict)
+    assert got["standard_error_of_a_5_seed_mean"]["pr_auc"] == pytest.approx(0.01 / 5**0.5)
+    assert got["loop_margins"] == verdict["margins"]
+    assert got["no_change_control"] == {"passes_both_metric_checks": False}
