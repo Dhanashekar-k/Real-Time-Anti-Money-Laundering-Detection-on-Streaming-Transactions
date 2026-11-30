@@ -121,12 +121,314 @@
     "synthetic": true,
     "timestamp": "2026-11-28T05:20:09+00:00"
   },
+  "earlier_verdicts": [
+    {
+      "gate_rule": "1",
+      "kind": "loop_challenger",
+      "superseded_by": "D73",
+      "verdict": {
+        "challenger": {
+          "build": {
+            "build_id": "asof20220908_L2_20261128T052013Z_0161b87",
+            "by_source": {
+              "analyst_decision": {
+                "first_day": "2022-09-08",
+                "last_day": "2022-09-08",
+                "positives": 1,
+                "rows": 1
+              },
+              "ground_truth": {
+                "first_day": "2022-09-02",
+                "last_day": "2022-09-06",
+                "positives": 1975,
+                "rows": 1931940
+              }
+            },
+            "content_sha256": "effded4f2b671fbac43d0f59a61882f3d3b1217e4a98e7c6dd7382b032fb2ef0",
+            "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+            "test_period_ground_truth_rows": 0
+          },
+          "f1": 0.6518010291595198,
+          "finite": true,
+          "fx_version": 1,
+          "infer_seconds": 0.002645583008415997,
+          "model_version": "8",
+          "pr_auc": 0.5998440637150607,
+          "spec_version": 1
+        },
+        "champion": {
+          "f1": 0.6598639455782312,
+          "finite": true,
+          "fx_version": 1,
+          "infer_seconds": 0.002611959003843367,
+          "model_version": "3",
+          "pr_auc": 0.6046409300258362,
+          "spec_version": 1
+        },
+        "checks": [
+          {
+            "challenger": 0.5998440637150607,
+            "champion": 0.6046409300258362,
+            "limit": ">= champion - 0.002",
+            "name": "pr_auc",
+            "passed": false,
+            "reason": "PR-AUC 0.599844 is below the champion's 0.604641 - 0.002"
+          },
+          {
+            "challenger": 0.6518010291595198,
+            "champion": 0.6598639455782312,
+            "limit": ">= champion - 0.005",
+            "name": "f1_at_bank_thresholds",
+            "passed": false,
+            "reason": "F1 at the bank thresholds 0.651801 is below the champion's 0.659864 - 0.005"
+          },
+          {
+            "challenger": {
+              "fx_version": 1,
+              "spec_version": 1
+            },
+            "champion": {
+              "fx_version": 1,
+              "spec_version": 1
+            },
+            "limit": "equal to serving",
+            "name": "versions",
+            "passed": true,
+            "reason": ""
+          },
+          {
+            "challenger": 0.002645583008415997,
+            "champion": 0.002611959003843367,
+            "limit": "<= 1.5 x champion",
+            "name": "inference_time",
+            "passed": true,
+            "reason": ""
+          },
+          {
+            "challenger": true,
+            "champion": true,
+            "limit": "no NaN or inf",
+            "name": "finite_scores",
+            "passed": true,
+            "reason": ""
+          }
+        ],
+        "config": {
+          "time_factor": 1.5,
+          "timing_repeats": 7,
+          "timing_rows": 10000,
+          "tolerances": {
+            "f1": 0.005,
+            "pr_auc": 0.002
+          }
+        },
+        "dataset": "hi_small",
+        "dry_run": false,
+        "gate_set": {
+          "name": "M1 validation split",
+          "positives": 1082,
+          "rows": 1015602
+        },
+        "git_dirty": false,
+        "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+        "held": false,
+        "margins": {
+          "f1": -0.008062916418711485,
+          "pr_auc": -0.004796866310775472
+        },
+        "promote": false,
+        "reasons": [
+          "PR-AUC 0.599844 is below the champion's 0.604641 - 0.002",
+          "F1 at the bank thresholds 0.651801 is below the champion's 0.659864 - 0.005"
+        ],
+        "score_difference": {
+          "max_abs": 0.99421626329422,
+          "rows_that_differ": 1015576
+        },
+        "serving_alias_moved": false,
+        "thresholds": {
+          "by_bank": {
+            "A": 0.2519081234931946,
+            "B": 0.2724377512931824
+          },
+          "source": "bank_thresholds of aml_m07_hi_small"
+        },
+        "timestamp": "2026-11-28T05:20:54+00:00",
+        "timing_seconds": {
+          "challenger": [
+            0.002744958968833089,
+            0.002659750054590404,
+            0.0026227079797536135,
+            0.0025881669716909528,
+            0.0026847919216379523,
+            0.002645583008415997,
+            0.002628540969453752
+          ],
+          "champion": [
+            0.002925249980762601,
+            0.0026319590397179127,
+            0.0025992089649662375,
+            0.002720167045481503,
+            0.002552082994952798,
+            0.0026057909708470106,
+            0.002611959003843367
+          ]
+        }
+      }
+    },
+    {
+      "gate_rule": "1",
+      "kind": "deliberately_degraded",
+      "superseded_by": "D73",
+      "verdict": {
+        "challenger": {
+          "build": {
+            "build_id": "degraded_20261128T052137Z_0161b87",
+            "content_sha256": "18a2c6d73192196b7ac27e591d4f7203b8ca208c0279de301efa7c2cda5561b1",
+            "degradation": "1% of the champion's training rows, chosen by hash of tx_id",
+            "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+            "of_positives": 1975,
+            "of_rows": 1931940,
+            "positives": 20,
+            "rows": 19071,
+            "test_period_ground_truth_rows": 0
+          },
+          "f1": 0.3248730964467005,
+          "finite": true,
+          "fx_version": 1,
+          "infer_seconds": 0.001503292005509138,
+          "model_version": "9",
+          "pr_auc": 0.2564549936601099,
+          "spec_version": 1
+        },
+        "champion": {
+          "f1": 0.6598639455782312,
+          "finite": true,
+          "fx_version": 1,
+          "infer_seconds": 0.00259750010445714,
+          "model_version": "3",
+          "pr_auc": 0.6046409300258362,
+          "spec_version": 1
+        },
+        "checks": [
+          {
+            "challenger": 0.2564549936601099,
+            "champion": 0.6046409300258362,
+            "limit": ">= champion - 0.002",
+            "name": "pr_auc",
+            "passed": false,
+            "reason": "PR-AUC 0.256455 is below the champion's 0.604641 - 0.002"
+          },
+          {
+            "challenger": 0.3248730964467005,
+            "champion": 0.6598639455782312,
+            "limit": ">= champion - 0.005",
+            "name": "f1_at_bank_thresholds",
+            "passed": false,
+            "reason": "F1 at the bank thresholds 0.324873 is below the champion's 0.659864 - 0.005"
+          },
+          {
+            "challenger": {
+              "fx_version": 1,
+              "spec_version": 1
+            },
+            "champion": {
+              "fx_version": 1,
+              "spec_version": 1
+            },
+            "limit": "equal to serving",
+            "name": "versions",
+            "passed": true,
+            "reason": ""
+          },
+          {
+            "challenger": 0.001503292005509138,
+            "champion": 0.00259750010445714,
+            "limit": "<= 1.5 x champion",
+            "name": "inference_time",
+            "passed": true,
+            "reason": ""
+          },
+          {
+            "challenger": true,
+            "champion": true,
+            "limit": "no NaN or inf",
+            "name": "finite_scores",
+            "passed": true,
+            "reason": ""
+          }
+        ],
+        "config": {
+          "time_factor": 1.5,
+          "timing_repeats": 7,
+          "timing_rows": 10000,
+          "tolerances": {
+            "f1": 0.005,
+            "pr_auc": 0.002
+          }
+        },
+        "dataset": "hi_small",
+        "dry_run": false,
+        "gate_set": {
+          "name": "M1 validation split",
+          "positives": 1082,
+          "rows": 1015602
+        },
+        "git_dirty": false,
+        "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+        "held": false,
+        "margins": {
+          "f1": -0.33499084913153077,
+          "pr_auc": -0.3481859363657263
+        },
+        "promote": false,
+        "reasons": [
+          "PR-AUC 0.256455 is below the champion's 0.604641 - 0.002",
+          "F1 at the bank thresholds 0.324873 is below the champion's 0.659864 - 0.005"
+        ],
+        "score_difference": {
+          "max_abs": 0.9957014322280884,
+          "rows_that_differ": 1015602
+        },
+        "serving_alias_moved": false,
+        "thresholds": {
+          "by_bank": {
+            "A": 0.2519081234931946,
+            "B": 0.2724377512931824
+          },
+          "source": "bank_thresholds of aml_m07_hi_small"
+        },
+        "timestamp": "2026-11-28T05:21:42+00:00",
+        "timing_seconds": {
+          "challenger": [
+            0.001464082975871861,
+            0.001503292005509138,
+            0.0014852089807391167,
+            0.0015646249521523714,
+            0.0015047499909996986,
+            0.001498292083851993,
+            0.0015168749960139394
+          ],
+          "champion": [
+            0.002708166022785008,
+            0.0026066250866279006,
+            0.0025574590545147657,
+            0.002596749924123287,
+            0.00259750010445714,
+            0.002540125045925379,
+            0.002653750008903444
+          ]
+        }
+      }
+    }
+  ],
   "gate_degraded_challenger": {
+    "gate_rule": "2",
     "model": {
-      "build_id": "degraded_20261128T052137Z_0161b87",
+      "build_id": "degraded_20261130T075412Z_27d45cb",
       "content_sha256": "18a2c6d73192196b7ac27e591d4f7203b8ca208c0279de301efa7c2cda5561b1",
       "degradation": "1% of the champion's training rows, chosen by hash of tx_id",
-      "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+      "git_sha": "27d45cb9783097860ac1c3860376a992ff5448ae",
       "of_positives": 1975,
       "of_rows": 1931940,
       "positives": 20,
@@ -136,49 +438,50 @@
     "verdict": {
       "challenger": {
         "build": {
-          "build_id": "degraded_20261128T052137Z_0161b87",
+          "build_id": "degraded_20261130T075412Z_27d45cb",
           "content_sha256": "18a2c6d73192196b7ac27e591d4f7203b8ca208c0279de301efa7c2cda5561b1",
           "degradation": "1% of the champion's training rows, chosen by hash of tx_id",
-          "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+          "git_sha": "27d45cb9783097860ac1c3860376a992ff5448ae",
           "of_positives": 1975,
           "of_rows": 1931940,
           "positives": 20,
           "rows": 19071,
           "test_period_ground_truth_rows": 0
         },
-        "f1": 0.3248730964467005,
+        "f1": 0.33772831274798526,
         "finite": true,
         "fx_version": 1,
-        "infer_seconds": 0.001503292005509138,
-        "model_version": "9",
-        "pr_auc": 0.2564549936601099,
+        "infer_seconds": 0.0015363749116659164,
+        "metrics_are": "means over 5 seeds",
+        "model_version": "12",
+        "pr_auc": 0.27579082115315334,
         "spec_version": 1
       },
       "champion": {
         "f1": 0.6598639455782312,
         "finite": true,
         "fx_version": 1,
-        "infer_seconds": 0.00259750010445714,
+        "infer_seconds": 0.0025922919157892466,
         "model_version": "3",
         "pr_auc": 0.6046409300258362,
         "spec_version": 1
       },
       "checks": [
         {
-          "challenger": 0.2564549936601099,
+          "challenger": 0.27579082115315334,
           "champion": 0.6046409300258362,
           "limit": ">= champion - 0.002",
           "name": "pr_auc",
           "passed": false,
-          "reason": "PR-AUC 0.256455 is below the champion's 0.604641 - 0.002"
+          "reason": "mean PR-AUC 0.275791 is below the champion's 0.604641 - 0.002"
         },
         {
-          "challenger": 0.3248730964467005,
+          "challenger": 0.33772831274798526,
           "champion": 0.6598639455782312,
           "limit": ">= champion - 0.005",
           "name": "f1_at_bank_thresholds",
           "passed": false,
-          "reason": "F1 at the bank thresholds 0.324873 is below the champion's 0.659864 - 0.005"
+          "reason": "mean F1 at the bank thresholds 0.337728 is below the champion's 0.659864 - 0.005"
         },
         {
           "challenger": {
@@ -195,8 +498,8 @@
           "reason": ""
         },
         {
-          "challenger": 0.001503292005509138,
-          "champion": 0.00259750010445714,
+          "challenger": 0.0015363749116659164,
+          "champion": 0.0025922919157892466,
           "limit": "<= 1.5 x champion",
           "name": "inference_time",
           "passed": true,
@@ -212,6 +515,19 @@
         }
       ],
       "config": {
+        "gate_rule": {
+          "compared": "the challenger's mean over the seeds with the serving champion's own PR-AUC and F1",
+          "decision": "D73",
+          "registered_seed": 0,
+          "seeds": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "version": "2"
+        },
         "time_factor": 1.5,
         "timing_repeats": 7,
         "timing_rows": 10000,
@@ -228,21 +544,83 @@
         "rows": 1015602
       },
       "git_dirty": false,
-      "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+      "git_sha": "27d45cb9783097860ac1c3860376a992ff5448ae",
       "held": false,
       "margins": {
-        "f1": -0.33499084913153077,
-        "pr_auc": -0.3481859363657263
+        "f1": -0.322135632830246,
+        "pr_auc": -0.32885010887268284
       },
       "promote": false,
       "reasons": [
-        "PR-AUC 0.256455 is below the champion's 0.604641 - 0.002",
-        "F1 at the bank thresholds 0.324873 is below the champion's 0.659864 - 0.005"
+        "mean PR-AUC 0.275791 is below the champion's 0.604641 - 0.002",
+        "mean F1 at the bank thresholds 0.337728 is below the champion's 0.659864 - 0.005"
       ],
+      "registered_model_alone": {
+        "f1": 0.3248730964467005,
+        "margins": {
+          "f1": -0.33499084913153077,
+          "pr_auc": -0.3481859363657263
+        },
+        "note": "recorded, not a check: the verdict is on the mean (D73)",
+        "pr_auc": 0.2564549936601099,
+        "seed": 0,
+        "within_both_metric_tolerances": false
+      },
       "score_difference": {
         "max_abs": 0.9957014322280884,
         "rows_that_differ": 1015602
       },
+      "seed_std": {
+        "f1": 0.014546136376806872,
+        "pr_auc": 0.014872733757585679
+      },
+      "seeds": [
+        {
+          "f1": 0.3248730964467005,
+          "finite": true,
+          "margin_f1": -0.33499084913153077,
+          "margin_pr_auc": -0.3481859363657263,
+          "pr_auc": 0.2564549936601099,
+          "registered": true,
+          "seed": 0
+        },
+        {
+          "f1": 0.334549244398124,
+          "finite": true,
+          "margin_f1": -0.32531470118010725,
+          "margin_pr_auc": -0.3245410560773606,
+          "pr_auc": 0.2800998739484756,
+          "registered": false,
+          "seed": 1
+        },
+        {
+          "f1": 0.3626634958382878,
+          "finite": true,
+          "margin_f1": -0.2972004497399435,
+          "margin_pr_auc": -0.3086755407254703,
+          "pr_auc": 0.29596538930036587,
+          "registered": false,
+          "seed": 2
+        },
+        {
+          "f1": 0.3310845874416191,
+          "finite": true,
+          "margin_f1": -0.32877935813661213,
+          "margin_pr_auc": -0.33742765399805413,
+          "pr_auc": 0.26721327602778205,
+          "registered": false,
+          "seed": 3
+        },
+        {
+          "f1": 0.33547113961519487,
+          "finite": true,
+          "margin_f1": -0.3243928059630364,
+          "margin_pr_auc": -0.32542035719680285,
+          "pr_auc": 0.27922057282903334,
+          "registered": false,
+          "seed": 4
+        }
+      ],
       "serving_alias_moved": false,
       "thresholds": {
         "by_bank": {
@@ -251,25 +629,25 @@
         },
         "source": "bank_thresholds of aml_m07_hi_small"
       },
-      "timestamp": "2026-11-28T05:21:42+00:00",
+      "timestamp": "2026-11-30T07:54:19+00:00",
       "timing_seconds": {
         "challenger": [
-          0.001464082975871861,
-          0.001503292005509138,
-          0.0014852089807391167,
-          0.0015646249521523714,
-          0.0015047499909996986,
-          0.001498292083851993,
-          0.0015168749960139394
+          0.0015363749116659164,
+          0.0016291250940412283,
+          0.00153104099445045,
+          0.0015331669710576534,
+          0.001569416024722159,
+          0.0014702079351991415,
+          0.0016309160273522139
         ],
         "champion": [
-          0.002708166022785008,
-          0.0026066250866279006,
-          0.0025574590545147657,
-          0.002596749924123287,
-          0.00259750010445714,
-          0.002540125045925379,
-          0.002653750008903444
+          0.0025922919157892466,
+          0.002669291920028627,
+          0.0024915829999372363,
+          0.0026517080841585994,
+          0.0024964160984382033,
+          0.002655165968462825,
+          0.002565208007581532
         ]
       }
     }
@@ -277,7 +655,7 @@
   "gate_loop_challenger": {
     "challenger": {
       "build": {
-        "build_id": "asof20220908_L2_20261128T052013Z_0161b87",
+        "build_id": "asof20220908_L2_20261130T075300Z_27d45cb",
         "by_source": {
           "analyst_decision": {
             "first_day": "2022-09-08",
@@ -293,42 +671,43 @@
           }
         },
         "content_sha256": "effded4f2b671fbac43d0f59a61882f3d3b1217e4a98e7c6dd7382b032fb2ef0",
-        "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+        "git_sha": "27d45cb9783097860ac1c3860376a992ff5448ae",
         "test_period_ground_truth_rows": 0
       },
-      "f1": 0.6518010291595198,
+      "f1": 0.6518864054178728,
       "finite": true,
       "fx_version": 1,
-      "infer_seconds": 0.002645583008415997,
-      "model_version": "8",
-      "pr_auc": 0.5998440637150607,
+      "infer_seconds": 0.0026709999656304717,
+      "metrics_are": "means over 5 seeds",
+      "model_version": "11",
+      "pr_auc": 0.6063094825762201,
       "spec_version": 1
     },
     "champion": {
       "f1": 0.6598639455782312,
       "finite": true,
       "fx_version": 1,
-      "infer_seconds": 0.002611959003843367,
+      "infer_seconds": 0.002625750028528273,
       "model_version": "3",
       "pr_auc": 0.6046409300258362,
       "spec_version": 1
     },
     "checks": [
       {
-        "challenger": 0.5998440637150607,
+        "challenger": 0.6063094825762201,
         "champion": 0.6046409300258362,
         "limit": ">= champion - 0.002",
         "name": "pr_auc",
-        "passed": false,
-        "reason": "PR-AUC 0.599844 is below the champion's 0.604641 - 0.002"
+        "passed": true,
+        "reason": ""
       },
       {
-        "challenger": 0.6518010291595198,
+        "challenger": 0.6518864054178728,
         "champion": 0.6598639455782312,
         "limit": ">= champion - 0.005",
         "name": "f1_at_bank_thresholds",
         "passed": false,
-        "reason": "F1 at the bank thresholds 0.651801 is below the champion's 0.659864 - 0.005"
+        "reason": "mean F1 at the bank thresholds 0.651886 is below the champion's 0.659864 - 0.005"
       },
       {
         "challenger": {
@@ -345,8 +724,8 @@
         "reason": ""
       },
       {
-        "challenger": 0.002645583008415997,
-        "champion": 0.002611959003843367,
+        "challenger": 0.0026709999656304717,
+        "champion": 0.002625750028528273,
         "limit": "<= 1.5 x champion",
         "name": "inference_time",
         "passed": true,
@@ -362,6 +741,19 @@
       }
     ],
     "config": {
+      "gate_rule": {
+        "compared": "the challenger's mean over the seeds with the serving champion's own PR-AUC and F1",
+        "decision": "D73",
+        "registered_seed": 0,
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "version": "2"
+      },
       "time_factor": 1.5,
       "timing_repeats": 7,
       "timing_rows": 10000,
@@ -378,21 +770,82 @@
       "rows": 1015602
     },
     "git_dirty": false,
-    "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+    "git_sha": "27d45cb9783097860ac1c3860376a992ff5448ae",
     "held": false,
     "margins": {
-      "f1": -0.008062916418711485,
-      "pr_auc": -0.004796866310775472
+      "f1": -0.007977540160358454,
+      "pr_auc": 0.001668552550383895
     },
     "promote": false,
     "reasons": [
-      "PR-AUC 0.599844 is below the champion's 0.604641 - 0.002",
-      "F1 at the bank thresholds 0.651801 is below the champion's 0.659864 - 0.005"
+      "mean F1 at the bank thresholds 0.651886 is below the champion's 0.659864 - 0.005"
     ],
+    "registered_model_alone": {
+      "f1": 0.6518010291595198,
+      "margins": {
+        "f1": -0.008062916418711485,
+        "pr_auc": -0.004796866310775472
+      },
+      "note": "recorded, not a check: the verdict is on the mean (D73)",
+      "pr_auc": 0.5998440637150607,
+      "seed": 0,
+      "within_both_metric_tolerances": false
+    },
     "score_difference": {
       "max_abs": 0.99421626329422,
       "rows_that_differ": 1015576
     },
+    "seed_std": {
+      "f1": 0.005795382161439604,
+      "pr_auc": 0.010183728175053064
+    },
+    "seeds": [
+      {
+        "f1": 0.6518010291595198,
+        "finite": true,
+        "margin_f1": -0.008062916418711485,
+        "margin_pr_auc": -0.004796866310775472,
+        "pr_auc": 0.5998440637150607,
+        "registered": true,
+        "seed": 0
+      },
+      {
+        "f1": 0.6587570621468927,
+        "finite": true,
+        "margin_f1": -0.001106883431338579,
+        "margin_pr_auc": 0.005652182122917626,
+        "pr_auc": 0.6102931121487538,
+        "registered": false,
+        "seed": 1
+      },
+      {
+        "f1": 0.6565315315315315,
+        "finite": true,
+        "margin_f1": -0.0033324140466997054,
+        "margin_pr_auc": 0.01591486431474065,
+        "pr_auc": 0.6205557943405768,
+        "registered": false,
+        "seed": 2
+      },
+      {
+        "f1": 0.6465090709180868,
+        "finite": true,
+        "margin_f1": -0.0133548746601444,
+        "margin_pr_auc": 0.002305606427000395,
+        "pr_auc": 0.6069465364528366,
+        "registered": false,
+        "seed": 3
+      },
+      {
+        "f1": 0.6458333333333334,
+        "finite": true,
+        "margin_f1": -0.014030612244897878,
+        "margin_pr_auc": -0.010733023801964059,
+        "pr_auc": 0.5939079062238721,
+        "registered": false,
+        "seed": 4
+      }
+    ],
     "serving_alias_moved": false,
     "thresholds": {
       "by_bank": {
@@ -401,42 +854,114 @@
       },
       "source": "bank_thresholds of aml_m07_hi_small"
     },
-    "timestamp": "2026-11-28T05:20:54+00:00",
+    "timestamp": "2026-11-30T07:54:03+00:00",
     "timing_seconds": {
       "challenger": [
-        0.002744958968833089,
-        0.002659750054590404,
-        0.0026227079797536135,
-        0.0025881669716909528,
-        0.0026847919216379523,
-        0.002645583008415997,
-        0.002628540969453752
+        0.0027205419028177857,
+        0.0026709999656304717,
+        0.0026765420334413648,
+        0.0026154168881475925,
+        0.002564750029705465,
+        0.002749999985098839,
+        0.0025391660165041685
       ],
       "champion": [
-        0.002925249980762601,
-        0.0026319590397179127,
-        0.0025992089649662375,
-        0.002720167045481503,
-        0.002552082994952798,
-        0.0026057909708470106,
-        0.002611959003843367
+        0.0026169579941779375,
+        0.0025897909654304385,
+        0.0025802500313147902,
+        0.002630957984365523,
+        0.002625750028528273,
+        0.003089332953095436,
+        0.00273966696113348
       ]
     }
   },
   "gate_noise_context": {
-    "caveat": "seeds also differ in their early-stopped round count, unlike a retrain; the spread from adding one row to a fixed recipe is TBD (not measured)",
-    "gate_pr_auc_tolerance": 0.002,
-    "loop_pr_auc_margin": -0.004796866310775472,
-    "source": "results/M02/hi_small/train.json, the champion's variant",
-    "val_pr_auc_across_seeds": {
-      "max": 0.6222671134078644,
-      "min": 0.5928665941276671,
-      "seeds": 5,
-      "std": 0.011972126116395138
+    "caveat": "seed noise only: the champion is one model, and the gate set's sampling noise is TBD (not measured); a bootstrap test is future work (D73)",
+    "finding": {
+      "gate_passes_a_retrain_with_no_new_rows": false,
+      "reading": "The gate rejects a retrain that adds no rows (fails: f1_at_bank_thresholds), so it is not self-consistent against this champion. The loop's rejection is not evidence that the new rows hurt the model."
+    },
+    "loop_margins": {
+      "f1": -0.007977540160358454,
+      "pr_auc": 0.001668552550383895
+    },
+    "no_change_control": {
+      "f1": {
+        "margin": -0.012859075694323763,
+        "mean": 0.6470048698839075,
+        "passes": false,
+        "tolerance": 0.005
+      },
+      "passes_both_metric_checks": false,
+      "pr_auc": {
+        "margin": 0.00015438735773587453,
+        "mean": 0.6047953173835721,
+        "passes": true,
+        "tolerance": 0.002
+      },
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "no_change_control_through_the_gate": {
+      "checks_passed": {
+        "f1_at_bank_thresholds": false,
+        "finite_scores": true,
+        "inference_time": true,
+        "pr_auc": true,
+        "versions": true
+      },
+      "margins": {
+        "f1": -0.012859075694323763,
+        "pr_auc": 0.00015438735773587453
+      },
+      "model_version": "10",
+      "reasons": [
+        "mean F1 at the bank thresholds 0.647005 is below the champion's 0.659864 - 0.005"
+      ],
+      "record": "results/M07/hi_small/retrain/asof20220908_L2_20261130T075145Z_c23f387/gate_dry_run_20261130T075244793977Z.json",
+      "same_seed_metrics_as_the_noise_run": true,
+      "would_pass": false
+    },
+    "seed_noise": {
+      "f1": {
+        "champion": 0.6598639455782312,
+        "champion_minus_mean": 0.008226943073195825,
+        "champion_minus_mean_in_std": 0.6818360464196366,
+        "max": 0.6700738216922203,
+        "mean": 0.6516370025050354,
+        "min": 0.6277620396600566,
+        "n": 10,
+        "std": 0.012065867031225488
+      },
+      "pr_auc": {
+        "champion": 0.6046409300258362,
+        "champion_minus_mean": -0.005264477632156206,
+        "champion_minus_mean_in_std": -0.44400957005670577,
+        "max": 0.62674234937118,
+        "mean": 0.6099054076579924,
+        "min": 0.5913893487401353,
+        "n": 10,
+        "std": 0.011856676043004803
+      }
+    },
+    "source": "results/M07/hi_small/retrain_noise.json",
+    "standard_error_of_a_5_seed_mean": {
+      "f1": 0.005396019777858753,
+      "pr_auc": 0.005302466723870391
+    },
+    "tolerances": {
+      "f1": 0.005,
+      "pr_auc": 0.002
     }
   },
   "git_dirty": false,
-  "git_sha": "17d0f9c26b14ffe725f7b2f50bdd4330ed190290",
+  "git_sha": "8e158926c789ccc654ed3cf8ac0a35fe4a1371e2",
   "outcome": "rejected",
   "phase4_exit_gate": {
     "clauses": [
@@ -453,7 +978,7 @@
       {
         "clause": "new version serving, or a logged rejection",
         "met": true,
-        "why": "the loop's own challenger (v8) was rejected on merit and the verdict is logged; no new version is serving"
+        "why": "the gate rejected the loop's own challenger (v11) and logged why; no new version is serving"
       },
       {
         "clause": "agent_eval.json holds every number above",
@@ -465,7 +990,7 @@
   },
   "real_pass_verdicts": [],
   "retrain": {
-    "build_id": "asof20220908_L2_20261128T052013Z_0161b87",
+    "build_id": "asof20220908_L2_20261130T075300Z_27d45cb",
     "by_source": {
       "analyst_decision": {
         "first_day": "2022-09-08",
@@ -481,13 +1006,13 @@
       }
     },
     "decision_rows_offered": 1,
-    "model_version": "8",
+    "model_version": "11",
     "positives": 1976,
     "rows": 1931941,
     "test_period_ground_truth_rows": 0,
     "train": {
       "build": {
-        "build_id": "asof20220908_L2_20261128T052013Z_0161b87",
+        "build_id": "asof20220908_L2_20261130T075300Z_27d45cb",
         "by_source": {
           "analyst_decision": {
             "first_day": "2022-09-08",
@@ -503,12 +1028,12 @@
           }
         },
         "content_sha256": "effded4f2b671fbac43d0f59a61882f3d3b1217e4a98e7c6dd7382b032fb2ef0",
-        "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
+        "git_sha": "27d45cb9783097860ac1c3860376a992ff5448ae",
         "test_period_ground_truth_rows": 0
       },
       "config": {
         "as_of": "2022-09-08",
-        "build_id": "asof20220908_L2_20261128T052013Z_0161b87",
+        "build_id": "asof20220908_L2_20261130T075300Z_27d45cb",
         "colsample_bytree": 0.8,
         "dataset": "hi_small",
         "eta": 0.1,
@@ -537,11 +1062,40 @@
       },
       "dataset": "hi_small",
       "features_record": "results/M02/hi_small/features.json",
+      "gate_seeds": {
+        "members": [
+          {
+            "artifact": null,
+            "seed": 0
+          },
+          {
+            "artifact": "gate_seeds/seed_1.ubj",
+            "seed": 1,
+            "sha256": "c1199b5729bb1d2f5a90e55cb80267060cee7b83ea18de751c5207fbf9baa5e3"
+          },
+          {
+            "artifact": "gate_seeds/seed_2.ubj",
+            "seed": 2,
+            "sha256": "7b0ac0a7ce30345d91b9d53045207638acaaec9d4c48ebe47dec4fe3994ffbd6"
+          },
+          {
+            "artifact": "gate_seeds/seed_3.ubj",
+            "seed": 3,
+            "sha256": "9c8564709d172781c6f4b301c52c25726792b0d502c5f736566608fcfdd84eef"
+          },
+          {
+            "artifact": "gate_seeds/seed_4.ubj",
+            "seed": 4,
+            "sha256": "20868d9c6d27153ad141bff95f8fb174f64e1ce6d39cc60b95cfea4da35b725e"
+          }
+        ],
+        "registered_seed": 0
+      },
       "git_dirty": false,
-      "git_sha": "0161b8724579ec5a517fb2bfbd7dab9ed9e708d6",
-      "seconds_total": 28.9,
+      "git_sha": "27d45cb9783097860ac1c3860376a992ff5448ae",
+      "seconds_total": 48.2,
       "selection": {
-        "mlflow_run_id": "ba02865cbf524df89044f2d0e87cf880",
+        "mlflow_run_id": "a0b4d39dc194478c802e52443fc9b6fb",
         "model": {
           "best_iteration": 169,
           "seed": 0,
@@ -549,27 +1103,46 @@
           "val_roc_auc": 0.9816137042271904,
           "variant": "unweighted"
         },
-        "model_version": "8",
+        "model_version": "11",
         "rule": "the champion's variant and seed, best_iteration + 1 rounds, no early stopping; nothing is selected on the gate set",
         "variant": "unweighted"
       },
       "test_access_log_lines": [],
-      "timestamp": "2026-11-28T05:20:21+00:00"
+      "timestamp": "2026-11-30T07:53:08+00:00"
     }
   },
   "serving": {
     "after": "3",
     "alias": "champion",
+    "approval_requests_filed": 0,
     "apps_running": [],
     "attestation_of_serving_version": {
-      "attestable": true,
-      "problems": [],
+      "attestable": false,
+      "problems": [
+        "  - commit fddc83afcba3dd314307fe974b4583669f5f09f9 changed features/batch/ml after the train.json SHA e4f43d552a and is not on provenance_accepted.yaml for train"
+      ],
       "version": "3"
     },
+    "bank_thresholds_name_model": [
+      "3"
+    ],
     "before": "3",
     "moved": false,
-    "override_used": false,
     "registry_after": {
+      "aliases": {
+        "challenger": "11",
+        "champion": "3",
+        "champion_hi_medium": "5",
+        "champion_hi_small": "3"
+      },
+      "verdict_tags": {
+        "11": "rejected",
+        "12": "rejected",
+        "8": "rejected",
+        "9": "rejected"
+      }
+    },
+    "registry_before": {
       "aliases": {
         "challenger": "8",
         "champion": "3",
@@ -581,18 +1154,11 @@
         "9": "rejected"
       }
     },
-    "registry_before": {
-      "aliases": {
-        "challenger": "7",
-        "champion": "3",
-        "champion_hi_medium": "5",
-        "champion_hi_small": "3"
-      },
-      "verdict_tags": {}
-    },
-    "swap_guard_written": false
+    "state": "unchanged",
+    "swap_guard_written": false,
+    "thresholds_approved_for_challenger": false
   },
-  "timestamp": "2026-11-28T05:22:24+00:00",
+  "timestamp": "2026-11-30T07:54:37+00:00",
   "what_is_simulated": [
     "the case was copied from the M06 case database, not raised by a live replay",
     "the draft is a saved M06 reply; no model was called",

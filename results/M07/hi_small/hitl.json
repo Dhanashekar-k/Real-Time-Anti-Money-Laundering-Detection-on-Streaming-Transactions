@@ -4,12 +4,18 @@
   },
   "dataset": "hi_small",
   "git_dirty": false,
-  "git_sha": "17d0f9c26b14ffe725f7b2f50bdd4330ed190290",
+  "git_sha": "8e158926c789ccc654ed3cf8ac0a35fe4a1371e2",
   "loop_1_decisions": {
     "decisions_recorded": 1,
+    "gate_finding": {
+      "gate_passes_a_retrain_with_no_new_rows": false,
+      "reading": "The gate rejects a retrain that adds no rows (fails: f1_at_bank_thresholds), so it is not self-consistent against this champion. The loop's rejection is not evidence that the new rows hurt the model."
+    },
     "human_decisions": 0,
     "real_gate_verdicts": [
       {
+        "gate_rule": "1",
+        "held": false,
         "kind": "loop_challenger",
         "model_version": "8",
         "reasons": [
@@ -19,11 +25,34 @@
         "verdict": "rejected"
       },
       {
+        "gate_rule": "1",
+        "held": false,
         "kind": "deliberately_degraded",
         "model_version": "9",
         "reasons": [
           "PR-AUC 0.256455 is below the champion's 0.604641 - 0.002",
           "F1 at the bank thresholds 0.324873 is below the champion's 0.659864 - 0.005"
+        ],
+        "verdict": "rejected"
+      },
+      {
+        "gate_rule": "2",
+        "held": false,
+        "kind": "loop_challenger",
+        "model_version": "11",
+        "reasons": [
+          "mean F1 at the bank thresholds 0.651886 is below the champion's 0.659864 - 0.005"
+        ],
+        "verdict": "rejected"
+      },
+      {
+        "gate_rule": "2",
+        "held": false,
+        "kind": "deliberately_degraded",
+        "model_version": "12",
+        "reasons": [
+          "mean PR-AUC 0.275791 is below the champion's 0.604641 - 0.002",
+          "mean F1 at the bank thresholds 0.337728 is below the champion's 0.659864 - 0.005"
         ],
         "verdict": "rejected"
       }
@@ -35,6 +64,14 @@
     "reviewers": [
       "synthetic-analyst"
     ],
+    "serving_state": {
+      "approval_requests_filed": 0,
+      "bank_thresholds_name_model": [
+        "3"
+      ],
+      "state": "unchanged",
+      "thresholds_approved_for_challenger": false
+    },
     "status": "run once, synthetic",
     "synthetic_decisions": 1
   },
@@ -63,5 +100,5 @@
     "draft_feedback": 0,
     "qa_samples": 0
   },
-  "timestamp": "2026-11-28T05:22:24+00:00"
+  "timestamp": "2026-11-30T07:54:37+00:00"
 }
