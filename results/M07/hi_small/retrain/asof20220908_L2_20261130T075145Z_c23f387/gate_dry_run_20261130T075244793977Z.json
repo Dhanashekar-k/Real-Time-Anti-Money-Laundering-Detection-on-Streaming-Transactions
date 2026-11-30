@@ -1,0 +1,218 @@
+{
+  "challenger": {
+    "build": {
+      "build_id": "asof20220908_L2_20261130T075145Z_c23f387",
+      "by_source": {
+        "ground_truth": {
+          "first_day": "2022-09-02",
+          "last_day": "2022-09-06",
+          "positives": 1975,
+          "rows": 1931940
+        }
+      },
+      "content_sha256": "b6173a6a0fe3eb707c4c52296d96a25f5da0fedd150122246ad62923681eea8e",
+      "git_sha": "c23f38741fb987ecc0a322259e0e079a11877e6e",
+      "test_period_ground_truth_rows": 0
+    },
+    "f1": 0.6470048698839075,
+    "finite": true,
+    "fx_version": 1,
+    "infer_seconds": 0.0025610419688746333,
+    "metrics_are": "means over 5 seeds",
+    "model_version": "10",
+    "pr_auc": 0.6047953173835721,
+    "spec_version": 1
+  },
+  "champion": {
+    "f1": 0.6598639455782312,
+    "finite": true,
+    "fx_version": 1,
+    "infer_seconds": 0.002511375001631677,
+    "model_version": "3",
+    "pr_auc": 0.6046409300258362,
+    "spec_version": 1
+  },
+  "checks": [
+    {
+      "challenger": 0.6047953173835721,
+      "champion": 0.6046409300258362,
+      "limit": ">= champion - 0.002",
+      "name": "pr_auc",
+      "passed": true,
+      "reason": ""
+    },
+    {
+      "challenger": 0.6470048698839075,
+      "champion": 0.6598639455782312,
+      "limit": ">= champion - 0.005",
+      "name": "f1_at_bank_thresholds",
+      "passed": false,
+      "reason": "mean F1 at the bank thresholds 0.647005 is below the champion's 0.659864 - 0.005"
+    },
+    {
+      "challenger": {
+        "fx_version": 1,
+        "spec_version": 1
+      },
+      "champion": {
+        "fx_version": 1,
+        "spec_version": 1
+      },
+      "limit": "equal to serving",
+      "name": "versions",
+      "passed": true,
+      "reason": ""
+    },
+    {
+      "challenger": 0.0025610419688746333,
+      "champion": 0.002511375001631677,
+      "limit": "<= 1.5 x champion",
+      "name": "inference_time",
+      "passed": true,
+      "reason": ""
+    },
+    {
+      "challenger": true,
+      "champion": true,
+      "limit": "no NaN or inf",
+      "name": "finite_scores",
+      "passed": true,
+      "reason": ""
+    }
+  ],
+  "config": {
+    "gate_rule": {
+      "compared": "the challenger's mean over the seeds with the serving champion's own PR-AUC and F1",
+      "decision": "D73",
+      "registered_seed": 0,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "version": "2"
+    },
+    "time_factor": 1.5,
+    "timing_repeats": 7,
+    "timing_rows": 10000,
+    "tolerances": {
+      "f1": 0.005,
+      "pr_auc": 0.002
+    }
+  },
+  "dataset": "hi_small",
+  "dry_run": true,
+  "gate_set": {
+    "name": "M1 validation split",
+    "positives": 1082,
+    "rows": 1015602
+  },
+  "git_dirty": false,
+  "git_sha": "c23f38741fb987ecc0a322259e0e079a11877e6e",
+  "held": false,
+  "margins": {
+    "f1": -0.012859075694323763,
+    "pr_auc": 0.00015438735773587453
+  },
+  "promote": false,
+  "reasons": [
+    "mean F1 at the bank thresholds 0.647005 is below the champion's 0.659864 - 0.005"
+  ],
+  "registered_model_alone": {
+    "f1": 0.6598639455782312,
+    "margins": {
+      "f1": 0.0,
+      "pr_auc": 0.0
+    },
+    "note": "recorded, not a check: the verdict is on the mean (D73)",
+    "pr_auc": 0.6046409300258362,
+    "seed": 0,
+    "within_both_metric_tolerances": true
+  },
+  "score_difference": {
+    "max_abs": 0.0,
+    "rows_that_differ": 0
+  },
+  "seed_std": {
+    "f1": 0.014392756639441827,
+    "pr_auc": 0.012460012647152517
+  },
+  "seeds": [
+    {
+      "f1": 0.6598639455782312,
+      "finite": true,
+      "margin_f1": 0.0,
+      "margin_pr_auc": 0.0,
+      "pr_auc": 0.6046409300258362,
+      "registered": true,
+      "seed": 0
+    },
+    {
+      "f1": 0.6606640405177265,
+      "finite": true,
+      "margin_f1": 0.0008000949394952883,
+      "margin_pr_auc": 0.008419343162796356,
+      "pr_auc": 0.6130602731886325,
+      "registered": false,
+      "seed": 1
+    },
+    {
+      "f1": 0.6496887379739672,
+      "finite": true,
+      "margin_f1": -0.010175207604264047,
+      "margin_pr_auc": 0.016198611330769164,
+      "pr_auc": 0.6208395413566054,
+      "registered": false,
+      "seed": 2
+    },
+    {
+      "f1": 0.6370455856895557,
+      "finite": true,
+      "margin_f1": -0.022818359888675532,
+      "margin_pr_auc": -0.010594436419185227,
+      "pr_auc": 0.594046493606651,
+      "registered": false,
+      "seed": 3
+    },
+    {
+      "f1": 0.6277620396600566,
+      "finite": true,
+      "margin_f1": -0.032101905918174634,
+      "margin_pr_auc": -0.01325158128570092,
+      "pr_auc": 0.5913893487401353,
+      "registered": false,
+      "seed": 4
+    }
+  ],
+  "serving_alias_moved": false,
+  "thresholds": {
+    "by_bank": {
+      "A": 0.2519081234931946,
+      "B": 0.2724377512931824
+    },
+    "source": "config/thresholds_hi_small.yaml"
+  },
+  "timestamp": "2026-11-30T07:52:49+00:00",
+  "timing_seconds": {
+    "challenger": [
+      0.0028183329850435257,
+      0.0025610419688746333,
+      0.002572667086496949,
+      0.0025143749080598354,
+      0.002491457969881594,
+      0.0027031670324504375,
+      0.0024977910798043013
+    ],
+    "champion": [
+      0.0025059590116143227,
+      0.002511375001631677,
+      0.0024709580466151237,
+      0.0025224590208381414,
+      0.0024470000062137842,
+      0.002577708917669952,
+      0.0026109589962288737
+    ]
+  }
+}
