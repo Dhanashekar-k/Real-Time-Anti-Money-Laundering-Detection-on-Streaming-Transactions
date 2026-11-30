@@ -1,0 +1,160 @@
+{
+  "champion_version": "3",
+  "config": {
+    "features_tx_snapshot_id": 624341850559880368,
+    "fx_version": 1,
+    "gate_set": {
+      "name": "M1 validation split",
+      "positives": 1082,
+      "rows": 1015602
+    },
+    "method": "D73: the champion's recipe and training rows, only the seed varying",
+    "params": {
+      "colsample_bytree": 0.8,
+      "eta": 0.1,
+      "eval_metric": "aucpr",
+      "max_depth": 6,
+      "min_child_weight": 1,
+      "objective": "binary:logistic",
+      "subsample": 0.8,
+      "tree_method": "hist"
+    },
+    "rounds": 170,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "spec_version": 1,
+    "std": "sample standard deviation (n - 1)",
+    "thresholds": {
+      "by_bank": {
+        "A": 0.2519081234931946,
+        "B": 0.2724377512931824
+      },
+      "source": "config/thresholds_hi_small.yaml"
+    },
+    "train_positives": 1975,
+    "train_rows": 1931940,
+    "variant": "unweighted"
+  },
+  "dataset": "hi_small",
+  "git_dirty": false,
+  "git_sha": "74fa33fe832a040a408b60c4f49b06a85cf2b87b",
+  "no_change_control": {
+    "f1": {
+      "margin": -0.012859075694323763,
+      "mean": 0.6470048698839075,
+      "passes": false,
+      "tolerance": 0.005
+    },
+    "passes_both_metric_checks": false,
+    "pr_auc": {
+      "margin": 0.00015438735773587453,
+      "mean": 0.6047953173835721,
+      "passes": true,
+      "tolerance": 0.002
+    },
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "runs": [
+    {
+      "f1": 0.6598639455782312,
+      "pr_auc": 0.6046409300258362,
+      "seconds": 7.7,
+      "seed": 0
+    },
+    {
+      "f1": 0.6606640405177265,
+      "pr_auc": 0.6130602731886325,
+      "seconds": 7.7,
+      "seed": 1
+    },
+    {
+      "f1": 0.6496887379739672,
+      "pr_auc": 0.6208395413566054,
+      "seconds": 7.5,
+      "seed": 2
+    },
+    {
+      "f1": 0.6370455856895557,
+      "pr_auc": 0.594046493606651,
+      "seconds": 7.2,
+      "seed": 3
+    },
+    {
+      "f1": 0.6277620396600566,
+      "pr_auc": 0.5913893487401353,
+      "seconds": 7.5,
+      "seed": 4
+    },
+    {
+      "f1": 0.6488939307997731,
+      "pr_auc": 0.61155754261936,
+      "seconds": 7.6,
+      "seed": 5
+    },
+    {
+      "f1": 0.6539540100953449,
+      "pr_auc": 0.6128359014174005,
+      "seconds": 7.4,
+      "seed": 6
+    },
+    {
+      "f1": 0.6521739130434783,
+      "pr_auc": 0.6017160422087091,
+      "seconds": 7.4,
+      "seed": 7
+    },
+    {
+      "f1": 0.65625,
+      "pr_auc": 0.6222256540454131,
+      "seconds": 7.8,
+      "seed": 8
+    },
+    {
+      "f1": 0.6700738216922203,
+      "pr_auc": 0.62674234937118,
+      "seconds": 7.7,
+      "seed": 9
+    }
+  ],
+  "seconds_total": 75.5,
+  "seed_0_reproduces_champions_recorded_pr_auc": true,
+  "summary": {
+    "f1": {
+      "champion": 0.6598639455782312,
+      "champion_minus_mean": 0.008226943073195825,
+      "champion_minus_mean_in_std": 0.6818360464196366,
+      "max": 0.6700738216922203,
+      "mean": 0.6516370025050354,
+      "min": 0.6277620396600566,
+      "n": 10,
+      "std": 0.012065867031225488
+    },
+    "pr_auc": {
+      "champion": 0.6046409300258362,
+      "champion_minus_mean": -0.005264477632156206,
+      "champion_minus_mean_in_std": -0.44400957005670577,
+      "max": 0.62674234937118,
+      "mean": 0.6099054076579924,
+      "min": 0.5913893487401353,
+      "n": 10,
+      "std": 0.011856676043004803
+    }
+  },
+  "timestamp": "2026-11-30T07:50:16+00:00"
+}
