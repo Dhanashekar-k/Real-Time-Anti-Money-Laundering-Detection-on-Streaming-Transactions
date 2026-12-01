@@ -123,7 +123,12 @@ so any recall is re-derivable without touching test again. Run `make eval DS=hi_
 - **p99-tail finding (D20):** the p99 tail lives in the **windowing stage** (connector→features p99
   ~8.5–9.6 s), flat across checkpoint interval and across EOS/ALO — it is **not** the delivery mode. No
   configuration met p99 ≤ 2 s on one laptop, cold. The trade-off to report is buffering-vs-latency, not
-  exactly-once-vs-latency. EOS costs ~0.7 s of median over ALO for the exactly-once guarantee. **[Certain]**
+  exactly-once-vs-latency. Like-for-like (both at a 5 s checkpoint) EOS costs **+3.04 s of median** over ALO (4.54 s vs 1.50 s;
+  features→scored p50 2.95 s vs 0.088 s) and about +3 s at p99 (12.97 s vs 9.98 s): EOS output is only
+  visible to a read-committed consumer once a checkpoint commits, so that stage tracks the checkpoint
+  interval (0.80 / 2.95 / 6.95 s at 1 / 5 / 10 s). Shortening EOS to a 1 s checkpoint brings its median to
+  2.20 s, within 0.70 s of ALO-at-5 s, which is **not** a matched comparison (no ALO 1 s cell was measured:
+  TBD (not measured)). **[Certain]** (the earlier "EOS costs ~0.7 s" wording compared unlike intervals.)
 - **Throughput:** end-to-end **~4,000 msgs/s sustained with flat consumer lag**, 0 failed checkpoints
   (`results/M04/hi_small/local_bench.json`); raw replay to Kafka **162,664 msgs/s** at ASAP pacing
   (`results/M04/hi_small/parity.json`). Cloud / EKS scale ladder (M09): **TBD (not measured)**.
