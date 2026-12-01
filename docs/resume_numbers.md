@@ -51,8 +51,12 @@ Sources: `results/M02/hi_small/metrics.json` (git `e4f43d5`), `train.json`, `thr
 - `thresholds.json` / `config/thresholds_hi_small.yaml`: `meta.tuned_on: val`; the per-bank thresholds
   (A 0.2519, B 0.2724) are **identical** to those applied in `metrics.json`. `eval/model_eval.py`
   *loads* these val thresholds (`load_thresholds`); it does **not** re-optimize a threshold on test.
-- `test_access_log.txt`: the test split was read **once**, "final evaluation of aml-xgb v3", at the same
-  git SHA (`e4f43d5`) as `metrics.json`.
+- `test_access_log.txt`: the final evaluation of **v3** was logged **once** ("final evaluation of aml-xgb
+  v3", git `e4f43d5`, the same SHA as `metrics.json`). The log also holds an earlier final evaluation of
+  the superseded **v1** (2026-11-22, a dirty tree) and later reads of the *test period* for the M06 agent
+  eval and the M07 retrain inputs; none of those fed back into v3's model, tree count or thresholds. So
+  "read once" is true per model family, not for the file. The matched-recall re-score (§2) adds a second
+  read of the same frozen v3, logged with its reason.
 - **The contaminated split is a different one:** the promotion gate grades challengers on the **M1
   validation split** (`retrain_noise.json` → `config.gate_set.name = "M1 validation split"`), and v3's
   thresholds + tree count were tuned on exactly those rows (D73). That is why gate-set F1 is tuned-on-eval.
@@ -70,7 +74,11 @@ rebuttal. (Caveat: val-only; a test-split ablation is not measured.)
 
 ## 2. Business metric — false-positive reduction at matched recall
 
-**Status: TBD — not computable from stored results. [Certain]**
+**Status: TBD (not measured). Code is committed (`af25de8`, `eval/model_eval.py` writes
+`results/M02/hi_small/matched_recall.json`); the run itself is blocked on the repo owner's provenance
+attestation of commit `fddc83a` (D68), because `make eval` refuses an unattested model. **[Certain]**
+
+Why it was not computable from the results stored before that code:
 
 - The metric needs the model's FP count at the **rules' recall (2.2%)**, compared to R5's 218 FPs on test.
 - Stored results give the model at only **two** operating points (recall 0.640 and 0.708); the test PR

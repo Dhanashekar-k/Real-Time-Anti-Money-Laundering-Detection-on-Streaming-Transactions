@@ -4,7 +4,35 @@ Real-time anti-money-laundering detection on IBM's synthetic AML transactions. A
 
 Pipeline: replayer → two simulated banks with different formats → config-driven connectors → Kafka (`tx.canonical`) → Flink event-time features → XGBoost scorer → alert service (Postgres, idempotent) → Claude case-draft worker with a validator. Spark and Iceberg compute the same features for training.
 
-**Status:** in progress, built through the case-draft agent (milestone M06). Not built yet: the review UI and its feedback loops, the nightly retrain, fault testing, the cloud run and the final evidence pack (M07–M11).
+**Status:** built through M07's minimum loop (decision D72): feature parity, streaming, scorer and alerts with per-bank isolation, the case-draft agent, and a manually run retrain -> promotion gate -> maker-checker loop. **Not built:** the React review UI (`make ui`), the API (`make api`), the Airflow schedule (`make airflow`, so retraining is not nightly), fault-injection beyond the restart test, the cloud scale run, and `make demo` / `make results` (M11). Those targets are stubs that exit 1.
+
+## Headline results
+
+Every number below is copied from [`docs/resume_numbers.md`](docs/resume_numbers.md), which cites the `results/` file each one comes from. Model metrics are on the held-out **test** split of `hi_small` (1,015,882 rows, 1,798 laundering) and are for the laundering class; there is deliberately no "accuracy" (the split is ~99.8% negative).
+
+| Area | Result | Source |
+|---|---|---|
+| Model, F1-optimal point (per-bank thresholds set on **val**) | F1 **0.631**, PR-AUC **0.654**, recall 0.640, precision 0.622, 168 alerts/day | `results/M02/hi_small/metrics.json` |
+| Rules baseline R5, same split | F1 0.038, recall 0.022, precision 0.152, 23 alerts/day | same |
+| Model minus R5 (paired bootstrap) | ΔF1 **+0.593**, 95% CI [+0.571, +0.614] | same |
+| Conservative slice (sparse trailing days dropped) | F1 0.488, PR-AUC 0.502 | same |
+| **False-positive reduction at the rules' recall** | TBD (not measured): needs `make eval DS=hi_small FINAL=1` to write `results/M02/hi_small/matched_recall.json` | pending |
+| Flink vs Spark feature parity | **100.0%** of 5,078,345 rows bit-for-bit equal, 0 missing / extra / duplicate | `results/M04/hi_small/parity.json` |
+| Exactly-once under TaskManager kill | **5/5** EOS runs with zero loss or duplicates (the at-least-once contrast run recorded 75,593 duplicates) | `results/M04/hi_small/restart.json` |
+| End-to-end alert latency (cold, 3,600 msgs/s) | p50 2.20 s / p99 10.32 s at EOS, 1 s checkpoints; no configuration met p99 <= 2 s | `results/M05/hi_small/latency_matrix.json` |
+| Sustained throughput | ~4,000 msgs/s, flat consumer lag, 0 failed checkpoints (one laptop) | `results/M04/hi_small/local_bench.json` |
+| Agent: ungrounded citations in the raw first draft | Haiku 29.5%, Sonnet 3.0%, Opus 6.7%; **0 after the validator** (200 cases, test period) | `results/M06/hi_small/agent_eval.json` |
+| Agent: cost per 1,000 cases (batch rates) | sonnet_only $12.86; Haiku-to-Sonnet cascade $4.64 | same |
+| Tenant isolation (Postgres row-level security) | **20/20** negative controls caught, 32/32 checks | `results/M07/hi_small/isolation.json` |
+| Retraining noise (10 seeds) | gate-set PR-AUC sigma 0.0119, F1 sigma 0.0121, against gate tolerances 0.002 and 0.005 | `results/M07/hi_small/retrain_noise.json` |
+
+What these numbers do **not** show:
+
+- The comparison with IBM's published GNN benchmark (~57% minority-class F1) is not like-for-like (different split, threshold rule and metric definition). It is "in the same range", not "better".
+- The p99 latency tail comes from the windowing stage, not the delivery mode (D20). The trade-off is buffering against latency.
+- The promotion gate is not self-consistent: seed noise exceeds its tolerance, and a retrain that adds nothing fails its F1 check (D73). A rejection is not evidence the new model is worse.
+- The agent's pattern label is unreliable (Sonnet 35.8% macro accuracy on well-covered cases), and the validator cannot catch vague unsupported claims. See "Limitations".
+- The data is synthetic, and the cross-currency feature separates classes for a generator-artifact reason (D36). Dropping it did not lower validation PR-AUC (`ablation_cross_currency.json`, validation only).
 
 ## The case-draft agent
 
@@ -230,7 +258,13 @@ Coverage is the share of the true pattern's transactions that the evidence shows
 
 ## Run it locally
 
-`make help` lists the targets. The basics are `make bootstrap`, `make up` and `make test`. The large data (raw files, the Iceberg warehouse, Spark spill) lives under `$AML_DATA_ROOT`, and the targets that need it fail if it is missing. Nothing calls a paid API unless you pass `SPEND=1`. These steps have not yet been tested from a clean clone.
+`make help` lists the targets. **Prerequisites:** macOS or Linux with Docker (for `make up`: Redpanda, Postgres, MLflow, Flink), `uv` with Python 3.11, Java 17 + Maven 3.9 for the Flink module, and the IBM `hi_small` raw files under `$AML_DATA_ROOT/raw` (default `/Volumes/Shekar_ssd/project_2`, an external SSD; `AML_DATA_ROOT=<dir> make ...` overrides it). Targets that need the SSD exit with "SSD not mounted" if it is missing. Checksums for the raw files are in `data/checksums.txt`.
+
+| Without the data | With `make up` + the SSD data |
+|---|---|
+| `make bootstrap`, `make test` (unit, golden and leakage tests, no services), `make lint` | `make iceberg`, `make features`, `make train`, `make eval FINAL=1` (logs a test read), `make parity`, `make restart-test`, `make latency-matrix`, `make test-rls` |
+
+Nothing calls a paid API unless you pass `SPEND=1`. A committed `results/` file is the record of each measurement, so a reviewer can check a number against its file without re-running anything. **There is no one-command demo yet** (`make demo` is a stub for M11), and these steps have not been tested from a clean clone. `make eval` additionally refuses to run when a commit under `features/`, `batch/` or `ml/` is not attested by the repo owner (`config/provenance_accepted.yaml`, D68).
 
 ## Where to look
 
