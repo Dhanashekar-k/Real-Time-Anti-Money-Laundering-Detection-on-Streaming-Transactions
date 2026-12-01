@@ -334,3 +334,62 @@ def test_thresholds_of_another_dataset_are_refused(tmp_path: Path) -> None:
         ev.load_thresholds(f, "f1_optimal", dataset="hi_small")
     assert ev.load_thresholds(f, "f1_optimal", dataset="hi_medium") == {"A": 0.4}
     assert ev.load_thresholds(f, "f1_optimal") == {"A": 0.4}  # no dataset given: no check (old use)
+
+
+# --- matched recall --------------------------------------------------------------------------
+
+
+def test_pr_curve_points_by_hand_with_a_tie() -> None:
+    # scores desc: 0.9(y1) 0.8(y0) 0.7(y1) 0.7(y0) 0.5(y1) 0.1(y0)
+    y = np.array([1, 0, 1, 0, 1, 0])
+    s = np.array([0.9, 0.8, 0.7, 0.7, 0.5, 0.1])
+    c = ev.pr_curve_points(y, s)
+    # the tied 0.7 group alerts together: 4 alerts with 2 tp; then 0.5: 5 alerts, 3 tp
+    assert c["threshold"].tolist() == [0.9, 0.7, 0.5]
+    assert c["tp"].tolist() == [1, 2, 3]
+    assert c["alerts"].tolist() == [1, 4, 5]
+    assert c["recall"].tolist() == pytest.approx([1 / 3, 2 / 3, 1.0])
+    assert c["precision"].tolist() == pytest.approx([1.0, 0.5, 0.6])
+
+
+def test_matched_recall_by_hand() -> None:
+    y = np.array([1, 0, 1, 0, 1, 0, 0, 0])
+    s = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2])
+    ts = np.zeros(8, dtype=np.int64)
+    # baseline alerts rows 1,4,5,6: only row 4 is positive -> tp=1, fp=3, recall 1/3
+    base = np.array([0, 1, 0, 0, 1, 1, 1, 0], dtype=bool)
+    out = ev.matched_recall_slice(y, s, ts, base)
+    assert out["baseline"]["tp"] == 1 and out["baseline"]["fp"] == 3
+    assert out["target_recall"] == pytest.approx(1 / 3)
+    m = out["at_matched_recall"]  # fewest alerts reaching 1 tp: threshold 0.9 -> 1 alert, 0 fp
+    assert (m["threshold"], m["tp"], m["fp"], m["alerts"]) == (0.9, 1, 0, 1)
+    assert m["recall"] >= out["target_recall"]
+    assert out["false_positive_reduction_pct"] == pytest.approx(100.0)
+    # at most the baseline's 4 alerts: the curve's last step within 4 is 0.7 -> 3 alerts, tp 2,
+    # fp 1 (a 4th alert would add only a false positive)
+    a = out["at_matched_alerts"]
+    assert (a["alerts"], a["tp"], a["fp"]) == (3, 2, 1)
+
+
+def test_matched_recall_none_when_the_baseline_has_no_false_positives() -> None:
+    y = np.array([1, 0, 1, 0])
+    s = np.array([0.9, 0.8, 0.7, 0.1])
+    base = np.array([1, 0, 0, 0], dtype=bool)
+    out = ev.matched_recall_slice(y, s, np.zeros(4, dtype=np.int64), base)
+    assert out["false_positive_reduction_pct"] is None
+    assert out["at_matched_recall"]["tp"] >= 1
+
+
+def test_matched_recall_slices_use_each_slices_own_baseline_recall() -> None:
+    frame = pd.DataFrame(
+        {
+            "ts": [0, 0, DAY, DAY, 2 * DAY, 2 * DAY],
+            "y": [1, 0, 1, 0, 1, 0],
+            "score": [0.9, 0.1, 0.8, 0.2, 0.7, 0.3],
+        }
+    )
+    base = np.array([1, 1, 0, 0, 0, 0], dtype=bool)
+    out = ev.matched_recall(frame, base, tail_days={2})
+    assert out["all_test"]["target_recall"] == pytest.approx(1 / 3)
+    assert out["without_tail"]["target_recall"] == pytest.approx(1 / 2)
+    assert out["without_tail"]["n_positive"] == 2

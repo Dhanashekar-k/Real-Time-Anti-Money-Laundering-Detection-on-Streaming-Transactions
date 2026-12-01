@@ -268,6 +268,108 @@ def _headline(
     return lines
 
 
+def pr_curve_points(y: np.ndarray, score: np.ndarray) -> dict[str, np.ndarray]:
+    """The PR curve at the score values where recall steps up (one point per distinct score that
+    ends a run containing a positive), so any recall target can be re-derived from the arrays.
+
+    For point i, "alert iff score >= threshold[i]" gives exactly tp[i] true positives in alerts[i]
+    alerts. Ties share one point (the whole tie group alerts together).
+    """
+    y = np.asarray(y).astype(np.int64)
+    score = np.asarray(score, dtype=float)
+    order = np.argsort(-score, kind="stable")
+    ys, ss = y[order], score[order]
+    cum_tp = np.cumsum(ys)
+    end = np.flatnonzero(np.r_[ss[1:] != ss[:-1], True])  # last row of each tie group
+    tp, alerts, thr = cum_tp[end], end + 1, ss[end]
+    keep = tp > np.r_[0, tp[:-1]]
+    tp, alerts, thr = tp[keep], alerts[keep], thr[keep]
+    n_pos = int(y.sum())
+    return {
+        "threshold": thr,
+        "tp": tp,
+        "alerts": alerts,
+        "recall": tp / n_pos if n_pos else np.zeros(0),
+        "precision": tp / alerts,
+    }
+
+
+def matched_recall_slice(
+    y: np.ndarray, score: np.ndarray, ts: np.ndarray, baseline_alert: np.ndarray
+) -> dict[str, Any]:
+    """The model at the baseline's recall: the global score threshold with the fewest alerts whose
+    recall is >= the baseline's, and the false-positive reduction against the baseline there.
+
+    Also the model at the baseline's alert volume. Both are comparisons at ONE operating point
+    chosen on these very rows, so they describe the ranking, not a deployable threshold.
+    """
+    y = np.asarray(y).astype(bool)
+    base = np.asarray(baseline_alert).astype(bool)
+    n_pos = int(y.sum())
+    b_tp, b_fp, b_fn, _ = metrics.confusion(y, base)
+    b_p, b_r, _ = metrics.prf1(b_tp, b_fp, b_fn)
+    curve = pr_curve_points(y, score)
+
+    def model_at(i: int) -> dict[str, Any]:
+        thr = float(curve["threshold"][i])
+        alert = np.asarray(score, dtype=float) >= thr
+        tp, fp, fn, _ = metrics.confusion(y, alert)
+        p, r, f1 = metrics.prf1(tp, fp, fn)
+        return {
+            "threshold": thr, "tp": tp, "fp": fp, "alerts": int(alert.sum()),
+            "alerts_per_day": metrics.alerts_per_day(ts, alert),
+            "precision": p, "recall": r, "f1": f1,
+        }  # fmt: skip
+
+    out: dict[str, Any] = {
+        "n_positive": n_pos,
+        "baseline": {
+            "tp": b_tp,
+            "fp": b_fp,
+            "alerts": int(base.sum()),
+            "alerts_per_day": metrics.alerts_per_day(ts, base),
+            "precision": b_p,
+            "recall": b_r,
+        },  # fmt: skip
+        "target_recall": b_r,
+        "pr_curve": {k: v.tolist() for k, v in curve.items()},
+    }
+    reach = np.flatnonzero(curve["tp"] >= b_tp)  # recall >= target <=> tp >= the baseline's tp
+    if reach.size:
+        m = model_at(int(reach[0]))
+        out["at_matched_recall"] = m
+        out["false_positive_reduction_pct"] = 100.0 * (b_fp - m["fp"]) / b_fp if b_fp else None
+    else:
+        out["at_matched_recall"] = None
+        out["false_positive_reduction_pct"] = None
+    within = np.flatnonzero(curve["alerts"] <= int(base.sum()))
+    if within.size:
+        out["at_matched_alerts"] = model_at(int(within[-1]))
+    else:
+        out["at_matched_alerts"] = None
+    return out
+
+
+def matched_recall(
+    frame: pd.DataFrame, baseline_alert: np.ndarray, tail_days: set[int]
+) -> dict[str, Any]:
+    """`all_test` and `without_tail`, each against the baseline's recall on that same slice."""
+    base = np.asarray(baseline_alert, dtype=bool)
+    masks = {
+        "all_test": np.ones(len(frame), dtype=bool),
+        "without_tail": metrics.without_days(frame["ts"].to_numpy(), tail_days),
+    }
+    return {
+        name: matched_recall_slice(
+            frame.loc[keep, "y"].to_numpy(),
+            frame.loc[keep, "score"].to_numpy(dtype=float),
+            frame.loc[keep, "ts"].to_numpy(),
+            base[keep],
+        )
+        for name, keep in masks.items()
+    }
+
+
 GOLDEN_DIR = ROOT / "tests" / "golden"
 
 
@@ -389,7 +491,14 @@ def run(ds: str, final: bool, results_root: Path | None = None) -> dict[str, Any
 
     # 2. the gate, immediately before the one read of the test split
     open_test_gate(
-        final, ds, out_dir, reason=f"final evaluation of {registry.MODEL_NAME} v{version}"
+        final,
+        ds,
+        out_dir,
+        reason=(
+            f"final evaluation of {registry.MODEL_NAME} v{version}, re-run to also write "
+            "matched_recall.json (same frozen champion, thresholds and recipe; nothing tuned "
+            "between this read and the first read of v3)"
+        ),
     )
     test = data.read_matrix(
         ds,
@@ -445,6 +554,28 @@ def run(ds: str, final: bool, results_root: Path | None = None) -> dict[str, Any
         "thresholds": {"f1_optimal": f1_thr, "budget": budget_thr},
     }
     common.write_json(out_dir / "metrics.json", doc)
+    # same single read, same frame: the model at the rules' recall + the arrays to re-derive more
+    matched = matched_recall(frame, baseline, tail_days)
+    common.write_json(
+        out_dir / "matched_recall.json",
+        {
+            "dataset": ds,
+            **common.provenance(),
+            "config": {
+                "model": doc["config"]["model"],
+                "baseline": baseline_name,
+                "test_rows": int(len(frame)),
+                "tail_days": sorted(tail_days),
+                "selection": "global score threshold with the fewest alerts whose recall >= the "
+                "baseline's recall on the same slice; chosen on the test rows themselves, so it "
+                "is a ranking comparison, not a deployable threshold",
+                "false_positive_reduction_pct": "100 * (baseline_fp - model_fp) / baseline_fp",
+                "pr_curve": "points where recall steps up; alert iff score >= threshold gives "
+                "tp true positives in `alerts` alerts",
+            },
+            "slices": matched,
+        },
+    )
     _pr_figure(frame, baseline, out_dir / "pr_curve_test.png", tail_days)
     return doc
 
