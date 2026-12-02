@@ -26,8 +26,8 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench \
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
 	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos reconcile drift-experiment results demo \
-	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-glue-run cloud-replay \
-	cloud-down
+	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
+	cloud-down cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-down
 
 help: ## list targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -281,4 +281,43 @@ cloud-bootstrap: ## [AWS] create the state bucket + budgets; asks you to type ye
 	env -u TF_CLI_ARGS -u TF_CLI_ARGS_init terraform -chdir=$(TF_BOOTSTRAP) init -input=false
 	env -u TF_CLI_ARGS -u TF_CLI_ARGS_apply terraform -chdir=$(TF_BOOTSTRAP) apply
 
-cloud-up cloud-images cloud-deploy cloud-glue-run cloud-replay cloud-down: ; $(call stub,M9)
+# ---- the Glue stage (M09 5b): infra/terraform/glue. Same guards as cloud-bootstrap (rule 5).
+TF_GLUE := infra/terraform/glue
+AML_AWS_PROFILE ?= stream-aml
+# The state bucket comes from the bootstrap root's local state, or from the environment. Lazy: only
+# read when a target below uses it.
+TF_STATE_BUCKET ?= $(shell terraform -chdir=$(TF_BOOTSTRAP) output -raw state_bucket 2>/dev/null)
+tf_glue_guard = @test -f $(TF_GLUE)/terraform.tfvars || { echo "create $(TF_GLUE)/terraform.tfvars with expected_account_id first (see $(TF_GLUE)/README.md)" >&2; exit 2; } ; \
+	[ -t 0 ] || { echo "needs an interactive terminal to type 'yes' (stdin is not a TTY): run it in your own terminal" >&2; exit 2; } ; \
+	test -n "$(TF_STATE_BUCKET)" || { echo "state bucket unknown: run make cloud-bootstrap first, or set TF_STATE_BUCKET=" >&2; exit 2; }
+tf_glue_init = env -u TF_CLI_ARGS -u TF_CLI_ARGS_init AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_GLUE) init -input=false -backend-config="bucket=$(TF_STATE_BUCKET)"
+
+cloud-glue-package: ## local, free: zip batch/ features/ connectors/banks/ from git HEAD for the Glue jobs
+	@git diff --quiet HEAD -- batch features connectors || { echo "batch/ features/ or connectors/ has uncommitted changes: the zip is built from HEAD, commit first" >&2; exit 2; }
+	@mkdir -p $(TF_GLUE)/build
+	git archive --format=zip -o $(TF_GLUE)/build/aml_code.zip HEAD batch features connectors/banks
+
+cloud-glue-up: cloud-glue-package ## [AWS] apply infra/terraform/glue (bucket, role, databases, jobs, Athena); asks you to type yes
+	$(tf_glue_guard)
+	$(tf_glue_init)
+	env -u TF_CLI_ARGS -u TF_CLI_ARGS_apply AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_GLUE) apply
+
+cloud-glue-run: ## [AWS, BILLS] start a Glue job run and wait: make cloud-glue-run JOB=csv_to_iceberg|features DS=hi_small|hi_large
+	@test -n "$(JOB)" -a -n "$(DS)" || { echo "usage: make cloud-glue-run JOB=csv_to_iceberg|features DS=hi_small|hi_large" >&2; exit 2; }
+	@[ -t 0 ] || { echo "needs an interactive terminal to type 'yes' (stdin is not a TTY)" >&2; exit 2; }
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_glue run --job $(JOB) --ds $(DS)
+
+cloud-glue-validate: ## [AWS, BILLS] Athena row + laundering counts vs the local run: make cloud-glue-validate DS=hi_small|hi_large
+	@test -n "$(DS)" || { echo "usage: make cloud-glue-validate DS=hi_small|hi_large" >&2; exit 2; }
+	@[ -t 0 ] || { echo "needs an interactive terminal to type 'yes' (stdin is not a TTY)" >&2; exit 2; }
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_glue validate --ds $(DS)
+
+cloud-glue-down: ## [AWS] tear down infra/terraform/glue INCLUDING the warehouse in the bucket; asks you to type yes
+	$(tf_glue_guard)
+	@# the teardown evaluates filemd5() of the code zip even though it removes it: an empty placeholder is enough
+	@test -f $(TF_GLUE)/build/aml_code.zip || { mkdir -p $(TF_GLUE)/build; : > $(TF_GLUE)/build/aml_code.zip; }
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_glue running
+	$(tf_glue_init)
+	env -u TF_CLI_ARGS -u TF_CLI_ARGS_destroy AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_GLUE) destroy
+
+cloud-up cloud-images cloud-deploy cloud-replay cloud-down: ; $(call stub,M9)

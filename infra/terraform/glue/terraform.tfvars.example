@@ -1,0 +1,3 @@
+# Copy to terraform.tfvars (gitignored) and fill in. Never commit real values.
+expected_account_id = "123456789012"
+# number_of_workers = 10   # 2..20; D22's fallback is 5

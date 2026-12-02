@@ -1,0 +1,61 @@
+variable "region" {
+  description = "AWS region for everything in this project (D35)."
+  type        = string
+  default     = "us-east-2"
+}
+
+variable "aws_profile" {
+  description = "Named AWS CLI profile for the stream-aml account."
+  type        = string
+  default     = "stream-aml"
+}
+
+variable "expected_account_id" {
+  description = "12-digit ID of the stream-aml AWS account. The provider refuses any other account."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9]{12}$", var.expected_account_id))
+    error_message = "expected_account_id must be a 12-digit AWS account ID."
+  }
+}
+
+variable "owner" {
+  description = "Value of the `owner` tag."
+  type        = string
+  default     = "shekar"
+}
+
+variable "number_of_workers" {
+  description = "Glue workers per job run (G.1X: 1 DPU = 4 vCPU, 16 GB each). D23 starts at 10; D22's fallback is 5. Capped at 20 (cost-guard)."
+  type        = number
+  default     = 10
+
+  validation {
+    condition     = var.number_of_workers >= 2 && var.number_of_workers <= 20
+    error_message = "number_of_workers must be between 2 (the Glue minimum for G.1X) and 20."
+  }
+}
+
+variable "job_timeout_minutes" {
+  description = "Hard stop for one job run, in minutes. 90 here; D23's earlier figure was 120, which stays the ceiling."
+  type        = number
+  default     = 90
+
+  validation {
+    condition     = var.job_timeout_minutes >= 1 && var.job_timeout_minutes <= 120
+    error_message = "job_timeout_minutes must be between 1 and 120."
+  }
+}
+
+variable "athena_bytes_scanned_cutoff" {
+  description = "Per-query scan limit for the Athena workgroup, in bytes (Athena bills per TB scanned). Default 10 GiB (the validation queries read two columns of Parquet)."
+  type        = number
+  default     = 10737418240
+}
+
+variable "code_zip_path" {
+  description = "The code package the jobs import, relative to this directory (`make cloud-glue-package` builds it from git HEAD)."
+  type        = string
+  default     = "build/aml_code.zip"
+}
