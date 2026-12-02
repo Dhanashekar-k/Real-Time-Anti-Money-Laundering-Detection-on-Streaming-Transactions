@@ -21,6 +21,12 @@ pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[2]
 FOLDERS = ("ml", "batch", "features", "services", "ops", "eval", "airflow", "stream")
 
+# why ops/cloud_glue.py is listed below (the M09 Athena validation query counts rows and positives)
+OPS_ATHENA = (
+    "ops-only Athena validation count over the batch lakehouse; "
+    "not in the Kafka/feature/serving path"
+)
+
 # may name the label column
 LABEL = {
     "batch/spark/csv_to_iceberg.py": "writes the lake",
@@ -37,10 +43,12 @@ LABEL = {
     "eval/m06_fp_neighbourhood.py": "M06, validation only",
     "eval/holdout_gate.py": "the M07 gate",
     "stream/replayer/columns.py": "docstring: never selected",
+    "ops/cloud_glue.py": OPS_ATHENA,
 }
 
 # may name the raw table (SELECT * on it returns the label)
 RAW_TABLE = {
+    "ops/cloud_glue.py",  # OPS_ATHENA
     "batch/spark/csv_to_iceberg.py",
     "batch/spark/eda.py",
     "batch/spark/features.py",
