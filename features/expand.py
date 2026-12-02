@@ -18,6 +18,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from features.config_path import config_file
 from features.spec import SPEC_PATH, Spec, Template, load_spec
 
 FEATURES_DIR = Path(__file__).resolve().parent
@@ -61,7 +62,7 @@ def feature_names(spec: Spec) -> list[str]:
 
 
 def names_path(spec: Spec) -> Path:
-    return FEATURES_DIR / f"feature_names_v{spec.spec_version}.txt"
+    return config_file(f"feature_names_v{spec.spec_version}.txt", FEATURES_DIR)
 
 
 def render(spec: Spec) -> str:

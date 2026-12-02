@@ -12,11 +12,13 @@ What a Glue job definition must supply (not done here: M09 Terraform, `cloud-glu
     gives the keys and values (the catalog is static, it cannot be set from inside the script);
   * `--datalake-formats iceberg`, so Glue puts its own Iceberg jars on the classpath (Glue 5.1
     ships Iceberg 1.10.0, local Spark uses 1.12.0: same table format, different library patch);
-  * the repo's code and the data files it reads (`features/spec.yaml`, `fx_rates.yaml`, the names
-    file, `connectors/banks/bank_a.yaml`) shipped with the job;
+  * the repo's code (`--extra-py-files`, a zip) and the data files it reads (`spec.yaml`,
+    `fx_rates.yaml`, `feature_names_v1.txt`, `bank_a.yaml`) as `--extra-files`: Glue copies them to
+    the driver's working directory, where `features/config_path.py` finds them (a worker falls back
+    to the copy inside the zip; `$AML_CONFIG_DIR` overrides both);
   * `AML_GIT_SHA` in the job's environment, since a zip has no git history (without it the result
     JSON says `git_sha: unknown`, `git_dirty: null`);
-  * `--results-dir` on a writable path such as /tmp (result JSON is copied to S3 afterwards).
+  * `--results-dir s3://<bucket>/results`: the result JSON is uploaded there (a path also works).
 Status: written and unit-tested for argument handling; it has not run on AWS.
 """
 

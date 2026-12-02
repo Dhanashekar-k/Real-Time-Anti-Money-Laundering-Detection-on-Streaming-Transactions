@@ -22,6 +22,7 @@ from pyspark.sql import functions as F
 
 from batch.spark import common, split
 from features import money
+from features.config_path import config_file
 
 ROOT = common.ROOT
 
@@ -52,7 +53,7 @@ _LOOKS_LIKE_A_ROW = re.compile(r"^\d{4}/\d{2}/\d{2} \d{2}:\d{2},")
 def value_maps() -> tuple[dict[str, str], dict[str, str]]:
     """IBM currency and payment-format names -> codes, from the Bank A connector mapping (the
     single place they are written down; the connectors use the same file)."""
-    doc = yaml.safe_load((ROOT / "connectors" / "banks" / "bank_a.yaml").read_text())
+    doc = yaml.safe_load(config_file("bank_a.yaml", ROOT / "connectors" / "banks").read_text())
     return doc["value_maps"]["currency_names"], doc["value_maps"]["format_names"]
 
 
@@ -177,7 +178,7 @@ def ingest(
     trans_path: Path | str,
     namespace: str,
     fx: Mapping[str, Decimal | str],
-    results_dir: Path,
+    results_dir: Path | str,
     fx_version: int | None = None,
     fx_rates_sha256: str | None = None,
 ) -> dict[str, Any]:
@@ -240,7 +241,7 @@ def ingest(
         "split_counts": split_counts,
         "split_boundaries_ms": {"t1": t1_ms, "t2": t2_ms},
     }
-    common.write_json(results_dir / ds / "ingest.json", summary)
+    common.write_json(common.result_path(results_dir, ds, "ingest.json"), summary)
     return summary
 
 
@@ -253,7 +254,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--namespace", help="Iceberg namespace (default: aml_<ds>)")
     parser.add_argument("--warehouse", help="warehouse URI (default: $AML_WAREHOUSE or the SSD)")
     parser.add_argument("--catalog", choices=common.CATALOG_KINDS, help="default: $AML_CATALOG")
-    parser.add_argument("--results-dir", type=Path, default=ROOT / "results" / "M01")
+    parser.add_argument(
+        "--results-dir",
+        type=common.results_location,
+        default=ROOT / "results" / "M01",
+        help="a directory or an s3:// URI (the JSON is uploaded there)",
+    )
     args = parser.parse_args(argv)
     common.require_data_root()
     trans = args.trans or common.RAW_DIR / DATASET_FILES[args.ds][0]

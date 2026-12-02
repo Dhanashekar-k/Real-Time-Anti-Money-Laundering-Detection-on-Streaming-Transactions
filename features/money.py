@@ -15,9 +15,11 @@ from pathlib import Path
 
 import yaml
 
+from features.config_path import config_file
+
 _FEATURES_DIR = Path(__file__).resolve().parent
-SPEC_PATH = _FEATURES_DIR / "spec.yaml"
-FX_PATH = _FEATURES_DIR / "fx_rates.yaml"
+SPEC_PATH = config_file("spec.yaml", _FEATURES_DIR)
+FX_PATH = config_file("fx_rates.yaml", _FEATURES_DIR)
 
 INT64_MAX = 2**63 - 1  # the spec says int64: larger values are errors, never silently wrapped
 

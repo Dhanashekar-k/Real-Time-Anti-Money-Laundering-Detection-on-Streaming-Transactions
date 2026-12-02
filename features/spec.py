@@ -12,7 +12,9 @@ from typing import Any
 
 import yaml
 
-SPEC_PATH = Path(__file__).resolve().parent / "spec.yaml"
+from features.config_path import config_file
+
+SPEC_PATH = config_file("spec.yaml", Path(__file__).resolve().parent)
 
 _NO_WINDOWS = "none"  # spec.yaml spells "this template has no window" as `windows: none`
 

@@ -244,7 +244,7 @@ def quality_checks(df: DataFrame, n_expected: int) -> dict[str, Any]:
 
 def run(
     ds: str,
-    results_dir: Path,
+    results_dir: Path | str,
     *,
     namespace: str | None = None,
     catalog_kind: str | None = None,
@@ -294,7 +294,7 @@ def run(
             "write_seconds": round(seconds, 1),
             "checks": checks,
         }
-        common.write_json(results_dir / ds / "features.json", doc)
+        common.write_json(common.result_path(results_dir, ds, "features.json"), doc)
         return doc
     finally:
         spark.stop()
@@ -320,7 +320,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--namespace", help="Iceberg namespace (default: aml_<ds>)")
     parser.add_argument("--warehouse", help="warehouse URI (default: $AML_WAREHOUSE or the SSD)")
     parser.add_argument("--catalog", choices=common.CATALOG_KINDS, help="default: $AML_CATALOG")
-    parser.add_argument("--results-dir", type=Path, default=common.ROOT / "results" / "M02")
+    parser.add_argument(
+        "--results-dir",
+        type=common.results_location,
+        default=common.ROOT / "results" / "M02",
+        help="a directory or an s3:// URI (the JSON is uploaded there)",
+    )
     args = parser.parse_args(argv)
     if args.smoke:
         print(f"SMOKE_ROWS {smoke()}")

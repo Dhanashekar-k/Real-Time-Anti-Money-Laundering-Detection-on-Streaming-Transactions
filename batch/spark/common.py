@@ -360,6 +360,34 @@ def provenance() -> dict[str, Any]:
     }
 
 
-def write_json(path: Path, doc: Mapping[str, Any]) -> None:
+def results_location(value: str) -> Path | str:
+    """`--results-dir`: a local directory, or an `s3://bucket/prefix` URI (kept as a string)."""
+    return value.rstrip("/") if value.startswith("s3://") else Path(value)
+
+
+def result_path(base: Path | str, *parts: str) -> Path | str:
+    """`base/parts...` for either kind of location (a Path would turn `s3://` into `s3:/`)."""
+    if isinstance(base, str):
+        return "/".join([base.rstrip("/"), *parts])
+    return base.joinpath(*parts)
+
+
+def _s3_client() -> Any:
+    import boto3  # on Glue; locally only needed for an s3:// results location
+
+    return boto3.client("s3")
+
+
+def write_json(path: Path | str, doc: Mapping[str, Any]) -> None:
+    """Write the result JSON to a local path, or upload it when `path` is an s3:// URI (so the
+    counts survive a Glue worker that is gone when the run ends)."""
+    text = json.dumps(doc, indent=2, sort_keys=True, default=str) + "\n"
+    if isinstance(path, str) and path.startswith("s3://"):
+        bucket, _, key = path.removeprefix("s3://").partition("/")
+        _s3_client().put_object(
+            Bucket=bucket, Key=key, Body=text.encode(), ContentType="application/json"
+        )
+        return
+    path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(doc, indent=2, sort_keys=True, default=str) + "\n")
+    path.write_text(text)
