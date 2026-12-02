@@ -335,13 +335,13 @@ def test_down_check_tolerates_jobs_that_were_never_created(
 ) -> None:
     import subprocess
 
-    def missing(*_: str) -> None:
+    def missing(*_: str, **__: object) -> None:
         raise subprocess.CalledProcessError(254, "aws", stderr="EntityNotFoundException: no job")
 
     monkeypatch.setattr(cloud_glue, "_aws", missing)
     cloud_glue.check_no_active_runs()  # no exception
 
-    def other(*_: str) -> None:
+    def other(*_: str, **__: object) -> None:
         raise subprocess.CalledProcessError(255, "aws", stderr="ExpiredToken")
 
     monkeypatch.setattr(cloud_glue, "_aws", other)
@@ -356,3 +356,42 @@ def test_log_groups_are_off_by_default_in_a_shared_account() -> None:
         (GLUE / "variables.tf").read_text(),
         re.S,
     )
+
+
+def test_start_job_run_passes_the_worker_type_with_the_worker_count() -> None:
+    """AWS rejects --number-of-workers without --worker-type (the first HI-Large start failed)."""
+    for ds, job_workers, job_timeout in (("hi_large", 10, 90), ("hi_small", 10, 90)):
+        workers, timeout = cloud_glue.run_limits(ds, job_workers, job_timeout)
+        args = cloud_glue.start_job_run_args(
+            "aml-features", cloud_glue.run_arguments("features", ds, "bkt"), workers, timeout
+        )
+        assert args[args.index("--worker-type") + 1] == "G.1X"
+        assert args[args.index("--number-of-workers") + 1] == str(workers)
+        assert args[args.index("--timeout") + 1] == str(timeout)
+    assert (5, 30) == cloud_glue.run_limits(
+        "hi_small", 10, 90
+    )  # the capped count still flows through
+
+
+def test_worker_type_constant_is_the_one_the_jobs_are_defined_with() -> None:
+    assert f'worker_type       = "{cloud_glue.WORKER_TYPE}"' in (GLUE / "glue.tf").read_text()
+
+
+def test_aws_errors_are_printed_not_hidden_behind_an_exit_code(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import subprocess
+
+    def boom(cmd: list[str], **_: object) -> None:
+        raise subprocess.CalledProcessError(
+            254, cmd, stderr="InvalidInputException: no worker type"
+        )
+
+    monkeypatch.setattr(subprocess, "run", boom)
+    with pytest.raises(subprocess.CalledProcessError):
+        cloud_glue._aws("glue", "start-job-run")
+    err = capsys.readouterr().err
+    assert "InvalidInputException: no worker type" in err and "254" in err
+    with pytest.raises(subprocess.CalledProcessError):
+        cloud_glue._aws("glue", "get-job-runs", quiet=True)
+    assert capsys.readouterr().err == ""  # an expected failure stays quiet

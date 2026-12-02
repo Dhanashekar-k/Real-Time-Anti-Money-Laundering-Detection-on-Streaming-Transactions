@@ -42,6 +42,9 @@ JOB_NAMES = ("aml-csv-to-iceberg", "aml-features")  # glue.tf
 # are capped lower than the jobs' own settings: (workers, timeout in minutes). Chosen caps (D22's
 # 5-worker fallback and a short timeout), not measured values; HI-Large uses the job's settings.
 RUN_CAPS = {"hi_small": (5, 30)}
+# The job's worker type (glue.tf). `start-job-run` takes --number-of-workers only together with
+# --worker-type, and every run here, HI-Small's capped one included, uses the job's type.
+WORKER_TYPE = "G.1X"
 POLL_SECONDS = 30
 CSV_NAMES = {"hi_small": "HI-Small_Trans.csv", "hi_large": "HI-Large_Trans.csv"}
 
@@ -65,6 +68,26 @@ def run_limits(ds: str, job_workers: int, job_timeout: int) -> tuple[int, int]:
     """Workers and timeout (minutes) for one run: the job's settings, lowered by the dataset cap."""
     cap_workers, cap_timeout = RUN_CAPS.get(ds, (job_workers, job_timeout))
     return min(job_workers, cap_workers), min(job_timeout, cap_timeout)
+
+
+def start_job_run_args(
+    name: str, arguments: Mapping[str, str], workers: int, timeout: int
+) -> list[str]:
+    """`aws glue start-job-run` arguments (--number-of-workers needs --worker-type with it)."""
+    return [
+        "glue",
+        "start-job-run",
+        "--job-name",
+        name,
+        "--arguments",
+        json.dumps(arguments),
+        "--worker-type",
+        WORKER_TYPE,
+        "--number-of-workers",
+        str(workers),
+        "--timeout",
+        str(timeout),
+    ]
 
 
 def active_runs(job_runs: Mapping[str, Any]) -> list[str]:
@@ -140,9 +163,17 @@ def _git_sha() -> str:
     ).stdout.strip()
 
 
-def _aws(*args: str) -> Any:
+def _aws(*args: str, quiet: bool = False) -> Any:
     cmd = ["aws", "--profile", PROFILE, "--region", REGION, "--output", "json", *args]
-    out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+    except subprocess.CalledProcessError as exc:
+        # capture_output hides AWS's own message behind a bare exit code: show it, then re-raise.
+        # quiet=True is for a call whose failure the caller handles as an expected answer.
+        if not quiet:
+            print(f"aws {' '.join(args[:2])} failed (exit {exc.returncode}):", file=sys.stderr)
+            print((exc.stderr or "").strip() or "(no stderr)", file=sys.stderr)
+        raise
     return json.loads(out) if out.strip() else None
 
 
@@ -176,7 +207,7 @@ def _fetch_result(job: str, ds: str, bucket: str, results_dir: Path) -> None:
     try:
         _aws("s3api", "get-object", "--bucket", bucket, "--key", result_key(job, ds), str(dest))
     except subprocess.CalledProcessError as exc:
-        print(f"WARNING: could not fetch {result_key(job, ds)}: {exc.stderr.strip()[:300]}")
+        print(f"WARNING: could not fetch {result_key(job, ds)} (exit {exc.returncode}, see above)")
         print("copy it by hand before cloud-glue-down, or the job's own counts are lost")
         return
     print(f"job result copied to {dest}")
@@ -198,18 +229,7 @@ def run_job(job: str, ds: str, results_dir: Path) -> dict[str, Any]:
             f"arguments: {json.dumps(arguments)}",
         ]
     )
-    run_id = _aws(
-        "glue",
-        "start-job-run",
-        "--job-name",
-        name,
-        "--arguments",
-        json.dumps(arguments),
-        "--number-of-workers",
-        str(workers),
-        "--timeout",
-        str(timeout),
-    )["JobRunId"]
+    run_id = _aws(*start_job_run_args(name, arguments, workers, timeout))["JobRunId"]
     print(f"started {name} run {run_id}")
     try:
         while True:
@@ -238,7 +258,9 @@ def check_no_active_runs() -> None:
     busy = {}
     for n in JOB_NAMES:
         try:
-            answer = _aws("glue", "get-job-runs", "--job-name", n, "--max-results", "20")
+            answer = _aws(
+                "glue", "get-job-runs", "--job-name", n, "--max-results", "20", quiet=True
+            )
         except subprocess.CalledProcessError as exc:
             if "EntityNotFoundException" in (exc.stderr or ""):
                 continue  # the job was never created (a partial apply): nothing can be running
