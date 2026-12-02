@@ -16,7 +16,7 @@
 | EC2 instance types are limited to t3.micro/small, t4g.micro/small, **c7i-flex.large, m7i-flex.large** | EKS nodes use these types; images must be **amd64** |
 | IAM Identity Center unsupported | Use the CLI sign-in your account provides; no Identity Center setup |
 | Paid plan (if you ever upgrade): spend limit per project from **$20/month** | If Phase 5 needs it, upgrade with a $30 limit and record decision D22 |
-| [Unclear] Spot instances and the EC2 vCPU quota on your plan | Check in Phase 0. The plan needs 24 vCPUs (6-node fallback: 12 vCPUs) |
+| [Unclear] Spot instances and the EC2 vCPU quota on your plan | Check in Phase 0. M09 starts from 6 nodes = 12 vCPUs (D24); the quota is 16 and shared with edgarqa. 24 vCPUs only if an increase is granted |
 
 Commands to run once (read-only):
 ```bash

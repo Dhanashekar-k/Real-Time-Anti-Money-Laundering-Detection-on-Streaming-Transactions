@@ -9,7 +9,7 @@
 
 ## Preconditions
 - [ ] Phase 0 AWS steps done: credits recorded, days remaining recorded (Phase 5 must finish inside the 6-month window), allowed instance types confirmed with `aws ec2 describe-instance-types --filters Name=free-tier-eligible,Values=true`
-- [ ] vCPU quota known. The planned cluster needs 24 vCPUs. If the quota is lower, use the 6-node fallback (§B1).
+- [ ] vCPU quota known. **Start from the 6-node cluster (12 vCPUs, D24)**: the On-Demand Standard quota is 16 vCPUs and shared with edgarqa. The 12-node / 24-vCPU layout in §B1 applies only if a quota increase to 24 is granted; every ladder result states the node count it ran on.
 - [ ] Local pipeline passes M8
 - [ ] `make teardown-check` comes back CLEAN
 - [ ] (Recommended) Glue rehearsal on HI-Small done at the end of Phase 1
@@ -62,13 +62,13 @@
 | flink | 4 × m7i-flex.large (taint `dedicated=flink`) | 2 / 8 GiB | 1 TaskManager per node, 2 slots, about 6 GB process memory |
 | apps | 3 × c7i-flex.large | 2 / 4 GiB | replayer Jobs, connectors, scorer, alerts |
 
-  Total: 12 nodes, 24 vCPU.
-  **6-node fallback** (low quota): system 1, kafka 1 (replication factor 1, stated as a limitation), flink 2, apps 2.
+  Total for the table above: 12 nodes, 24 vCPU. **That needs a quota of 24 and is not the starting point (D24).**
+  **Starting layout, 6 nodes / 12 vCPUs (D24):** system 1, kafka 1 (replication factor 1, stated as a limitation), flink 2, apps 2. That leaves 4 of the 16 quota vCPUs for everything else in the account (the Kaggle helper box takes 2; check what edgarqa has running first).
 - **IAM via Pod Identity:** Flink → `checkpoints/`; replayer → `warehouse/` read + Glue read; scorer → `models/` read
 - **ECR** with `force_delete = true`; `default_tags` everywhere
 
 ### B2. Platform (CC; all Services ClusterIP)
-1. **Strimzi** (1.3.x supports Kafka 4.2.2): KRaft `KafkaNodePool` of 3 dual-role nodes, gp3 PVC 100 Gi each, `deleteClaim: true`. Config: RF=3, `min.insync.replicas=2`, zstd, retention tuned for the replay size. Hot topics get **12 partitions** (24 vCPUs can't use more).
+1. **Strimzi** (1.3.x supports Kafka 4.2.2): KRaft `KafkaNodePool` of 3 dual-role nodes, gp3 PVC 100 Gi each, `deleteClaim: true`. Config: RF=3, `min.insync.replicas=2`, zstd, retention tuned for the replay size. Hot topics: **12 partitions was sized for 24 vCPUs; with the 12-vCPU start the count has to be chosen again (TBD, not measured)**.
 2. **Schema registry:** one Deployment (record which image you used).
 3. **cert-manager + Flink Kubernetes Operator:** a `FlinkDeployment` in application mode, parallelism 8, checkpoints to `s3://…/checkpoints/<run>`, HashMap state backend.
 4. **Postgres** StatefulSet + an init Job that applies the schema, including the v2 RLS policies.

@@ -21,7 +21,7 @@ You signed up through AWS's new project-based flow without a credit card. Facts 
 | IAM Identity Center is on the unsupported list unless you activate advanced features.[^svc] | Use the CLI sign-in your new account gives you. Don't plan on Identity Center. |
 | Free-plan accounts can't receive other promotional credits.[^promo] | No AWS Activate or other credit stacking while on the Free plan. |
 
-[Unclear] Two things the docs don't settle, so check them in Phase 0: whether **Spot** instances are allowed on your plan, and your **EC2 vCPU quota**. If Spot is refused, use on-demand flex instances; at these sizes the difference is cents per hour. If the quota is below 24 vCPUs, shrink the Phase 5 cluster.
+[Unclear] Two things the docs don't settle, so check them in Phase 0: whether **Spot** instances are allowed on your plan, and your **EC2 vCPU quota**. If Spot is refused, use on-demand flex instances; at these sizes the difference is cents per hour. The quota here is 16 vCPUs, shared with edgarqa, so Phase 5 starts from the 6-node / 12-vCPU cluster (D24) and grows to 24 only if a quota increase is granted.
 
 ---
 
@@ -196,11 +196,9 @@ At 40 h/week that's about 4.5 weeks of focused work, or longer while Project 1 s
 **5c · Streaming at scale on AWS (EKS)**
 - **ECR** holds the images. Build them for **linux/amd64**, because the allowed larger instance types (the flex instances) are x86. Use `docker buildx` or GitHub Actions.
 - **EKS** cluster with managed node groups using only allowed instance types:
-  - kafka: 3 × m7i-flex.large (Strimzi, KRaft)
-  - flink: 4 × m7i-flex.large (Flink Kubernetes Operator)
-  - apps: 3 × c7i-flex.large
-  - system: 2 × m7i-flex.large (operators, Postgres, schema registry, kube-prometheus-stack)
-  - 24 vCPUs total, gp3 volumes, public subnets with no NAT, an S3 gateway endpoint, ClusterIP services only
+  - starting layout (D24), 6 nodes / 12 vCPUs: system 1, kafka 1 (replication factor 1, stated as a limitation), flink 2, apps 2
+  - the 12-node / 24-vCPU layout (kafka 3 × m7i-flex.large, flink 4 × m7i-flex.large, apps 3 × c7i-flex.large, system 2 × m7i-flex.large) needs a quota increase that has not been requested
+  - gp3 volumes, public subnets with no NAT, an S3 gateway endpoint, ClusterIP services only
 - **Rate ladder:** step from 5k up to 40k tx/s and find the highest rate where consumer lag stays flat. On 2-vCPU nodes, [Guessing] expect 15–30k tx/s, below the original 50k. Report the measured number and the bottleneck you fixed; that's a better story than hitting 50k on big machines.
 - **Volume:** if sustained ≥ 30k tx/s, replay all 180M rows (under 2 h). Otherwise replay a 20-day slice (about 37M rows) and say so.
 - One fault run at scale (delete a broker pod and a TaskManager pod) and reconcile it.
