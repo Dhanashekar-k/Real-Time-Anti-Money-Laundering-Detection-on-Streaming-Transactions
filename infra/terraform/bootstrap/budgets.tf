@@ -56,3 +56,35 @@ resource "aws_budgets_budget" "monthly" {
     subscriber_email_addresses = [var.alert_email]
   }
 }
+
+# Whole-account backstop: overall account COST, NO tag filter, $50 a month, email at 50%, 80% and
+# 100% of actual spend. The three budgets above count only costs tagged project=stream-aml, and that
+# tag may not be an ACTIVE cost-allocation tag (see the comment on them): if it is not, they stay at
+# $0 and never fire. This one is guaranteed to warn on the combined spend of the account, which
+# edgarqa shares (D16). It warns on both projects' costs together and stops nothing.
+resource "aws_budgets_budget" "account_total" {
+  name         = "stream-aml-account-total-monthly-50-usd"
+  budget_type  = "COST"
+  limit_amount = "50"
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+
+  # Same as the tagged budgets: sign-up credits and refunds are not netted out, or the budget would
+  # read about $0 until the credits ran out.
+  cost_types {
+    include_credit = false
+    include_refund = false
+  }
+
+  dynamic "notification" {
+    for_each = [50, 80, 100]
+
+    content {
+      comparison_operator        = "GREATER_THAN"
+      threshold                  = notification.value
+      threshold_type             = "PERCENTAGE"
+      notification_type          = "ACTUAL"
+      subscriber_email_addresses = [var.alert_email]
+    }
+  }
+}

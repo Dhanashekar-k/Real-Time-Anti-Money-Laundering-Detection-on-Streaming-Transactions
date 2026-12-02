@@ -2,7 +2,9 @@
 
 Creates, once per AWS account: the **Terraform state bucket** (versioned, encrypted, public access
 blocked, TLS-only) and **three monthly cost budgets** ($5 / $20 / $50, email alerts at 80% and 100%
-of actual cost). Everything else in `infra/terraform/` stores its state in that bucket.
+of actual cost) plus **one whole-account budget** ($50 a month, no tag filter, email at 50%, 80% and
+100% of actual cost: a backstop in case the cost-allocation tag behind the tagged budgets is inactive).
+Everything else in `infra/terraform/` stores its state in that bucket.
 
 ## Run it (you, not Claude Code)
 
