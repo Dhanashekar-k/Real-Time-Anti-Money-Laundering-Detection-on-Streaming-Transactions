@@ -9,7 +9,7 @@ output "region" {
 
 output "budget_names" {
   description = "Names of the budgets created."
-  value       = sort([for b in aws_budgets_budget.monthly : b.name])
+  value       = concat(sort([for b in aws_budgets_budget.monthly : b.name]), [aws_budgets_budget.account_total.name])
 }
 
 # Partial backend config: the bucket name contains the account ID, and a backend block cannot use
