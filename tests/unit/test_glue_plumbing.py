@@ -139,3 +139,73 @@ def test_jobs_accept_the_new_parameters(module: str) -> None:
     ).stdout
     for flag in ("--namespace", "--warehouse", "--catalog", "--results-dir"):
         assert flag in out
+
+
+# What the first Glue run put on the command line next to ours (names from the job's error log; the
+# signed URL is a stand-in). The jobs' own parsers rejected these with "unrecognized arguments".
+GLUE_COMMAND_LINE = [
+    "--JOB_NAME", "aml-csv-to-iceberg",
+    "--JOB_ID", "j_123",
+    "--JOB_RUN_ID", "jr_456",
+    "--glue-di-packages-correlation-ids", "x=y",
+    "--internal-lib-urls", "https://example.invalid/lib.zip?X-Amz-Security-Token=SECRET",
+    "--tenant-internal", "false",
+    "--job-bookmark-option", "job-bookmark-disable",
+    "--job", "csv_to_iceberg",
+    "--warehouse", "s3://bkt/warehouse",
+    "--results-dir", "s3://bkt/results",
+    "--ds", "hi_large",
+    "--namespace", "aml_hi_large",
+    "--trans", "s3://bkt/landing/hi_large/HI-Large_Trans.csv",
+]  # fmt: skip
+
+
+def test_glue_injected_arguments_are_left_out_and_ours_are_kept() -> None:
+    argv, ignored = glue_entry.job_arguments("csv_to_iceberg", GLUE_COMMAND_LINE)
+    assert argv == [
+        "--ds", "hi_large",
+        "--trans", "s3://bkt/landing/hi_large/HI-Large_Trans.csv",
+        "--namespace", "aml_hi_large",
+        "--warehouse", "s3://bkt/warehouse",
+        "--results-dir", "s3://bkt/results",
+    ]  # fmt: skip
+    assert set(ignored) == {
+        "--JOB_NAME", "--JOB_ID", "--JOB_RUN_ID", "--glue-di-packages-correlation-ids",
+        "--internal-lib-urls", "--tenant-internal", "--job-bookmark-option", "--job",
+    }  # fmt: skip
+    assert "SECRET" not in " ".join(ignored)  # only names are ever logged
+
+
+def test_features_job_does_not_get_trans_and_both_paths_are_explicit() -> None:
+    argv, ignored = glue_entry.job_arguments("features", GLUE_COMMAND_LINE)
+    assert "--trans" not in argv and "--trans" in ignored
+    assert argv[:2] == ["--ds", "hi_large"] and "--results-dir" in argv
+
+
+def test_entrypoint_hands_the_job_only_its_own_arguments(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    seen: dict[str, list[str]] = {}
+
+    class FakeJob:
+        @staticmethod
+        def main(argv: list[str]) -> None:
+            seen["argv"] = argv
+
+    monkeypatch.setenv("AML_RUNTIME", "local")
+    monkeypatch.setattr(glue_entry.importlib, "import_module", lambda name: FakeJob)
+    glue_entry.main(GLUE_COMMAND_LINE)
+    assert seen["argv"][:2] == ["--ds", "hi_large"] and "--JOB_RUN_ID" not in seen["argv"]
+    assert "SECRET" not in capsys.readouterr().out  # the signed URL never reaches the log line
+
+
+@pytest.mark.parametrize("job", ["csv_to_iceberg", "features"])
+def test_every_passed_option_is_one_the_jobs_parser_has(job: str) -> None:
+    help_text = subprocess.run(
+        [sys.executable, "-m", f"batch.spark.{job}", "--help"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    for name in glue_entry.JOB_OPTIONS[job]:
+        assert f"--{name}" in help_text
