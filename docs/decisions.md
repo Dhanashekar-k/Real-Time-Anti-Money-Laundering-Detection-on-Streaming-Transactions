@@ -784,3 +784,6 @@ Accepted (2026-12-02). Replaces D74's "Known gap" (code zip) and its "results st
 - **Log groups.** `logs.tf` manages `/aws-glue/jobs/output` and `/error` (the names the Glue docs give) with 14-day retention (`log_retention_days`). Risk: account-wide groups in an account shared with edgarqa; an existing group makes the first apply fail, and teardown removes any other job's logs in them. `logs-v2` is not in the docs and is not managed.
 - **Leakage guard.** `ops/cloud_glue.py` added to the `LABEL` and `RAW_TABLE` allowlists in `tests/leakage/test_label_readers.py`: ops-only Athena validation counts over the batch lakehouse, not in the Kafka, feature or serving path.
 
+## D76 — Glue stage guards before the first apply (M09 5b)
+Accepted (2026-12-02), the owner's instruction. (1) `manage_log_groups` defaults to **false**: the account-wide `/aws-glue/jobs/output` and `/error` groups are shared with edgarqa, so this root does not own them (D75's retention stays available as an opt-in). (2) The variable caps drop from 20 workers / 120 min to **12 workers / 100 min** (`number_of_workers`, `job_timeout_minutes`); the defaults stay 10 workers / 90 min (HI-Large), and HI-Small runs stay capped at 5 workers / 30 min by `ops/cloud_glue.py`. (3) `results/M09/smoke/` (the local 2,000,000-row slice outputs) is gitignored so it does not mix with real M09 results.
+

@@ -27,24 +27,24 @@ variable "owner" {
 }
 
 variable "number_of_workers" {
-  description = "Glue workers per job run (G.1X: 1 DPU = 4 vCPU, 16 GB each). D23 starts at 10; D22's fallback is 5. Capped at 20 (cost-guard)."
+  description = "Glue workers per job run (G.1X: 1 DPU = 4 vCPU, 16 GB each). D23 starts at 10; D22's fallback is 5. Capped at 12 (cost-guard, lowered from 20)."
   type        = number
   default     = 10
 
   validation {
-    condition     = var.number_of_workers >= 2 && var.number_of_workers <= 20
-    error_message = "number_of_workers must be between 2 (the Glue minimum for G.1X) and 20."
+    condition     = var.number_of_workers >= 2 && var.number_of_workers <= 12
+    error_message = "number_of_workers must be between 2 (the Glue minimum for G.1X) and 12."
   }
 }
 
 variable "job_timeout_minutes" {
-  description = "Hard stop for one job run, in minutes. 90 here; D23's earlier figure was 120, which stays the ceiling."
+  description = "Hard stop for one job run, in minutes. 90 here; the cap is 100 (D23's earlier figure was 120)."
   type        = number
   default     = 90
 
   validation {
-    condition     = var.job_timeout_minutes >= 1 && var.job_timeout_minutes <= 120
-    error_message = "job_timeout_minutes must be between 1 and 120."
+    condition     = var.job_timeout_minutes >= 1 && var.job_timeout_minutes <= 100
+    error_message = "job_timeout_minutes must be between 1 and 100."
   }
 }
 
@@ -61,9 +61,9 @@ variable "config_dir" {
 }
 
 variable "manage_log_groups" {
-  description = "Create /aws-glue/jobs/output and /error here (14-day retention, removed at teardown). They are account-wide: set false if another project's Glue jobs already use them."
+  description = "Create /aws-glue/jobs/output and /error here (14-day retention, removed at teardown). They are account-wide and this account is shared with edgarqa, so the default is false; true only if no other Glue job has ever written to them."
   type        = bool
-  default     = true
+  default     = false
 }
 
 variable "log_retention_days" {

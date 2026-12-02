@@ -40,8 +40,8 @@ def test_variable_defaults_and_caps() -> None:
     timeout = re.search(r'variable "job_timeout_minutes" \{.*?default\s*=\s*(\d+)', text, re.S)
     assert workers and int(workers.group(1)) == 10
     assert timeout and int(timeout.group(1)) == 90
-    assert "var.number_of_workers <= 20" in text
-    assert "var.job_timeout_minutes <= 120" in text
+    assert "var.number_of_workers <= 12" in text
+    assert "var.job_timeout_minutes <= 100" in text
 
 
 @pytest.mark.parametrize(
@@ -349,10 +349,10 @@ def test_down_check_tolerates_jobs_that_were_never_created(
         cloud_glue.check_no_active_runs()
 
 
-def test_log_groups_can_be_switched_off() -> None:
+def test_log_groups_are_off_by_default_in_a_shared_account() -> None:
     assert "var.manage_log_groups" in (GLUE / "logs.tf").read_text()
     assert re.search(
-        r'variable "manage_log_groups" \{.*?default\s*=\s*true',
+        r'variable "manage_log_groups" \{.*?default\s*=\s*false',
         (GLUE / "variables.tf").read_text(),
         re.S,
     )

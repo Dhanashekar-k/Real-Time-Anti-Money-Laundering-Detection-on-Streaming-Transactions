@@ -10,10 +10,10 @@ local pipeline, and an Athena workgroup for the validation counts.
 | `aws_s3_bucket.glue` `stream-aml-glue-<account>` | versioned, public access blocked, SSE-S3, TLS only. Prefixes `landing/` (expires in 7 days), `warehouse/`, `scripts/`, `athena-results/` are conventions, there are no folder-marker objects. `force_destroy = true`: `cloud-glue-down` deletes the warehouse too |
 | `aws_iam_role.glue_job` | S3 on this bucket only (read `landing/` and `scripts/`, read-write `warehouse/`), the two databases' tables in the Glue Data Catalog (no CreateDatabase), CloudWatch Logs on `/aws-glue/jobs/*`. No managed policy |
 | `aws_glue_catalog_database.aml` | `aml_hi_small`, `aml_hi_large` (Iceberg namespaces of the catalog `lake`). No crawlers |
-| `aws_glue_job.job` | `aml-csv-to-iceberg`, `aml-features`: Glue `5.1`, G.1X, `number_of_workers` (default 10, max 20), timeout 90 min (max 120), 0 retries, bookmarks off |
+| `aws_glue_job.job` | `aml-csv-to-iceberg`, `aml-features`: Glue `5.1`, G.1X, `number_of_workers` (default 10, max 12), timeout 90 min (max 100), 0 retries, bookmarks off |
 | `aws_athena_workgroup.validate` | results to `athena-results/`, 10 GiB per-query scan cap |
 | `aws_s3_object` x6 | `scripts/glue_entry.py`, `scripts/aml_code.zip` and the four data files under `scripts/config/` (all from git HEAD, built by `make cloud-glue-package`) |
-| `aws_cloudwatch_log_group.glue` x2 | `/aws-glue/jobs/output` and `/aws-glue/jobs/error`, 14-day retention, removed at teardown. **Account-wide groups**: see the warning below |
+| `aws_cloudwatch_log_group.glue` x0 (x2 if `manage_log_groups = true`) | `/aws-glue/jobs/output` and `/error`, 14-day retention. Account-wide groups: see "Log groups" below |
 
 ## Run it (you, in your own terminal)
 
@@ -43,11 +43,11 @@ No target uses the auto-approve flag; `up`, `down`, `run` and `validate` refuse 
 - **`glue_version = "5.1"`** is what the AWS docs table uses; the Terraform provider's docs list `"5.0"`
   in their examples and do not mention 5.1. Terraform passes the string through, so only the first
   `apply` shows whether the API accepts it.
-- **Log groups: read before the first apply.** `logs.tf` creates `/aws-glue/jobs/output` and
-  `/aws-glue/jobs/error` with 14-day retention, so they expire and go with `cloud-glue-down`. They are
-  the account-wide default groups, and this account is shared with edgarqa: if either already exists the
-  apply fails with ResourceAlreadyExistsException (import it, or delete `logs.tf`), and teardown removes
-  any other Glue job's logs in them. (`/aws-glue/jobs/logs-v2` is not in the docs and is not managed.)
+- **Log groups: off by default.** `manage_log_groups = false`: the root does not touch the account-wide
+  `/aws-glue/jobs/output` and `/error` groups (this account is shared with edgarqa), so Glue creates them
+  on the first run with no expiry and `cloud-glue-down` leaves them. Set it to `true` only if no other
+  Glue job has used them: then `logs.tf` creates them with 14-day retention and the teardown removes
+  them, and an existing group makes the apply fail with ResourceAlreadyExistsException.
 - **Databases.** The role cannot create databases, so `--namespace` must be `aml_hi_small` or
   `aml_hi_large` (the make targets do that); a database that already exists under those names makes
   the first `apply` fail with AlreadyExists.

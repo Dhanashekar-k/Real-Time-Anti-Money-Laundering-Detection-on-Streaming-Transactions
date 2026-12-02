@@ -44,3 +44,4 @@ web/dist/
 results/**/raw/
 .claude/settings.local.json
 infra/terraform/glue/build/
+results/M09/smoke/
