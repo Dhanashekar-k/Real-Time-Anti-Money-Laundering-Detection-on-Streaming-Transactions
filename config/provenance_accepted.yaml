@@ -41,3 +41,19 @@ accepted:
       gate verdict, a pass held without the swap guard, fixed log location). Diff confined to
       eval/holdout_gate.py, ml/promote.py, ml/retrain.py and tests; no batch/ or features/ fit or
       feature-table changes. Read at M07 stop A.
+  - sha: 217562f3a82f36e90505a414bffa02ea40252004
+    applies_to: [train, features]
+    reason: >-
+      M09 Glue-readiness. Diff under batch/spark/{common,csv_to_iceberg,features,glue_entry}.py adds
+      --namespace/--warehouse/--catalog parameters and AML_RUNTIME/AML_CATALOG/AML_WAREHOUSE env reads
+      plus a thin Glue entrypoint; defaults reproduce prior local behaviour. Only where tables are
+      read/written changes; the feature oracle, money and ordering are untouched, so fits and the
+      feature table are unaffected. No OWNER: human code. Read at M09 start.
+  - sha: 540be3b2fc328e581b5d1de57a4b58c579d97d82
+    applies_to: [train, features]
+    reason: >-
+      M09 config-path resolution and results-to-S3. Diff under features/{config_path,spec,money,expand}.py
+      and batch/spark/* only changes WHERE config files are found (lookup order: AML_CONFIG_DIR, next to
+      the code, cwd, then the code zip) and lets --results-dir accept an s3:// URI. Spec content, money
+      arithmetic and feature math are unchanged, so fits and the feature table are byte-identical. No
+      OWNER: human code. Read at M09 start.
