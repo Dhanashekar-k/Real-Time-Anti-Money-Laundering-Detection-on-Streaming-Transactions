@@ -44,8 +44,72 @@ class DataRootMissing(RuntimeError):
     """The big-data root (the external SSD) is not there."""
 
 
+# --- where the job runs, and which Iceberg catalog it writes to ---------------------------------
+# The job code is the same locally and on AWS Glue 5.1 (D23); only these settings differ:
+#   AML_RUNTIME  local (default) | glue   -- glue: the session already exists, no SSD, no git
+#   AML_CATALOG  jdbc (default)  | glue   -- Iceberg catalog `lake`: Postgres JDBC or AWS Glue
+#   AML_WAREHOUSE                         -- warehouse URI; default file://$AML_DATA_ROOT/warehouse
+# Each also has a CLI flag on the jobs (--catalog, --warehouse) that wins over the variable.
+
+CATALOG_KINDS = ("jdbc", "glue")
+# Settings that may change on a live session. Static ones (the catalog, extensions, jars) cannot,
+# so on Glue they come from the job's own `--conf` (see `catalog_confs`).
+RUNTIME_CONFS = {
+    "spark.sql.session.timeZone": "UTC",
+    "spark.sql.legacy.timeParserPolicy": "CORRECTED",
+}
+
+
+def runtime() -> str:
+    value = os.environ.get("AML_RUNTIME") or "local"
+    if value not in ("local", "glue"):
+        raise ValueError(f"AML_RUNTIME must be 'local' or 'glue', got {value!r}")
+    return value
+
+
+def is_remote(path: str | Path) -> bool:
+    """True for an object-store URI (s3://, s3a://); `file://` and plain paths are local."""
+    text = str(path)
+    return "://" in text and not text.startswith("file://")
+
+
+def catalog_confs(kind: str | None = None, warehouse: str | None = None) -> dict[str, str]:
+    """Spark settings that define the Iceberg catalog `lake` (the name every job and test uses).
+
+    `jdbc` is the local catalog in the compose Postgres; `glue` is the AWS Glue Data Catalog with
+    S3FileIO. For Glue, pass these as the job's `--conf` (they are static, so the entrypoint cannot
+    set them once the session exists). Unit-tested as text; the Glue branch has not run on AWS.
+    """
+    kind = kind or os.environ.get("AML_CATALOG") or "jdbc"
+    if kind not in CATALOG_KINDS:
+        raise ValueError(f"catalog must be one of {CATALOG_KINDS}, got {kind!r}")
+    warehouse = warehouse or os.environ.get("AML_WAREHOUSE") or f"file://{WAREHOUSE}"
+    prefix = "spark.sql.catalog.lake"
+    confs = {
+        "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
+        prefix: "org.apache.iceberg.spark.SparkCatalog",
+        f"{prefix}.warehouse": warehouse,
+    }
+    if kind == "jdbc":
+        confs |= {
+            f"{prefix}.catalog-impl": "org.apache.iceberg.jdbc.JdbcCatalog",
+            f"{prefix}.uri": f"jdbc:postgresql://{PG}",
+            f"{prefix}.jdbc.user": "postgres",
+            f"{prefix}.jdbc.password": PG_PASSWORD,
+        }
+    else:
+        confs |= {
+            f"{prefix}.catalog-impl": "org.apache.iceberg.aws.glue.GlueCatalog",
+            f"{prefix}.io-impl": "org.apache.iceberg.aws.s3.S3FileIO",
+        }
+    return confs
+
+
 def require_data_root() -> Path:
-    """Fail fast, with a clear message, if the SSD is not mounted. Nothing is created on the way."""
+    """Fail fast, with a clear message, if the SSD is not mounted. Nothing is created on the way.
+    On Glue there is no SSD, so this is a no-op there."""
+    if runtime() != "local":
+        return DATA_ROOT
     if not DATA_ROOT.is_dir():
         raise DataRootMissing(
             f"SSD not mounted at {DATA_ROOT} (set AML_DATA_ROOT to use another location)"
@@ -81,14 +145,30 @@ def pyiceberg_uri() -> str:
 
 
 def get_spark(
-    app_name: str, *, catalog: bool = True, max_partition_bytes: int | None = None
+    app_name: str,
+    *,
+    catalog: bool = True,
+    max_partition_bytes: int | None = None,
+    catalog_kind: str | None = None,
+    warehouse: str | None = None,
 ) -> SparkSession:
-    """Local Spark, UTC, with the Iceberg JDBC catalog `lake` (compose Postgres) unless disabled.
+    """Local Spark, UTC, with the Iceberg catalog `lake` (default: JDBC in the compose Postgres)
+    unless disabled. `catalog_kind` / `warehouse` override AML_CATALOG / AML_WAREHOUSE.
 
     `AML_SPARK_DRIVER_MEMORY` (default 4g) must be set before the first session: HI-Medium wants
     8g to 12g. Spill space goes to $AML_DATA_ROOT/spill (the SSD), not /tmp. Raises
     `DataRootMissing` if the SSD is not mounted.
+
+    With AML_RUNTIME=glue the session already exists (Glue made it from the job's `--conf`, which
+    holds the jars, the catalog and the master), so this only returns it and sets the settings
+    that can still change.
     """
+    if runtime() == "glue":
+        spark = SparkSession.builder.appName(app_name).getOrCreate()
+        for key, value in RUNTIME_CONFS.items():
+            spark.conf.set(key, value)
+        spark.conf.set("spark.sql.shuffle.partitions", os.environ.get("AML_SPARK_SHUFFLE", "32"))
+        return spark
     os.environ["PYSPARK_PYTHON"] = sys.executable
     require_data_root()
     scratch = SPILL_DIR
@@ -98,9 +178,7 @@ def get_spark(
         .master(os.environ.get("AML_SPARK_MASTER", "local[*]"))
         .config("spark.driver.memory", os.environ.get("AML_SPARK_DRIVER_MEMORY", "4g"))
         .config("spark.local.dir", str(scratch))
-        .config("spark.sql.session.timeZone", "UTC")
         .config("spark.driver.extraJavaOptions", "-Duser.timezone=UTC")
-        .config("spark.sql.legacy.timeParserPolicy", "CORRECTED")
         .config("spark.sql.shuffle.partitions", os.environ.get("AML_SPARK_SHUFFLE", "32"))
         .config("spark.driver.bindAddress", "127.0.0.1")
         .config("spark.driver.host", "127.0.0.1")
@@ -112,19 +190,11 @@ def get_spark(
     # session left running (pytest runs several sessions in one process), so they are always on
     # the classpath, even for `catalog=False`.
     builder = builder.config("spark.jars.packages", f"{ICEBERG_PKG},{POSTGRES_JDBC_PKG}")
+    for key, value in RUNTIME_CONFS.items():
+        builder = builder.config(key, value)
     if catalog:
-        builder = (
-            builder.config(
-                "spark.sql.extensions",
-                "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
-            )
-            .config("spark.sql.catalog.lake", "org.apache.iceberg.spark.SparkCatalog")
-            .config("spark.sql.catalog.lake.catalog-impl", "org.apache.iceberg.jdbc.JdbcCatalog")
-            .config("spark.sql.catalog.lake.uri", f"jdbc:postgresql://{PG}")
-            .config("spark.sql.catalog.lake.jdbc.user", "postgres")
-            .config("spark.sql.catalog.lake.jdbc.password", PG_PASSWORD)
-            .config("spark.sql.catalog.lake.warehouse", f"file://{WAREHOUSE}")
-        )
+        for key, value in catalog_confs(catalog_kind, warehouse).items():
+            builder = builder.config(key, value)
     spark = builder.getOrCreate()
     spark.sparkContext.setLogLevel("ERROR")
     return spark
@@ -276,9 +346,16 @@ def git_dirty(root: Path = ROOT) -> bool:
 
 
 def provenance() -> dict[str, Any]:
+    """git SHA, dirty flag and time. Outside a git checkout (a Glue job runs from a zip) the SHA is
+    read from AML_GIT_SHA and `git_dirty` is null: the provenance gate demands `false`, so a run
+    that cannot prove its tree is clean is never mistaken for one that can."""
+    if (ROOT / ".git").exists():
+        sha, dirty = _git(ROOT, "rev-parse", "HEAD"), git_dirty(ROOT)
+    else:
+        sha, dirty = os.environ.get("AML_GIT_SHA", "unknown"), None
     return {
-        "git_sha": _git(ROOT, "rev-parse", "HEAD"),
-        "git_dirty": git_dirty(ROOT),
+        "git_sha": sha,
+        "git_dirty": dirty,
         "timestamp": datetime.now(UTC).isoformat(timespec="seconds"),
     }
 

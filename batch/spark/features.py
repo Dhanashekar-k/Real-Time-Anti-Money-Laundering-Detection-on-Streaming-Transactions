@@ -59,11 +59,20 @@ _HOUR_MS = 3_600_000
 _DAY_MS = 86_400_000
 
 
-def get_session(app_name: str, catalog: bool = False) -> SparkSession:
-    """Local Spark whose Python workers can `import features` (the repo root is on PYTHONPATH)."""
+def get_session(
+    app_name: str,
+    catalog: bool = False,
+    *,
+    catalog_kind: str | None = None,
+    warehouse: str | None = None,
+) -> SparkSession:
+    """Spark whose Python workers can `import features` (the repo root is on PYTHONPATH locally;
+    on Glue the code ships with `--extra-py-files`)."""
     paths = [str(common.ROOT), os.environ.get("PYTHONPATH", "")]
     os.environ["PYTHONPATH"] = os.pathsep.join(p for p in paths if p)
-    spark = common.get_spark(app_name, catalog=catalog)
+    spark = common.get_spark(
+        app_name, catalog=catalog, catalog_kind=catalog_kind, warehouse=warehouse
+    )
     spark.conf.set("spark.sql.execution.arrow.pyspark.enabled", "true")
     return spark
 
@@ -233,13 +242,25 @@ def quality_checks(df: DataFrame, n_expected: int) -> dict[str, Any]:
     return out
 
 
-def run(ds: str, results_dir: Path) -> dict[str, Any]:
+def run(
+    ds: str,
+    results_dir: Path,
+    *,
+    namespace: str | None = None,
+    catalog_kind: str | None = None,
+    warehouse: str | None = None,
+) -> dict[str, Any]:
+    """`lake.<namespace>.raw_transactions` -> `lake.<namespace>.features_tx` (namespace defaults to
+    aml_<ds>). Catalog and warehouse default to AML_CATALOG / AML_WAREHOUSE (see common.py)."""
     common.require_data_root()
     spec = load_spec()
-    spark = get_session(f"features-{ds}", catalog=True)
+    namespace = namespace or f"aml_{ds}"
+    spark = get_session(
+        f"features-{ds}", catalog=True, catalog_kind=catalog_kind, warehouse=warehouse
+    )
     try:
-        source = f"lake.aml_{ds}.raw_transactions"
-        target = f"lake.aml_{ds}.features_tx"
+        source = f"lake.{namespace}.raw_transactions"
+        target = f"lake.{namespace}.features_tx"
         snapshot = spark.sql(
             f"SELECT snapshot_id FROM {source}.snapshots ORDER BY committed_at DESC LIMIT 1"
         ).first()[0]
@@ -260,6 +281,8 @@ def run(ds: str, results_dir: Path) -> dict[str, Any]:
                 "source": source,
                 "source_snapshot_id": snapshot,
                 "target": target,
+                "runtime": common.runtime(),
+                "warehouse": spark.conf.get("spark.sql.catalog.lake.warehouse", None),
                 "spec_version": spec.spec_version,
                 "fx_version_required": spec.fx_version_required,
                 "n_features": len(load_feature_names(spec)),
@@ -292,8 +315,11 @@ def smoke(n: int = 200) -> int:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--ds", choices=["hi_small", "hi_medium"])
+    parser.add_argument("--ds", choices=["hi_small", "hi_medium", "hi_large"])
     parser.add_argument("--smoke", action="store_true", help="tiny synthetic run, no lake")
+    parser.add_argument("--namespace", help="Iceberg namespace (default: aml_<ds>)")
+    parser.add_argument("--warehouse", help="warehouse URI (default: $AML_WAREHOUSE or the SSD)")
+    parser.add_argument("--catalog", choices=common.CATALOG_KINDS, help="default: $AML_CATALOG")
     parser.add_argument("--results-dir", type=Path, default=common.ROOT / "results" / "M02")
     args = parser.parse_args(argv)
     if args.smoke:
@@ -301,7 +327,13 @@ def main(argv: list[str] | None = None) -> None:
         return
     if not args.ds:
         parser.error("--ds is required unless --smoke")
-    doc = run(args.ds, args.results_dir)
+    doc = run(
+        args.ds,
+        args.results_dir,
+        namespace=args.namespace,
+        catalog_kind=args.catalog,
+        warehouse=args.warehouse,
+    )
     print(
         f"{args.ds}: {doc['checks']['rows']:,} rows, {doc['config']['n_features']} features, "
         f"{doc['write_seconds']} s"

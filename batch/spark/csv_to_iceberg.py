@@ -61,7 +61,7 @@ def lookup(column: Column, mapping: Mapping[str, str]) -> Column:
     return F.create_map(*pairs)[column]
 
 
-def read_transactions(spark: SparkSession, path: Path) -> DataFrame:
+def read_transactions(spark: SparkSession, path: Path | str) -> DataFrame:
     """One row per data line: `src_row` (0-based file row, header excluded) + 11 string fields.
 
     Raises if the first line looks like data (no header to drop) or any line has != 11 fields.
@@ -138,7 +138,20 @@ def check_no_nulls(typed: DataFrame, raw: DataFrame) -> None:
     raise ValueError(f"NULLs in derived columns (column: rows): {bad}; unmapped names: {unmapped}")
 
 
-def _file_facts(path: Path) -> dict[str, Any]:
+def _file_facts(path: Path | str, spark: SparkSession | None = None) -> dict[str, Any]:
+    """Size, SHA-256 and line count of a local file. An object-store URI (s3://) is not read here:
+    its size and hash are null and the line count comes from Spark (`spark` is then required), so
+    the "table rows == source lines" check stays but proves less than the local one."""
+    if common.is_remote(path):
+        if spark is None:
+            raise ValueError(f"{path} is remote: a SparkSession is needed to count its lines")
+        return {
+            "path": str(path),
+            "size_bytes": None,
+            "sha256": None,
+            "lines_minus_header": spark.read.text(str(path)).count() - 1,
+        }
+    path = Path(str(path).removeprefix("file://"))
     digest = hashlib.sha256()
     lines = 0
     with path.open("rb") as handle:
@@ -161,7 +174,7 @@ def ingest(
     spark: SparkSession,
     *,
     ds: str,
-    trans_path: Path,
+    trans_path: Path | str,
     namespace: str,
     fx: Mapping[str, Decimal | str],
     results_dir: Path,
@@ -172,7 +185,7 @@ def ingest(
 
     `fx_version` and `fx_rates_sha256` (of features/fx_rates.yaml) are recorded as given: the
     version alone would not notice a table regenerated with other digits."""
-    source = _file_facts(trans_path)
+    source = _file_facts(trans_path, spark)
     raw = read_transactions(spark, trans_path)
     typed = build_typed(raw, fx)
     check_no_nulls(typed, raw)
@@ -210,6 +223,8 @@ def ingest(
         "config": {
             "namespace": namespace,
             "table": table,
+            "runtime": common.runtime(),
+            "warehouse": spark.conf.get("spark.sql.catalog.lake.warehouse", None),
             "timezone": "UTC",
             "ts_format": _TS_FORMAT,
             "spark_master": spark.sparkContext.master,
@@ -232,19 +247,26 @@ def ingest(
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--ds", required=True, choices=sorted(DATASET_FILES))
-    parser.add_argument("--trans", type=Path, help="override the transactions CSV path")
+    parser.add_argument(
+        "--trans", help="transactions CSV: a path or an s3:// URI (default: $AML_DATA_ROOT/raw)"
+    )
+    parser.add_argument("--namespace", help="Iceberg namespace (default: aml_<ds>)")
+    parser.add_argument("--warehouse", help="warehouse URI (default: $AML_WAREHOUSE or the SSD)")
+    parser.add_argument("--catalog", choices=common.CATALOG_KINDS, help="default: $AML_CATALOG")
     parser.add_argument("--results-dir", type=Path, default=ROOT / "results" / "M01")
     args = parser.parse_args(argv)
     common.require_data_root()
     trans = args.trans or common.RAW_DIR / DATASET_FILES[args.ds][0]
     fx = money.load_fx()  # fails until features/fx_rates.yaml is frozen (M01 step 6)
-    spark = common.get_spark(f"csv-to-iceberg-{args.ds}")
+    spark = common.get_spark(
+        f"csv-to-iceberg-{args.ds}", catalog_kind=args.catalog, warehouse=args.warehouse
+    )
     try:
         summary = ingest(
             spark,
             ds=args.ds,
             trans_path=trans,
-            namespace=f"aml_{args.ds}",
+            namespace=args.namespace or f"aml_{args.ds}",
             fx=fx,
             results_dir=args.results_dir,
             fx_version=money.FX_VERSION_REQUIRED,
