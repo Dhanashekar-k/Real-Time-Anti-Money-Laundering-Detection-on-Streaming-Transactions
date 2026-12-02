@@ -12,7 +12,8 @@ local pipeline, and an Athena workgroup for the validation counts.
 | `aws_glue_catalog_database.aml` | `aml_hi_small`, `aml_hi_large` (Iceberg namespaces of the catalog `lake`). No crawlers |
 | `aws_glue_job.job` | `aml-csv-to-iceberg`, `aml-features`: Glue `5.1`, G.1X, `number_of_workers` (default 10, max 20), timeout 90 min (max 120), 0 retries, bookmarks off |
 | `aws_athena_workgroup.validate` | results to `athena-results/`, 10 GiB per-query scan cap |
-| `aws_s3_object` x2 | `scripts/glue_entry.py` and `scripts/aml_code.zip` (built from git HEAD by `make cloud-glue-package`) |
+| `aws_s3_object` x6 | `scripts/glue_entry.py`, `scripts/aml_code.zip` and the four data files under `scripts/config/` (all from git HEAD, built by `make cloud-glue-package`) |
+| `aws_cloudwatch_log_group.glue` x2 | `/aws-glue/jobs/output` and `/aws-glue/jobs/error`, 14-day retention, removed at teardown. **Account-wide groups**: see the warning below |
 
 ## Run it (you, in your own terminal)
 
@@ -30,28 +31,32 @@ No target uses the auto-approve flag; `up`, `down`, `run` and `validate` refuse 
 
 ## Things to know
 
-- **The code package will not work yet.** `--extra-py-files` puts the zip on `sys.path`; the jobs read
-  `features/spec.yaml`, `fx_rates.yaml`, `feature_names_v1.txt` and `connectors/banks/bank_a.yaml`
-  through `Path(__file__)`, which does not resolve inside a zip. Fix before the first run (D74): unpack
-  the zip at start-up. It is a change under `batch/`, so it needs the D68 review again.
+- **Data files.** The jobs read `spec.yaml`, `fx_rates.yaml`, `feature_names_v1.txt` and `bank_a.yaml`.
+  They are uploaded to `scripts/config/` and passed as `--extra-files`; the Glue docs say Glue copies
+  them to the working directory **of the driver** before the script runs (executors: not stated).
+  `features/config_path.py` looks, in order, at `$AML_CONFIG_DIR`, the checkout, the working
+  directory, and the copy inside `aml_code.zip` (that is what a Python worker uses). Unit tests cover
+  each case; none of it has run on Glue.
 - **Iceberg versions differ.** Glue 5.1 bundles Iceberg 1.10.0 (AWS docs); local Spark uses 1.12.0.
   The catalog settings are the ones in the Glue docs' example with the catalog named `lake`; a unit
   test checks that `glue.tf` and `common.catalog_confs("glue", ...)` agree.
 - **`glue_version = "5.1"`** is what the AWS docs table uses; the Terraform provider's docs list `"5.0"`
   in their examples and do not mention 5.1. Terraform passes the string through, so only the first
   `apply` shows whether the API accepts it.
-- **Not managed here:** the `/aws-glue/jobs/*` CloudWatch log groups Glue creates on the first run. They
-  default to never expire and are probably shared with edgarqa, so `cloud-glue-down` leaves them. Give
-  them a short retention once (CloudWatch Logs retention setting) rather than deleting them. The role
-  cannot create databases, so `--namespace` must be `aml_hi_small` or `aml_hi_large` (the make targets
-  do that); a database that already exists under those names makes the first `apply` fail with
-  AlreadyExists.
+- **Log groups: read before the first apply.** `logs.tf` creates `/aws-glue/jobs/output` and
+  `/aws-glue/jobs/error` with 14-day retention, so they expire and go with `cloud-glue-down`. They are
+  the account-wide default groups, and this account is shared with edgarqa: if either already exists the
+  apply fails with ResourceAlreadyExistsException (import it, or delete `logs.tf`), and teardown removes
+  any other Glue job's logs in them. (`/aws-glue/jobs/logs-v2` is not in the docs and is not managed.)
+- **Databases.** The role cannot create databases, so `--namespace` must be `aml_hi_small` or
+  `aml_hi_large` (the make targets do that); a database that already exists under those names makes
+  the first `apply` fail with AlreadyExists.
 - **Run limits.** `cloud-glue-run` passes the workers and timeout explicitly. HI-Small runs are capped
   at 5 workers and 30 minutes (chosen caps, not measured); HI-Large uses the job's settings (10 workers,
   90 minutes by default). The confirmation prints the resulting billing ceiling.
-- **Results stay on the worker.** `--results-dir /tmp/results` is local to the Glue driver and nothing
-  copies it to S3 yet, so the jobs' own `ingest.json` / `features.json` are lost; only the run record
-  that `cloud-glue-run` writes (state, seconds, DPU-seconds) survives. Needs a change under `batch/`.
+- **Results.** `--results-dir` is `s3://<bucket>/results`: each job uploads `ingest.json` /
+  `features.json` to `results/<ds>/` (the role can write there, not read). They are deleted with the
+  bucket: `aws s3 cp` them before `make cloud-glue-down`. `cloud-glue-run` does not copy them yet.
 - **Landing expiry.** The 7-day rule on `landing/` deletes the 17 GB CSV if a session runs longer.
 - **Athena** is not on CLAUDE.md's list of services known to work on the Free plan; unchecked. If it is
   refused, the fallback is to count rows with a small Glue job.

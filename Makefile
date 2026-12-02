@@ -292,10 +292,15 @@ tf_glue_guard = @test -f $(TF_GLUE)/terraform.tfvars || { echo "create $(TF_GLUE
 	test -n "$(TF_STATE_BUCKET)" || { echo "state bucket unknown: run make cloud-bootstrap first, or set TF_STATE_BUCKET=" >&2; exit 2; }
 tf_glue_init = env -u TF_CLI_ARGS -u TF_CLI_ARGS_init AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_GLUE) init -input=false -backend-config="bucket=$(TF_STATE_BUCKET)"
 
-cloud-glue-package: ## local, free: zip batch/ features/ connectors/banks/ from git HEAD for the Glue jobs
+# The data files the jobs read, shipped to the driver as Glue --extra-files (flat: the basename is
+# the name in the job's working directory; features/config_path.py looks them up that way).
+GLUE_CONFIG_FILES := features/spec.yaml features/fx_rates.yaml features/feature_names_v1.txt connectors/banks/bank_a.yaml
+
+cloud-glue-package: ## local, free: zip batch/ features/ connectors/banks/ from git HEAD, plus the 4 config files, for the Glue jobs
 	@git diff --quiet HEAD -- batch features connectors || { echo "batch/ features/ or connectors/ has uncommitted changes: the zip is built from HEAD, commit first" >&2; exit 2; }
-	@mkdir -p $(TF_GLUE)/build
+	@mkdir -p $(TF_GLUE)/build/config
 	git archive --format=zip -o $(TF_GLUE)/build/aml_code.zip HEAD batch features connectors/banks
+	@for f in $(GLUE_CONFIG_FILES); do git show HEAD:$$f > $(TF_GLUE)/build/config/$$(basename $$f) || exit 1; done
 
 cloud-glue-up: cloud-glue-package ## [AWS] apply infra/terraform/glue (bucket, role, databases, jobs, Athena); asks you to type yes
 	$(tf_glue_guard)
@@ -314,8 +319,9 @@ cloud-glue-validate: ## [AWS, BILLS] Athena row + laundering counts vs the local
 
 cloud-glue-down: ## [AWS] tear down infra/terraform/glue INCLUDING the warehouse in the bucket; asks you to type yes
 	$(tf_glue_guard)
-	@# the teardown evaluates filemd5() of the code zip even though it removes it: an empty placeholder is enough
+	@# the teardown evaluates filemd5() of the code zip and the config files even though it removes them: empty placeholders are enough
 	@test -f $(TF_GLUE)/build/aml_code.zip || { mkdir -p $(TF_GLUE)/build; : > $(TF_GLUE)/build/aml_code.zip; }
+	@mkdir -p $(TF_GLUE)/build/config; for f in $(GLUE_CONFIG_FILES); do test -f $(TF_GLUE)/build/config/$$(basename $$f) || : > $(TF_GLUE)/build/config/$$(basename $$f); done
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_glue running
 	$(tf_glue_init)
 	env -u TF_CLI_ARGS -u TF_CLI_ARGS_destroy AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_GLUE) destroy

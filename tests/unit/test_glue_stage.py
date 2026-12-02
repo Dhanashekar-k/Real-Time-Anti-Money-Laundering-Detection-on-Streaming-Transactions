@@ -286,3 +286,73 @@ def test_down_target_checks_for_active_runs_and_survives_a_missing_zip() -> None
     recipe = _recipe("cloud-glue-down")
     assert "ops.cloud_glue running" in recipe
     assert "aml_code.zip" in recipe  # the placeholder
+
+
+# --- config files, results to S3, log retention (M09 5b follow-up) ------------------------------
+
+
+def test_the_jobs_ship_exactly_the_files_the_code_reads() -> None:
+    tf = _tf()
+    names = {"spec.yaml", "fx_rates.yaml", "feature_names_v1.txt", "bank_a.yaml"}
+    assert all(f'"{n}"' in (GLUE / "s3.tf").read_text() for n in names)
+    assert '"--extra-files"' in tf and "aws_s3_object.config" in tf
+    makefile = (ROOT / "Makefile").read_text()
+    listed = re.search(r"^GLUE_CONFIG_FILES := (.*)$", makefile, re.MULTILINE)
+    assert listed and {Path(p).name for p in listed.group(1).split()} == names
+    for path in listed.group(1).split():
+        assert (ROOT / path).is_file()  # each is a committed file `git show HEAD:<path>` can read
+
+
+def test_down_makes_placeholders_for_the_config_files_too() -> None:
+    assert "GLUE_CONFIG_FILES" in _recipe("cloud-glue-down")
+    assert "GLUE_CONFIG_FILES" in _recipe("cloud-glue-package")
+
+
+def test_results_go_to_s3_and_the_role_can_only_write_them() -> None:
+    glue_tf = (GLUE / "glue.tf").read_text()
+    assert re.search(r'"--results-dir"\s*=\s*"s3://\$\{aws_s3_bucket\.glue\.id\}/results"', glue_tf)
+    iam = (GLUE / "iam.tf").read_text()
+    block = re.search(r'sid\s*=\s*"WriteResults"(.*?)\n  \}', iam, re.S)
+    assert block and '["s3:PutObject"]' in block.group(1) and "/results/*" in block.group(1)
+
+
+def test_glue_log_groups_expire_after_14_days_and_are_owned_by_this_root() -> None:
+    logs = (GLUE / "logs.tf").read_text()
+    assert '"/aws-glue/jobs/output"' in logs and '"/aws-glue/jobs/error"' in logs
+    assert "retention_in_days = var.log_retention_days" in logs
+    variables = (GLUE / "variables.tf").read_text()
+    assert re.search(r'variable "log_retention_days" \{.*?default\s*=\s*14', variables, re.S)
+    assert "aws_cloudwatch_log_group.glue" in (GLUE / "glue.tf").read_text()
+
+
+def test_job_result_is_fetched_from_where_the_job_uploads_it() -> None:
+    assert cloud_glue.result_key("csv_to_iceberg", "hi_small") == "results/hi_small/ingest.json"
+    assert cloud_glue.result_key("features", "hi_large") == "results/hi_large/features.json"
+
+
+def test_down_check_tolerates_jobs_that_were_never_created(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import subprocess
+
+    def missing(*_: str) -> None:
+        raise subprocess.CalledProcessError(254, "aws", stderr="EntityNotFoundException: no job")
+
+    monkeypatch.setattr(cloud_glue, "_aws", missing)
+    cloud_glue.check_no_active_runs()  # no exception
+
+    def other(*_: str) -> None:
+        raise subprocess.CalledProcessError(255, "aws", stderr="ExpiredToken")
+
+    monkeypatch.setattr(cloud_glue, "_aws", other)
+    with pytest.raises(subprocess.CalledProcessError):
+        cloud_glue.check_no_active_runs()
+
+
+def test_log_groups_can_be_switched_off() -> None:
+    assert "var.manage_log_groups" in (GLUE / "logs.tf").read_text()
+    assert re.search(
+        r'variable "manage_log_groups" \{.*?default\s*=\s*true',
+        (GLUE / "variables.tf").read_text(),
+        re.S,
+    )

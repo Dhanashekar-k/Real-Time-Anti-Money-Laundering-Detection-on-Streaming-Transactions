@@ -61,13 +61,16 @@ resource "aws_glue_job" "job" {
   default_arguments = {
     "--job"                       = each.key # read by glue_entry.py
     "--warehouse"                 = local.warehouse
-    "--results-dir"               = "/tmp/results"
-    "--datalake-formats"          = "iceberg" # Glue's own Iceberg jars (1.10.0 on 5.1; local is 1.12.0)
+    "--results-dir"               = "s3://${aws_s3_bucket.glue.id}/results" # result JSON survives the worker
+    "--datalake-formats"          = "iceberg"                               # Glue's own Iceberg jars (1.10.0 on 5.1; local is 1.12.0)
     "--conf"                      = join(" --conf ", local.spark_confs)
     "--job-bookmark-option"       = "job-bookmark-disable"
     "--additional-python-modules" = "pyyaml==6.0.4" # the version `uv` resolves locally
     "--extra-py-files"            = "s3://${aws_s3_bucket.glue.id}/${aws_s3_object.code.key}"
+    # Glue copies these to the DRIVER's working directory before the script runs (Glue docs,
+    # "--extra-files"); features/config_path.py reads them there. Workers use the copy in the zip.
+    "--extra-files" = join(",", [for k in sort(keys(aws_s3_object.config)) : "s3://${aws_s3_bucket.glue.id}/${aws_s3_object.config[k].key}"])
   }
 
-  depends_on = [aws_iam_role_policy.glue_job]
+  depends_on = [aws_iam_role_policy.glue_job, aws_cloudwatch_log_group.glue]
 }

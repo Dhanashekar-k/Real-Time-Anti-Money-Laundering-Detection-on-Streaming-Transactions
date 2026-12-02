@@ -54,6 +54,24 @@ variable "athena_bytes_scanned_cutoff" {
   default     = 10737418240
 }
 
+variable "config_dir" {
+  description = "The four data files the jobs read (spec.yaml, fx_rates.yaml, feature_names_v1.txt, bank_a.yaml), relative to this directory; `make cloud-glue-package` writes them from git HEAD."
+  type        = string
+  default     = "build/config"
+}
+
+variable "manage_log_groups" {
+  description = "Create /aws-glue/jobs/output and /error here (14-day retention, removed at teardown). They are account-wide: set false if another project's Glue jobs already use them."
+  type        = bool
+  default     = true
+}
+
+variable "log_retention_days" {
+  description = "Retention of the Glue job log groups this root creates (/aws-glue/jobs/output and /error)."
+  type        = number
+  default     = 14
+}
+
 variable "code_zip_path" {
   description = "The code package the jobs import, relative to this directory (`make cloud-glue-package` builds it from git HEAD)."
   type        = string

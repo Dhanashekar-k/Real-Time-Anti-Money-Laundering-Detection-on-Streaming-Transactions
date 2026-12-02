@@ -10,7 +10,8 @@ locals {
 # markers: Hadoop-style listings trip over them):
 #   landing/         raw CSVs copied in by hand (expires after 7 days)
 #   warehouse/       the Iceberg warehouse the jobs write (catalog `lake`)
-#   scripts/         glue_entry.py and the code zip, uploaded by this root
+#   scripts/         glue_entry.py, the code zip and scripts/config/ (data files), uploaded by this root
+#   results/         the jobs' result JSON (ingest.json, features.json), written by the jobs
 #   athena-results/  Athena query output
 resource "aws_s3_bucket" "glue" {
   bucket = local.bucket
@@ -153,6 +154,21 @@ resource "aws_s3_object" "glue_entry" {
   key    = "scripts/glue_entry.py"
   source = "${path.module}/../../../batch/spark/glue_entry.py"
   etag   = filemd5("${path.module}/../../../batch/spark/glue_entry.py")
+}
+
+# The data files the jobs read, one object each: Glue copies them to the driver's working directory
+# (`--extra-files`). Same bytes as inside the zip (both come from git HEAD).
+locals {
+  config_files = toset(["spec.yaml", "fx_rates.yaml", "feature_names_v1.txt", "bank_a.yaml"])
+}
+
+resource "aws_s3_object" "config" {
+  for_each = local.config_files
+
+  bucket = aws_s3_bucket.glue.id
+  key    = "scripts/config/${each.key}"
+  source = "${path.module}/${var.config_dir}/${each.key}"
+  etag   = filemd5("${path.module}/${var.config_dir}/${each.key}")
 }
 
 resource "aws_s3_object" "code" {

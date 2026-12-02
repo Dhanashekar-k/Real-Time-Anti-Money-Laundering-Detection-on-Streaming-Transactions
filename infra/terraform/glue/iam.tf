@@ -50,6 +50,13 @@ data "aws_iam_policy_document" "glue_job" {
     resources = ["${aws_s3_bucket.glue.arn}/warehouse/*"]
   }
 
+  # The jobs write their result JSON here; they cannot read or remove it.
+  statement {
+    sid       = "WriteResults"
+    actions   = ["s3:PutObject"]
+    resources = ["${aws_s3_bucket.glue.arn}/results/*"]
+  }
+
   # Iceberg's GlueCatalog: read the two databases Terraform owns and create, read, update and drop
   # the tables in them. No CreateDatabase: a namespace the jobs made themselves would not be in
   # Terraform's state and would survive the destroy (cost-guard). `--namespace` must be aml_<ds>.

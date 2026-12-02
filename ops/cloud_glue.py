@@ -161,6 +161,27 @@ def _write(path: Path, doc: Mapping[str, Any]) -> None:
     path.write_text(json.dumps(doc, indent=2, sort_keys=True, default=str) + "\n")
 
 
+RESULT_FILES = {"csv_to_iceberg": "ingest.json", "features": "features.json"}
+
+
+def result_key(job: str, ds: str) -> str:
+    """Where the job uploads its own result JSON (`--results-dir s3://<bucket>/results`)."""
+    return f"results/{ds}/{RESULT_FILES[job]}"
+
+
+def _fetch_result(job: str, ds: str, bucket: str, results_dir: Path) -> None:
+    """Copy the job's result JSON out of the bucket: `cloud-glue-down` deletes the bucket."""
+    dest = results_dir / ds / f"glue_{job}_result.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        _aws("s3api", "get-object", "--bucket", bucket, "--key", result_key(job, ds), str(dest))
+    except subprocess.CalledProcessError as exc:
+        print(f"WARNING: could not fetch {result_key(job, ds)}: {exc.stderr.strip()[:300]}")
+        print("copy it by hand before cloud-glue-down, or the job's own counts are lost")
+        return
+    print(f"job result copied to {dest}")
+
+
 def run_job(job: str, ds: str, results_dir: Path) -> dict[str, Any]:
     out = _terraform_outputs()
     arguments = run_arguments(job, ds, out["bucket"])
@@ -207,18 +228,23 @@ def run_job(job: str, ds: str, results_dir: Path) -> dict[str, Any]:
         ) from None
     record = run_record(run, job=job, ds=ds, arguments=arguments)
     _write(results_dir / ds / f"glue_{job}.json", record)
+    if run["JobRunState"] == "SUCCEEDED":
+        _fetch_result(job, ds, out["bucket"], results_dir)
     return record
 
 
 def check_no_active_runs() -> None:
     """Exit 1 if either job has a run that is not finished (read-only; used before destroy)."""
-    busy = {
-        n: ids
-        for n in JOB_NAMES
-        if (
-            ids := active_runs(_aws("glue", "get-job-runs", "--job-name", n, "--max-results", "20"))
-        )
-    }
+    busy = {}
+    for n in JOB_NAMES:
+        try:
+            answer = _aws("glue", "get-job-runs", "--job-name", n, "--max-results", "20")
+        except subprocess.CalledProcessError as exc:
+            if "EntityNotFoundException" in (exc.stderr or ""):
+                continue  # the job was never created (a partial apply): nothing can be running
+            raise
+        if ids := active_runs(answer):
+            busy[n] = ids
     if busy:
         raise SystemExit(f"job runs still active, stop or wait before destroying: {busy}")
     print("no active Glue job runs")
