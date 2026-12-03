@@ -10,8 +10,10 @@ terraform {
   }
 
   # Partial backend config: the bucket name contains the account ID, so it is passed at init time
-  # (see ../../bootstrap/README.md; `make cloud-up` does it):
-  #   terraform init -backend-config="bucket=<state bucket from bootstrap>"
+  # (see ../../bootstrap/README.md; `make cloud-up` does it). init must pass BOTH:
+  #   terraform init -backend-config="bucket=<state bucket from bootstrap>" -backend-config="profile=stream-aml"
+  # The provider's `profile` (providers.tf) does not apply to the backend: without the second flag the
+  # backend uses the default credential chain, i.e. possibly another account.
   backend "s3" {
     key          = "scale/terraform.tfstate"
     region       = "us-east-2"

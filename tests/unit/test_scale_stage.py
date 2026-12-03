@@ -220,21 +220,39 @@ def test_no_nat_no_load_balancer_no_security_group_rules() -> None:
     assert not re.search(r"^\s*ingress\s*\{", code, re.MULTILINE)
 
 
-def test_the_only_open_cidr_is_the_default_route_and_the_api_endpoint_variable() -> None:
+def test_the_only_open_cidr_is_the_default_route_and_the_guarded_api_endpoint_variable() -> None:
     hits = [
         (p.name, ln.strip())
         for p in sorted(SCALE.glob("*.tf"))
         for ln in _code(p.read_text()).splitlines()
         if "0.0.0.0/0" in ln
     ]
-    assert sorted(hits) == [
-        ("variables.tf", 'default     = ["0.0.0.0/0"]'),
-        ("vpc.tf", 'cidr_block = "0.0.0.0/0"'),
-    ]
+    assert sorted({name for name, _ in hits}) == ["variables.tf", "vpc.tf"]
+    assert ("vpc.tf", 'cidr_block = "0.0.0.0/0"') in hits
+    # In variables.tf it appears only in the refusal (condition and message), never as a default.
+    assert not any(re.match(r"default\s*=", ln) for name, ln in hits if name == "variables.tf")
     assert re.search(
         r'route\s*\{\s*cidr_block = "0.0.0.0/0"\s*gateway_id = aws_internet_gateway',
         _read("vpc.tf"),
     )
+
+
+def test_the_api_endpoint_has_no_default_and_refuses_the_open_cidr_unless_allowed() -> None:
+    text = _read("variables.tf")
+    (body,) = _blocks(text, r'variable "endpoint_public_access_cidrs"')
+    assert not re.search(r"^\s*default\s*=", body, re.MULTILINE)
+    assert 'var.allow_open_api || !contains(var.endpoint_public_access_cidrs, "0.0.0.0/0")' in body
+    (allow,) = _blocks(text, r'variable "allow_open_api"')
+    assert re.search(r"default\s*=\s*false\b", allow) and "bool" in allow
+    assert "public_access_cidrs     = var.endpoint_public_access_cidrs" in _code(_read("eks.tf"))
+
+
+def test_the_example_tfvars_sets_the_api_cidr_to_a_documentation_address_and_no_open_cidr() -> None:
+    text = _code(_read("terraform.tfvars.example"))
+    assert 'endpoint_public_access_cidrs = ["203.0.113.7/32"]' in text
+    assert "0.0.0.0/0" not in text
+    assert "allow_open_api" not in text
+    assert re.search(r'^admin_principal_arn = "arn:aws:iam::123456789012:role/', text, re.M)
 
 
 def test_vpc_is_two_public_subnets_with_an_s3_gateway_endpoint() -> None:
@@ -394,11 +412,55 @@ def test_workload_policies_are_scoped_to_their_prefixes() -> None:
     assert "database/${d}" in replayer and "table/${d}/*" in replayer
 
 
-def test_the_caller_role_is_derived_from_the_session_context_and_can_be_overridden() -> None:
-    prof = _code(_read("profiles.tf"))
-    assert (
-        "coalesce(var.admin_principal_arn, data.aws_iam_session_context.current.issuer_arn)" in prof
-    )
+def test_admin_principal_is_required_validated_and_not_derived_from_the_session() -> None:
+    (body,) = _blocks(_read("variables.tf"), r'variable "admin_principal_arn"')
+    assert not re.search(r"^\s*default\s*=", body, re.MULTILINE)
+    assert "null" not in _code(body)
+    assert "arn:aws:iam::[0-9]{12}:(role|user)/.+$" in body
+    assert '!strcontains(var.admin_principal_arn, "aws-reserved/sso.amazonaws.com")' in body
+    assert "WITHOUT" in body  # the description explains the SSO path
+    assert "admin_principal_arn = var.admin_principal_arn" in _code(_read("profiles.tf"))
+    assert "session_context" not in _code(_tf())
+
+
+def test_node_groups_have_30_minute_timeouts_and_pin_the_template_default_version() -> None:
+    code = _code(_read("nodegroups.tf"))
+    (ng,) = _blocks(code, r'resource "aws_eks_node_group" "this"')
+    (timeouts,) = _blocks(ng, r"\btimeouts")
+    for op in ("create", "update", "delete"):
+        assert re.search(rf'{op}\s*=\s*"30m"', timeouts)
+    # update_default_version stays true while the groups pin default_version (false would make a
+    # template edit a silent no-op); the README says why and tells the owner to recreate instead.
+    assert re.search(r"update_default_version\s*=\s*true", code)
+    assert "version = aws_launch_template.node.default_version" in code
+
+
+def test_kubernetes_version_is_an_allow_list_of_standard_support_versions() -> None:
+    (body,) = _blocks(_read("variables.tf"), r'variable "kubernetes_version"')
+    assert 'contains(["1.37", "1.36", "1.35"], var.kubernetes_version)' in body
+    assert "kubernetes-versions.html" in body  # the comment says where to refresh the list
+    assert re.search(r'default\s*=\s*"1\.37"', body)
+    assert "1.34" not in re.findall(r"contains\(\[[^\]]*\]", body)[0]
+
+
+def test_the_backend_guidance_names_both_backend_config_flags() -> None:
+    for text in (_read("versions.tf"), _read("README.md")):
+        assert '-backend-config="bucket=<state bucket' in text
+        assert '-backend-config="profile=stream-aml"' in text
+    assert re.search(r'^\s*key\s*=\s*"scale/terraform.tfstate"', _read("versions.tf"), re.M)
+    assert not re.search(r"^\s*profile\s*=", _code(_read("versions.tf")), re.M)  # keys unchanged
+
+
+def test_the_readme_has_the_live_cluster_warnings_and_the_residual_risks() -> None:
+    text = _read("README.md")
+    assert "Never edit launch-template inputs (volume size, tags, metadata options)" in text
+    assert "no vCPU headroom for the surge node" in text
+    assert "Destroy and recreate (`make cloud-down`, `make cloud-up`)" in text
+    assert "run `make cloud-down` straight away: the cluster bills ~$0.93/h" in text
+    assert "## Residual risks, accepted for now" in text
+    risks = text.split("## Residual risks, accepted for now", 1)[1]
+    assert "AmazonEKS_CNI_Policy" in risks and "hop" in risks
+    assert "not the cluster" in risks and "30 s or more" in risks and "not measured" in risks
 
 
 # --- outputs, secrets -------------------------------------------------------------------------

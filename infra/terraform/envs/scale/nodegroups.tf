@@ -3,7 +3,10 @@
 # One launch template for all groups: encrypted gp3 root volume, IMDSv2, and the tags that the
 # provider's default_tags cannot put on instances and volumes the node groups launch.
 resource "aws_launch_template" "node" {
-  name_prefix            = "${local.cluster_name}-node-"
+  name_prefix = "${local.cluster_name}-node-"
+  # Stays true: the node groups below pin `default_version`. With false, a launch-template edit would
+  # create a new version that no group picks up (default_version would not move), so the change would
+  # be silently ignored instead of rolled out. See the README: never edit its inputs on a live cluster.
   update_default_version = true
 
   block_device_mappings {
@@ -64,6 +67,13 @@ resource "aws_eks_node_group" "this" {
 
   update_config {
     max_unavailable = 1
+  }
+
+  # A stuck create or update must fail instead of billing while it waits.
+  timeouts {
+    create = "30m"
+    update = "30m"
+    delete = "30m"
   }
 
   launch_template {

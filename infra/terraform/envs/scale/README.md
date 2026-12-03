@@ -4,7 +4,7 @@ The EKS scale replay of M09 (Part B1 and the B2 IAM): a VPC, an EKS cluster with
 groups, ECR repositories, the scale run's own S3 bucket, and EKS Pod Identity roles for Flink, the
 replayer and the scorer. Helm releases (Strimzi, Flink operator, apps) are not here.
 **Written and validated (`terraform fmt`, `init -backend=false`, `validate`, static tests). Not planned,
-not applied, nothing has run on AWS. `cost-guard` has not reviewed it yet.**
+not applied, nothing has run on AWS. `cost-guard` reviewed commit 5d9d578; its findings are fixed here.**
 
 ## What it creates
 
@@ -13,7 +13,7 @@ not applied, nothing has run on AWS. `cost-guard` has not reviewed it yet.**
 | `aws_vpc.this` + 2 public subnets, internet gateway, route table | 2 AZs, **no NAT gateway**, no load balancers, **no security groups of its own** (nodes use the cluster security group EKS creates). Nodes get public IPs |
 | `aws_vpc_endpoint.s3` | S3 **gateway** endpoint on the public route table (free, VPC docs) |
 | `aws_eks_cluster.this` `stream-aml-scale` | Kubernetes `1.37` (variable), auth mode `API`, control-plane logging **off**, `upgrade_policy STANDARD` (never enters billed extended support), public + private API endpoint |
-| `aws_eks_access_entry.admin` + policy association | `AmazonEKSClusterAdminPolicy`, cluster scope, for the calling role (see "Who gets kubectl") |
+| `aws_eks_access_entry.admin` + policy association | `AmazonEKSClusterAdminPolicy`, cluster scope, for `admin_principal_arn` (see "Who gets kubectl") |
 | `aws_eks_addon` x5 | `vpc-cni`, `kube-proxy`, `eks-pod-identity-agent` (before the nodes), `coredns`, `aws-ebs-csi-driver` (after them) |
 | `aws_eks_node_group.this` (4) | one per group of the profile, fixed size, AL2023, `ON_DEMAND`, label `group=<name>`, taints on kafka and flink |
 | `aws_launch_template.node` | encrypted gp3 20 GiB root volume, IMDSv2, tags for instances, volumes and ENIs |
@@ -82,17 +82,26 @@ EKS and are removed with the cluster.
 ### Who gets kubectl
 
 `authentication_mode = "API"`; the creator is **not** made admin implicitly (`bootstrap_cluster_creator_admin_permissions = false`),
-the principal in `admin_principal_arn` is. Default (null): the role behind the caller's session, from
-`aws_iam_session_context`. **For an SSO login set `admin_principal_arn` yourself**: the SSO role's ARN has a
-path (`aws-reserved/sso.amazonaws.com/...`) that access entries do not take, so give the same role without
-the path. A wrong value leaves nobody with kubectl access (destroy and retry). The public endpoint is open
-to `0.0.0.0/0` by default (the AWS default; every call is IAM-authenticated); set
-`endpoint_public_access_cidrs` to your own `/32` to narrow it. Your decision.
+the principal in `admin_principal_arn` is.
+
+- **`admin_principal_arn` is required (no default).** It must be an IAM role or user ARN,
+  `arn:aws:iam::<12 digits>:role/<name>`. A wrong value locks everybody out of kubectl; then Helm and the PVC
+  cleanup cannot run, which orphans the three 100 GiB Kafka EBS volumes. A guessed default is exactly that
+  failure, so there is none.
+- **SSO:** the SSO role's ARN has a path,
+  `arn:aws:iam::<account>:role/aws-reserved/sso.amazonaws.com/<region>/AWSReservedSSO_<set>_<hash>`.
+  Access entries do not accept it: give the same role without the `aws-reserved/sso.amazonaws.com/...` path,
+  `arn:aws:iam::<account>:role/AWSReservedSSO_<set>_<hash>`. A validation rejects an ARN that still contains
+  `aws-reserved/sso.amazonaws.com`.
+- **`endpoint_public_access_cidrs` is required (no default)**: put your own address, for example
+  `["203.0.113.7/32"]` (a documentation address; use yours). A list containing `0.0.0.0/0` is refused unless
+  `allow_open_api = true` (default `false`). Every API call is IAM-authenticated either way.
 
 ## Run it (you, in your own terminal; never raw terraform)
 
 1. `cp infra/terraform/envs/scale/terraform.tfvars.example infra/terraform/envs/scale/terraform.tfvars`
-   and fill in the account ID (gitignored). `make cloud-bootstrap` must have been applied once.
+   and fill in the account ID, `admin_principal_arn` and `endpoint_public_access_cidrs` (gitignored).
+   `make cloud-bootstrap` must have been applied once.
 2. `make cloud-preflight`: read-only quota check (the vCPU quota vs what is running now).
 3. `make cloud-up`: init with the state bucket, shows the plan, waits for `yes`.
 4. ... `cloud-images`, `cloud-deploy`, the replay ...
@@ -100,6 +109,26 @@ to `0.0.0.0/0` by default (the AWS default; every call is IAM-authenticated); se
    destroy plan and waits for `yes`. Then `make teardown-check`.
 
 No `-auto-approve` anywhere. State: `s3://<bootstrap bucket>/scale/terraform.tfstate`, locked with `use_lockfile`.
+
+**Backend config.** The `s3` backend is partial, and the provider's `profile` does not apply to it. `init` must
+pass both: `terraform init -backend-config="bucket=<state bucket>" -backend-config="profile=stream-aml"`.
+Without the second flag the backend uses the default credential chain, which may be another account.
+
+### Never edit these on a live cluster
+
+Never edit launch-template inputs (volume size, tags, metadata options), the AMI or the Kubernetes version on a
+LIVE cluster: with q16 there is no vCPU headroom for the surge node (the managed-node-group update fails with
+`VcpuLimitExceeded` while 8 nodes keep billing). Destroy and recreate (`make cloud-down`, `make cloud-up`).
+`update_default_version` stays `true` on purpose: the node groups pin `default_version`, so `false` would make
+a template edit silently do nothing. The node groups have 30 minute `create`/`update`/`delete` timeouts so a
+stuck operation fails instead of billing.
+
+If `apply` fails part-way, run `make cloud-down` straight away: the cluster bills ~$0.93/h.
+
+`kubernetes_version` is validated against an allow-list of the versions in standard support
+(`1.37`, `1.36`, `1.35`, as of 2026-12-03; 1.34's standard support ended 2026-12-02, and extended support costs
+$0.60/h instead of $0.10/h). Update the list in `variables.tf` every session from
+<https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html>.
 
 ## Things to know
 
@@ -164,7 +193,19 @@ schema) in this session:
 - That the AL2023 EKS AMI's root snapshot fits the 20 GiB volume (it is the EKS default size).
 - That `bootstrap_self_managed_addons = false` with explicit add-ons reaches Ready nodes in this order,
   and that the Pod Identity agent add-on is `ACTIVE` with zero nodes.
-- `aws_iam_session_context` for an SSO session (see "Who gets kubectl"), and the Free plan's handling of
-  EKS, ECR, Pod Identity associations and access entries (CLAUDE.md lists only EC2/EKS instance types).
+- The Free plan's handling of EKS, ECR, Pod Identity associations and access entries (CLAUDE.md lists only EC2/EKS instance types).
 - Pod Identity needs the SDK in each workload to be new enough and to know its region.
 - Cost: no price has been looked up for this README.
+
+## Residual risks, accepted for now
+
+Not changed in the IAM; recorded so they are a decision, not a surprise.
+
+- **Node role and IMDS.** The node role carries `AmazonEKS_CNI_Policy` (ENI actions on `*`) and the IMDS hop
+  limit is 2, so **any pod can use the node role** in this shared account. AWS recommends a separate CNI role
+  through Pod Identity. Not done because it cannot be verified without a cluster.
+- **Pod Identity trust policies** pin the namespace and ServiceAccount but not the cluster: a same-named
+  ServiceAccount in another cluster of this account could assume the same role.
+- **Flink checkpoint cost.** S3 PUT requests are billed per request. At a 5 s checkpoint interval the number
+  of PUTs is about 50-200 per checkpoint (an estimate, **not measured**). Use an interval of **30 s or more**
+  for the ladder runs.

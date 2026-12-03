@@ -38,13 +38,15 @@ variable "cluster_name" {
 }
 
 variable "kubernetes_version" {
-  description = "EKS Kubernetes version. 1.37 is the newest in standard support (until 2027-12-01), read from the AWS docs on 2026-12-03; 1.34 standard support ended 2026-12-02. A version past standard support is billed at the extended-support rate, so the cluster sets upgrade_policy to STANDARD."
+  description = "EKS Kubernetes version, one in STANDARD support (billed $0.10/h; extended support is $0.60/h, so the cluster also sets upgrade_policy to STANDARD). The allow-list below is what the AWS docs showed on 2026-12-03 (1.34's standard support ended 2026-12-02)."
   type        = string
   default     = "1.37"
 
+  # UPDATE THIS LIST every session from https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
+  # (versions in standard support only; drop a version the day its standard support ends).
   validation {
-    condition     = can(regex("^1\\.[0-9]{2}$", var.kubernetes_version))
-    error_message = "kubernetes_version must look like 1.37."
+    condition     = contains(["1.37", "1.36", "1.35"], var.kubernetes_version)
+    error_message = "kubernetes_version must be one of 1.37, 1.36, 1.35 (standard support on 2026-12-03). An older version is billed at the extended-support rate; if the docs list a newer one, update the allow-list in variables.tf."
   }
 }
 
@@ -88,24 +90,38 @@ variable "vpc_cidr" {
 }
 
 variable "endpoint_public_access_cidrs" {
-  description = "CIDRs allowed to reach the PUBLIC Kubernetes API endpoint. The default is the AWS default (anywhere): every call is still IAM-authenticated, and kubectl runs from a laptop with a changing address. Put your own /32 here to narrow it."
+  description = "CIDRs allowed to reach the PUBLIC Kubernetes API endpoint. No default: set your own address, e.g. [\"203.0.113.7/32\"] (kubectl and Helm run from your machine). Exactly [\"0.0.0.0/0\"] (anywhere) is refused unless allow_open_api is true."
   type        = list(string)
-  default     = ["0.0.0.0/0"]
 
   validation {
     condition     = length(var.endpoint_public_access_cidrs) > 0 && alltrue([for c in var.endpoint_public_access_cidrs : can(cidrhost(c, 0))])
     error_message = "endpoint_public_access_cidrs must be a non-empty list of valid CIDRs."
   }
+
+  validation {
+    condition     = var.allow_open_api || !contains(var.endpoint_public_access_cidrs, "0.0.0.0/0")
+    error_message = "endpoint_public_access_cidrs contains 0.0.0.0/0. Use your own /32, or set allow_open_api = true to accept an API endpoint open to the internet (every call is still IAM-authenticated)."
+  }
+}
+
+variable "allow_open_api" {
+  description = "Allow 0.0.0.0/0 in endpoint_public_access_cidrs. Default false: the public API endpoint must be narrowed to your own address."
+  type        = bool
+  default     = false
 }
 
 variable "admin_principal_arn" {
-  description = "IAM role or user that gets cluster-admin through an EKS access entry (authentication mode API; the creator is NOT given admin implicitly). Null = the role behind the caller's session (aws_iam_session_context). An SSO role's ARN contains a path (aws-reserved/sso.amazonaws.com/...) that access entries do not accept: for SSO set this to the same role WITHOUT the path. A wrong value leaves nobody with kubectl access."
+  description = "REQUIRED, no default. IAM role or user that gets cluster-admin through an EKS access entry (authentication mode API; the creator is NOT made admin implicitly). A wrong value locks everybody out of kubectl, and then Helm and PVC cleanup cannot run, which orphans the three 100 GiB Kafka EBS volumes. Form: arn:aws:iam::<12 digits>:role/<name> (or :user/<name>). An SSO role's ARN contains the path aws-reserved/sso.amazonaws.com/ that access entries do not accept: give the same role WITHOUT that path segment (arn:aws:iam::<account>:role/AWSReservedSSO_<permission-set>_<hash>), which is refused here if it is present."
   type        = string
-  default     = null
 
   validation {
-    condition     = var.admin_principal_arn == null ? true : can(regex("^arn:aws:iam::[0-9]{12}:(role|user)/.+$", var.admin_principal_arn))
-    error_message = "admin_principal_arn must be null or an IAM role/user ARN (arn:aws:iam::<account>:role/<name>)."
+    condition     = can(regex("^arn:aws:iam::[0-9]{12}:(role|user)/.+$", var.admin_principal_arn))
+    error_message = "admin_principal_arn must be an IAM role or user ARN: arn:aws:iam::<12 digits>:role/<name>."
+  }
+
+  validation {
+    condition     = !strcontains(var.admin_principal_arn, "aws-reserved/sso.amazonaws.com")
+    error_message = "admin_principal_arn contains the aws-reserved/sso.amazonaws.com/ path, which EKS access entries do not accept. Use the same role without that path segment: arn:aws:iam::<account>:role/AWSReservedSSO_<permission-set>_<hash>."
   }
 }
 

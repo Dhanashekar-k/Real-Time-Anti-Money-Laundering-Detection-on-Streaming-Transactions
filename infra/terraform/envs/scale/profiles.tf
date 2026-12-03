@@ -1,9 +1,5 @@
 data "aws_caller_identity" "current" {}
 
-data "aws_iam_session_context" "current" {
-  arn = data.aws_caller_identity.current.arn
-}
-
 locals {
   account_id   = data.aws_caller_identity.current.account_id
   cluster_name = var.cluster_name
@@ -71,7 +67,7 @@ locals {
     apps   = var.spot_for_flink_and_apps ? "SPOT" : "ON_DEMAND"
   }
 
-  admin_principal_arn = coalesce(var.admin_principal_arn, data.aws_iam_session_context.current.issuer_arn)
+  admin_principal_arn = var.admin_principal_arn
   glue_bucket         = "stream-aml-glue-${local.account_id}" # owned by ../../glue, referenced by name only
   scale_bucket        = "stream-aml-scale-${local.account_id}"
 }
