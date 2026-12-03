@@ -50,6 +50,8 @@ LOCAL_CONTAINERS_TO_PAUSE = [
 ]
 WAREHOUSE_COPY = ROOT / "var" / "kind-warehouse"
 SLICE = {"from": "2022-09-05", "max_messages": 120000, "rate": 3000, "dataset": "hi_small"}
+# a scratch cluster: a field changed by hand (kubectl set) must not stop the next install
+HELM_FLAGS = ["--force-conflicts"]
 LOCAL_ONLY_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
 
 
@@ -255,7 +257,7 @@ def step_deploy() -> None:
     releases = cs.load_releases(profile=PROFILE, stage="deploy")
     cs.install_releases(
         releases, sha=_image_tag(), registry="", kubeconfig=KUBECONFIG, profile=PROFILE,
-        outputs=None, run_id=cs.new_run_id(),
+        outputs=None, run_id=cs.new_run_id(), helm_flags=HELM_FLAGS,
     )  # fmt: skip
 
 
@@ -278,6 +280,7 @@ def step_replay() -> None:
         releases, sha=_image_tag(), registry="", kubeconfig=KUBECONFIG, profile=PROFILE,
         outputs=None, run_id=cs.new_run_id(),
         extra_set=replay_sets(warehouse=DATA_ROOT / "warehouse", pg_password=pw),
+        helm_flags=HELM_FLAGS,
     )  # fmt: skip
     kubectl("wait", "--for=condition=complete", "job", "-l", "app.kubernetes.io/name=replayer",
             "-n", "aml", "--timeout", "20m")  # fmt: skip

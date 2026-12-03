@@ -632,6 +632,7 @@ def install_releases(
     run_id: str,
     extra_set: Sequence[str] = (),
     run: Any = None,
+    helm_flags: Sequence[str] = (),
 ) -> None:
     """Install the releases in order; each one's `wait_for` custom resources are waited on before
     the next. `run` is the subprocess runner (a test or the kind harness replaces it)."""
@@ -647,6 +648,7 @@ def install_releases(
                 outputs=outputs, run_id=run_id,
                 extra_set=extra_set if r.get("stage") == "replay" else (),
             )
+            + list(helm_flags)
         )  # fmt: skip
         for spec in r.get("wait_for", []):
             run(wait_for_args(spec, kubeconfig))
