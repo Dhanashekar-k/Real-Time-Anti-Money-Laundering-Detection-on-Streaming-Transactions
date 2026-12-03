@@ -167,7 +167,11 @@ def get_spark(
         spark = SparkSession.builder.appName(app_name).getOrCreate()
         for key, value in RUNTIME_CONFS.items():
             spark.conf.set(key, value)
-        spark.conf.set("spark.sql.shuffle.partitions", os.environ.get("AML_SPARK_SHUFFLE", "32"))
+        # The job's own `--conf spark.sql.shuffle.partitions=...` (Terraform) is the setting on
+        # Glue; only an explicit AML_SPARK_SHUFFLE overrides it. (A fixed 32 here gave the HI-Large
+        # features write giant tasks and an executor died.)
+        if "AML_SPARK_SHUFFLE" in os.environ:
+            spark.conf.set("spark.sql.shuffle.partitions", os.environ["AML_SPARK_SHUFFLE"])
         return spark
     os.environ["PYSPARK_PYTHON"] = sys.executable
     require_data_root()
