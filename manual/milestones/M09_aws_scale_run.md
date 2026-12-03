@@ -14,7 +14,7 @@
 - [x] Helm charts, `releases.yaml`, per-profile values (D83); rendered for every profile in unit tests; the single system node of min12 is at 88% CPU and 78% memory of requests (an estimate, `results/M09/node_budget_min12.json`).
 - [x] Six images build for linux/amd64 (`results/M09/image_sizes_amd64.json`); never run as amd64.
 - [x] Replayer catalog (jdbc or Glue), `make cloud-replayer-readcheck`, `make cloud-model-publish`, thresholds export (D82 update). [ ] HI-Small is not on Glue yet (`make cloud-glue-run JOB=csv_to_iceberg DS=hi_small`).
-- [x] kind rehearsal: everything up to `tx.features` ran, canonical count equal to the local run (`results/M09/kind_rehearsal.json`). [ ] **Alert count equal to the local run: NOT DONE, blocked on the provenance attestation (D68: two commits wait for the owner).**
+- [x] kind rehearsal on Kubernetes 1.36 with the attestation: canonical 120,000, scores 119,017, alerts 19, cases 18 all equal the local run's record (`results/M09/kind_rehearsal.json`, D83). `tx.features` has no local count to compare (explained there).
 - [ ] EKS probe (`make cloud-up PROFILE=none`), Session A, Session B, T4/T5, fault at scale (`ops/reconcile_runs.py`), T11 cost: not started.
 
 ## Preconditions
