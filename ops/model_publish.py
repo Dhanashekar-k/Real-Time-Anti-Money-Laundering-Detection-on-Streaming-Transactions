@@ -198,9 +198,11 @@ def _local_connection() -> Any:
 
 def _local_rows(plan: Sequence[tuple[str, str, tuple[Any, ...]]]) -> dict[str, str]:
     data: dict[str, str] = {}
-    with _local_connection() as conn, conn.cursor() as cur:
+    import psycopg
+
+    with _local_connection() as conn, psycopg.ClientCursor(conn) as cur:
         for table, where, params in plan:
-            sql = cur.mogrify(f"SELECT * FROM {table} WHERE {where}", params).decode()
+            sql = cur.mogrify(f"SELECT * FROM {table} WHERE {where}", params)
             chunks = []
             with cur.copy(f"COPY ({sql}) TO STDOUT") as copy:
                 chunks = [bytes(c) for c in copy]
@@ -269,13 +271,24 @@ def _port_forward(target: Target, port: int) -> subprocess.Popen:
     raise PublishError("the cluster's MLflow did not answer /health within 60 s")
 
 
-def _download(tracking: str, uri: str, dest: Path) -> dict[str, str]:
+def _download(tracking: str, uri: str, dest: Path) -> tuple[Path, dict[str, str]]:
+    """Download `uri` into `dest`: the directory holding the files, and their hashes."""
     import mlflow
 
     mlflow.set_tracking_uri(tracking)
     dest.mkdir(parents=True, exist_ok=True)
-    mlflow.artifacts.download_artifacts(artifact_uri=uri, dst_path=str(dest))
-    return hash_tree(dest)
+    root = Path(mlflow.artifacts.download_artifacts(artifact_uri=uri, dst_path=str(dest)))
+    return root, hash_tree(root)
+
+
+def _delete(tracking: str, uri: str, paths: Sequence[str]) -> None:
+    import mlflow
+    from mlflow.store.artifact.artifact_repository_registry import get_artifact_repository
+
+    mlflow.set_tracking_uri(tracking)
+    repo = get_artifact_repository(uri)
+    for path in paths:
+        repo.delete_artifacts(path)
 
 
 def _upload(tracking: str, uri: str, src: Path) -> None:
@@ -286,7 +299,20 @@ def _upload(tracking: str, uri: str, src: Path) -> None:
     get_artifact_repository(uri).log_artifacts(str(src))
 
 
-def publish(target_name: str, version: str, attestation: Path, out_dir: Path) -> dict[str, Any]:
+def _display(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
+def publish(
+    target_name: str,
+    version: str,
+    attestation: Path,
+    out_dir: Path,
+    configmap: str = CONFIGMAP,
+) -> dict[str, Any]:
     target = Target(target_name, KUBECONFIGS[target_name])
     if not attestation.is_file():
         raise PublishError(
@@ -341,9 +367,14 @@ def publish(target_name: str, version: str, attestation: Path, out_dir: Path) ->
         artifacts: dict[str, Any] = {}
         for label, uri in locations.items():
             src = tmp / label / "local"
-            local_hashes = _download(LOCAL_MLFLOW, uri, src)
-            _upload(cluster, uri, src)
-            back_hashes = _download(cluster, uri, tmp / label / "cluster")
+            src_root, local_hashes = _download(LOCAL_MLFLOW, uri, src)
+            _upload(cluster, uri, src_root)
+            _, back_hashes = _download(cluster, uri, tmp / label / "cluster")
+            stale = sorted(set(back_hashes) - set(local_hashes))
+            if stale:  # left by an earlier publish of other files: removed, then checked again
+                _delete(cluster, uri, stale)
+                shutil.rmtree(tmp / label / "cluster", ignore_errors=True)
+                _, back_hashes = _download(cluster, uri, tmp / label / "cluster")
             bad = compare_hashes(local_hashes, back_hashes, label)
             if bad:
                 raise PublishError("artifacts are not byte-identical: " + "; ".join(bad))
@@ -353,12 +384,12 @@ def publish(target_name: str, version: str, attestation: Path, out_dir: Path) ->
         manifest = tmp / "cm.yaml"
         with manifest.open("w") as fh:
             target.kubectl(
-                "create", "configmap", CONFIGMAP, "-n", NAMESPACE,
+                "create", "configmap", configmap, "-n", NAMESPACE,
                 f"--from-file=attestation.json={attestation}",
                 "--dry-run=client", "-o", "yaml", stdout=fh,
             )  # fmt: skip
         target.kubectl("apply", "-f", str(manifest))
-        back = target.kubectl("get", "configmap", CONFIGMAP, "-n", NAMESPACE,
+        back = target.kubectl("get", "configmap", configmap, "-n", NAMESPACE,
                               "-o", r"jsonpath={.data.attestation\.json}",
                               capture_output=True).stdout  # fmt: skip
         if sha256_bytes(back) != sha256_bytes(att_bytes):
@@ -395,9 +426,9 @@ def publish(target_name: str, version: str, attestation: Path, out_dir: Path) ->
         "mlflow_db_revision": facts["revision"],
         "rows_copied": rows,
         "attestation": {
-            "file": str(attestation.relative_to(ROOT)),
+            "file": _display(attestation),
             "sha256": sha256_bytes(att_bytes),
-            "configmap": CONFIGMAP,
+            "configmap": configmap,
             "configmap_sha256": sha256_bytes(back),
         },  # fmt: skip
         "artifacts": artifacts,
@@ -416,9 +447,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--version", default="3")
     p.add_argument("--attestation", type=Path, default=DEFAULT_ATTESTATION)
     p.add_argument("--out-dir", type=Path, default=ROOT / "results" / "M09")
+    p.add_argument(
+        "--configmap", default=CONFIGMAP, help="TEST ONLY: another name keeps the scorer unblocked"
+    )
     args = p.parse_args(argv)
     try:
-        publish(args.target, args.version, args.attestation, args.out_dir)
+        publish(args.target, args.version, args.attestation, args.out_dir, args.configmap)
     except PublishError as exc:
         print(f"NOT PUBLISHED: {exc}", file=sys.stderr)
         return 1

@@ -320,6 +320,20 @@ def wait_drained(
         time.sleep(10)
 
 
+def node_image_sizes() -> dict[str, str]:
+    """Our images as the kind node's containerd lists them (native arm64, unpacked size)."""
+    out = _text(
+        _run(["docker", "exec", f"{CLUSTER}-control-plane", "crictl", "images"],
+             capture_output=True, text=True)
+    )  # fmt: skip
+    sizes = {}
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) >= 4 and parts[0].startswith("docker.io/stream-aml/"):
+            sizes[parts[0].rsplit("/", 1)[-1]] = parts[-1]
+    return sizes
+
+
 def step_report(attested: bool, started: float, sizes: Mapping[str, str]) -> dict[str, Any]:
     reference = json.loads(REFERENCE.read_text())
     expected = expected_counts(reference)
@@ -352,7 +366,7 @@ def step_report(attested: bool, started: float, sizes: Mapping[str, str]) -> dic
         "topic_totals": totals,
         "comparison": cmp,
         "equal_to_local_run": bool(attested and cmp["all_equal"]),
-        "image_sizes_bytes_native": dict(sizes),
+        "image_sizes_in_kind_node_arm64": node_image_sizes(),
         "seconds": round(time.time() - started),
         "pods": pods.splitlines(),
     }
