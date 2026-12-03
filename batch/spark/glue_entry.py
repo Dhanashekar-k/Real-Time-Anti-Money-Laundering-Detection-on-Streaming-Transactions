@@ -19,8 +19,9 @@ What a Glue job definition must supply (not done here: M09 Terraform, `cloud-glu
     `fx_rates.yaml`, `feature_names_v1.txt`, `bank_a.yaml`) as `--extra-files`: Glue copies them to
     the driver's working directory, where `features/config_path.py` finds them (a worker falls back
     to the copy inside the zip; `$AML_CONFIG_DIR` overrides both);
-  * `AML_GIT_SHA` in the job's environment, since a zip has no git history (without it the result
-    JSON says `git_sha: unknown`, `git_dirty: null`);
+  * the commit: a zip has no git history, so `main` reads the comment `git archive` wrote into the
+    code zip (`code_zip_commit`) and sets `AML_GIT_SHA` from it before the job starts (D80; the
+    first Glue runs said `git_sha: unknown` because nothing set it). `git_dirty` stays null;
   * `--results-dir s3://<bucket>/results`: the result JSON is uploaded there (a path also works).
 Status: unit-tested for argument handling, including the arguments Glue added on its first run;
 the first run failed before this fix (argparse rejected them), so nothing has completed on Glue.
@@ -28,8 +29,11 @@ the first run failed before this fix (argparse rejected them), so nothing has co
 
 import argparse
 import importlib
+import importlib.util
 import os
+import re
 import sys
+import zipfile
 
 JOBS = {
     "csv_to_iceberg": "batch.spark.csv_to_iceberg",
@@ -51,6 +55,34 @@ JOB_OPTIONS = {
         "slice-days",
     ),
 }
+
+
+def code_zip_commit(paths: list[str] | None = None) -> str | None:
+    """The commit `git archive` wrote as the comment of the code zip this process imports from, or
+    None (a local run, or a zip without that comment). That is the commit that actually runs: it
+    does not depend on how the job was launched or on an environment variable."""
+    candidates = list(sys.path if paths is None else paths)
+    if paths is None:
+        try:
+            spec = importlib.util.find_spec("batch.spark.common")
+        except ImportError:
+            spec = None
+        origin = getattr(spec, "origin", None) or ""
+        if ".zip" in origin:  # ".../aml_code.zip/batch/spark/common.py"
+            candidates.insert(0, origin.split(".zip")[0] + ".zip")
+    for entry in candidates:
+        try:
+            if not (entry.endswith(".zip") and os.path.isfile(entry)):
+                continue
+            with zipfile.ZipFile(entry) as z:
+                if "batch/spark/common.py" not in z.namelist():
+                    continue
+                comment = z.comment.decode("ascii")
+        except (OSError, zipfile.BadZipFile, UnicodeDecodeError):
+            continue
+        if re.fullmatch(r"[0-9a-f]{40}", comment):
+            return comment
+    return None
 
 
 def job_arguments(job: str, argv: list[str]) -> tuple[list[str], list[str]]:
@@ -78,6 +110,10 @@ def main(argv: list[str] | None = None) -> None:
     print(
         f"glue_entry: job {args.job}, passing {job_argv}; ignoring Glue/other arguments {ignored}"
     )
+    commit = code_zip_commit()
+    print(f"glue_entry: code zip commit {commit or 'not found (git_sha will be unknown)'}")
+    if commit:
+        os.environ["AML_GIT_SHA"] = commit  # common.provenance() reads it: no .git inside a zip
     os.environ["AML_RUNTIME"] = "glue"
     os.environ.setdefault("AML_CATALOG", "glue")
     importlib.import_module(JOBS[args.job]).main(job_argv)

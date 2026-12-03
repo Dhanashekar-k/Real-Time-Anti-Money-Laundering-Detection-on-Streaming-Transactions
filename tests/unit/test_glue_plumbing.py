@@ -4,6 +4,7 @@ shows that the Glue settings work on AWS."""
 
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -209,3 +210,67 @@ def test_every_passed_option_is_one_the_jobs_parser_has(job: str) -> None:
     ).stdout
     for name in glue_entry.JOB_OPTIONS[job]:
         assert f"--{name}" in help_text
+
+
+def _code_zip(path: Path, comment: str, members=("batch/spark/common.py",)) -> str:
+    with zipfile.ZipFile(path, "w") as z:
+        for m in members:
+            z.writestr(m, "x = 1\n")
+        z.comment = comment.encode()
+    return str(path)
+
+
+def test_code_zip_commit_reads_the_comment_git_archive_wrote(tmp_path: Path) -> None:
+    sha = "ab" * 20
+    good = _code_zip(tmp_path / "aml_code.zip", sha)
+    assert glue_entry.code_zip_commit([str(tmp_path / "missing"), "/usr/lib", good]) == sha
+
+
+@pytest.mark.parametrize(
+    ("comment", "members"),
+    [("", ("batch/spark/common.py",)), ("not a sha", ("batch/spark/common.py",)),
+     ("ab" * 20, ("other/file.py",))],
+)  # fmt: skip
+def test_code_zip_commit_is_none_for_a_zip_that_is_not_ours(
+    tmp_path: Path, comment: str, members: tuple[str, ...]
+) -> None:
+    assert glue_entry.code_zip_commit([_code_zip(tmp_path / "x.zip", comment, members)]) is None
+    (tmp_path / "bad.zip").write_text("not a zip")
+    assert glue_entry.code_zip_commit([str(tmp_path / "bad.zip")]) is None
+    assert glue_entry.code_zip_commit([]) is None
+
+
+def test_code_zip_commit_follows_where_the_module_was_imported_from(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    sha = "cd" * 20
+    zipped = _code_zip(tmp_path / "aml_code.zip", sha)
+
+    class Spec:
+        origin = f"{zipped}/batch/spark/common.py"
+
+    monkeypatch.setattr(glue_entry.importlib.util, "find_spec", lambda name: Spec)
+    monkeypatch.setattr(sys, "path", ["/nowhere"])
+    assert glue_entry.code_zip_commit() == sha
+
+
+def test_entrypoint_sets_the_commit_that_ran_for_the_job_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import os
+
+    seen: dict[str, str | None] = {}
+
+    class FakeJob:
+        @staticmethod
+        def main(argv: list[str]) -> None:
+            seen["sha"] = os.environ.get("AML_GIT_SHA")
+
+    monkeypatch.setenv("AML_GIT_SHA", "stale")  # restored by the teardown
+    monkeypatch.setattr(glue_entry, "code_zip_commit", lambda paths=None: "ef" * 20)
+    monkeypatch.setattr(glue_entry.importlib, "import_module", lambda name: FakeJob)
+    glue_entry.main(["--job", "features", "--ds", "hi_large"])
+    assert seen["sha"] == "ef" * 20  # the zip's commit wins over whatever was in the environment
+    # and common.provenance() reports it when there is no .git (as in a zip)
+    monkeypatch.setattr(common, "ROOT", Path("/nonexistent-no-git"))
+    assert common.provenance()["git_sha"] == "ef" * 20
