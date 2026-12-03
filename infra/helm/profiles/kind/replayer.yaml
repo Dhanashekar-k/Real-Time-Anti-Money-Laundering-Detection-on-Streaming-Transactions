@@ -1,0 +1,8 @@
+# kind rehearsal: one node, native-arch images loaded into it, the local catalog; no S3, no monitoring.
+catalog: jdbc
+resources:
+  requests:
+    cpu: 200m
+    memory: 768Mi
+  limits:
+    memory: 768Mi

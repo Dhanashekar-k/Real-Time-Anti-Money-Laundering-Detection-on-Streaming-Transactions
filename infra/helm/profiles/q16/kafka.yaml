@@ -1,0 +1,22 @@
+# Session B: 8 nodes (system 1, kafka 3, flink 2, apps 2), the whole 16-vCPU quota; RF 3, min.insync 2.
+# Partitions: one Flink source subtask per partition, so canonical and features equal the job's parallelism.
+replicas: 3
+replicationFactor: 3
+minInsyncReplicas: 2
+storage:
+  size: 100Gi
+  class: gp3
+spreadAcrossNodes: true
+nodeAffinityGroup: kafka
+tolerations:
+- key: dedicated
+  operator: Equal
+  value: kafka
+  effect: NoSchedule
+partitions:
+  raw: 2
+  canonical: 4
+  features: 4
+  scores: 4
+  late: 1
+  dlq: 1

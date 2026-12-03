@@ -1,0 +1,27 @@
+# 12 nodes, 24 vCPUs (needs a quota increase or Spot): parallelism 8.
+nodeSelector: &id001
+  group: system
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 64Mi
+cainjector:
+  nodeSelector: *id001
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 64Mi
+webhook:
+  nodeSelector: *id001
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 64Mi
+startupapicheck:
+  nodeSelector: *id001

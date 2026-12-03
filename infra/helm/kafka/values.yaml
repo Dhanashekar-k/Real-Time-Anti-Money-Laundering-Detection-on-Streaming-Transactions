@@ -1,0 +1,31 @@
+clusterName: aml
+kafkaVersion: "4.2.2"        # Strimzi 1.3.1 supports 4.2.0 to 4.2.2 and 4.3.x (strimzi.io/downloads, 2026-12-03)
+replicas: 1                  # brokers, each also a KRaft controller (roles: controller + broker)
+replicationFactor: 1
+minInsyncReplicas: 1
+storage:
+  size: 100Gi
+  class: ""                  # "" = the cluster default class
+resources:
+  requests: {cpu: 1500m, memory: 5Gi}
+  limits: {memory: 5Gi}
+jvm: {xms: 3g, xmx: 3g}
+spreadAcrossNodes: false     # required pod anti-affinity on the node, for replicas > 1
+nodeAffinityGroup: ""        # node label group=<this>; "" = anywhere
+tolerations: []
+# Partitions follow the real consumer parallelism (README of the chart): one source subtask per
+# partition in the Flink job, so tx.canonical and tx.features = the job's parallelism; the connectors
+# are one pod per bank, so the raw topics need no more than 2; nothing consumes tx.late / tx.dlq in parallel.
+partitions: {raw: 2, canonical: 4, features: 4, scores: 4, late: 1, dlq: 1}
+retention:                   # ms, as infra/compose/topics.sh
+  raw: 86400000
+  canonical: 172800000
+  features: 86400000
+  scores: 172800000
+  late: 604800000
+  dlq: 604800000
+exporter:
+  enabled: true
+  resources:
+    requests: {cpu: 20m, memory: 96Mi}
+    limits: {memory: 128Mi}

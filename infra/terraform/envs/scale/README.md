@@ -2,7 +2,7 @@
 
 The EKS scale replay of M09 (Part B1 and the B2 IAM): a VPC, an EKS cluster with fixed-size managed node
 groups, ECR repositories, the scale run's own S3 bucket, and EKS Pod Identity roles for Flink, the
-replayer and the scorer. Helm releases (Strimzi, Flink operator, apps) are not here.
+replayer and the MLflow server. Helm releases (Strimzi, Flink operator, apps) are not here.
 **Written and validated (`terraform fmt`, `init -backend=false`, `validate`, static tests). Not planned,
 not applied, nothing has run on AWS. `cost-guard` reviewed commit 5d9d578; its findings are fixed here.**
 
@@ -17,9 +17,9 @@ not applied, nothing has run on AWS. `cost-guard` reviewed commit 5d9d578; its f
 | `aws_eks_addon` x5 | `vpc-cni`, `kube-proxy`, `eks-pod-identity-agent` (before the nodes), `coredns`, `aws-ebs-csi-driver` (after them) |
 | `aws_eks_node_group.this` (4) | one per group of the profile, fixed size, AL2023, `ON_DEMAND`, label `group=<name>`, taints on kafka and flink |
 | `aws_launch_template.node` | encrypted gp3 20 GiB root volume, IMDSv2, tags for instances, volumes and ENIs |
-| `aws_iam_role` x6 | cluster, node, EBS CSI, and the Pod Identity roles `flink`, `replayer`, `scorer` |
+| `aws_iam_role` x6 | cluster, node, EBS CSI, and the Pod Identity roles `flink`, `replayer`, `mlflow` |
 | `aws_eks_pod_identity_association.workload` (3) | namespace/ServiceAccount below |
-| `aws_ecr_repository.image` (5) | `stream-aml/{replayer,connector,flink-features,scorer,alerts}` |
+| `aws_ecr_repository.image` (6) | `stream-aml/{replayer,connector,flink-features,scorer,alerts,mlflow}` |
 | `aws_s3_bucket.scale` `stream-aml-scale-<account>` | private, SSE-S3, TLS-only, unversioned, `force_destroy` |
 
 54 resource instances at `q16`, counting `count`/`for_each` instances and the S3 and ECR sub-resources
@@ -53,7 +53,7 @@ types are allowed (CLAUDE.md rule 10): a precondition on every node group reject
 |---|---|---|
 | Flink | `aml` / `flink` | list the scale bucket; read, write, delete `checkpoints/*` |
 | replayer | `aml` / `replayer` | list the Glue bucket; read `warehouse/*`; Glue `GetDatabase/GetTable/GetTables/GetPartitions` on `aml_hi_small`, `aml_hi_large` (and their tables) |
-| scorer | `aml` / `scorer` | list the scale bucket; read `models/*` |
+| MLflow server | `aml` / `mlflow` | list the scale bucket; read, write, delete `models/*` (the scorer has no AWS role: it loads models through the server) |
 | EBS CSI controller | `kube-system` / `ebs-csi-controller-sa` | `AmazonEBSCSIDriverPolicyV2` |
 
 Trust policy: principal `pods.eks.amazonaws.com`, actions `sts:AssumeRole` and `sts:TagSession`, with the

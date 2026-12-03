@@ -1,0 +1,11 @@
+# 12 nodes, 24 vCPUs (needs a quota increase or Spot): parallelism 8.
+prometheus:
+  prometheusSpec:
+    nodeSelector: &id001
+      group: system
+prometheusOperator:
+  nodeSelector: *id001
+grafana:
+  nodeSelector: *id001
+kube-state-metrics:
+  nodeSelector: *id001

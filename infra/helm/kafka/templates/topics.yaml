@@ -1,0 +1,25 @@
+{{- $v := .Values }}
+{{- $topics := list
+  (dict "name" "bank_a.raw" "p" $v.partitions.raw "r" $v.retention.raw)
+  (dict "name" "bank_b.raw" "p" $v.partitions.raw "r" $v.retention.raw)
+  (dict "name" "tx.canonical" "p" $v.partitions.canonical "r" $v.retention.canonical)
+  (dict "name" "tx.features" "p" $v.partitions.features "r" $v.retention.features)
+  (dict "name" "tx.scores" "p" $v.partitions.scores "r" $v.retention.scores)
+  (dict "name" "tx.late" "p" $v.partitions.late "r" $v.retention.late)
+  (dict "name" "tx.dlq" "p" $v.partitions.dlq "r" $v.retention.dlq) }}
+{{- range $t := $topics }}
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  # a Kubernetes name: dots and underscores become dashes; the real name is spec.topicName
+  name: {{ $t.name | replace "." "-" | replace "_" "-" }}
+  labels:
+    strimzi.io/cluster: {{ $v.clusterName }}
+spec:
+  topicName: {{ $t.name }}
+  partitions: {{ $t.p }}
+  replicas: {{ $v.replicationFactor }}
+  config:
+    retention.ms: {{ $t.r }}
+{{- end }}

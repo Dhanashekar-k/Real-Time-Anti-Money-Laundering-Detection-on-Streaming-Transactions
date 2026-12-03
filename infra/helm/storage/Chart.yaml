@@ -1,0 +1,5 @@
+apiVersion: v2
+name: storage
+description: The gp3 StorageClass the EBS CSI driver provisions Kafka and Postgres volumes from (EKS only; kind has its own default class)
+version: 0.1.0
+appVersion: "1"

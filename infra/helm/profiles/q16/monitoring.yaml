@@ -1,0 +1,11 @@
+# Session B: 8 nodes (system 1, kafka 3, flink 2, apps 2), the whole 16-vCPU quota; RF 3, min.insync 2.
+prometheus:
+  prometheusSpec:
+    nodeSelector: &id001
+      group: system
+prometheusOperator:
+  nodeSelector: *id001
+grafana:
+  nodeSelector: *id001
+kube-state-metrics:
+  nodeSelector: *id001

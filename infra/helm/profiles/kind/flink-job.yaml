@@ -1,0 +1,15 @@
+# kind rehearsal: one node, native-arch images loaded into it, the local catalog; no S3, no monitoring.
+image:
+  pullPolicy: IfNotPresent
+job:
+  parallelism: 2
+slotsPerTaskManager: 2
+jobManager:
+  cpu: 0.25
+  memory: 768m
+taskManager:
+  cpu: 1
+  memory: 2g
+managedMemory: 256m
+metrics:
+  enabled: false

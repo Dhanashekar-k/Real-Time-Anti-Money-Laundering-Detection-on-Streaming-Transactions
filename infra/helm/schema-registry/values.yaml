@@ -1,0 +1,11 @@
+image:
+  repository: confluentinc/cp-schema-registry
+  tag: "8.4.1"                 # Docker Hub tags, linux/amd64 and arm64, read 2026-12-03
+kafkaBootstrap: aml-kafka-bootstrap.kafka.svc.cluster.local:9092
+replicationFactor: 1           # of the _schemas topic: keep equal to the cluster's
+heap: "-Xms256m -Xmx384m"
+resources:
+  requests: {cpu: 100m, memory: 640Mi}
+  limits: {memory: 640Mi}
+nodeSelector: {}
+tolerations: []

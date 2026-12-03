@@ -402,9 +402,9 @@ def test_pod_identity_trust_policy_is_the_documented_one() -> None:
     assert '"eks.amazonaws.com"' in iam and '"ec2.amazonaws.com"' in iam
 
 
-def test_service_account_defaults_are_aml_flink_replayer_scorer() -> None:
+def test_service_account_defaults_are_aml_flink_replayer_mlflow() -> None:
     (body,) = _blocks(_read("variables.tf"), r'variable "service_accounts"')
-    for sa in ("flink", "replayer", "scorer"):
+    for sa in ("flink", "replayer", "mlflow"):
         assert re.search(rf'{sa}\s*=\s*\{{\s*namespace = "aml", name = "{sa}"\s*\}}', body)
 
 
@@ -413,9 +413,9 @@ def test_workload_policies_are_scoped_to_their_prefixes() -> None:
     (flink,) = _blocks(iam, r'data "aws_iam_policy_document" "flink"')
     assert '"${aws_s3_bucket.scale.arn}/checkpoints/*"' in flink
     assert "models/" not in flink and "s3:PutObject" in flink
-    (scorer,) = _blocks(iam, r'data "aws_iam_policy_document" "scorer"')
-    assert '"${aws_s3_bucket.scale.arn}/models/*"' in scorer
-    assert "s3:PutObject" not in scorer and "s3:DeleteObject" not in scorer
+    (mlflow,) = _blocks(iam, r'data "aws_iam_policy_document" "mlflow"')
+    assert '"${aws_s3_bucket.scale.arn}/models/*"' in mlflow
+    assert "checkpoints" not in mlflow and "warehouse" not in mlflow
     (replayer,) = _blocks(iam, r'data "aws_iam_policy_document" "replayer"')
     assert '"arn:aws:s3:::${local.glue_bucket}/warehouse/*"' in replayer
     assert "s3:PutObject" not in replayer and "landing" not in replayer

@@ -1,0 +1,110 @@
+apiVersion: kafka.strimzi.io/v1
+kind: Kafka
+metadata:
+  name: {{ .Values.clusterName }}
+spec:
+  kafka:
+    version: {{ .Values.kafkaVersion | quote }}
+    listeners:
+      # Plain text inside the cluster only (an `internal` listener: a ClusterIP service, never a
+      # LoadBalancer, CLAUDE.md rule 5). Nothing outside the cluster can reach it.
+      - name: plain
+        port: 9092
+        type: internal
+        tls: false
+    config:
+      default.replication.factor: {{ .Values.replicationFactor }}
+      min.insync.replicas: {{ .Values.minInsyncReplicas }}
+      offsets.topic.replication.factor: {{ .Values.replicationFactor }}
+      transaction.state.log.replication.factor: {{ .Values.replicationFactor }}
+      transaction.state.log.min.isr: {{ .Values.minInsyncReplicas }}
+      auto.create.topics.enable: "false"   # a typo in a topic name must fail, as on the local broker
+      transaction.max.timeout.ms: 900000   # the Flink sinks use 600000
+  entityOperator:
+    topicOperator: {}
+    {{- if or .Values.nodeAffinityGroup .Values.tolerations }}
+    template:
+      pod:
+        {{- with .Values.tolerations }}
+        tolerations: {{ toYaml . | nindent 10 }}
+        {{- end }}
+        {{- if .Values.nodeAffinityGroup }}
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - {key: group, operator: In, values: [{{ .Values.nodeAffinityGroup | quote }}]}
+        {{- end }}
+    {{- end }}
+  {{- if .Values.exporter.enabled }}
+  kafkaExporter:
+    topicRegex: ".*"
+    groupRegex: ".*"
+    resources: {{ toYaml .Values.exporter.resources | nindent 6 }}
+    {{- if or .Values.nodeAffinityGroup .Values.tolerations }}
+    template:
+      pod:
+        {{- with .Values.tolerations }}
+        tolerations: {{ toYaml . | nindent 10 }}
+        {{- end }}
+        {{- if .Values.nodeAffinityGroup }}
+        affinity:
+          nodeAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              nodeSelectorTerms:
+                - matchExpressions:
+                    - {key: group, operator: In, values: [{{ .Values.nodeAffinityGroup | quote }}]}
+        {{- end }}
+    {{- end }}
+  {{- end }}
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaNodePool
+metadata:
+  name: dual
+  labels:
+    strimzi.io/cluster: {{ .Values.clusterName }}
+spec:
+  replicas: {{ .Values.replicas }}
+  roles: [controller, broker]
+  storage:
+    type: jbod
+    volumes:
+      - id: 0
+        type: persistent-claim
+        size: {{ .Values.storage.size }}
+        {{- with .Values.storage.class }}
+        class: {{ . }}
+        {{- end }}
+        deleteClaim: true   # CLAUDE.md rule 5: the volume goes with the cluster; not a setting
+        kraftMetadata: shared
+  resources: {{ toYaml .Values.resources | nindent 4 }}
+  jvmOptions:
+    "-Xms": {{ .Values.jvm.xms | quote }}
+    "-Xmx": {{ .Values.jvm.xmx | quote }}
+  {{- if or .Values.nodeAffinityGroup .Values.tolerations .Values.spreadAcrossNodes }}
+  template:
+    pod:
+      {{- with .Values.tolerations }}
+      tolerations: {{ toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if or .Values.nodeAffinityGroup .Values.spreadAcrossNodes }}
+      affinity:
+        {{- if .Values.nodeAffinityGroup }}
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - {key: group, operator: In, values: [{{ .Values.nodeAffinityGroup | quote }}]}
+        {{- end }}
+        {{- if .Values.spreadAcrossNodes }}
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  strimzi.io/pool-name: dual
+        {{- end }}
+      {{- end }}
+  {{- end }}

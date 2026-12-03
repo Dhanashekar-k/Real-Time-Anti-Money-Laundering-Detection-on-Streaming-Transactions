@@ -1,0 +1,18 @@
+# 12 nodes, 24 vCPUs (needs a quota increase or Spot): parallelism 8.
+# A 2-vCPU node holds a 1.4-CPU TaskManager, the 0.25-CPU JobManager and the node daemons.
+nodeSelector:
+  group: flink
+tolerations:
+- key: dedicated
+  operator: Equal
+  value: flink
+  effect: NoSchedule
+job:
+  parallelism: 8
+slotsPerTaskManager: 2
+jobManager:
+  cpu: 0.25
+  memory: 1024m
+taskManager:
+  cpu: 1.4
+  memory: 5g

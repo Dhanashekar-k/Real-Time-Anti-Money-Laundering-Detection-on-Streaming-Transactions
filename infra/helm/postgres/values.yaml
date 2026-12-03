@@ -1,0 +1,17 @@
+image:
+  repository: postgres
+  tag: "17.12"
+# contracts/postgres_schema.sql, passed with `--set-file schemaSql=contracts/postgres_schema.sql`
+# (releases.yaml does it: one copy of the contract, no second one in the chart).
+schemaSql: ""
+persistence:
+  size: 10Gi
+  storageClassName: ""   # "" = the cluster default class
+resources:
+  requests: {cpu: 250m, memory: 512Mi}
+  limits: {memory: 512Mi}
+maxConnections: 100
+nodeSelector: {}
+tolerations: []
+seed:
+  enabled: true

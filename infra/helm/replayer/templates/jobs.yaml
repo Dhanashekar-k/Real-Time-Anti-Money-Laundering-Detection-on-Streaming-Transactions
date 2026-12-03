@@ -1,0 +1,96 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ .Values.serviceAccount }}
+{{- /* combined: ONE Job replays both banks in global order, as `make replay` does (the slice a
+       local run used can then be reproduced exactly); otherwise one Job per bank. */ -}}
+{{- range $bank := (ternary (list "ALL") .Values.banks .Values.combined) }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: replay-{{ $.Values.runId | lower }}-{{ lower $bank }}
+  labels: {app.kubernetes.io/name: replayer, aml/bank: {{ $bank }}}
+spec:
+  backoffLimit: 0                  # a replay that fails is not repeated: it would publish the same messages again
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: replayer}
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ $.Values.serviceAccount }}
+      enableServiceLinks: false
+      {{- with $.Values.nodeSelector }}
+      nodeSelector: {{ toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with $.Values.tolerations }}
+      tolerations: {{ toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: replayer
+          image: {{ with $.Values.image.registry }}{{ . }}/{{ end }}stream-aml/replayer:{{ $.Values.image.tag }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          args:
+            - python
+            - -m
+            - stream.replayer.replayer
+            - --ds
+            - {{ $.Values.dataset }}
+            - --catalog
+            - {{ $.Values.catalog }}
+            {{- if ne $bank "ALL" }}
+            - --bank
+            - {{ $bank | quote }}
+            {{- end }}
+            - --run
+            - {{ printf "%s-%s" $.Values.runId (lower $bank) | quote }}
+            {{- if eq $.Values.pacing.mode "speedup" }}
+            - --speedup
+            - {{ $.Values.pacing.value | quote }}
+            {{- else if eq $.Values.pacing.mode "rate" }}
+            - --rate
+            - {{ $.Values.pacing.value | quote }}
+            {{- else }}
+            - --asap
+            {{- end }}
+            {{- if $.Values.from }}
+            - --from
+            - {{ $.Values.from | quote }}
+            {{- end }}
+            {{- if $.Values.to }}
+            - --to
+            - {{ $.Values.to | quote }}
+            {{- end }}
+            {{- if gt (int $.Values.maxMessages) 0 }}
+            - --max-messages
+            - {{ $.Values.maxMessages | quote }}
+            {{- end }}
+            {{- if eq $.Values.catalog "jdbc" }}
+            - --warehouse
+            - {{ required "warehouse is required for the jdbc catalog" $.Values.warehouse | quote }}
+            {{- end }}
+            - --out-dir
+            - /tmp/replay
+          env:
+            - {name: AML_KAFKA_BROKERS, value: {{ $.Values.bootstrap | quote }}}
+            - {name: AML_SCHEMA_REGISTRY, value: {{ $.Values.registry | quote }}}
+            - {name: AWS_REGION, value: {{ $.Values.region | quote }}}
+            # no SSD and no git in a Pod: the same switch the Glue jobs use (batch/spark/common.py)
+            - {name: AML_RUNTIME, value: glue}
+            {{- if eq $.Values.catalog "jdbc" }}
+            - {name: AML_ICEBERG_URI, value: {{ required "icebergUri is required for the jdbc catalog" $.Values.icebergUri | quote }}}
+            {{- end }}
+          resources: {{ toYaml $.Values.resources | nindent 12 }}
+          volumeMounts:
+            - {name: out, mountPath: /tmp/replay}
+            {{- range $.Values.hostPaths }}
+            - {name: {{ .name }}, mountPath: {{ .path }}, readOnly: true}
+            {{- end }}
+      volumes:
+        - {name: out, emptyDir: {}}
+        {{- range $.Values.hostPaths }}
+        - name: {{ .name }}
+          hostPath: {path: {{ .path }}, type: Directory}
+        {{- end }}
+{{- end }}

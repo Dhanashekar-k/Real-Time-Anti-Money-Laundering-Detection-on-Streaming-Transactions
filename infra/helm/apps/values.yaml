@@ -1,0 +1,34 @@
+image:
+  registry: ""
+  tag: dev
+  pullPolicy: IfNotPresent
+bootstrap: aml-kafka-bootstrap.kafka.svc.cluster.local:9092
+registry: http://schema-registry.aml.svc.cluster.local:8081
+db:
+  host: postgres.aml.svc.cluster.local
+  port: 5432
+  name: aml
+  secret: postgres-credentials
+mlflowUri: http://mlflow.aml.svc.cluster.local:5000
+# The provenance attestation (results/M05/hi_small/attestation.json), loaded by `make cloud-model-publish`
+# into this ConfigMap: byte for byte the file the host gate wrote. The scorer Pod stays in
+# ContainerCreating until it exists.
+attestationConfigMap: scorer-attestation
+metricsAddr: 0.0.0.0
+monitoring: {podMonitor: true}   # needs the Prometheus Operator CRDs (kube-prometheus-stack)
+nodeSelector: {}
+tolerations: []
+connector:
+  resources:
+    requests: {cpu: 150m, memory: 256Mi}
+    limits: {memory: 384Mi}
+scorer:
+  replicas: 1
+  resources:
+    requests: {cpu: 500m, memory: 1Gi}
+    limits: {memory: 1536Mi}
+alerts:
+  replicas: 1
+  resources:
+    requests: {cpu: 150m, memory: 256Mi}
+    limits: {memory: 384Mi}

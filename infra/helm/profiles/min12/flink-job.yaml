@@ -1,0 +1,18 @@
+# Session A: 6 nodes (system 1, kafka 1, flink 2, apps 2); Kafka without replication (RF 1).
+# A 2-vCPU node holds a 1.4-CPU TaskManager, the 0.25-CPU JobManager and the node daemons.
+nodeSelector:
+  group: flink
+tolerations:
+- key: dedicated
+  operator: Equal
+  value: flink
+  effect: NoSchedule
+job:
+  parallelism: 4
+slotsPerTaskManager: 2
+jobManager:
+  cpu: 0.25
+  memory: 1024m
+taskManager:
+  cpu: 1.4
+  memory: 5g

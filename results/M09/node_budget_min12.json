@@ -1,0 +1,141 @@
+{
+  "git_sha": "dc112a093a7e5f4abc1317f26cfc559b81109804",
+  "timestamp": "2026-12-03T14:45:39+00:00",
+  "profile": "min12",
+  "rows": [
+    {
+      "what": "postgres/postgres",
+      "cpu_m": 250.0,
+      "memory_mi": 512.0,
+      "source": "rendered chart"
+    },
+    {
+      "what": "schema-registry/schema-registry",
+      "cpu_m": 100.0,
+      "memory_mi": 640.0,
+      "source": "rendered chart"
+    },
+    {
+      "what": "mlflow/mlflow",
+      "cpu_m": 100.0,
+      "memory_mi": 512.0,
+      "source": "rendered chart"
+    },
+    {
+      "what": "cert-manager pod",
+      "cpu_m": 10.0,
+      "memory_mi": 64.0,
+      "source": "values file"
+    },
+    {
+      "what": "cert-manager pod",
+      "cpu_m": 10.0,
+      "memory_mi": 64.0,
+      "source": "values file"
+    },
+    {
+      "what": "cert-manager pod",
+      "cpu_m": 10.0,
+      "memory_mi": 64.0,
+      "source": "values file"
+    },
+    {
+      "what": "strimzi operator",
+      "cpu_m": 200.0,
+      "memory_mi": 384.0,
+      "source": "values file"
+    },
+    {
+      "what": "flink operator",
+      "cpu_m": 200.0,
+      "memory_mi": 768.0,
+      "source": "values file"
+    },
+    {
+      "what": "prometheus",
+      "cpu_m": 200.0,
+      "memory_mi": 1024.0,
+      "source": "values file"
+    },
+    {
+      "what": "prometheus operator",
+      "cpu_m": 50.0,
+      "memory_mi": 100.0,
+      "source": "values file"
+    },
+    {
+      "what": "grafana",
+      "cpu_m": 50.0,
+      "memory_mi": 200.0,
+      "source": "values file"
+    },
+    {
+      "what": "grafana sidecars x2",
+      "cpu_m": 20.0,
+      "memory_mi": 96.0,
+      "source": "values file"
+    },
+    {
+      "what": "kube-state-metrics",
+      "cpu_m": 20.0,
+      "memory_mi": 64.0,
+      "source": "values file"
+    },
+    {
+      "what": "kube-proxy (DaemonSet)",
+      "cpu_m": 100,
+      "memory_mi": 0,
+      "source": "ESTIMATE"
+    },
+    {
+      "what": "vpc-cni aws-node (DaemonSet)",
+      "cpu_m": 25,
+      "memory_mi": 0,
+      "source": "ESTIMATE"
+    },
+    {
+      "what": "eks-pod-identity-agent (DaemonSet)",
+      "cpu_m": 0,
+      "memory_mi": 0,
+      "source": "ESTIMATE"
+    },
+    {
+      "what": "ebs-csi-node (DaemonSet, 3 containers)",
+      "cpu_m": 30,
+      "memory_mi": 120,
+      "source": "ESTIMATE"
+    },
+    {
+      "what": "node-exporter (DaemonSet, monitoring)",
+      "cpu_m": 10,
+      "memory_mi": 32,
+      "source": "ESTIMATE"
+    },
+    {
+      "what": "coredns x2",
+      "cpu_m": 200,
+      "memory_mi": 140,
+      "source": "ESTIMATE"
+    },
+    {
+      "what": "ebs-csi-controller x2 (6 containers each)",
+      "cpu_m": 120,
+      "memory_mi": 480,
+      "source": "ESTIMATE"
+    }
+  ],
+  "requests": {
+    "cpu_m": 1705,
+    "memory_mi": 5264
+  },
+  "allocatable_estimate": {
+    "cpu_m": 1930,
+    "memory_mi": 7108
+  },
+  "committed_percent": {
+    "cpu": 88.3,
+    "memory": 74.1
+  },
+  "over_committed": false,
+  "kind": "sum of requests against an ESTIMATED allocatable; not a measurement of use"
+}

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: replayer
+description: The replayer as Kubernetes Jobs, one per bank - Iceberg raw_transactions to bank_a.raw / bank_b.raw
+version: 0.1.0
+appVersion: "1"

@@ -1,0 +1,12 @@
+# 12 nodes, 24 vCPUs (needs a quota increase or Spot): parallelism 8.
+nodeSelector:
+  group: system
+persistence:
+  size: 10Gi
+  storageClassName: gp3
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    memory: 512Mi

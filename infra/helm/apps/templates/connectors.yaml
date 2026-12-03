@@ -1,0 +1,29 @@
+{{- range $bank := list "A" "B" }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: connector-{{ lower $bank }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: connector-{{ lower $bank }}}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: connector-{{ lower $bank }}
+        aml/metrics: apps
+    spec:
+      {{- include "apps.placement" $ | nindent 6 }}
+      containers:
+        - name: connector
+          image: {{ include "apps.image" (dict "root" $ "name" "connector") }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          args: ["python", "-m", "stream.connectors.run", "--bank", {{ $bank | quote }}, "--metrics-port", "8000"]
+          env: {{- include "apps.env" $ | nindent 12 }}
+          ports: [{name: metrics, containerPort: 8000}]
+          readinessProbe:
+            httpGet: {path: /metrics, port: metrics}
+            periodSeconds: 10
+          resources: {{ toYaml $.Values.connector.resources | nindent 12 }}
+{{- end }}

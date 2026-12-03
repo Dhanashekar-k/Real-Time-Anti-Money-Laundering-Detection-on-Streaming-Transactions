@@ -1,0 +1,10 @@
+# Flink Kubernetes Operator 1.16.1, installed in the aml namespace (it makes the job ServiceAccount `flink` there).
+operatorPod:
+  resources:
+    requests:
+      cpu: 200m
+      memory: 768Mi
+    limits:
+      memory: 768Mi
+defaultConfiguration:
+  create: true

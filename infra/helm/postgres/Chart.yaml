@@ -1,0 +1,5 @@
+apiVersion: v2
+name: postgres
+description: Postgres 17 for the AML platform (aml schema with row-level security, mlflow database) and the thresholds seed Job
+version: 0.1.0
+appVersion: "17.12"

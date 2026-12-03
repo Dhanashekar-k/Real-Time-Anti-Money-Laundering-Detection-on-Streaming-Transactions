@@ -1,0 +1,16 @@
+image:
+  registry: ""
+  tag: dev
+serviceAccount: mlflow          # the Pod Identity association's ServiceAccount (infra/terraform/envs/scale)
+backendStoreHost: postgres.aml.svc.cluster.local
+# The artifact store behind --serve-artifacts. EKS: s3://<scale bucket>/models (set by releases.yaml
+# from the Terraform output `bucket`). kind: a directory in the Pod.
+artifactsDestination: /mlflow-artifacts
+region: us-east-2
+# MLflow 3.x refuses a Host header it does not know.
+allowedHosts: "mlflow,mlflow:*,mlflow.aml,mlflow.aml:*,mlflow.aml.svc,mlflow.aml.svc:*,mlflow.aml.svc.cluster.local,mlflow.aml.svc.cluster.local:*,localhost,localhost:*,127.0.0.1,127.0.0.1:*"
+resources:
+  requests: {cpu: 100m, memory: 512Mi}
+  limits: {memory: 512Mi}
+nodeSelector: {}
+tolerations: []

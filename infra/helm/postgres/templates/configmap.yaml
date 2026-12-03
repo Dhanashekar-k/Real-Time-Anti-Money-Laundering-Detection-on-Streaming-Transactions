@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+data:
+  00_databases.sql: |
+    -- first start of an empty volume, as the superuser, in the default database (aml)
+    CREATE DATABASE mlflow;
+  10_aml_schema.sql: |
+{{ required "schemaSql is empty: install with --set-file schemaSql=contracts/postgres_schema.sql" .Values.schemaSql | indent 4 }}
+  20_roles.sql: |
+    -- the schema creates aml_service and aml_api as NOLOGIN; the passwords come from the Secret
+    \getenv svc_pw AML_SERVICE_DB_PASSWORD
+    \getenv api_pw AML_API_DB_PASSWORD
+    ALTER ROLE aml_service LOGIN PASSWORD :'svc_pw';
+    ALTER ROLE aml_api     LOGIN PASSWORD :'api_pw';
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-seed
+data:
+  bank_thresholds.csv: |
+{{ .Files.Get "files/bank_thresholds.csv" | indent 4 }}
+  bank_thresholds.csv.sha256: |
+{{ .Files.Get "files/bank_thresholds.csv.sha256" | indent 4 }}
+  seed.sh: |
+    #!/bin/sh
+    set -eu
+    cd /seed
+    sha256sum -c bank_thresholds.csv.sha256
+    until pg_isready -h postgres -U postgres -d aml; do sleep 2; done
+    # An export of the local bank_thresholds table (make seed-thresholds, f1_optimal, model v3),
+    # loaded through a temporary table so a second run inserts nothing.
+    psql -h postgres -U postgres -d aml -v ON_ERROR_STOP=1 <<'SQL'
+    CREATE TEMP TABLE t (LIKE bank_thresholds INCLUDING DEFAULTS);
+    \copy t (bank_id, threshold_version, model_version, threshold, approval_id, active_from) FROM '/seed/bank_thresholds.csv' CSV HEADER
+    INSERT INTO bank_thresholds (bank_id, threshold_version, model_version, threshold, approval_id, active_from)
+      SELECT bank_id, threshold_version, model_version, threshold, approval_id, active_from FROM t
+      ON CONFLICT (bank_id, threshold_version) DO NOTHING;
+    SELECT bank_id, threshold_version, model_version, threshold FROM bank_thresholds ORDER BY 1, 2;
+    SQL

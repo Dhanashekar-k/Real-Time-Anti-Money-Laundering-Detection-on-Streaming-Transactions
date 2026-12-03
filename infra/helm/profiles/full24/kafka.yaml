@@ -1,0 +1,22 @@
+# 12 nodes, 24 vCPUs (needs a quota increase or Spot): parallelism 8.
+# Partitions: one Flink source subtask per partition, so canonical and features equal the job's parallelism.
+replicas: 3
+replicationFactor: 3
+minInsyncReplicas: 2
+storage:
+  size: 100Gi
+  class: gp3
+spreadAcrossNodes: true
+nodeAffinityGroup: kafka
+tolerations:
+- key: dedicated
+  operator: Equal
+  value: kafka
+  effect: NoSchedule
+partitions:
+  raw: 2
+  canonical: 8
+  features: 8
+  scores: 8
+  late: 1
+  dlq: 1

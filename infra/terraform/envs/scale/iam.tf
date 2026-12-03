@@ -151,8 +151,11 @@ resource "aws_iam_role_policy" "flink" {
   policy = data.aws_iam_policy_document.flink.json
 }
 
-# --- scorer: models/ of the scale bucket, read only -------------------------------------------------
-data "aws_iam_policy_document" "scorer" {
+# --- MLflow server: models/ of the scale bucket, read and write ---------------------------------------
+# The scorer never touches S3: it loads the model through the MLflow server (`--serve-artifacts`
+# proxies the artifact store), and the publish tool writes through the same server. So the server's
+# role is the only one with models/ access.
+data "aws_iam_policy_document" "mlflow" {
   statement {
     sid       = "ListBucket"
     actions   = ["s3:ListBucket", "s3:GetBucketLocation"]
@@ -160,16 +163,16 @@ data "aws_iam_policy_document" "scorer" {
   }
 
   statement {
-    sid       = "ReadModels"
-    actions   = ["s3:GetObject"]
+    sid       = "ReadWriteModels"
+    actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
     resources = ["${aws_s3_bucket.scale.arn}/models/*"]
   }
 }
 
-resource "aws_iam_role_policy" "scorer" {
+resource "aws_iam_role_policy" "mlflow" {
   name   = "models"
-  role   = aws_iam_role.pod["scorer"].id
-  policy = data.aws_iam_policy_document.scorer.json
+  role   = aws_iam_role.pod["mlflow"].id
+  policy = data.aws_iam_policy_document.mlflow.json
 }
 
 # --- replayer: warehouse/ of the GLUE bucket (read) and the Glue catalog (read) ---------------------

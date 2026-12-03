@@ -148,16 +148,16 @@ variable "ebs_csi_policy" {
 }
 
 variable "service_accounts" {
-  description = "Kubernetes namespace and ServiceAccount of the three workloads that get an AWS role through EKS Pod Identity. The Helm charts must create ServiceAccounts with exactly these names."
+  description = "Kubernetes namespace and ServiceAccount of the three workloads (Flink, the replayer, the MLflow server) that get an AWS role through EKS Pod Identity. The Helm charts must create ServiceAccounts with exactly these names."
   type = object({
     flink    = object({ namespace = string, name = string })
     replayer = object({ namespace = string, name = string })
-    scorer   = object({ namespace = string, name = string })
+    mlflow   = object({ namespace = string, name = string })
   })
   default = {
     flink    = { namespace = "aml", name = "flink" }
     replayer = { namespace = "aml", name = "replayer" }
-    scorer   = { namespace = "aml", name = "scorer" }
+    mlflow   = { namespace = "aml", name = "mlflow" }
   }
 }
 

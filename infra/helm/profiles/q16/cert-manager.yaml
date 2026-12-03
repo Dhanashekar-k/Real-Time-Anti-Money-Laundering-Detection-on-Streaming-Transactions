@@ -1,0 +1,27 @@
+# Session B: 8 nodes (system 1, kafka 3, flink 2, apps 2), the whole 16-vCPU quota; RF 3, min.insync 2.
+nodeSelector: &id001
+  group: system
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 64Mi
+cainjector:
+  nodeSelector: *id001
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 64Mi
+webhook:
+  nodeSelector: *id001
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      memory: 64Mi
+startupapicheck:
+  nodeSelector: *id001

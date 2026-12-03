@@ -1,0 +1,26 @@
+image:
+  registry: ""
+  tag: dev
+  pullPolicy: IfNotPresent
+serviceAccount: flink            # created by the operator's chart in the watched namespace; Pod Identity names it
+runId: run1                      # Kafka transactional-id prefix and consumer group of the job; releases.yaml sets a new one per deploy
+bootstrap: aml-kafka-bootstrap.kafka.svc.cluster.local:9092
+registry: http://schema-registry.aml.svc.cluster.local:8081
+job:
+  mode: eos
+  checkpointMs: 5000
+  checkpointDir: file:///flink-checkpoints   # EKS: s3://<scale bucket>/checkpoints/<run> (releases.yaml sets `checkpointBucket`)
+  idlenessMs: 10000
+  bounded: false
+  parallelism: 4
+checkpointBucket: ""             # the scale bucket; "" = checkpoint to the Pod's disk (kind)
+region: us-east-2
+slotsPerTaskManager: 2
+jobManager: {cpu: 0.3, memory: 1024m}
+taskManager: {cpu: 1.5, memory: 5g}
+managedMemory: 1g                # RocksDB's share (the local stack uses the same, D55)
+nodeSelector: {}
+tolerations: []
+metrics:
+  enabled: true
+  port: 9249

@@ -1,0 +1,24 @@
+# kind rehearsal: one node, native-arch images loaded into it, the local catalog; no S3, no monitoring.
+monitoring:
+  podMonitor: false
+connector:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
+    limits:
+      memory: 192Mi
+scorer:
+  resources:
+    requests:
+      cpu: 200m
+      memory: 768Mi
+    limits:
+      memory: 768Mi
+alerts:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
+    limits:
+      memory: 192Mi

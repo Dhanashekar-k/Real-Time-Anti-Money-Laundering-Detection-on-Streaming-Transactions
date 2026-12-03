@@ -1,0 +1,5 @@
+apiVersion: v2
+name: schema-registry
+description: Confluent Schema Registry (community licence), stored in the Kafka cluster's _schemas topic. Strimzi has none; Redpanda's built-in one is not here.
+version: 0.1.0
+appVersion: "8.4.1"

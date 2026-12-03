@@ -389,9 +389,12 @@ def preflight(profile: str) -> int:
 # --- images, deploy, uninstall: pure parts -------------------------------------------------------
 
 
-def load_releases(path: Path = RELEASES_YAML) -> list[dict[str, Any]]:
-    """The ordered Helm releases (`infra/helm/releases.yaml`). Refuses a file that is missing or
-    empty: `cloud-deploy` then has nothing to install and must say so, not do nothing quietly."""
+def load_releases(
+    path: Path = RELEASES_YAML, *, profile: str | None = None, stage: str | None = None
+) -> list[dict[str, Any]]:
+    """The ordered Helm releases (`infra/helm/releases.yaml`), for one profile and stage. Refuses a
+    file that is missing or empty: `cloud-deploy` then has nothing to install and must say so, not
+    do nothing quietly. `stage` None = every release (uninstall)."""
     if not path.is_file():
         raise SystemExit(f"{path} does not exist: the Helm charts have not been written yet")
     doc = yaml.safe_load(path.read_text()) or {}
@@ -402,12 +405,27 @@ def load_releases(path: Path = RELEASES_YAML) -> list[dict[str, Any]]:
         missing = [k for k in ("name", "chart", "namespace") if k not in r]
         if missing:
             raise SystemExit(f"release {r.get('name', '?')}: missing {missing} in {path}")
+    if profile is not None:
+        releases = [r for r in releases if profile not in r.get("skip_profiles", [])]
+    if stage is not None:
+        releases = [r for r in releases if r.get("stage", "deploy") == stage]
     return releases
 
 
-def helm_install_args(release: Mapping[str, Any], *, sha: str, registry: str, kubeconfig: Path):
+def helm_install_args(
+    release: Mapping[str, Any],
+    *,
+    sha: str,
+    registry: str,
+    kubeconfig: Path,
+    profile: str | None = None,
+    outputs: Mapping[str, Any] | None = None,
+    run_id: str | None = None,
+    extra_set: Sequence[str] = (),
+) -> list[str]:
     """`helm upgrade --install` arguments for one release. Local charts are paths under
-    infra/helm; images are `--set image.registry=... --set image.tag=<git sha>`."""
+    infra/helm; images are `--set image.registry=... --set image.tag=<git sha>`; the values files
+    are the chart's own, the release's `values`, then `profiles/<profile>/<name>.yaml` (if any)."""
     chart = str(release["chart"])
     if not chart.startswith(("oci://", "http")) and "/" not in chart.removeprefix("./"):
         chart = str(HELM_DIR / chart)
@@ -422,11 +440,39 @@ def helm_install_args(release: Mapping[str, Any], *, sha: str, registry: str, ku
         args += ["--version", str(release["version"])]
     for values in release.get("values", []):
         args += ["--values", str(HELM_DIR / values)]
+    if profile:
+        profile_file = HELM_DIR / "profiles" / profile / f"{release['name']}.yaml"
+        if profile_file.is_file():
+            args += ["--values", str(profile_file)]
     if release.get("image_tag"):
         args += ["--set", f"image.registry={registry}", "--set", f"image.tag={sha}"]
+    for key, value in (release.get("set") or {}).items():
+        args += ["--set", f"{key}={value}"]
+    for key, rel in (release.get("set_files") or {}).items():
+        args += ["--set-file", f"{key}={ROOT / rel}"]
+    if outputs:  # EKS only: a kind cluster has no Terraform outputs
+        for key, template in (release.get("set_outputs") or {}).items():
+            args += ["--set", f"{key}={str(template).format(**{k: v for k, v in outputs.items()})}"]
+    if release.get("run_id") and run_id:
+        args += ["--set", f"runId={run_id}"]
+    for pair in extra_set:
+        args += ["--set", pair]
     if release.get("wait", True):
         args += ["--wait", "--timeout", str(release.get("timeout", "15m"))]
     return args
+
+
+def wait_for_args(spec: Mapping[str, Any], kubeconfig: Path) -> list[str]:
+    """`kubectl wait` for a custom resource Helm cannot see (a Kafka, a FlinkDeployment)."""
+    if spec.get("jsonpath"):
+        condition = f"--for=jsonpath={spec['jsonpath']}={spec['value']}"
+    else:
+        condition = f"--for=condition={spec['condition']}"
+    target = [spec["resource"], "--all"] if spec.get("all") else [spec["resource"]]
+    return [
+        "kubectl", "--kubeconfig", str(kubeconfig), "wait", condition, *target,
+        "--namespace", spec["namespace"], "--timeout", str(spec.get("timeout", "10m")),
+    ]  # fmt: skip
 
 
 def uninstall_order(releases: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
@@ -548,42 +594,77 @@ def _kubeconfig(cluster: str) -> Path:
     return KUBECONFIG
 
 
+def install_releases(
+    releases: Sequence[Mapping[str, Any]],
+    *,
+    sha: str,
+    registry: str,
+    kubeconfig: Path,
+    profile: str,
+    outputs: Mapping[str, Any] | None,
+    run_id: str,
+    extra_set: Sequence[str] = (),
+    run: Any = None,
+) -> None:
+    """Install the releases in order; each one's `wait_for` custom resources are waited on before
+    the next. `run` is the subprocess runner (a test or the kind harness replaces it)."""
+    run = run or _sh
+    for r in releases:
+        if r.get("repo"):
+            run(["helm", "repo", "add", r["repo"]["name"], r["repo"]["url"], "--force-update"])
+    for r in releases:
+        print(f"helm: {r['name']}", flush=True)
+        run(
+            helm_install_args(
+                r, sha=sha, registry=registry, kubeconfig=kubeconfig, profile=profile,
+                outputs=outputs, run_id=run_id,
+                extra_set=extra_set if r.get("stage") == "replay" else (),
+            )
+        )  # fmt: skip
+        for spec in r.get("wait_for", []):
+            run(wait_for_args(spec, kubeconfig))
+
+
+def new_run_id() -> str:
+    """A short id that is new per deploy: Kafka consumer group and transactional-id prefix of the
+    Flink job, and part of the replayer Jobs' names (Kubernetes names: lower case)."""
+    import time
+
+    return "r" + time.strftime("%m%d%H%M%S", time.gmtime())
+
+
 def deploy() -> int:
     if check_images():
         return 1
-    releases = load_releases()
     out = _tf_outputs()
+    profile = out["node_profile"]
+    if profile == "none":
+        print("the cluster was applied with node_profile=none: it has no nodes, nothing to deploy")
+        return 1
+    releases = load_releases(profile=profile, stage="deploy")
     kubeconfig = _kubeconfig(out["cluster_name"])
-    sha, registry = _git_head(), _registry(out["ecr_repositories"])
-    for r in releases:
-        if r.get("repo"):
-            _sh(["helm", "repo", "add", r["repo"]["name"], r["repo"]["url"], "--force-update"])
-    for r in releases:
-        print(f"helm: {r['name']}")
-        _sh(helm_install_args(r, sha=sha, registry=registry, kubeconfig=kubeconfig))
+    install_releases(
+        releases, sha=_git_head(), registry=_registry(out["ecr_repositories"]),
+        kubeconfig=kubeconfig, profile=profile, outputs=out, run_id=new_run_id(),
+    )  # fmt: skip
     return 0
 
 
-def replay() -> int:
-    """Start the replayer Jobs: the `replayer` release of releases.yaml, upgraded in place. Refuses
-    while the replayer cannot read a dataset inside a cluster (D82)."""
-    releases = {r["name"]: r for r in load_releases()}
-    if "replayer" not in releases:
-        print(
-            "NOT STARTING: infra/helm/releases.yaml has no `replayer` release. The replayer image "
-            "cannot read a dataset in a cluster yet (D82: it needs a Postgres-catalog Iceberg "
-            "table on a local file:// warehouse).",
-            file=sys.stderr,
-        )
-        return 1
+def replay(extra_set: Sequence[str] = ()) -> int:
+    """Start the replayer Jobs: the `replay`-stage release of releases.yaml. `extra_set` are
+    `key=value` overrides of the chart (pacing, slice, dataset)."""
     out = _tf_outputs()
+    profile = out["node_profile"]
+    releases = load_releases(profile=profile, stage="replay")
+    if not releases:
+        print("NOT STARTING: infra/helm/releases.yaml has no replay-stage release", file=sys.stderr)
+        return 1
     kubeconfig = _kubeconfig(out["cluster_name"])
-    registry = _registry(out["ecr_repositories"])
-    _sh(
-        helm_install_args(
-            releases["replayer"], sha=_git_head(), registry=registry, kubeconfig=kubeconfig
-        )
-    )
+    install_releases(
+        releases, sha=_git_head(), registry=_registry(out["ecr_repositories"]),
+        kubeconfig=kubeconfig, profile=profile, outputs=out, run_id=new_run_id(),
+        extra_set=extra_set,
+    )  # fmt: skip
     return 0
 
 
@@ -643,7 +724,7 @@ def uninstall() -> int:
         print("the cluster was applied with node_profile=none: no nodes, no releases, no volumes")
         return 0
     _kubeconfig(out["cluster_name"])
-    for r in uninstall_order(load_releases()):
+    for r in uninstall_order(load_releases(profile=out.get("node_profile"))):
         print(f"helm uninstall {r['name']}")
         subprocess.run(
             ["helm", "uninstall", r["name"], "--namespace", r["namespace"],
@@ -785,13 +866,19 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("teardown-check")
     img = sub.add_parser("images")
     img.add_argument("--push", action="store_true")
-    for name in ("check-images", "deploy", "uninstall", "wait-volumes", "replay"):
+    for name in ("check-images", "deploy", "uninstall", "wait-volumes"):
         sub.add_parser(name)
+    rp = sub.add_parser("replay")
+    rp.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", dest="sets")
     args = p.parse_args(argv)
     if args.cmd == "preflight":
         return preflight(args.profile)
     if args.cmd == "banner":
-        profile = state_profile(args.profile) if args.action == "down" else args.profile
+        profile = (
+            state_profile(args.profile)
+            if args.action in ("down", "deploy", "replay")
+            else args.profile
+        )
         confirm_action(args.action, profile)
         return 0
     if args.cmd == "teardown-check":
@@ -801,10 +888,11 @@ def main(argv: list[str] | None = None) -> int:
         "deploy": deploy,
         "uninstall": uninstall,
         "wait-volumes": wait_volumes,
-        "replay": replay,
     }
     if args.cmd in handlers:
         return handlers[args.cmd]()
+    if args.cmd == "replay":
+        return replay(args.sets)
     if args.cmd == "images":
         return build_images(args.push)
     if args.cmd == "cost-table":

@@ -1,0 +1,28 @@
+image:
+  registry: ""
+  tag: dev
+  pullPolicy: IfNotPresent
+serviceAccount: replayer          # the Pod Identity association's ServiceAccount (Glue + S3 warehouse read)
+runId: run1                       # part of the Job names (a Job cannot be edited), so each replay is new
+dataset: hi_small
+bootstrap: aml-kafka-bootstrap.kafka.svc.cluster.local:9092
+registry: http://schema-registry.aml.svc.cluster.local:8081
+banks: [A, B]
+combined: false                   # true = one Job for both banks (the rehearsal's exact slice)
+# Exactly one pacing mode: speedup (1440 = one day per minute) | rate (messages/s per bank) | asap
+pacing: {mode: speedup, value: 1440}
+from: ""                          # UTC date, inclusive (2022-09-05)
+to: ""                            # UTC date, exclusive
+maxMessages: 0                    # per Job; 0 = no limit
+# jdbc: the Postgres catalog + a file:// warehouse (kind: the laptop's, through hostPath mounts);
+# glue: the Glue catalog and the S3 warehouse (EKS, Pod Identity)
+catalog: glue
+region: us-east-2
+icebergUri: ""                    # jdbc only: SQLAlchemy URL of the catalog database
+warehouse: ""                     # jdbc only: file:// URI
+hostPaths: []                     # jdbc only: [{name, path}] mounted at the same absolute path in the Pod
+resources:
+  requests: {cpu: 500m, memory: 1Gi}
+  limits: {memory: 1536Mi}
+nodeSelector: {}
+tolerations: []

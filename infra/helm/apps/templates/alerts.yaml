@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alerts
+spec:
+  replicas: {{ .Values.alerts.replicas }}
+  selector:
+    matchLabels: {app.kubernetes.io/name: alerts}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: alerts
+        aml/metrics: apps
+    spec:
+      {{- include "apps.placement" . | nindent 6 }}
+      containers:
+        - name: alerts
+          image: {{ include "apps.image" (dict "root" . "name" "alerts") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["python", "-m", "services.alerts.main", "--metrics-port", "9101"]
+          env:
+            {{- include "apps.env" . | nindent 12 }}
+            {{- include "apps.dbenv" . | nindent 12 }}
+          ports: [{name: metrics, containerPort: 9101}]
+          readinessProbe:
+            httpGet: {path: /metrics, port: metrics}
+            periodSeconds: 10
+            failureThreshold: 30
+          resources: {{ toYaml .Values.alerts.resources | nindent 12 }}
+{{- if .Values.monitoring.podMonitor }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: aml-apps
+spec:
+  selector:
+    matchLabels: {aml/metrics: apps}
+  podMetricsEndpoints:
+    - {port: metrics, interval: 15s}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: aml-flink
+spec:
+  selector:
+    matchLabels: {aml/metrics: flink}
+  podMetricsEndpoints:
+    - {port: metrics, interval: 15s}
+{{- end }}

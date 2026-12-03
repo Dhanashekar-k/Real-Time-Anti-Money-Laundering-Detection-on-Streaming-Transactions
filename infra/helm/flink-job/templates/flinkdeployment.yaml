@@ -1,0 +1,77 @@
+{{- $ckpt := ternary (printf "s3://%s/checkpoints/%s" .Values.checkpointBucket .Values.runId) .Values.job.checkpointDir (ne .Values.checkpointBucket "") }}
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+metadata:
+  name: features
+spec:
+  image: {{ with .Values.image.registry }}{{ . }}/{{ end }}stream-aml/flink-features:{{ .Values.image.tag }}
+  imagePullPolicy: {{ .Values.image.pullPolicy }}
+  flinkVersion: v1_20
+  serviceAccount: {{ .Values.serviceAccount }}
+  mode: native
+  flinkConfiguration:
+    taskmanager.numberOfTaskSlots: {{ .Values.slotsPerTaskManager | quote }}
+    taskmanager.memory.managed.size: {{ .Values.managedMemory | quote }}
+    state.checkpoints.dir: {{ $ckpt | quote }}
+    state.savepoints.dir: {{ printf "%s/savepoints" $ckpt | quote }}
+    {{- if .Values.metrics.enabled }}
+    metrics.reporters: prom
+    metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
+    metrics.reporter.prom.port: {{ .Values.metrics.port | quote }}
+    {{- end }}
+    {{- if .Values.checkpointBucket }}
+    # EKS Pod Identity hands the AWS SDK its credentials through container-credential environment
+    # variables; the S3 plugin's region comes from here. NOT verified against a real cluster (D82).
+    s3.region: {{ .Values.region | quote }}
+    {{- end }}
+  jobManager:
+    replicas: 1
+    resource: {cpu: {{ .Values.jobManager.cpu }}, memory: {{ .Values.jobManager.memory | quote }}}
+  taskManager:
+    resource: {cpu: {{ .Values.taskManager.cpu }}, memory: {{ .Values.taskManager.memory | quote }}}
+  podTemplate:
+    apiVersion: v1
+    kind: Pod
+    metadata:
+      labels:
+        aml/metrics: "flink"
+    spec:
+      {{- with .Values.nodeSelector }}
+      nodeSelector: {{ toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations: {{ toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: flink-main-container
+          env:
+            - {name: AWS_REGION, value: {{ .Values.region | quote }}}
+          {{- if .Values.metrics.enabled }}
+          ports:
+            - {name: metrics, containerPort: {{ .Values.metrics.port }}}
+          {{- end }}
+  job:
+    jarURI: local:///opt/flink/usrlib/flink-features.jar
+    entryClass: com.streamaml.features.FeatureJob
+    parallelism: {{ .Values.job.parallelism }}
+    upgradeMode: stateless
+    state: running
+    args:
+      - --bootstrap
+      - {{ .Values.bootstrap | quote }}
+      - --registry
+      - {{ .Values.registry | quote }}
+      - --mode
+      - {{ .Values.job.mode | quote }}
+      - --checkpoint-ms
+      - {{ .Values.job.checkpointMs | quote }}
+      - --checkpoint-dir
+      - {{ $ckpt | quote }}
+      - --bounded
+      - {{ .Values.job.bounded | quote }}
+      - --idleness-ms
+      - {{ .Values.job.idlenessMs | quote }}
+      - --parallelism
+      - {{ .Values.job.parallelism | quote }}
+      - --run-id
+      - {{ .Values.runId | quote }}

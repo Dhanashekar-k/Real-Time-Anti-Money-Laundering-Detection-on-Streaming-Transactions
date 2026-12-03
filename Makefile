@@ -369,10 +369,10 @@ cloud-deploy: ## [AWS, BILLS] helm-install every release of infra/helm/releases.
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner deploy --profile $(NODE_PROFILE)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale deploy
 
-cloud-replay: ## [AWS, BILLS] start the replayer Jobs (BLOCKED until the replayer can read a dataset in a cluster, D82)
+cloud-replay: ## [AWS, BILLS] start the replayer Jobs on the running cluster: make cloud-replay [SETS="dataset=hi_small pacing.mode=rate pacing.value=3000 from=2022-09-05"]
 	$(cloud_scale_guard)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner replay --profile $(NODE_PROFILE)
-	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale replay
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale replay $(foreach s,$(SETS),--set $(s))
 
 cloud-down: ## [AWS] helm uninstall, wait until PVCs and EBS volumes are gone (fail closed), then terraform destroy; then run make teardown-check
 	$(cloud_scale_guard)

@@ -1,0 +1,3 @@
+# 12 nodes, 24 vCPUs (needs a quota increase or Spot): parallelism 8.
+nodeSelector:
+  group: apps

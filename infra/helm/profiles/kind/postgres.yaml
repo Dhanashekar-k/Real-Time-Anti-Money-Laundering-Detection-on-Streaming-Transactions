@@ -1,0 +1,3 @@
+# kind rehearsal: one node, native-arch images loaded into it, the local catalog; no S3, no monitoring.
+persistence:
+  size: 2Gi

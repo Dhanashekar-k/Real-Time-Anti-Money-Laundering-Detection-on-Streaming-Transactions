@@ -1,0 +1,103 @@
+# The Helm releases of the scale replay, in INSTALL order (uninstall is the reverse). Read by
+# ops/cloud_scale.py (`make cloud-deploy`, `cloud-replay`, `cloud-down`) and by ops/kind_rehearsal.py.
+# Plain data, no templating.
+#
+#   name, chart, namespace   required. A chart without a slash is a directory of infra/helm.
+#   repo / version           an upstream chart: {name, url} for `helm repo add`; or an oci:// chart
+#   values                   files under infra/helm, in order, after the chart's own values.yaml.
+#                            `profiles/<profile>/<name>.yaml` follows automatically when it exists.
+#   set                      static --set pairs
+#   set_files                --set-file pairs, paths from the repository root (the contract SQL is
+#                            passed in, not copied into the chart)
+#   set_outputs              --set pairs whose value names Terraform outputs in {braces} (EKS only: ignored on kind)
+#   image_tag                pass image.registry and image.tag = HEAD's full SHA
+#   run_id                   pass runId = a new value per deploy (Kafka group / transactional ids, Job names)
+#   skip_profiles            profiles that do not install it (kind has no EBS, no Prometheus)
+#   stage                    deploy (default; cloud-deploy) | replay (cloud-replay)
+#   wait                     helm --wait (default true); a release whose Pods need something that
+#                            comes later sets false
+#   wait_for                 after helm: `kubectl wait` on custom resources Helm cannot see
+releases:
+  - name: storage
+    chart: storage
+    namespace: kube-system
+    skip_profiles: [kind]
+
+  - name: cert-manager
+    chart: jetstack/cert-manager
+    repo: {name: jetstack, url: https://charts.jetstack.io}
+    version: v1.21.3
+    namespace: cert-manager
+    values: [common/cert-manager.yaml]
+
+  - name: strimzi
+    chart: oci://quay.io/strimzi-helm/strimzi-kafka-operator
+    version: 1.3.1
+    namespace: kafka
+    values: [common/strimzi.yaml]
+
+  - name: flink-operator
+    chart: flink-operator-repo/flink-kubernetes-operator
+    repo: {name: flink-operator-repo, url: "https://downloads.apache.org/flink/flink-kubernetes-operator-1.16.1/"}
+    version: 1.16.1
+    namespace: aml
+    values: [common/flink-operator.yaml]
+
+  - name: monitoring
+    chart: prometheus-community/kube-prometheus-stack
+    repo: {name: prometheus-community, url: https://prometheus-community.github.io/helm-charts}
+    version: 94.4.1
+    namespace: monitoring
+    values: [common/monitoring.yaml]
+    skip_profiles: [kind]
+    timeout: 20m
+
+  - name: postgres
+    chart: postgres
+    namespace: aml
+    set_files: {schemaSql: contracts/postgres_schema.sql}
+    timeout: 10m
+
+  - name: kafka
+    chart: kafka
+    namespace: kafka
+    wait_for:
+      - {resource: kafka/aml, namespace: kafka, condition: Ready, timeout: 20m}
+      - {resource: kafkatopic, namespace: kafka, all: true, condition: Ready, timeout: 5m}
+
+  - name: schema-registry
+    chart: schema-registry
+    namespace: aml
+
+  - name: mlflow
+    chart: mlflow
+    namespace: aml
+    image_tag: true
+    set_outputs: {artifactsDestination: "s3://{bucket}/models"}
+
+  - name: flink-job
+    chart: flink-job
+    namespace: aml
+    image_tag: true
+    run_id: true
+    set_outputs: {checkpointBucket: "{bucket}"}
+    wait: false
+    wait_for:
+      - {resource: flinkdeployment/features, namespace: aml, jsonpath: "{.status.jobStatus.state}", value: RUNNING, timeout: 15m}
+
+  # The scorer Pod needs the attestation ConfigMap that `make cloud-model-publish` creates (after
+  # MLflow is up), so this release does not wait for readiness.
+  - name: apps
+    chart: apps
+    namespace: aml
+    image_tag: true
+    wait: false
+
+  # Started by `make cloud-replay`, never by cloud-deploy.
+  - name: replayer
+    chart: replayer
+    namespace: aml
+    stage: replay
+    image_tag: true
+    run_id: true
+    wait: false

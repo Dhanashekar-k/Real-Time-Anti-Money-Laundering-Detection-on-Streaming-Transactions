@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: scorer
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scorer
+spec:
+  replicas: {{ .Values.scorer.replicas }}
+  selector:
+    matchLabels: {app.kubernetes.io/name: scorer}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: scorer
+        aml/metrics: apps
+    spec:
+      serviceAccountName: scorer
+      {{- include "apps.placement" . | nindent 6 }}
+      containers:
+        - name: scorer
+          image: {{ include "apps.image" (dict "root" . "name" "scorer") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["python", "-m", "services.scorer.main", "--metrics-port", "9100", "--attestation", "/etc/aml/attestation.json"]
+          env:
+            {{- include "apps.env" . | nindent 12 }}
+            {{- include "apps.dbenv" . | nindent 12 }}
+            - {name: MLFLOW_TRACKING_URI, value: {{ .Values.mlflowUri | quote }}}
+          ports: [{name: metrics, containerPort: 9100}]
+          readinessProbe:
+            httpGet: {path: /metrics, port: metrics}
+            periodSeconds: 10
+            failureThreshold: 30
+          resources: {{ toYaml .Values.scorer.resources | nindent 12 }}
+          volumeMounts:
+            - {name: attestation, mountPath: /etc/aml, readOnly: true}
+      volumes:
+        - name: attestation
+          configMap: {name: {{ .Values.attestationConfigMap }}}

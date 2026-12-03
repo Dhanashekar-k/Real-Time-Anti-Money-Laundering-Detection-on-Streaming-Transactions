@@ -4,7 +4,7 @@
 # the warehouse, and the warehouse without touching the cluster.
 #
 #   checkpoints/   Flink checkpoints and savepoints (expire after 3 days)
-#   models/        the champion model artifact the scorer loads (no expiry)
+#   models/        the model artifacts the MLflow server serves to the scorer (no expiry)
 #
 # Prefixes are conventions, there are no folder-marker objects.
 resource "aws_s3_bucket" "scale" {
