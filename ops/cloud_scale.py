@@ -805,9 +805,112 @@ def deploy() -> int:
     return 0
 
 
+REPLAY_TOPICS = (
+    "bank_a.raw",
+    "bank_b.raw",
+    "tx.canonical",
+    "tx.features",
+    "tx.scores",
+    "tx.late",
+    "tx.dlq",
+)
+REPLAY_WAIT = "15000s"  # a little over the replayer Job's activeDeadlineSeconds (14400)
+
+
+def parse_offsets(output: str) -> dict[int, int]:
+    """`kafka-get-offsets.sh` prints `topic:partition:offset` per partition."""
+    out: dict[int, int] = {}
+    for line in output.splitlines():
+        parts = line.strip().split(":")
+        if len(parts) == 3 and parts[1].isdigit() and parts[2].isdigit():
+            out[int(parts[1])] = int(parts[2])
+    return out
+
+
+def deleted_topics(start_offsets: Mapping[str, Mapping[int, int]]) -> dict[str, dict[int, int]]:
+    """Topics with a partition whose log start offset is above 0: Kafka deleted records there
+    (a retention rule, time or size), so counts taken from it are of a truncated topic."""
+    return {
+        topic: {p: o for p, o in sorted(parts.items()) if o > 0}
+        for topic, parts in start_offsets.items()
+        if any(o > 0 for o in parts.values())
+    }
+
+
+def replay_offsets_doc(
+    run_id: str,
+    profile: str,
+    start: Mapping[str, Mapping[int, int]],
+    end: Mapping[str, Mapping[int, int]],
+    *,
+    job_completed: bool,
+) -> dict[str, Any]:
+    """The record of a replay's topic offsets. INVALID when any partition's start offset is above 0
+    (records were deleted under retention.bytes) or the replayer Job did not complete."""
+    deleted = deleted_topics(start)
+    invalid = bool(deleted) or not job_completed
+    return {
+        "what": "log start and end offsets of every topic after the replay (D84)",
+        "run_id": run_id,
+        "node_profile": profile,
+        "status": "INVALID" if invalid else "VALID",
+        "replayer_job_completed": job_completed,
+        "topics_with_deleted_records": {
+            t: {str(p): o for p, o in d.items()} for t, d in deleted.items()
+        },
+        "start_offsets": {t: {str(p): o for p, o in sorted(v.items())} for t, v in start.items()},
+        "end_offsets": {t: {str(p): o for p, o in sorted(v.items())} for t, v in end.items()},
+        "note": "an end offset counts transaction commit markers as well as records; a start "
+        "offset above 0 means Kafka deleted records (retention.bytes): counts of it are short",
+    }
+
+
+def record_replay_offsets(
+    run_id: str, profile: str, kubeconfig: Path, *, job_completed: bool, run: Any = None
+) -> int:
+    """Read every topic's start and end offsets in the cluster, write
+    results/M09/eks_replay_<run_id>.json and print the verdict; 1 when INVALID."""
+    run = run or _sh
+
+    def offsets(topic: str, time_arg: str) -> dict[int, int]:
+        done = run(
+            ["kubectl", "--kubeconfig", str(kubeconfig), "exec", "-n", "kafka", "aml-dual-0",
+             "-c", "kafka", "--", "/opt/kafka/bin/kafka-get-offsets.sh",
+             "--bootstrap-server", "localhost:9092", "--topic", topic, "--time", time_arg],
+            capture_output=True, text=True,
+        )  # fmt: skip
+        return parse_offsets(done.stdout)
+
+    start = {t: offsets(t, "-2") for t in REPLAY_TOPICS}  # earliest
+    end = {t: offsets(t, "-1") for t in REPLAY_TOPICS}  # latest
+    doc = replay_offsets_doc(run_id, profile, start, end, job_completed=job_completed)
+    doc.update(_provenance())
+    out = ROOT / "results" / "M09" / f"eks_replay_{run_id}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")
+    print(f"wrote {out.relative_to(ROOT)}")
+    if doc["status"] == "INVALID":
+        why = []
+        if doc["topics_with_deleted_records"]:
+            why.append(f"records were deleted in {sorted(doc['topics_with_deleted_records'])}")
+        if not job_completed:
+            why.append("the replayer Job did not complete")
+        print(f"INVALID RUN: {'; '.join(why)}. Do not use its counts.", file=sys.stderr)
+        return 1
+    print("VALID: every topic's log start offset is 0")
+    return 0
+
+
+def _provenance() -> dict[str, Any]:
+    from batch.spark import common
+
+    return common.provenance()
+
+
 def replay(extra_set: Sequence[str] = ()) -> int:
     """Start the replayer Jobs: the `replay`-stage release of releases.yaml. `extra_set` are
-    `key=value` overrides of the chart (pacing, slice, dataset)."""
+    `key=value` overrides of the chart (pacing, slice, dataset). Waits for the Job to finish, then
+    records every topic's start offsets: a run in which Kafka deleted records is INVALID."""
     out = _tf_outputs()
     profile = out["node_profile"]
     if profile == "none":
@@ -818,12 +921,30 @@ def replay(extra_set: Sequence[str] = ()) -> int:
         print("NOT STARTING: infra/helm/releases.yaml has no replay-stage release", file=sys.stderr)
         return 1
     kubeconfig = _kubeconfig(out["cluster_name"])
+    run_id = new_run_id()
     install_releases(
         releases, sha=_git_head(), registry=_registry(out["ecr_repositories"]),
-        kubeconfig=kubeconfig, profile=profile, outputs=out, run_id=new_run_id(),
+        kubeconfig=kubeconfig, profile=profile, outputs=out, run_id=run_id,
         extra_set=extra_set,
     )  # fmt: skip
-    return 0
+    waited = subprocess.run(
+        ["kubectl", "--kubeconfig", str(kubeconfig), "wait", "--for=condition=complete", "job",
+         "-l", "app.kubernetes.io/name=replayer", "-n", "aml", "--timeout", REPLAY_WAIT],
+        cwd=ROOT, capture_output=True, text=True,
+    )  # fmt: skip
+    if waited.returncode != 0:
+        print(
+            f"the replayer Job did not complete: {(waited.stderr or '').strip()}", file=sys.stderr
+        )
+    return record_replay_offsets(run_id, profile, kubeconfig, job_completed=waited.returncode == 0)
+
+
+def check_offsets(run_id: str) -> int:
+    """Re-read the offsets of a running or finished replay (a later check can find a deletion)."""
+    out = _tf_outputs()
+    return record_replay_offsets(
+        run_id, out["node_profile"], _kubeconfig(out["cluster_name"]), job_completed=True
+    )
 
 
 def wait_volumes(timeout_s: int = 900, poll_s: int = 15, *, kubectl: bool = True) -> int:
@@ -950,6 +1071,24 @@ def guard_up(requested: str) -> int:
             f"NOT APPLYING: the state holds a cluster applied with node_profile={applied}, you "
             f"asked for {requested}. Changing it in place would destroy node groups under Pods. "
             "Run `make cloud-down` first.",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
+
+
+def guard_down(requested: str) -> int:
+    """`cloud-down` passes `-var node_profile=<requested>` to the destroy, as `cloud-up` does to the
+    apply. The profile that was applied is in the state: a different one asked for here would make
+    the destroy plan evaluate another profile's node groups. Refuse and say which one to pass."""
+    try:
+        applied = _tf_outputs().get("node_profile")
+    except (subprocess.CalledProcessError, OSError, json.JSONDecodeError):
+        applied = None
+    if applied and applied != requested:
+        print(
+            f"NOT DESTROYING: the state holds node_profile={applied}, `cloud-down` was given "
+            f"{requested}. Run `make cloud-down PROFILE={applied}`.",
             file=sys.stderr,
         )
         return 1
@@ -1134,6 +1273,10 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_parser(name)
     gu = sub.add_parser("guard-up")
     gu.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(NODE_PROFILES))
+    gd = sub.add_parser("guard-down")
+    gd.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(NODE_PROFILES))
+    ro = sub.add_parser("replay-offsets")
+    ro.add_argument("run_id")
     ga = sub.add_parser("guard-admin")
     ga.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(NODE_PROFILES))
     rp = sub.add_parser("replay")
@@ -1161,6 +1304,10 @@ def main(argv: list[str] | None = None) -> int:
         return handlers[args.cmd]()
     if args.cmd == "guard-up":
         return guard_up(args.profile)
+    if args.cmd == "guard-down":
+        return guard_down(args.profile)
+    if args.cmd == "replay-offsets":
+        return check_offsets(args.run_id)
     if args.cmd == "guard-admin":
         return guard_admin(args.profile)
     if args.cmd == "replay":

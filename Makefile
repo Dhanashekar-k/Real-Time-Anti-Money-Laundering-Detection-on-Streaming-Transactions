@@ -387,10 +387,11 @@ cloud-replay: ## [AWS, BILLS] start the replayer Jobs on the running cluster: ma
 kind-rehearsal: ## free: the whole chain on a local kind cluster, hi_small slice vs the local run: make kind-rehearsal [STEP=all|up|images|deploy|publish|replay|report|down] (needs make up, the SSD; stops the local Flink and Redpanda meanwhile)
 	uv run python -m ops.kind_rehearsal $(or $(STEP),all) $(if $(filter-out down,$(or $(STEP),all)),--free-memory)
 
-cloud-down: ## [AWS] helm uninstall, wait until PVCs and EBS volumes are gone (fail closed), then terraform destroy; then run make teardown-check
+cloud-down: ## [AWS] make cloud-down [PROFILE=<the applied one>]: helm uninstall, wait until PVCs and EBS volumes are gone (fail closed), then terraform destroy; then run make teardown-check
 	$(cloud_scale_guard)
 	@test -n "$(TF_STATE_BUCKET)" || { echo "state bucket unknown: run make cloud-bootstrap first, or set TF_STATE_BUCKET=" >&2; exit 2; }
 	$(tf_scale_init)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale guard-down --profile $(NODE_PROFILE)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner down --profile $(NODE_PROFILE)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale uninstall
-	env -u TF_CLI_ARGS -u TF_CLI_ARGS_destroy AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SCALE) destroy
+	env -u TF_CLI_ARGS -u TF_CLI_ARGS_destroy AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SCALE) destroy -var node_profile=$(NODE_PROFILE)

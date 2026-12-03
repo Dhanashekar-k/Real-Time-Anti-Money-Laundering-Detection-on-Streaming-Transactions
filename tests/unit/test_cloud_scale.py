@@ -390,6 +390,120 @@ def test_guard_admin_lets_the_probe_through_and_stops_a_node_profile_on_a_mismat
     assert cs.guard_admin("min12") == 1 and "NOT APPLYING" in capsys.readouterr().err
 
 
+# --- a replay in which Kafka deleted records is INVALID (D84) ------------------------------------
+
+
+def _offsets(text_by_topic: dict[str, str]):
+    def run(cmd, **kw):
+        topic = cmd[cmd.index("--topic") + 1]
+        time_arg = cmd[cmd.index("--time") + 1]
+        key = f"{topic}|{time_arg}"
+
+        class Done:
+            stdout = text_by_topic.get(key, "".join(f"{topic}:{p}:0\n" for p in range(2)))
+
+        return Done()
+
+    return run
+
+
+def test_parse_offsets_reads_one_offset_per_partition() -> None:
+    assert cs.parse_offsets("tx.scores:0:5\ntx.scores:1:0\nWARN noise\n") == {0: 5, 1: 0}
+
+
+def test_a_start_offset_above_zero_names_the_topic_and_makes_the_run_invalid() -> None:
+    start = {"tx.features": {0: 0, 1: 4337}, "tx.scores": {0: 0, 1: 0}}
+    assert cs.deleted_topics(start) == {"tx.features": {1: 4337}}
+    doc = cs.replay_offsets_doc("r1", "q16", start, start, job_completed=True)
+    assert doc["status"] == "INVALID"
+    assert doc["topics_with_deleted_records"] == {"tx.features": {"1": 4337}}
+    ok = cs.replay_offsets_doc(
+        "r1", "q16", {"tx.scores": {0: 0}}, {"tx.scores": {0: 9}}, job_completed=True
+    )
+    assert ok["status"] == "VALID" and ok["topics_with_deleted_records"] == {}
+    # a Job that did not finish is not a valid run either
+    assert cs.replay_offsets_doc("r1", "q16", {}, {}, job_completed=False)["status"] == "INVALID"
+
+
+def test_the_replay_record_is_written_and_a_deletion_fails_the_run(
+    monkeypatch, tmp_path, capsys
+) -> None:
+    monkeypatch.setattr(cs, "ROOT", tmp_path)
+    monkeypatch.setattr(cs, "_provenance", lambda: {"git_sha": "x"})
+    deleted = _offsets({"tx.canonical|-2": "tx.canonical:0:0\ntx.canonical:1:12\n"})
+    assert cs.record_replay_offsets("r9", "min12", Path("/k"), job_completed=True, run=deleted) == 1
+    doc = json.loads((tmp_path / "results" / "M09" / "eks_replay_r9.json").read_text())
+    assert doc["status"] == "INVALID" and doc["topics_with_deleted_records"] == {
+        "tx.canonical": {"1": 12}
+    }
+    assert "INVALID RUN" in capsys.readouterr().err
+    assert (
+        cs.record_replay_offsets("r10", "min12", Path("/k"), job_completed=True, run=_offsets({}))
+        == 0
+    )
+    assert (
+        json.loads((tmp_path / "results" / "M09" / "eks_replay_r10.json").read_text())["status"]
+        == "VALID"
+    )
+    assert "VALID" in capsys.readouterr().out
+
+
+def test_replay_waits_for_the_job_then_records_offsets(monkeypatch) -> None:
+    calls: list[str] = []
+    monkeypatch.setattr(
+        cs, "_tf_outputs",
+        lambda: {"node_profile": "min12", "cluster_name": "c", "ecr_repositories": {"a": "h/a"}},
+    )  # fmt: skip
+    monkeypatch.setattr(cs, "load_releases", lambda **k: [{"name": "replayer"}])
+    monkeypatch.setattr(cs, "_kubeconfig", lambda c: Path("/k"))
+    monkeypatch.setattr(cs, "_git_head", lambda: "a" * 40)
+    monkeypatch.setattr(cs, "install_releases", lambda *a, **k: calls.append("install"))
+
+    class Waited:
+        returncode = 0
+        stderr = ""
+
+    monkeypatch.setattr(cs.subprocess, "run", lambda cmd, **k: calls.append(cmd[3]) or Waited())
+    monkeypatch.setattr(
+        cs, "record_replay_offsets",
+        lambda run_id, profile, kc, job_completed, run=None: (
+            calls.append(f"record:{job_completed}") or 1
+        ),
+    )  # fmt: skip
+    assert cs.replay() == 1  # the verdict of the record is the verdict of the run
+    assert calls == ["install", "wait", "record:True"]
+
+
+# --- cloud-down destroys with the profile it was given, as cloud-up applies ------------------
+
+
+def _make_n(target: str, *args: str) -> str:
+    done = cs.subprocess.run(
+        ["make", "-n", target, "TF_STATE_BUCKET=b", *args],
+        cwd=cs.ROOT, capture_output=True, text=True, check=True,
+    )  # fmt: skip
+    return done.stdout
+
+
+def test_cloud_down_passes_the_node_profile_to_destroy_like_cloud_up_does_to_apply() -> None:
+    def line(out: str, verb: str) -> str:
+        (hit,) = [x for x in out.splitlines() if "terraform -chdir=" in x and f" {verb}" in x]
+        return hit
+
+    for args, want in (([], "min12"), (["PROFILE=none"], "none"), (["NODE_PROFILE=q16"], "q16")):
+        assert line(_make_n("cloud-down", *args), "destroy").endswith(
+            f"destroy -var node_profile={want}"
+        )
+        assert line(_make_n("cloud-up", *args), "apply").endswith(f"apply -var node_profile={want}")
+
+
+def test_guard_down_refuses_a_profile_that_is_not_the_applied_one(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(cs, "_tf_outputs", lambda: {"node_profile": "none"})
+    assert cs.guard_down("min12") == 1
+    assert "PROFILE=none" in capsys.readouterr().err
+    assert cs.guard_down("none") == 0
+
+
 # --- the `none` profile: the EKS probe ----------------------------------------------------------
 
 
