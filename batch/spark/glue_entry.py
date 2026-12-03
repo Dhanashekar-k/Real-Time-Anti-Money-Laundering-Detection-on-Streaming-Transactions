@@ -41,7 +41,15 @@ JOBS = {
 # Glue's or the job definition's, and is not passed on.
 JOB_OPTIONS = {
     "csv_to_iceberg": ("ds", "trans", "namespace", "warehouse", "catalog", "results-dir"),
-    "features": ("ds", "namespace", "warehouse", "catalog", "results-dir"),
+    "features": (
+        "ds",
+        "namespace",
+        "warehouse",
+        "catalog",
+        "results-dir",
+        "hot-legs",
+        "slice-days",
+    ),
 }
 
 
