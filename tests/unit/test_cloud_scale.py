@@ -264,3 +264,60 @@ def test_state_profile_reads_what_was_applied_and_falls_back_without_state(monke
 
 def test_the_default_profile_is_min12() -> None:
     assert cs.DEFAULT_PROFILE == "min12"
+
+
+# --- kind rehearsal (pure parts) ------------------------------------------------------------------
+
+
+def test_the_kind_guard_accepts_only_one_local_cluster() -> None:
+    from ops import kind_rehearsal as kr
+
+    def cfg(server: str, ctx: str = "kind-stream-aml", extra: bool = False) -> str:
+        clusters = [{"name": "a", "cluster": {"server": server}}]
+        contexts = [{"name": ctx}]
+        if extra:
+            clusters.append({"name": "b", "cluster": {"server": "https://x.eks.amazonaws.com"}})
+        import yaml
+
+        return yaml.safe_dump({"clusters": clusters, "contexts": contexts})
+
+    assert kr.server_is_local(cfg("https://127.0.0.1:41234"))
+    assert not kr.server_is_local(cfg("https://ABCD.gr7.us-east-2.eks.amazonaws.com"))
+    assert not kr.server_is_local(cfg("https://127.0.0.1:1", ctx="stream-aml-scale"))
+    assert not kr.server_is_local(cfg("https://127.0.0.1:1", extra=True))
+
+
+def test_kind_mounts_the_warehouse_read_only_at_the_same_path(tmp_path) -> None:
+    from ops import kind_rehearsal as kr
+
+    mount = kr.kind_config(tmp_path)["nodes"][0]["extraMounts"][0]
+    assert mount == {"hostPath": str(tmp_path), "containerPath": str(tmp_path), "readOnly": True}
+
+
+def test_offsets_are_summed_over_partitions_and_the_reference_is_read() -> None:
+    from ops import kind_rehearsal as kr
+
+    assert kr.sum_offsets("tx.scores:0:10\ntx.scores:1:5\nnoise\n") == 15
+    ref = {
+        "pipeline": {
+            "after_1": {"alerts": 19, "cases": 18, "case_jobs": 18, "audit_log": 19},
+            "drain_1": {"canonical": 120000, "scores": 119017},
+        }
+    }
+    exp = kr.expected_counts(ref)
+    assert exp["alerts"] == 19 and exp["scores"] == 119017
+    cmp = kr.compare(exp, {**exp, "alerts": 20})
+    assert not cmp["all_equal"] and cmp["rows"]["alerts"]["equal"] is False
+    assert kr.compare(exp, dict(exp))["all_equal"]
+    assert (
+        kr.compare(exp, {"canonical": None})["all_equal"] is False
+    )  # a missing number never matches
+
+
+def test_the_replay_overrides_name_the_local_catalog_and_the_exact_slice(tmp_path) -> None:
+    from ops import kind_rehearsal as kr
+
+    sets = kr.replay_sets(warehouse=tmp_path, pg_password="pw")
+    assert "combined=true" in sets and "maxMessages=120000" in sets and "from=2022-09-05" in sets
+    assert f"warehouse=file://{tmp_path}" in sets
+    assert any(s.startswith("icebergUri=") and "host.docker.internal" in s for s in sets)

@@ -27,7 +27,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
 	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos reconcile drift-experiment results demo \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
-	cloud-preflight cloud-down cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down
+	cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down
 
 help: ## list targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -358,6 +358,11 @@ cloud-replayer-readcheck: ## [AWS, read-only] read 1,000 rows of aml_<ds>.raw_tr
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner readcheck
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m stream.replayer.readcheck --ds $(or $(DS),hi_small) --rows 1000
 
+cloud-model-publish: ## [AWS, BILLS] register champion v3 and its attestation in the cluster's MLflow (needs cloud-deploy, the local stack, and results/M05/hi_small/attestation.json)
+	$(cloud_scale_guard)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner model-publish
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.model_publish --target eks
+
 cloud-images: ## [AWS] build the 5 images for linux/amd64 (buildx), tag = HEAD's full SHA, push to ECR (needs a clean tree and make cloud-up)
 	$(cloud_scale_guard)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner images --profile $(NODE_PROFILE)
@@ -373,6 +378,10 @@ cloud-replay: ## [AWS, BILLS] start the replayer Jobs on the running cluster: ma
 	$(cloud_scale_guard)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner replay --profile $(NODE_PROFILE)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale replay $(foreach s,$(SETS),--set $(s))
+
+# ---- the free rehearsal: a kind cluster on this machine, no AWS call (ops/kind_rehearsal.py)
+kind-rehearsal: ## free: the whole chain on a local kind cluster, hi_small slice vs the local run: make kind-rehearsal [STEP=all|up|images|deploy|publish|replay|report|down] (needs make up, the SSD; stops the local Flink and Redpanda meanwhile)
+	uv run python -m ops.kind_rehearsal $(or $(STEP),all) $(if $(filter-out down,$(or $(STEP),all)),--free-memory)
 
 cloud-down: ## [AWS] helm uninstall, wait until PVCs and EBS volumes are gone (fail closed), then terraform destroy; then run make teardown-check
 	$(cloud_scale_guard)
