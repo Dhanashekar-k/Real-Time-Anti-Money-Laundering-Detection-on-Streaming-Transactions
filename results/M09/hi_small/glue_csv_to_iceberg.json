@@ -1,0 +1,36 @@
+{
+  "arguments": {
+    "--ds": "hi_small",
+    "--namespace": "aml_hi_small",
+    "--trans": "s3://stream-aml-glue-<account-id>/landing/hi_small/HI-Small_Trans.csv"
+  },
+  "completed_on": "2026-12-03T18:04:06.472000-05:00",
+  "cost_usd_from_dpu_seconds": "0.11",
+  "dataset": "hi_small",
+  "deployed_code_equals_head": true,
+  "deployed_other_objects_etag": {
+    "scripts/config/bank_a.yaml": "a9f2d53d75bbe469b0106be8576b786e",
+    "scripts/config/feature_names_v1.txt": "c6fcf1e19a2346396e075daebd83df2a",
+    "scripts/config/fx_rates.yaml": "6586a486b77d4a5220154cb429a0b9d0",
+    "scripts/config/spec.yaml": "5bceaaa747e2c42af82c1e3bf9428a28",
+    "scripts/glue_entry.py": "277149e31bd9cf2a0872fb9abca19778"
+  },
+  "deployed_zip_md5": "e601777a6c14452938c0bc809914fb52",
+  "deployed_zip_s3_etag": "e601777a6c14452938c0bc809914fb52",
+  "dpu_seconds": 919.0,
+  "dpu_usd_per_hour": "0.44",
+  "error_message": null,
+  "execution_time_seconds": 183,
+  "git_sha": "8c9e94ff61097db490229574ae6ba2e1a4e0ce7e",
+  "glue_version": "5.1",
+  "head_at_launch": "8c9e94ff61097db490229574ae6ba2e1a4e0ce7e",
+  "job": "csv_to_iceberg",
+  "job_name": "aml-csv-to-iceberg",
+  "number_of_workers": 5,
+  "run_id": "jr_79a64d002bdb6b7c654a6f31b7efe111ad6c094b35fb7eb0f77e453e1d61f781",
+  "started_on": "2026-12-03T18:00:53.692000-05:00",
+  "state": "SUCCEEDED",
+  "timeout_minutes": 30,
+  "timestamp": "2026-12-03T23:04:28+00:00",
+  "worker_type": "G.1X"
+}
