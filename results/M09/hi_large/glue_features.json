@@ -1,0 +1,24 @@
+{
+  "arguments": {
+    "--ds": "hi_large",
+    "--namespace": "aml_hi_large"
+  },
+  "completed_on": "2026-12-03T01:40:02.159000-05:00",
+  "cost_usd_from_dpu_seconds": "3.42",
+  "dataset": "hi_large",
+  "dpu_seconds": 27964.0,
+  "dpu_usd_per_hour": "0.44",
+  "error_message": null,
+  "execution_time_seconds": 2796,
+  "git_sha": "1a561abb7009d235769e129359aabca9baf87720",
+  "glue_version": "5.1",
+  "job": "features",
+  "job_name": "aml-features",
+  "number_of_workers": 10,
+  "run_id": "jr_a75e9b7ac6b3e06192bbd31f6532af76ca211c1a8dad70427fb447778cb345e5",
+  "started_on": "2026-12-03T00:53:18.475000-05:00",
+  "state": "SUCCEEDED",
+  "timeout_minutes": 100,
+  "timestamp": "2026-12-03T06:40:09+00:00",
+  "worker_type": "G.1X"
+}

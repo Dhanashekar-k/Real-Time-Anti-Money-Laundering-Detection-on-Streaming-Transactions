@@ -1,0 +1,37 @@
+{
+  "config": {
+    "driver_memory": "10g",
+    "namespace": "aml_hi_large",
+    "runtime": "glue",
+    "spark_master": "custom:jes",
+    "table": "lake.aml_hi_large.raw_transactions",
+    "timezone": "UTC",
+    "ts_format": "yyyy/MM/dd HH:mm",
+    "warehouse": "s3://stream-aml-glue-<account-id>/warehouse"
+  },
+  "dataset": "hi_large",
+  "fx_rates_sha256": "08c634a59d5ea4ba54fb6c780de22b19af2d6dcce58b21cb466968ab345a59f2",
+  "fx_version": 1,
+  "git_dirty": null,
+  "git_sha": "unknown",
+  "laundering": 225546,
+  "rows": 179702229,
+  "source": {
+    "lines_minus_header": 179702229,
+    "path": "s3://stream-aml-glue-<account-id>/landing/hi_large/HI-Large_Trans.csv",
+    "sha256": null,
+    "size_bytes": null
+  },
+  "source_lines_minus_header": 179702229,
+  "source_partitions": 128,
+  "split_boundaries_ms": {
+    "t1": 1664387640000,
+    "t2": 1666055400000
+  },
+  "split_counts": {
+    "test": 35940972,
+    "train": 107820123,
+    "val": 35941134
+  },
+  "timestamp": "2026-12-02T22:50:28+00:00"
+}

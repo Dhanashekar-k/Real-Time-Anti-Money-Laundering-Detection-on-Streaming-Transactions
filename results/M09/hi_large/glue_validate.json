@@ -1,0 +1,28 @@
+{
+  "athena": {
+    "features_tx": {
+      "data_scanned_bytes": 360049932,
+      "query": "SELECT count(*) AS n_rows, count(DISTINCT tx_id) AS n_distinct_tx_id FROM aml_hi_large.features_tx",
+      "query_execution_id": "32055d21-9556-4dca-aa01-9d4d744a6893",
+      "row": {
+        "n_distinct_tx_id": "179702229",
+        "n_rows": "179702229"
+      }
+    },
+    "raw_transactions": {
+      "data_scanned_bytes": 1142196,
+      "query": "SELECT count(*) AS n_rows, sum(is_laundering) AS n_laundering FROM aml_hi_large.raw_transactions",
+      "query_execution_id": "cebfbca4-1058-4b68-b007-b5c212e44739",
+      "row": {
+        "n_laundering": "225546",
+        "n_rows": "179702229"
+      }
+    }
+  },
+  "database": "aml_hi_large",
+  "dataset": "hi_large",
+  "git_sha": "1a561abb7009d235769e129359aabca9baf87720",
+  "local_reference": null,
+  "matches_local_reference": null,
+  "timestamp": "2026-12-03T07:15:13+00:00"
+}

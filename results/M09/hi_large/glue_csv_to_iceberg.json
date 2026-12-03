@@ -1,0 +1,25 @@
+{
+  "arguments": {
+    "--ds": "hi_large",
+    "--namespace": "aml_hi_large",
+    "--trans": "s3://stream-aml-glue-<account-id>/landing/hi_large/HI-Large_Trans.csv"
+  },
+  "completed_on": "2026-12-02T17:50:48.193000-05:00",
+  "cost_usd_from_dpu_seconds": "1.16",
+  "dataset": "hi_large",
+  "dpu_seconds": 9515.0,
+  "dpu_usd_per_hour": "0.44",
+  "error_message": null,
+  "execution_time_seconds": 951,
+  "git_sha": "7435e59b5e810b4b491f70bbc67eab0779b18d55",
+  "glue_version": "5.1",
+  "job": "csv_to_iceberg",
+  "job_name": "aml-csv-to-iceberg",
+  "number_of_workers": 10,
+  "run_id": "jr_6fd5d2b75a2dfc7aead7220b8c6faf869b0be502ee7c225f7f8fa37ffa893743",
+  "started_on": "2026-12-02T17:34:50.193000-05:00",
+  "state": "SUCCEEDED",
+  "timeout_minutes": 90,
+  "timestamp": "2026-12-02T22:51:08+00:00",
+  "worker_type": "G.1X"
+}
