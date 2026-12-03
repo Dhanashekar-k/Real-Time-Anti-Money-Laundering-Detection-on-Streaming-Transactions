@@ -80,3 +80,18 @@ accepted:
       M09 provenance plumbing: glue_entry.py reads the commit from the code zip's comment and sets
       AML_GIT_SHA so the job's own result JSON names the commit that actually ran. No change to the
       feature oracle, slicing, money, ordering or any fit. No OWNER: human code.
+
+  - sha: fddc83afcba3dd314307fe974b4583669f5f09f9
+    applies_to: [train]
+    reason: >-
+      M07 gate rule 2 (D73): ml/retrain.py trains five seed variants of the challenger (the
+      registered one keeps the champion's seed, so its trees are unchanged) and ml/promote.py
+      judges their mean. Only the challenger/promotion path changes; ml/train.py, features/ and
+      batch/ are untouched, so the champion v3 fit cannot change. No OWNER: human code.
+
+  - sha: 7435e59b5e810b4b491f70bbc67eab0779b18d55
+    applies_to: [train, features]
+    reason: >-
+      M09 Glue entrypoint: batch/spark/glue_entry.py passes each job only its own options and drops
+      the arguments Glue injects. It runs only on Glue; local Spark jobs, the feature oracle, money,
+      ordering and every fit are unchanged. No OWNER: human code.
