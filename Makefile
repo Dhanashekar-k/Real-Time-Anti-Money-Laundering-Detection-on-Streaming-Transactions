@@ -27,7 +27,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
 	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos reconcile drift-experiment results demo \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
-	cloud-down cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-down
+	cloud-down cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down
 
 help: ## list targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -316,6 +316,11 @@ cloud-glue-validate: ## [AWS, BILLS] Athena row + laundering counts vs the local
 	@test -n "$(DS)" || { echo "usage: make cloud-glue-validate DS=hi_small|hi_large" >&2; exit 2; }
 	@[ -t 0 ] || { echo "needs an interactive terminal to type 'yes' (stdin is not a TTY)" >&2; exit 2; }
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_glue validate --ds $(DS)
+
+cloud-glue-spotcheck: ## [AWS, BILLS] 1,000-row spot check of features_tx against the oracle through Athena (M09 A5): make cloud-glue-spotcheck DS=hi_large
+	@test -n "$(DS)" || { echo "usage: make cloud-glue-spotcheck DS=hi_large" >&2; exit 2; }
+	@[ -t 0 ] || { echo "needs an interactive terminal to type 'yes' (stdin is not a TTY)" >&2; exit 2; }
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m eval.m09_spot_check --ds $(DS)
 
 cloud-glue-down: ## [AWS] tear down infra/terraform/glue INCLUDING the warehouse in the bucket; asks you to type yes
 	$(tf_glue_guard)
