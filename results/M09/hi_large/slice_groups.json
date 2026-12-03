@@ -1,0 +1,59 @@
+{
+  "git_sha": "da02ed4e24ec0021c3d169d2898e65db2883f39b",
+  "git_dirty": true,
+  "timestamp": "2026-12-03T04:34:15+00:00",
+  "skew_file": "/Volumes/Shekar_ssd/project_2/tmp/skew_diagnosis/skew_hi_large.json",
+  "csv": null,
+  "hot_legs": 500000,
+  "slice_days": 2.0,
+  "halo_days": 4.0,
+  "sliced_accounts": 8,
+  "sliced_groups": 392,
+  "cold_groups_listed": "7 top-15 accounts at or under hot_legs",
+  "groups_above": {
+    "200000": {
+      "sliced": 95,
+      "cold": 7
+    },
+    "500000": {
+      "sliced": 0,
+      "cold": 0
+    },
+    "800000": {
+      "sliced": 0,
+      "cold": 0
+    }
+  },
+  "largest": [
+    {
+      "legs": 469191,
+      "group": "070:100428738 (whole account)"
+    },
+    {
+      "legs": 462480,
+      "group": "070:100428978 (whole account)"
+    },
+    {
+      "legs": 445504,
+      "group": "070:1004288E8 (whole account)"
+    },
+    {
+      "legs": 439714,
+      "group": "070:100428660 slice 9632"
+    },
+    {
+      "legs": 439712,
+      "group": "070:100428660 slice 9618"
+    },
+    {
+      "legs": 423730,
+      "group": "070:100428660 slice 9625"
+    }
+  ],
+  "largest_four_legs": 1816889,
+  "kb_per_leg": 2.1,
+  "largest_four_gb": 3.82,
+  "own_legs_of_sliced_accounts": 14398905,
+  "legs_in_sliced_groups": 42318947,
+  "extra_legs_per_group_upper_bound": 4
+}

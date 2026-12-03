@@ -1,0 +1,35 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "-m",
+    "batch.spark.features",
+    "--ds",
+    "hi_medium",
+    "--namespace",
+    "aml_hi_medium",
+    "--target-namespace",
+    "aml_hi_medium_sliced",
+    "--results-dir",
+    "/Volumes/Shekar_ssd/project_2/tmp/m09_scratch/hi_medium"
+  ],
+  "git_dirty": true,
+  "git_sha": "da02ed4e24ec0021c3d169d2898e65db2883f39b",
+  "label": "features_sliced",
+  "note": "RSS summed over the process tree; shared pages are counted once per process",
+  "peak_process_tree_mb": {
+    "jvm_mb": 8953.3,
+    "python_worker_max_mb": 1036.8,
+    "python_workers_mb": 2925.6,
+    "total_mb": 8992.8
+  },
+  "returncode": 0,
+  "samples": 1048,
+  "seconds": 1149.4,
+  "system": {
+    "swap_used_mb_before": 3846.0,
+    "swap_used_mb_peak": 6715.81,
+    "used_mb_before": 17186.4,
+    "used_mb_peak": 19648.5
+  },
+  "timestamp": "2026-12-03T04:28:01+00:00"
+}

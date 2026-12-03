@@ -1,0 +1,10 @@
+{
+ "reference": "aml_hi_medium",
+ "candidate": "aml_hi_medium_sliced",
+ "rows_reference": 31898238,
+ "rows_candidate": 31898238,
+ "columns": 88,
+ "rows_only_in_reference": 0,
+ "rows_only_in_candidate": 0,
+ "differing_rows": 0
+}
