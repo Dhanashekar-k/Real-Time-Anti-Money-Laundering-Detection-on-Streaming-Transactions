@@ -73,3 +73,10 @@ accepted:
       merged in one pass. Output byte-identical to the one-group table on HI-Small (hot-legs 100k)
       and HI-Medium (defaults), plus a property test with two caught mutations. features/reference.py
       untouched. No OWNER: human code.
+
+  - sha: 6e30add19eff32a8f0888cb2024f8c376dccbd6c
+    applies_to: [train, features]
+    reason: >-
+      M09 provenance plumbing: glue_entry.py reads the commit from the code zip's comment and sets
+      AML_GIT_SHA so the job's own result JSON names the commit that actually ran. No change to the
+      feature oracle, slicing, money, ordering or any fit. No OWNER: human code.
