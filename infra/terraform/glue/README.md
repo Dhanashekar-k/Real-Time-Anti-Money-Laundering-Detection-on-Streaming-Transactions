@@ -62,9 +62,11 @@ No target uses the auto-approve flag; `up`, `down`, `run` and `validate` refuse 
   refused, the fallback is to count rows with a small Glue job.
 - `cloud-glue-down` refuses while a job run is active, and builds an empty placeholder zip if
   `build/` is gone (the teardown evaluates the file hash).
-- **Git SHA on Glue:** the result JSON records `git_sha: unknown`, `git_dirty: null` unless
-  `AML_GIT_SHA` reaches the driver; how to set a driver environment variable in a Glue job is not
-  verified.
+- **Git SHA on Glue:** the job's result JSON used to say `git_sha: unknown` (nothing set
+  `AML_GIT_SHA`). `glue_entry.py` now reads the commit from the code zip's comment (`git archive`
+  writes it) and sets it before the job starts; `git_dirty` stays null. Not yet seen on a Glue run
+  (D80). `cloud-glue-run` also refuses to start unless the zip, `glue_entry.py` and the config files
+  in S3 are what HEAD builds, and records the deployed zip's md5 and commit.
 - **Cost:** Glue bills $0.44 per DPU-hour (manual/03). A run's ceiling is workers x timeout x that rate
   (10 workers, 90 min: $6.60); the real figure is computed from the run's `DPUSeconds` in
   `glue_*.json`. Athena, S3 and logs are small and not measured.

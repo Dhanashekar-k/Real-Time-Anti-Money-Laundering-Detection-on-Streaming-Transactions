@@ -12,15 +12,22 @@ What they write (CLAUDE.md rule 1: numbers come from files written by scripts):
                                        the dollar figure computed from DPU-seconds
   results/M09/<ds>/glue_validate.json  Athena row and laundering counts, next to the local run's
 
-Not run on AWS yet: the code is unit-tested for argument building, parsing and the confirmation.
+`run` first reads back what `make cloud-glue-up` deployed (code zip, glue_entry.py, config files)
+and refuses to start unless it is what `git archive HEAD` builds now (D80); the run record's
+`git_sha` is the commit in the deployed zip's comment, with the zip's md5 and S3 ETag next to it.
+Unit-tested for argument building, parsing, the confirmation and the deploy guard (AWS mocked).
 """
 
 import argparse
+import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
+import tempfile
 import time
+import zipfile
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from decimal import ROUND_HALF_EVEN, Decimal
@@ -46,6 +53,18 @@ RUN_CAPS = {"hi_small": (5, 30)}
 # --worker-type, and every run here, HI-Small's capped one included, uses the job's type.
 WORKER_TYPE = "G.1X"
 POLL_SECONDS = 30
+# What `make cloud-glue-package` builds and Terraform uploads (keep in step with the Makefile; a
+# test compares them): the zip is `git archive HEAD <CODE_PATHS>`, whose zip comment is the commit.
+CODE_PATHS = ("batch", "features", "connectors/banks")
+CODE_KEY = "scripts/aml_code.zip"
+ENTRY_PATH = "batch/spark/glue_entry.py"
+ENTRY_KEY = "scripts/glue_entry.py"
+CONFIG_FILES = (
+    "features/spec.yaml",
+    "features/fx_rates.yaml",
+    "features/feature_names_v1.txt",
+    "connectors/banks/bank_a.yaml",
+)
 CSV_NAMES = {"hi_small": "HI-Small_Trans.csv", "hi_large": "HI-Large_Trans.csv"}
 
 
@@ -109,9 +128,16 @@ def cost_from_dpu_seconds(dpu_seconds: float) -> Decimal:
 
 
 def run_record(
-    job_run: Mapping[str, Any], *, job: str, ds: str, arguments: Mapping[str, str]
+    job_run: Mapping[str, Any],
+    *,
+    job: str,
+    ds: str,
+    arguments: Mapping[str, str],
+    deployed: Mapping[str, Any],
 ) -> dict:
-    """The result file's content from `aws glue get-job-run` output."""
+    """The result file's content from `aws glue get-job-run` output. `git_sha` is the commit the
+    DEPLOYED zip was built from (what ran), not the launching machine's HEAD; `deployed` is the
+    answer of `check_deployment`."""
     dpu = job_run.get("DPUSeconds")
     return {
         "job": job,
@@ -131,9 +157,71 @@ def run_record(
         "number_of_workers": job_run.get("NumberOfWorkers"),
         "timeout_minutes": job_run.get("Timeout"),
         "arguments": dict(arguments),
-        "git_sha": _git_sha(),
+        "git_sha": deployed["commit"],
+        "deployed_zip_md5": deployed["zip_md5"],
+        "deployed_zip_s3_etag": deployed["zip_etag"],
+        "deployed_code_equals_head": True,  # check_deployment refuses to return otherwise
+        "head_at_launch": deployed["head"],
+        "deployed_other_objects_etag": deployed["other_objects"],
         "timestamp": datetime.now(UTC).isoformat(timespec="seconds"),
     }
+
+
+def _etag(value: str) -> str:
+    return value.strip('"')  # S3 returns the ETag in quotes
+
+
+def file_md5(path: Path) -> str:
+    return hashlib.md5(path.read_bytes(), usedforsecurity=False).hexdigest()
+
+
+def zip_comment(path: Path) -> str:
+    """The zip's comment (`git archive` writes the commit ID there), or '' if it has none."""
+    with zipfile.ZipFile(path) as z:
+        return z.comment.decode("ascii", errors="replace")
+
+
+def zip_members(path: Path) -> dict[str, tuple[int, int]]:
+    """{member name: (CRC-32, size)}: what the zip holds, not the bytes around it (a zip built
+    from a later commit has other timestamps and another comment but can hold the same files)."""
+    with zipfile.ZipFile(path) as z:
+        return {i.filename: (i.CRC, i.file_size) for i in z.infolist()}
+
+
+def deployed_zip_problems(
+    fresh: Path, deployed: Path, deployed_etag: str
+) -> tuple[dict[str, str], list[str]]:
+    """(facts, problems) comparing the zip read back from S3 with a fresh `git archive` of HEAD.
+    The comparison is by content (member names, CRCs, sizes), so a commit that touched nothing in
+    the zip does not force a redeploy; the commit recorded is the one in the deployed zip."""
+    md5 = file_md5(deployed)
+    comment = zip_comment(deployed)
+    problems = []
+    if not re.fullmatch(r"[0-9a-f]{40}", comment):
+        problems.append(
+            f"the zip in S3 has no commit comment (got {comment[:60]!r}): "
+            "it was not built by `git archive`"
+        )
+    if _etag(deployed_etag) != md5:
+        problems.append(
+            f"the S3 ETag ({_etag(deployed_etag)}) is not the md5 of the bytes read back "
+            f"({md5}): a multipart or damaged upload"
+        )
+    want, have = zip_members(fresh), zip_members(deployed)
+    if want != have:
+        names = sorted(n for n in want.keys() | have.keys() if want.get(n) != have.get(n))
+        problems.append(
+            f"the zip in S3 does not hold what `git archive HEAD` builds now: "
+            f"{len(names)} member(s) differ, e.g. {names[:5]}"
+        )
+    return {"commit": comment, "zip_md5": md5, "zip_etag": _etag(deployed_etag)}, problems
+
+
+def object_problems(label: str, etag: str, expected_md5: str) -> list[str]:
+    """An uploaded small object's ETag is the md5 of its bytes; it must be HEAD's bytes."""
+    if _etag(etag) == expected_md5:
+        return []
+    return [f"{label} in S3 (ETag {_etag(etag)}) is not the version at HEAD ({expected_md5})"]
 
 
 def parse_athena_single_row(results: Mapping[str, Any]) -> dict[str, str | None]:
@@ -163,6 +251,52 @@ def _git_sha() -> str:
     ).stdout.strip()
 
 
+def _git_head_blob(path: str) -> bytes:
+    return subprocess.run(
+        ["git", "show", f"HEAD:{path}"], cwd=ROOT, capture_output=True, check=True
+    ).stdout
+
+
+def _git_archive_head(dest: Path) -> None:
+    """The same zip `make cloud-glue-package` builds."""
+    subprocess.run(
+        ["git", "archive", "--format=zip", "-o", str(dest), "HEAD", *CODE_PATHS],
+        cwd=ROOT,
+        check=True,
+    )
+
+
+def check_deployment(bucket: str) -> dict[str, Any]:
+    """Read back what `make cloud-glue-up` put in the bucket and refuse (SystemExit) unless it is
+    what HEAD builds: the code zip (content and commit comment), glue_entry.py and the four config
+    files. Read-only S3 calls. Returns the facts that go into the run record. A run on a stale zip
+    once cost $3.60 and showed nothing wrong until the result was read (D80)."""
+    head = _git_sha()
+    problems: list[str] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        fresh, deployed = Path(tmp) / "fresh.zip", Path(tmp) / "deployed.zip"
+        _git_archive_head(fresh)
+        got = _aws("s3api", "get-object", "--bucket", bucket, "--key", CODE_KEY, str(deployed))
+        facts, found = deployed_zip_problems(fresh, deployed, got["ETag"])
+        problems += found
+    others = {ENTRY_KEY: ENTRY_PATH, **{f"scripts/config/{Path(f).name}": f for f in CONFIG_FILES}}
+    etags = {}
+    for key, path in others.items():
+        etag = _aws("s3api", "head-object", "--bucket", bucket, "--key", key)["ETag"]
+        etags[key] = _etag(etag)
+        md5 = hashlib.md5(_git_head_blob(path), usedforsecurity=False).hexdigest()
+        problems += object_problems(key, etag, md5)
+    if problems:
+        raise SystemExit(
+            "NOT STARTING: the code in S3 is not what HEAD "
+            f"({head[:12]}) builds:\n  - "
+            + "\n  - ".join(problems)
+            + "\nrun `make cloud-glue-up` (it builds from HEAD and uploads what changed), "
+            "then this again. Nothing was started and nothing billed."
+        )
+    return {**facts, "head": head, "other_objects": etags}
+
+
 def _aws(*args: str, quiet: bool = False) -> Any:
     cmd = ["aws", "--profile", PROFILE, "--region", REGION, "--output", "json", *args]
     try:
@@ -187,9 +321,18 @@ def _terraform_outputs() -> dict[str, Any]:
     return {k: v["value"] for k, v in json.loads(out).items()}
 
 
+BUCKET_WITH_ACCOUNT = re.compile(r"(stream-aml-glue-)\d{12}")
+
+
+def redact_account(text: str) -> str:
+    """The bucket name ends in the AWS account ID (s3.tf); records go into git: replace it."""
+    return BUCKET_WITH_ACCOUNT.sub(r"\1<account-id>", text)
+
+
 def _write(path: Path, doc: Mapping[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(doc, indent=2, sort_keys=True, default=str) + "\n")
+    text = json.dumps(doc, indent=2, sort_keys=True, default=str) + "\n"
+    path.write_text(redact_account(text))
 
 
 RESULT_FILES = {"csv_to_iceberg": "ingest.json", "features": "features.json"}
@@ -210,6 +353,7 @@ def _fetch_result(job: str, ds: str, bucket: str, results_dir: Path) -> None:
         print(f"WARNING: could not fetch {result_key(job, ds)} (exit {exc.returncode}, see above)")
         print("copy it by hand before cloud-glue-down, or the job's own counts are lost")
         return
+    dest.write_text(redact_account(dest.read_text()))
     print(f"job result copied to {dest}")
 
 
@@ -220,8 +364,11 @@ def run_job(job: str, ds: str, results_dir: Path) -> dict[str, Any]:
     workers, timeout = run_limits(
         ds, int(out["number_of_workers"]), int(out["job_timeout_minutes"])
     )
+    deployed = check_deployment(out["bucket"])
     confirm(
         [
+            f"code in S3 = git archive of HEAD: commit {deployed['commit'][:12]}, "
+            f"zip md5 {deployed['zip_md5']}",
             f"start Glue job {name} on {ds}: {workers} x G.1X, timeout {timeout} min, 0 retries",
             f"billing ceiling for one run: ${cost_ceiling_usd(workers, timeout)} "
             f"({workers} DPU x {timeout} min x ${DPU_USD_PER_HOUR}/DPU-hour; "
@@ -246,7 +393,7 @@ def run_job(job: str, ds: str, results_dir: Path) -> dict[str, Any]:
             f"ends or times out ({timeout} min). Stop it with: "
             f"aws glue batch-stop-job-run --job-name {name} --job-run-ids {run_id}"
         ) from None
-    record = run_record(run, job=job, ds=ds, arguments=arguments)
+    record = run_record(run, job=job, ds=ds, arguments=arguments, deployed=deployed)
     _write(results_dir / ds / f"glue_{job}.json", record)
     if run["JobRunState"] == "SUCCEEDED":
         _fetch_result(job, ds, out["bucket"], results_dir)

@@ -1,8 +1,11 @@
 """The Glue stage (M09 5b): infra/terraform/glue and ops/cloud_glue.py, checked as text and as pure
 functions. Nothing here calls AWS or Terraform, and nothing here shows the jobs run on Glue 5.1."""
 
+import hashlib
 import io
+import json
 import re
+import zipfile
 from decimal import Decimal
 from pathlib import Path
 
@@ -204,8 +207,16 @@ def test_cost_ceiling_is_workers_times_timeout_times_the_dpu_rate() -> None:
     assert cloud_glue.cost_from_dpu_seconds(36_000) == Decimal("4.40")  # 10 DPU-hours
 
 
-def test_run_record_keeps_what_the_run_reported(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(cloud_glue, "_git_sha", lambda: "a" * 40)
+DEPLOYED = {
+    "commit": "d" * 40,
+    "zip_md5": "m" * 32,
+    "zip_etag": "m" * 32,
+    "head": "e" * 40,
+    "other_objects": {"scripts/glue_entry.py": "f" * 32},
+}
+
+
+def test_run_record_keeps_what_the_run_reported() -> None:
     run = {
         "JobName": "aml-features",
         "Id": "jr_1",
@@ -215,11 +226,13 @@ def test_run_record_keeps_what_the_run_reported(monkeypatch: pytest.MonkeyPatch)
         "WorkerType": "G.1X",
         "NumberOfWorkers": 10,
     }
-    rec = cloud_glue.run_record(run, job="features", ds="hi_small", arguments={"--ds": "hi_small"})
+    rec = cloud_glue.run_record(
+        run, job="features", ds="hi_small", arguments={"--ds": "hi_small"}, deployed=DEPLOYED
+    )
     assert rec["state"] == "SUCCEEDED" and rec["dpu_seconds"] == 7200.0
     assert rec["cost_usd_from_dpu_seconds"] == "0.88"  # 2 DPU-hours x 0.44
     no_dpu = cloud_glue.run_record(
-        {"JobRunState": "FAILED"}, job="features", ds="hi_small", arguments={}
+        {"JobRunState": "FAILED"}, job="features", ds="hi_small", arguments={}, deployed=DEPLOYED
     )
     assert no_dpu["cost_usd_from_dpu_seconds"] is None  # no figure is made up when the run has none
 
@@ -437,3 +450,207 @@ def test_glue_session_keeps_the_jobs_shuffle_partitions_unless_env_overrides(mon
         monkeypatch.setenv("AML_SPARK_SHUFFLE", "7")
         common.get_spark("t")
         assert mock.call("spark.sql.shuffle.partitions", "7") in session.conf.set.call_args_list
+
+
+# --- deploy guard (D80): AWS and git mocked -------------------------------------------------------
+
+HEAD = "e" * 40
+CODE = {"batch/spark/features.py": b"print('v2')\n", "features/spec.yaml": b"a: 1\n"}
+BLOBS = {
+    cloud_glue.ENTRY_PATH: b"entry v2\n",
+    **{f: f"{f} v2\n".encode() for f in cloud_glue.CONFIG_FILES},
+}
+
+
+def _zip(path: Path, files: dict[str, bytes], comment: str, stamp: int = 1) -> Path:
+    with zipfile.ZipFile(path, "w") as z:
+        for name, data in files.items():
+            z.writestr(zipfile.ZipInfo(name, (2022, 1, 1, 0, 0, stamp % 60)), data)
+        z.comment = comment.encode()
+    return path
+
+
+def _md5(data: bytes) -> str:
+    return hashlib.md5(data, usedforsecurity=False).hexdigest()
+
+
+def test_makefile_and_guard_agree_on_what_the_package_holds() -> None:
+    make = (ROOT / "Makefile").read_text()
+    archive = re.search(r"git archive --format=zip -o \S+ HEAD (.+)", make).group(1).split()
+    assert tuple(archive) == cloud_glue.CODE_PATHS
+    listed = re.search(r"^GLUE_CONFIG_FILES := (.+)$", make, re.MULTILINE).group(1).split()
+    assert tuple(listed) == cloud_glue.CONFIG_FILES
+    assert cloud_glue.ENTRY_PATH in (GLUE / "s3.tf").read_text().replace("../../../", "")
+
+
+def test_a_zip_with_the_same_files_passes_even_from_a_later_commit(tmp_path: Path) -> None:
+    fresh = _zip(tmp_path / "fresh.zip", CODE, HEAD, stamp=9)  # built from HEAD now
+    deployed = _zip(tmp_path / "d.zip", CODE, "c" * 40, stamp=3)  # an earlier commit, same files
+    etag = f'"{cloud_glue.file_md5(deployed)}"'
+    facts, problems = cloud_glue.deployed_zip_problems(fresh, deployed, etag)
+    assert problems == []
+    assert facts["commit"] == "c" * 40  # the commit that was packaged is what is recorded
+    assert facts["zip_md5"] == cloud_glue.file_md5(deployed)
+
+
+def test_a_stale_zip_is_a_problem(tmp_path: Path) -> None:
+    fresh = _zip(tmp_path / "fresh.zip", CODE, HEAD)
+    stale = _zip(
+        tmp_path / "s.zip", {**CODE, "batch/spark/features.py": b"print('v1')\n"}, "c" * 40
+    )
+    _, problems = cloud_glue.deployed_zip_problems(fresh, stale, f'"{cloud_glue.file_md5(stale)}"')
+    assert len(problems) == 1 and "batch/spark/features.py" in problems[0]
+    missing = _zip(tmp_path / "m.zip", {"features/spec.yaml": CODE["features/spec.yaml"]}, "c" * 40)
+    _, problems = cloud_glue.deployed_zip_problems(
+        fresh, missing, f'"{cloud_glue.file_md5(missing)}"'
+    )
+    assert problems and "differ" in problems[0]
+
+
+def test_a_zip_without_a_commit_comment_or_with_a_foreign_etag_is_a_problem(tmp_path: Path) -> None:
+    fresh = _zip(tmp_path / "fresh.zip", CODE, HEAD)
+    nocomment = _zip(tmp_path / "n.zip", CODE, "")
+    _, problems = cloud_glue.deployed_zip_problems(
+        fresh, nocomment, f'"{cloud_glue.file_md5(nocomment)}"'
+    )
+    assert any("no commit comment" in p for p in problems)
+    ok = _zip(tmp_path / "o.zip", CODE, "c" * 40)
+    _, problems = cloud_glue.deployed_zip_problems(fresh, ok, '"' + "0" * 32 + '"')
+    assert any("ETag" in p for p in problems)
+
+
+class FakeS3:
+    """What `_aws` answers for the guard's three calls, from a dict of {key: bytes}."""
+
+    def __init__(self, objects: dict[str, bytes]) -> None:
+        self.objects = objects
+        self.calls: list[tuple[str, ...]] = []
+
+    def __call__(self, *args: str, quiet: bool = False) -> dict:
+        self.calls.append(args)
+        key = args[args.index("--key") + 1]
+        data = self.objects[key]
+        if args[1] == "get-object":
+            Path(args[-1]).write_bytes(data)
+        return {"ETag": f'"{_md5(data)}"'}
+
+
+def _deployed_objects(tmp_path: Path, code: dict[str, bytes], comment: str) -> dict[str, bytes]:
+    objects = {cloud_glue.CODE_KEY: _zip(tmp_path / "up.zip", code, comment).read_bytes()}
+    objects[cloud_glue.ENTRY_KEY] = BLOBS[cloud_glue.ENTRY_PATH]
+    for f in cloud_glue.CONFIG_FILES:
+        objects[f"scripts/config/{Path(f).name}"] = BLOBS[f]
+    return objects
+
+
+@pytest.fixture
+def guard(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    def install(objects: dict[str, bytes]) -> FakeS3:
+        s3 = FakeS3(objects)
+        monkeypatch.setattr(cloud_glue, "_aws", s3)
+        monkeypatch.setattr(cloud_glue, "_git_sha", lambda: HEAD)
+        monkeypatch.setattr(
+            cloud_glue, "_git_archive_head", lambda dest: _zip(dest, CODE, HEAD, stamp=7)
+        )
+        monkeypatch.setattr(cloud_glue, "_git_head_blob", lambda path: BLOBS[path])
+        return s3
+
+    return install
+
+
+def test_check_deployment_returns_what_ran(tmp_path: Path, guard) -> None:
+    objects = _deployed_objects(tmp_path, CODE, "c" * 40)
+    guard(objects)
+    facts = cloud_glue.check_deployment("bkt")
+    assert facts["commit"] == "c" * 40 and facts["head"] == HEAD
+    assert facts["zip_md5"] == _md5(objects[cloud_glue.CODE_KEY])
+    assert facts["other_objects"][cloud_glue.ENTRY_KEY] == _md5(BLOBS[cloud_glue.ENTRY_PATH])
+
+
+@pytest.mark.parametrize("what", ["zip", "entry", "config"])
+def test_check_deployment_refuses_each_stale_object(tmp_path: Path, guard, what: str) -> None:
+    code = {**CODE, "batch/spark/features.py": b"old"} if what == "zip" else CODE
+    objects = _deployed_objects(tmp_path, code, "c" * 40)
+    if what == "entry":
+        objects[cloud_glue.ENTRY_KEY] = b"an older glue_entry.py"
+    if what == "config":
+        objects["scripts/config/spec.yaml"] = b"old: 1\n"
+    guard(objects)
+    with pytest.raises(SystemExit, match="NOT STARTING") as err:
+        cloud_glue.check_deployment("bkt")
+    assert "make cloud-glue-up" in str(err.value)
+
+
+def _run_job_world(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, deployment) -> list[tuple]:
+    calls: list[tuple] = []
+
+    def aws(*args: str, quiet: bool = False):
+        calls.append(args)
+        if args[1] == "start-job-run":
+            return {"JobRunId": "jr_1"}
+        return {
+            "JobRun": {
+                "Id": "jr_1",
+                "JobName": "aml-features",
+                "JobRunState": "SUCCEEDED",
+                "DPUSeconds": 3600.0,
+            }
+        }
+
+    monkeypatch.setattr(
+        cloud_glue,
+        "_terraform_outputs",
+        lambda: {
+            "bucket": "bkt",
+            "job_names": {"features": "aml-features"},
+            "number_of_workers": 10,
+            "job_timeout_minutes": 100,
+        },
+    )
+    monkeypatch.setattr(cloud_glue, "check_deployment", deployment)
+    monkeypatch.setattr(
+        cloud_glue, "confirm", lambda summary, **kw: calls.append(("confirm", *summary))
+    )
+    monkeypatch.setattr(cloud_glue, "_aws", aws)
+    monkeypatch.setattr(cloud_glue, "_fetch_result", lambda *a: None)
+    monkeypatch.setattr(cloud_glue.time, "sleep", lambda s: None)
+    monkeypatch.setattr(cloud_glue, "_git_sha", lambda: HEAD)
+    return calls
+
+
+def test_run_does_not_start_when_the_deployment_is_stale(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    def stale(bucket: str):
+        raise SystemExit("NOT STARTING: stale")
+
+    calls = _run_job_world(monkeypatch, tmp_path, stale)
+    with pytest.raises(SystemExit, match="NOT STARTING"):
+        cloud_glue.run_job("features", "hi_large", tmp_path)
+    assert calls == []  # no confirmation asked, no start-job-run
+    assert not list(tmp_path.rglob("*.json"))
+
+
+def test_run_records_the_deployed_commit_not_the_launchers_head(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls = _run_job_world(monkeypatch, tmp_path, lambda bucket: dict(DEPLOYED))
+    rec = cloud_glue.run_job("features", "hi_large", tmp_path)
+    started = [c for c in calls if c[:2] == ("glue", "start-job-run")]
+    assert len(started) == 1
+    assert calls[0][0] == "confirm" and DEPLOYED["commit"][:12] in calls[0][1]
+    assert rec["git_sha"] == "d" * 40 != HEAD
+    assert rec["deployed_zip_md5"] == "m" * 32 and rec["head_at_launch"] == HEAD
+    on_disk = json.loads((tmp_path / "hi_large" / "glue_features.json").read_text())
+    assert on_disk["git_sha"] == "d" * 40 and on_disk["deployed_code_equals_head"] is True
+
+
+def test_records_written_for_git_do_not_carry_the_account_id(tmp_path: Path) -> None:
+    text = "s3://stream-aml-glue-123456789012/warehouse and stream-aml-glue-123456789012"
+    out = cloud_glue.redact_account(text)
+    assert "123456789012" not in out and out.count("stream-aml-glue-<account-id>") == 2
+    cloud_glue._write(tmp_path / "x.json", {"warehouse": text})
+    assert "123456789012" not in (tmp_path / "x.json").read_text()
+    assert (
+        cloud_glue.redact_account("stream-aml-glue-<account-id>") == "stream-aml-glue-<account-id>"
+    )
