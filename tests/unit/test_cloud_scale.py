@@ -148,13 +148,69 @@ def test_tagged_leftovers_keep_only_billable_things_and_honour_permanent() -> No
     }
     found = cs.tagged_leftovers(answer)
     assert [f.kind for f, _ in found] == ["ec2:volume", "s3"]
-    clean, lines = cs.verdict(found)
+    clean, lines, _ = cs.verdict(found)
     assert not clean and any("vol-1" in line for line in lines)
     assert cs.verdict(found[1:])[0] is True
     assert cs.arn_kind("arn:aws:eks:us-east-2:111122223333:nodegroup/c/n/uuid") == (
         "eks",
         "nodegroup",
     )
+
+
+def _tagged(arn: str, **tags: str) -> dict:
+    return {"ResourceARN": arn, "Tags": [{"Key": k, "Value": v} for k, v in tags.items()]}
+
+
+def test_clean_means_nothing_of_the_scale_stack_is_left_and_other_stacks_are_kept() -> None:
+    answer = {
+        "ResourceTagMappingList": [
+            _tagged("arn:aws:s3:::stream-aml-glue-111122223333", ttl="session", stack="glue"),
+            _tagged(
+                "arn:aws:s3:::stream-aml-tfstate-111122223333", ttl="permanent", stack="bootstrap"
+            ),
+            _tagged("arn:aws:logs:us-east-2:111122223333:log-group:/aws-glue/jobs/x", stack="glue"),
+        ]
+    }
+    found = cs.tagged_leftovers(answer)
+    assert {f.stack for f, _ in found} == {"glue", "bootstrap"}
+    clean, lines, kept = cs.verdict(found)  # the default judges stack=scale
+    assert clean and lines == []
+    assert [k.stack for k in kept] == ["glue", "bootstrap", "glue"]
+    # a scale resource next to them is a leftover, whatever else is kept
+    scale = cs.Leftover("ec2:volume", "vol-1", "available", stack="scale")
+    clean, lines, kept = cs.verdict([*found, (scale, "session")])
+    assert not clean and any("vol-1" in x for x in lines) and len(kept) == 3
+    # judging the glue stack instead
+    clean, lines, kept = cs.verdict(found, stack="glue")
+    assert not clean and len(lines) == 2 and [k.stack for k in kept] == ["bootstrap"]
+    assert len(cs.verdict(found, stack="all")[2]) == 0
+
+
+def test_a_resource_without_a_stack_tag_is_a_leftover_unless_it_is_a_known_kept_bucket() -> None:
+    """Before cloud-glue-up applies the new tag, the Glue bucket has none: its name says what it is.
+    Anything else with no stack could be the scale stack's (a launch-template volume): judged."""
+    answer = {
+        "ResourceTagMappingList": [
+            _tagged("arn:aws:s3:::stream-aml-glue-111122223333", ttl="session"),
+            _tagged("arn:aws:ec2:us-east-2:111122223333:volume/vol-9", ttl="session"),
+        ]
+    }
+    found = cs.tagged_leftovers(answer)
+    assert [f.stack for f, _ in found] == ["glue", ""]
+    clean, lines, kept = cs.verdict(found)
+    assert not clean and len(lines) == 1 and "vol-9" in lines[0]
+    assert [k.name for k in kept] == ["stream-aml-glue-111122223333"]
+
+
+def test_kept_resources_are_listed_with_their_monthly_cost() -> None:
+    bucket = cs.Leftover("s3", "stream-aml-glue-x", stack="glue")
+    line = cs.kept_line(bucket, 200 * 2**30)
+    assert "kept (stack glue)" in line and "200.00 GiB" in line and "$4.60/month" in line
+    assert "size not read" in cs.kept_line(bucket, None)
+    role = cs.Leftover("eks:cluster", "c", stack="glue")
+    assert "not billed while idle" in cs.kept_line(role, None)
+    logs = cs.Leftover("logs:log-group", "/aws-glue/x", stack="glue")
+    assert "$0.03/month" in cs.kept_line(logs, None, stored_bytes=10**9)
 
 
 def test_helm_args_pin_the_image_tag_and_use_local_chart_paths(tmp_path) -> None:
@@ -232,6 +288,108 @@ def test_image_check_refuses_when_ecr_lacks_head(monkeypatch, capsys) -> None:
     assert cs.check_images() == 0
 
 
+# --- cloud-images skips what ECR already holds (immutable tags, the tag is the SHA) ---------------
+
+
+def test_images_to_build_skips_a_tag_that_is_already_in_ecr() -> None:
+    sha = "a" * 40
+    images = [{"name": "scorer"}, {"name": "alerts"}, {"name": "mlflow"}]
+    tags = {"stream-aml/scorer": [sha, "b" * 40], "stream-aml/alerts": ["b" * 40]}
+    build, skip = cs.images_to_build(images, tags, sha)
+    assert [i["name"] for i in build] == ["alerts", "mlflow"]
+    assert skip == ["scorer"]
+
+
+def _build_env(monkeypatch, tags: dict[str, list[str]]) -> tuple[list[list[str]], list[str]]:
+    sha = "a" * 40
+    ran: list[list[str]] = []
+    monkeypatch.setattr(cs, "_git_head", lambda: sha)
+    monkeypatch.setattr(
+        cs,
+        "load_images",
+        lambda *a: [{"name": "scorer", "dockerfile": "d"}, {"name": "alerts", "dockerfile": "d"}],
+    )
+    monkeypatch.setattr(
+        cs,
+        "_tf_outputs",
+        lambda: {
+            "ecr_repositories": {"scorer": "h/stream-aml/scorer", "alerts": "h/stream-aml/alerts"}
+        },
+    )
+    monkeypatch.setattr(cs, "ecr_tags", lambda repo: tags.get(repo, []))
+    monkeypatch.setattr(cs, "_sh", lambda cmd, **kw: ran.append(list(cmd)))
+
+    class Done:
+        stdout = ""
+
+    monkeypatch.setattr(cs.subprocess, "run", lambda *a, **kw: Done())
+    return ran, [sha]
+
+
+def test_build_images_pushes_only_what_is_missing(monkeypatch, capsys) -> None:
+    ran, (sha,) = _build_env(monkeypatch, {"stream-aml/scorer": ["a" * 40]})
+    assert cs.build_images(push=True) == 0
+    builds = [c for c in ran if c[:3] == ["docker", "buildx", "build"]]
+    assert len(builds) == 1 and builds[0][builds[0].index("-t") + 1] == f"h/stream-aml/alerts:{sha}"
+    assert "scorer: aaaaaaaaaaaa is already in ECR" in capsys.readouterr().out
+
+
+def test_build_images_does_nothing_and_does_not_log_in_when_all_are_there(
+    monkeypatch, capsys
+) -> None:
+    ran, _ = _build_env(
+        monkeypatch, {"stream-aml/scorer": ["a" * 40], "stream-aml/alerts": ["a" * 40]}
+    )
+    assert cs.build_images(push=True) == 0
+    assert ran == []
+    assert "nothing to build" in capsys.readouterr().out
+
+
+def test_ecr_tags_reads_a_missing_repository_as_empty_but_not_other_failures(monkeypatch) -> None:
+    def fail(stderr: str):
+        def f(*args: str):
+            raise cs.subprocess.CalledProcessError(254, "aws", stderr=stderr)
+
+        return f
+
+    monkeypatch.setattr(cs, "_aws", fail("An error occurred (RepositoryNotFoundException) ..."))
+    assert cs.ecr_tags("stream-aml/x") == []
+    monkeypatch.setattr(cs, "_aws", fail("An error occurred (AccessDeniedException) ..."))
+    with pytest.raises(cs.subprocess.CalledProcessError):
+        cs.ecr_tags("stream-aml/x")
+
+
+def test_admin_mismatch_compares_the_role_not_the_path_or_the_session() -> None:
+    admin = "arn:aws:iam::111122223333:role/managed/AccountFullAccessRole"
+    me = "arn:aws:sts::111122223333:assumed-role/AccountFullAccessRole/shekar"
+    assert cs.admin_mismatch(me, admin) is None
+    assert "another account" in cs.admin_mismatch(me.replace("1111", "9999"), admin)
+    assert "OtherRole" in cs.admin_mismatch(me.replace("AccountFullAccessRole", "OtherRole"), admin)
+    assert (
+        cs.admin_mismatch("arn:aws:iam::111122223333:user/me", "arn:aws:iam::111122223333:user/me")
+        is None
+    )
+    assert "form" in cs.admin_mismatch("garbage", admin)
+
+
+def test_guard_admin_lets_the_probe_through_and_stops_a_node_profile_on_a_mismatch(
+    monkeypatch, tmp_path, capsys
+) -> None:
+    assert cs.guard_admin("none") == 0
+    (tmp_path / "terraform.tfvars").write_text(
+        'admin_principal_arn = "arn:aws:iam::111122223333:role/managed/Admin"\n'
+    )
+    monkeypatch.setattr(cs, "TF_SCALE", tmp_path)
+    monkeypatch.setattr(
+        cs, "_aws", lambda *a: {"Arn": "arn:aws:sts::111122223333:assumed-role/Admin/s"}
+    )
+    assert cs.guard_admin("min12") == 0
+    monkeypatch.setattr(
+        cs, "_aws", lambda *a: {"Arn": "arn:aws:sts::111122223333:assumed-role/Dev/s"}
+    )
+    assert cs.guard_admin("min12") == 1 and "NOT APPLYING" in capsys.readouterr().err
+
+
 # --- the `none` profile: the EKS probe ----------------------------------------------------------
 
 
@@ -266,13 +424,22 @@ def test_uninstall_for_none_skips_helm_but_still_checks_volumes_through_aws(
     assert cs.wait_volumes(timeout_s=-1, poll_s=0, kubectl=False) == 1
 
 
-def test_uninstall_without_state_still_checks_volumes(monkeypatch) -> None:
-    def no_state() -> dict:
-        raise OSError("no terraform state")
-
-    monkeypatch.setattr(cs, "_tf_outputs", no_state)
+def test_uninstall_with_an_empty_state_still_checks_volumes(monkeypatch) -> None:
+    monkeypatch.setattr(cs, "_tf_outputs", lambda: {})  # `terraform output` on an empty state
     monkeypatch.setattr(cs, "_aws", lambda *a, **k: {"Volumes": []})
     assert cs.uninstall() == 0
+
+
+def test_uninstall_stops_when_the_state_cannot_be_read(monkeypatch, capsys) -> None:
+    """An unreadable state is not "no cluster": Helm would be skipped on a live cluster."""
+
+    def unreadable() -> dict:
+        raise cs.subprocess.CalledProcessError(1, "terraform")
+
+    monkeypatch.setattr(cs, "_tf_outputs", unreadable)
+    monkeypatch.setattr(cs, "_aws", lambda *a, **k: pytest.fail("no AWS call may follow"))
+    assert cs.uninstall() == 1
+    assert "cannot be read" in capsys.readouterr().err
 
 
 def test_another_projects_csi_volume_does_not_block_our_teardown() -> None:

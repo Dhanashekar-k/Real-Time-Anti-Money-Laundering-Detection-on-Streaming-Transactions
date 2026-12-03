@@ -14,6 +14,7 @@ provider "aws" {
       project = "stream-aml"
       owner   = var.owner
       ttl     = "session" # everything in this root is meant to be destroyed (make cloud-down)
+      stack   = "scale"   # which Terraform root made it: `make teardown-check` judges stack=scale
     }
   }
 }

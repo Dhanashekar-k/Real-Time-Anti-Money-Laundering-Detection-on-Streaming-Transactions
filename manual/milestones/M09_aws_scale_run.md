@@ -21,7 +21,7 @@
 - [ ] Phase 0 AWS steps done: credits recorded, days remaining recorded (Phase 5 must finish inside the 6-month window), allowed instance types confirmed with `aws ec2 describe-instance-types --filters Name=free-tier-eligible,Values=true`
 - [ ] vCPU quota known. **Start from the 6-node cluster (12 vCPUs, D24)**: the On-Demand Standard quota is 16 vCPUs and shared with edgarqa. The 12-node / 24-vCPU layout in §B1 applies only if a quota increase to 24 is granted; every ladder result states the node count it ran on.
 - [ ] Local pipeline passes M8
-- [ ] `make teardown-check` comes back CLEAN
+- [ ] `make teardown-check` comes back CLEAN (nothing of stack=scale left; the Glue stack and the state bucket are listed as kept)
 - [ ] (Recommended) Glue rehearsal on HI-Small done at the end of Phase 1
 
 ## Outputs

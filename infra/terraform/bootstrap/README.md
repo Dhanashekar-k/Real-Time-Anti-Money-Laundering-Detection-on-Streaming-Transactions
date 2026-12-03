@@ -48,7 +48,7 @@ Everything else in `infra/terraform/` stores its state in that bucket.
 - **Budgets exclude credits and refunds.** With $100 of sign-up credits, a default "actual cost"
   budget stays near $0 until the credits run out, so it would never warn you. These show what the
   usage costs before credits. They warn only; the Free plan's credit limit is the hard stop.
-- **Tags:** `project=stream-aml`, `owner`, and `ttl=permanent` (the other roots use `ttl=session`).
+- **Tags:** `project=stream-aml`, `owner`, `ttl=permanent` (the other roots use `ttl=session`) and `stack=bootstrap` (`make teardown-check` lists this stack as kept, D84).
   Teardown checks should expect these resources to remain.
 - **Cost:** the bucket holds a few KB of state; budgets without actions are not billed. Not
   measured here: check Cost Explorer after the first day.

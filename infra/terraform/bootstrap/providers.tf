@@ -11,7 +11,8 @@ provider "aws" {
       owner   = var.owner
       # The state bucket and budgets must outlive any session, unlike the "session" resources
       # in the cloud-up roots. Teardown checks should expect these to remain.
-      ttl = "permanent"
+      ttl   = "permanent"
+      stack = "bootstrap"
     }
   }
 }

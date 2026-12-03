@@ -171,7 +171,9 @@ def test_the_none_profile_has_no_nodes_and_no_addon_that_needs_one() -> None:
     for addon in ("vpc_cni", "kube_proxy", "pod_identity_agent", "coredns", "ebs_csi"):
         (body,) = _blocks(eks, rf'resource "aws_eks_addon" "{addon}"')
         assert "count = local.has_nodes ? 1 : 0" in body
-    assert "has_nodes   = local.node_count > 0" in _code(_read("profiles.tf"))
+    assert re.search(r"has_nodes\s*=\s*local\.node_count > 0", _code(_read("profiles.tf")))
+    # sum([]) is an error in Terraform: the probe's plan failed on it (D84)
+    assert "sum(concat([0], [for g in local.node_groups" in _code(_read("profiles.tf"))
 
 
 def test_the_node_groups_are_fixed_size_on_demand_al2023_with_labels_and_taints() -> None:
@@ -430,8 +432,10 @@ def test_admin_principal_is_required_validated_and_not_derived_from_the_session(
     assert not re.search(r"^\s*default\s*=", body, re.MULTILINE)
     assert "null" not in _code(body)
     assert "arn:aws:iam::[0-9]{12}:(role|user)/.+$" in body
-    assert '!strcontains(var.admin_principal_arn, "aws-reserved/sso.amazonaws.com")' in body
-    assert "WITHOUT" in body  # the description explains the SSO path
+    # D84: access entries accept a role ARN WITH its path (only aws-auth does not)
+    assert "aws-reserved" not in _code(body)
+    assert "INCLUDING the role's path" in body
+    assert "role/managed/AccountFullAccessRole" in body
     assert "admin_principal_arn = var.admin_principal_arn" in _code(_read("profiles.tf"))
     assert "session_context" not in _code(_tf())
 

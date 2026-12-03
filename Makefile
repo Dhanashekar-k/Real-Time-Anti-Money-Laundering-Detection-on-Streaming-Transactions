@@ -84,12 +84,14 @@ lint: ## ruff check + format check
 	uv run ruff check .
 	uv run ruff format --check .
 
-tf-check: ## terraform fmt -check + validate for every root (no AWS access needed)
+tf-check: ## terraform fmt -check + validate for every root (own TF_DATA_DIR, never the backend of a real init) + offline plan test of the node profiles (no AWS access needed)
 	terraform fmt -check -recursive infra/terraform
 	@for d in $$(find infra/terraform -name '*.tf' -not -path '*/.terraform/*' -exec dirname {} \; | sort -u); do \
 		echo "validate $$d"; \
+		export TF_DATA_DIR=$(CURDIR)/var/tf-check/$$(echo $$d | tr / _); \
 		terraform -chdir=$$d init -backend=false -input=false >/dev/null && terraform -chdir=$$d validate || exit 1; \
 	done
+	ops/tf_offline_test.sh infra/terraform/envs/scale   # plans every node profile with a mock provider: no AWS call
 
 test: ## unit and golden/leakage tests (no services needed)
 	uv run pytest -m "not integration"
@@ -264,8 +266,8 @@ retrain: ## M7: training set as of AS_OF -> challenger -> gate [DB= TEST_ACCESS=
 api ui airflow: ; $(call stub,M7)
 chaos reconcile drift-experiment: ; $(call stub,M8)
 results demo: ; $(call stub,M11)
-teardown-check: ## [AWS, read-only] every billable resource tagged project=stream-aml (and what blocks deleting the VPC); must say CLEAN
-	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale teardown-check
+teardown-check: ## [AWS, read-only] nothing of the scale stack (tag stack=scale) is left, and what blocks deleting the VPC; must say CLEAN. Other stacks are listed as kept with their monthly cost. STACK=glue|bootstrap|all judges those instead
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale teardown-check --stack $(or $(STACK),scale)
 
 # ------------------------------------------------- cloud-* (AWS; each one needs your approval)
 TF_BOOTSTRAP := infra/terraform/bootstrap
@@ -350,6 +352,7 @@ cloud-up: cloud-preflight ## [AWS, BILLS] create the EKS cluster: make cloud-up 
 	@test -f $(TF_SCALE)/terraform.tfvars || { echo "create $(TF_SCALE)/terraform.tfvars first (see $(TF_SCALE)/README.md)" >&2; exit 2; }
 	@test -n "$(TF_STATE_BUCKET)" || { echo "state bucket unknown: run make cloud-bootstrap first, or set TF_STATE_BUCKET=" >&2; exit 2; }
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale guard-up --profile $(NODE_PROFILE)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale guard-admin --profile $(NODE_PROFILE)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner up --profile $(NODE_PROFILE)
 	$(tf_scale_init)
 	env -u TF_CLI_ARGS -u TF_CLI_ARGS_apply AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SCALE) apply -var node_profile=$(NODE_PROFILE)
@@ -387,7 +390,7 @@ kind-rehearsal: ## free: the whole chain on a local kind cluster, hi_small slice
 cloud-down: ## [AWS] helm uninstall, wait until PVCs and EBS volumes are gone (fail closed), then terraform destroy; then run make teardown-check
 	$(cloud_scale_guard)
 	@test -n "$(TF_STATE_BUCKET)" || { echo "state bucket unknown: run make cloud-bootstrap first, or set TF_STATE_BUCKET=" >&2; exit 2; }
+	$(tf_scale_init)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner down --profile $(NODE_PROFILE)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale uninstall
-	$(tf_scale_init)
 	env -u TF_CLI_ARGS -u TF_CLI_ARGS_destroy AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SCALE) destroy

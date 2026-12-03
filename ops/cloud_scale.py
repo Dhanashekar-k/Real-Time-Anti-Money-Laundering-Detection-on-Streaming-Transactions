@@ -5,7 +5,7 @@
     python -m ops.cloud_scale images [--push]                    # buildx linux/amd64, tag = HEAD
     python -m ops.cloud_scale check-images                       # ECR tags must equal HEAD (deploy)
     python -m ops.cloud_scale deploy | uninstall | wait-volumes  # helm, order of releases.yaml
-    python -m ops.cloud_scale teardown-check                     # read-only: must say CLEAN
+    python -m ops.cloud_scale teardown-check [--stack scale|glue|bootstrap|all]  # read-only
     python -m ops.cloud_scale cost-table                         # per-profile $/hour from PRICES
 
 Everything here that calls AWS is behind a make target the owner types in their own terminal, shows
@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Mapping, Sequence
@@ -167,6 +168,7 @@ class Leftover:
     kind: str
     name: str
     detail: str = ""
+    stack: str = ""  # the `stack` tag: scale | glue | bootstrap; "" = not attributable
 
 
 def classify(
@@ -269,6 +271,32 @@ def arn_kind(arn: str) -> tuple[str, str]:
     return service, kind
 
 
+# The Terraform roots and what `make teardown-check` does with each. The `stack` tag is a default
+# tag of every root's provider. A resource made BEFORE its root applied the tag has none: the two
+# kept-by-design buckets are recognised by their name prefix (and listed as kept); anything else
+# without a stack counts as a leftover of the stack being judged (the safe side).
+STACKS = ("scale", "glue", "bootstrap")
+DEFAULT_STACK = "scale"
+STACK_BY_NAME_PREFIX = {"stream-aml-glue-": "glue", "stream-aml-tfstate-": "bootstrap"}
+
+# S3 Standard, us-east-2, first 50 TB, USD per GiB-month: 0.023 (AWS Price List AmazonS3 us-east-2,
+# published 2026-11-29T21:33:00Z, read 2026-12-03). CloudWatch Logs storage, USD per GB-month: 0.03
+# (AmazonCloudWatch us-east-2, published 2026-11-25T15:02:40Z). Everything else a kept stack holds
+# (IAM roles, Glue jobs and databases, the Athena workgroup, budgets) is not billed while idle.
+S3_GB_MONTH = Decimal("0.023")
+LOGS_GB_MONTH = Decimal("0.03")
+
+
+def stack_of(arn_name: str, tags: Mapping[str, str]) -> str:
+    stack = tags.get("stack", "")
+    if stack:
+        return stack
+    for prefix, inferred in STACK_BY_NAME_PREFIX.items():
+        if arn_name.startswith(prefix):
+            return inferred
+    return ""
+
+
 def tagged_leftovers(answer: Mapping[str, Any]) -> list[tuple[Leftover, str]]:
     """(leftover, ttl tag) for every billable resource in a `get-resources` answer."""
     out = []
@@ -279,18 +307,59 @@ def tagged_leftovers(answer: Mapping[str, Any]) -> list[tuple[Leftover, str]]:
         tags = {t["Key"]: t["Value"] for t in item.get("Tags", [])}
         service, kind = arn_kind(arn)
         name = arn.split(":", 5)[-1]
-        out.append((Leftover(f"{service}:{kind}" if kind else service, name), tags.get("ttl", "?")))
+        out.append(
+            (
+                Leftover(
+                    f"{service}:{kind}" if kind else service, name, stack=stack_of(name, tags)
+                ),
+                tags.get("ttl", "?"),
+            )
+        )
     return out
 
 
-def verdict(found: Sequence[tuple[Leftover, str]]) -> tuple[bool, list[str]]:
-    """CLEAN unless something that is not ttl=permanent is left. Permanent ones (the Terraform state
-    bucket) are listed as expected."""
-    permanent = [f.name for f, ttl in found if ttl == "permanent"]
-    return classify([f for f, _ in found], expected_permanent=permanent)
+def verdict(
+    found: Sequence[tuple[Leftover, str]], stack: str = DEFAULT_STACK
+) -> tuple[bool, list[str], list[Leftover]]:
+    """(clean, lines, kept). CLEAN means nothing of `stack` is left. A resource of another stack is
+    returned in `kept` (it is meant to stay); one with no stack tag and no known name is judged as
+    a leftover. `stack="all"` judges everything (the old behaviour). ttl=permanent ones that are
+    judged are listed as expected."""
+    judged = [(f, ttl) for f, ttl in found if stack == "all" or f.stack in (stack, "")]
+    kept = [f for f, _ in found if stack != "all" and f.stack not in (stack, "")]
+    permanent = [f.name for f, ttl in judged if ttl == "permanent"]
+    clean, lines = classify([f for f, _ in judged], expected_permanent=permanent)
+    return clean, lines, kept
 
 
-def teardown_check() -> int:
+def kept_line(item: Leftover, size_bytes: int | None, stored_bytes: int | None = None) -> str:
+    """One line about a resource that stays: what it is and its approximate monthly cost."""
+    head = f"kept (stack {item.stack}) {item.kind}: {item.name}"
+    if item.kind == "s3":
+        if size_bytes is None:
+            return f"{head}: size not read, cost unknown"
+        cost = (Decimal(size_bytes) / 2**30 * S3_GB_MONTH).quantize(Decimal("0.01"))
+        return (
+            f"{head}: {size_bytes / 2**30:,.2f} GiB, about ${cost}/month (S3 Standard $0.023/GiB)"
+        )
+    if item.kind == "logs:log-group" and stored_bytes is not None:
+        cost = (Decimal(stored_bytes) / 10**9 * LOGS_GB_MONTH).quantize(Decimal("0.01"))
+        return f"{head}: {stored_bytes / 10**9:,.3f} GB, about ${cost}/month (Logs $0.03/GB)"
+    return f"{head}: not billed while idle"
+
+
+def _bucket_bytes(bucket: str) -> int | None:
+    """Total object bytes of a bucket (read-only listing); None if it cannot be read."""
+    try:
+        out = _aws(
+            "s3api", "list-objects-v2", "--bucket", bucket, "--query", "[sum(Contents[].Size)]"
+        )
+    except subprocess.CalledProcessError:
+        return None
+    return int(out[0] or 0) if out else 0
+
+
+def teardown_check(stack: str = DEFAULT_STACK) -> int:
     answer = _aws(
         "resourcegroupstaggingapi",
         "get-resources",
@@ -298,45 +367,71 @@ def teardown_check() -> int:
         "Key=project,Values=stream-aml",
     )
     found = tagged_leftovers(answer)
-    # what the tagging API does not always return: CSI volumes, NAT gateways, clusters by name
+    # what the tagging API does not always return: CSI volumes, NAT gateways, clusters by name.
+    # All of these can only belong to the scale stack.
     extra: list[Leftover] = []
     for cluster in _aws("eks", "list-clusters")["clusters"]:
         if cluster.startswith("stream-aml"):
-            extra.append(Leftover("eks:cluster", cluster))
+            extra.append(Leftover("eks:cluster", cluster, stack="scale"))
     vols = _aws(
         "ec2", "describe-volumes", "--filters", "Name=tag-key,Values=ebs.csi.aws.com/cluster"
     )
-    extra += [Leftover("ec2:volume", v["VolumeId"], v["State"]) for v in vols["Volumes"]]
+    extra += [
+        Leftover("ec2:volume", v["VolumeId"], v["State"], stack="scale") for v in vols["Volumes"]
+    ]
     nat = _aws("ec2", "describe-nat-gateways", "--filter", "Name=state,Values=available,pending")
-    extra += [Leftover("ec2:natgateway", n["NatGatewayId"]) for n in nat["NatGateways"]]
+    extra += [
+        Leftover("ec2:natgateway", n["NatGatewayId"], stack="scale") for n in nat["NatGateways"]
+    ]
     # what blocks deleting the VPC or bills without the project tag (a stray LoadBalancer Service)
-    vpcs = _aws("ec2", "describe-vpcs", "--filters", "Name=tag:project,Values=stream-aml")["Vpcs"]
+    vpcs = _aws("ec2", "describe-vpcs", "--filters", "Name=tag:stack,Values=scale")["Vpcs"]
     for vpc in vpcs:
-        extra.append(Leftover("ec2:vpc", vpc["VpcId"], "(free, but destroy did not remove it)"))
+        extra.append(
+            Leftover("ec2:vpc", vpc["VpcId"], "(free, but destroy did not remove it)", "scale")
+        )
         flt = f"Name=vpc-id,Values={vpc['VpcId']}"
         enis = _aws("ec2", "describe-network-interfaces", "--filters", flt)["NetworkInterfaces"]
-        extra += [Leftover("ec2:network-interface", e["NetworkInterfaceId"]) for e in enis]
+        extra += [
+            Leftover("ec2:network-interface", e["NetworkInterfaceId"], stack="scale") for e in enis
+        ]
         sgs = _aws("ec2", "describe-security-groups", "--filters", flt)["SecurityGroups"]
         extra += [
-            Leftover("ec2:security-group", g["GroupId"]) for g in sgs if g["GroupName"] != "default"
+            Leftover("ec2:security-group", g["GroupId"], stack="scale")
+            for g in sgs
+            if g["GroupName"] != "default"
         ]
     for lb in _aws("elbv2", "describe-load-balancers")["LoadBalancers"]:
         if lb.get("VpcId") in {v["VpcId"] for v in vpcs}:
-            extra.append(Leftover("elbv2:loadbalancer", lb["LoadBalancerName"]))
+            extra.append(Leftover("elbv2:loadbalancer", lb["LoadBalancerName"], stack="scale"))
     extra += [
         Leftover(
-            "ec2:elastic-ip", a["AllocationId"], "unassociated" if "AssociationId" not in a else ""
+            "ec2:elastic-ip",
+            a["AllocationId"],
+            "unassociated" if "AssociationId" not in a else "",
+            "scale",
         )
-        for a in _aws(
-            "ec2", "describe-addresses", "--filters", "Name=tag:project,Values=stream-aml"
-        )["Addresses"]
+        for a in _aws("ec2", "describe-addresses", "--filters", "Name=tag:stack,Values=scale")[
+            "Addresses"
+        ]
     ]
     groups = _aws("logs", "describe-log-groups", "--log-group-name-prefix", "/aws/eks/stream-aml")
-    extra += [Leftover("logs:log-group", g["logGroupName"]) for g in groups["logGroups"]]
+    extra += [
+        Leftover("logs:log-group", g["logGroupName"], stack="scale") for g in groups["logGroups"]
+    ]
     seen = {f.name for f, _ in found}
-    clean, lines = verdict(found + [(e, "session") for e in extra if e.name not in seen])
-    print("\n".join(lines) if lines else "no tagged billable resources")
-    print("CLEAN" if clean else "NOT CLEAN")
+    clean, lines, kept = verdict(
+        found + [(e, "session") for e in extra if e.name not in seen], stack
+    )
+    print("\n".join(lines) if lines else f"nothing of stack={stack} is left")
+    total = Decimal(0)
+    for item in kept:
+        size = _bucket_bytes(item.name) if item.kind == "s3" else None
+        print(kept_line(item, size))
+        if size is not None:
+            total += Decimal(size) / 2**30 * S3_GB_MONTH
+    if kept:
+        print(f"kept, S3 storage only: about ${total.quantize(Decimal('0.01'))}/month in total")
+    print(f"CLEAN (stack={stack})" if clean else f"NOT CLEAN (stack={stack})")
     return 0 if clean else 1
 
 
@@ -544,11 +639,31 @@ def _registry(urls: Mapping[str, str]) -> str:
 
 
 def ecr_tags(repo: str) -> list[str]:
+    """Tags in an ECR repository. A repository that does not exist has none; any other failure
+    (credentials, permissions, the network) is raised, never read as "no image": a push on that
+    reading could rebuild everything, or hit an immutable tag."""
     try:
         out = _aws("ecr", "describe-images", "--repository-name", repo)
-    except subprocess.CalledProcessError:
-        return []
+    except subprocess.CalledProcessError as exc:
+        if "RepositoryNotFoundException" in (exc.stderr or ""):
+            return []
+        raise
     return [t for i in out["imageDetails"] for t in i.get("imageTags", [])]
+
+
+def images_to_build(
+    images: Sequence[Mapping[str, Any]], tags_by_repo: Mapping[str, Sequence[str]], sha: str
+) -> tuple[list[Mapping[str, Any]], list[str]]:
+    """(to build, names to skip). ECR tags are IMMUTABLE and the tag is the git SHA, so an image
+    whose tag is already there cannot be pushed again (the push is refused) and would be the same
+    build."""
+    build, skip = [], []
+    for image in images:
+        if sha in tags_by_repo.get(f"stream-aml/{image['name']}", []):
+            skip.append(image["name"])
+        else:
+            build.append(image)
+    return build, skip
 
 
 def check_images() -> int:
@@ -580,6 +695,20 @@ def build_images(push: bool) -> int:
         print(dirty, file=sys.stderr)
         return 1
     urls = _tf_outputs()["ecr_repositories"] if push else {}
+    images = load_images()
+    if push:
+        todo, skipped = images_to_build(
+            images,
+            {f"stream-aml/{i['name']}": ecr_tags(f"stream-aml/{i['name']}") for i in images},
+            sha,
+        )
+        for name in skipped:
+            print(f"{name}: {sha[:12]} is already in ECR (tags are immutable): skipped")
+    else:
+        todo = images
+    if not todo:
+        print(f"every image is already in ECR at {sha[:12]}: nothing to build")
+        return 0
     if push:
         password = subprocess.run(
             ["aws", "--profile", PROFILE, "--region", REGION, "ecr", "get-login-password"],
@@ -590,11 +719,8 @@ def build_images(push: bool) -> int:
             input=password,
             text=True,
         )
-    for image in load_images():
+    for image in todo:
         name = image["name"]
-        if push and sha in ecr_tags(f"stream-aml/{name}"):
-            print(f"{name}: {sha[:12]} is already in ECR (tags are immutable): skipped")
-            continue
         tag = f"{urls[name]}:{sha}" if push else f"stream-aml/{name}:{sha}"
         cmd = [
             "docker", "buildx", "build", "--platform", "linux/amd64",
@@ -770,8 +896,16 @@ def uninstall() -> int:
     cluster once held). Otherwise Helm first; an unreachable API stops here and says so."""
     try:
         out = _tf_outputs()
-    except (subprocess.CalledProcessError, OSError, json.JSONDecodeError):
-        out = {}
+    except (subprocess.CalledProcessError, OSError, json.JSONDecodeError) as exc:
+        # `terraform output` on an empty state SUCCEEDS with no outputs (handled below). A failure
+        # means the state cannot be read (backend not initialised, expired credentials): that is
+        # "unknown", never "no cluster", or Helm would be skipped on a live cluster.
+        print(
+            "STOPPING, nothing destroyed: the Terraform state cannot be read "
+            f"({type(exc).__name__}): run the init of `make cloud-down` or fix the credentials.",
+            file=sys.stderr,
+        )
+        return 1
     profile = out.get("node_profile")
     if not out.get("cluster_name") or profile == "none":
         why = "no cluster in the state" if not out.get("cluster_name") else "node_profile=none"
@@ -816,6 +950,47 @@ def guard_up(requested: str) -> int:
             f"NOT APPLYING: the state holds a cluster applied with node_profile={applied}, you "
             f"asked for {requested}. Changing it in place would destroy node groups under Pods. "
             "Run `make cloud-down` first.",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
+
+
+def admin_mismatch(caller_arn: str, admin_arn: str) -> str | None:
+    """Why the identity running this CLI is not the cluster's admin principal, or None when it is.
+
+    `sts get-caller-identity` shows `arn:aws:sts::<acct>:assumed-role/<role>/<session>` (no path);
+    the access entry's principal is `arn:aws:iam::<acct>:role/<path>/<role>` or `:user/<name>`.
+    Compared on account and role (or user) name: the check that nobody is locked out of kubectl,
+    which would orphan the Kafka volumes (the cluster's creator is not an admin implicitly)."""
+    c = re.match(r"arn:aws:(?:sts|iam)::(\d{12}):(assumed-role|role|user)/([^/]+)", caller_arn)
+    a = re.match(r"arn:aws:iam::(\d{12}):(role|user)/(?:.+/)?([^/]+)$", admin_arn)
+    if not c or not a:
+        return "the caller or the admin ARN has a form this check does not know"
+    if c.group(1) != a.group(1):
+        return "the caller is in another account than admin_principal_arn"
+    if c.group(3) != a.group(3):
+        return f"the caller is `{c.group(3)}`, admin_principal_arn names `{a.group(3)}`"
+    return None
+
+
+def guard_admin(requested: str) -> int:
+    """Before a profile with nodes: the identity that runs Helm and kubectl must be the access
+    entry's principal, or the cluster can be created but not cleaned up. `none` is the probe that
+    proves the entry works, so it is not held back by this."""
+    if requested == "none":
+        return 0
+    tfvars = (TF_SCALE / "terraform.tfvars").read_text()
+    m = re.search(r'^\s*admin_principal_arn\s*=\s*"([^"]+)"', tfvars, re.M)
+    if not m:
+        print("NOT APPLYING: admin_principal_arn is not in terraform.tfvars", file=sys.stderr)
+        return 1
+    caller = _aws("sts", "get-caller-identity")["Arn"]
+    why = admin_mismatch(caller, m.group(1))
+    if why:
+        print(
+            f"NOT APPLYING: {why}. Helm and kubectl would be refused, and the Kafka volumes could "
+            "not be cleaned up before the destroy. Fix terraform.tfvars or the profile.",
             file=sys.stderr,
         )
         return 1
@@ -951,13 +1126,16 @@ def main(argv: list[str] | None = None) -> int:
         choices=["up", "images", "deploy", "replay", "down", "readcheck", "model-publish"],
     )
     bn.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(NODE_PROFILES))
-    sub.add_parser("teardown-check")
+    td = sub.add_parser("teardown-check")
+    td.add_argument("--stack", default=DEFAULT_STACK, choices=[*STACKS, "all"])
     img = sub.add_parser("images")
     img.add_argument("--push", action="store_true")
     for name in ("check-images", "deploy", "uninstall", "wait-volumes"):
         sub.add_parser(name)
     gu = sub.add_parser("guard-up")
     gu.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(NODE_PROFILES))
+    ga = sub.add_parser("guard-admin")
+    ga.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(NODE_PROFILES))
     rp = sub.add_parser("replay")
     rp.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", dest="sets")
     args = p.parse_args(argv)
@@ -972,7 +1150,7 @@ def main(argv: list[str] | None = None) -> int:
         confirm_action(args.action, profile)
         return 0
     if args.cmd == "teardown-check":
-        return teardown_check()
+        return teardown_check(args.stack)
     handlers = {
         "check-images": check_images,
         "deploy": deploy,
@@ -983,6 +1161,8 @@ def main(argv: list[str] | None = None) -> int:
         return handlers[args.cmd]()
     if args.cmd == "guard-up":
         return guard_up(args.profile)
+    if args.cmd == "guard-admin":
+        return guard_admin(args.profile)
     if args.cmd == "replay":
         return replay(args.sets)
     if args.cmd == "images":

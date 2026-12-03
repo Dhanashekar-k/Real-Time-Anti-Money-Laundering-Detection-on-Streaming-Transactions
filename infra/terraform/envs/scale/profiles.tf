@@ -40,9 +40,10 @@ locals {
   }
 
   node_groups = local.profiles[var.node_profile]
-  node_count  = sum([for g in local.node_groups : g.count])
-  node_vcpus  = sum([for g in local.node_groups : g.count * local.vcpus_per_type[g.instance_type]])
-  has_nodes   = local.node_count > 0
+  # concat([0], ...) because sum([]) is an error: node_profile = "none" has no node group
+  node_count = sum(concat([0], [for g in local.node_groups : g.count]))
+  node_vcpus = sum(concat([0], [for g in local.node_groups : g.count * local.vcpus_per_type[g.instance_type]]))
+  has_nodes  = local.node_count > 0
 
   # Taints keep Kafka and Flink pods off each other's nodes and keep everything else off both.
   # The Helm values use nodeSelector `group: <name>` and tolerate `dedicated=kafka|flink`
@@ -55,11 +56,13 @@ locals {
   }
 
   # Tags for what default_tags cannot reach (launch-template-created instances and volumes,
-  # PVC volumes). Same three tags as the provider's default_tags: `make teardown-check` is tag-based.
+  # PVC volumes). Same four tags as the provider's default_tags: `make teardown-check` is tag-based
+  # and judges stack=scale.
   tags = {
     project = "stream-aml"
     owner   = var.owner
     ttl     = "session"
+    stack   = "scale"
   }
 
   # Spot only for the groups the variable names.

@@ -74,10 +74,10 @@ replayer reads the warehouse in the Glue bucket by name; this root owns nothing 
 
 ### Tags
 
-`default_tags` (`project=stream-aml`, `owner`, `ttl=session`) do **not** reach EC2 instances, node
+`default_tags` (`project=stream-aml`, `owner`, `ttl=session`, `stack=scale`) do **not** reach EC2 instances, node
 volumes and the EBS volumes the CSI driver creates for PVCs. The launch template tags instances, volumes
-and ENIs; the EBS CSI add-on gets `controller.extraVolumeTags` with the same three tags, so a tag-based
-`make teardown-check` finds them. The cluster security group and the cluster's own ENIs are created by
+and ENIs; the EBS CSI add-on gets `controller.extraVolumeTags` with the same four tags, so a tag-based
+`make teardown-check` (CLEAN = nothing with `stack=scale` left; D84) finds them. The cluster security group and the cluster's own ENIs are created by
 EKS and are removed with the cluster.
 
 ### Who gets kubectl
@@ -85,15 +85,16 @@ EKS and are removed with the cluster.
 `authentication_mode = "API"`; the creator is **not** made admin implicitly (`bootstrap_cluster_creator_admin_permissions = false`),
 the principal in `admin_principal_arn` is.
 
-- **`admin_principal_arn` is required (no default).** It must be an IAM role or user ARN,
-  `arn:aws:iam::<12 digits>:role/<name>`. A wrong value locks everybody out of kubectl; then Helm and the PVC
+- **`admin_principal_arn` is required (no default).** It must be an IAM role or user ARN, **with its path**:
+  `arn:aws:iam::<12 digits>:role/<path>/<name>`; for this account the role is
+  `.../role/managed/AccountFullAccessRole`. A wrong value locks everybody out of kubectl; then Helm and the PVC
   cleanup cannot run, which orphans the three 100 GiB Kafka EBS volumes. A guessed default is exactly that
   failure, so there is none.
-- **SSO:** the SSO role's ARN has a path,
-  `arn:aws:iam::<account>:role/aws-reserved/sso.amazonaws.com/<region>/AWSReservedSSO_<set>_<hash>`.
-  Access entries do not accept it: give the same role without the `aws-reserved/sso.amazonaws.com/...` path,
-  `arn:aws:iam::<account>:role/AWSReservedSSO_<set>_<hash>`. A validation rejects an ARN that still contains
-  `aws-reserved/sso.amazonaws.com`.
+- **Paths:** EKS access entries accept a role ARN that includes its path; only the `aws-auth` ConfigMap
+  cannot (the AWS docs for access entries say so), and this root does not use `aws-auth`. Do not strip the path.
+  An SSO role's ARN (`role/aws-reserved/sso.amazonaws.com/<region>/AWSReservedSSO_<set>_<hash>`) works the same
+  way. Whether the API takes the pathed ARN for THIS role is first exercised by the probe's apply
+  (`terraform plan` cannot check it); the principal cannot be changed after the entry exists.
 - **`endpoint_public_access_cidrs` is required (no default)**: put your own address, for example
   `["203.0.113.7/32"]` (a documentation address; use yours). A list containing `0.0.0.0/0` is refused unless
   `allow_open_api = true` (default `false`). Every API call is IAM-authenticated either way.

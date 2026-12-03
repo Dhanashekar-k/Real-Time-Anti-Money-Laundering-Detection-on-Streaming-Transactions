@@ -111,17 +111,12 @@ variable "allow_open_api" {
 }
 
 variable "admin_principal_arn" {
-  description = "REQUIRED, no default. IAM role or user that gets cluster-admin through an EKS access entry (authentication mode API; the creator is NOT made admin implicitly). A wrong value locks everybody out of kubectl, and then Helm and PVC cleanup cannot run, which orphans the three 100 GiB Kafka EBS volumes. Form: arn:aws:iam::<12 digits>:role/<name> (or :user/<name>). An SSO role's ARN contains the path aws-reserved/sso.amazonaws.com/ that access entries do not accept: give the same role WITHOUT that path segment (arn:aws:iam::<account>:role/AWSReservedSSO_<permission-set>_<hash>), which is refused here if it is present."
+  description = "REQUIRED, no default. IAM role or user that gets cluster-admin through an EKS access entry (authentication mode API; the creator is NOT made admin implicitly). A wrong value locks everybody out of kubectl, and then Helm and PVC cleanup cannot run, which orphans the three 100 GiB Kafka EBS volumes. Form: the full ARN INCLUDING the role's path, arn:aws:iam::<12 digits>:role/<path>/<name> (or :user/<name>); for this account arn:aws:iam::<account>:role/managed/AccountFullAccessRole. Access entries accept a path (only the aws-auth ConfigMap does not): do not strip it."
   type        = string
 
   validation {
     condition     = can(regex("^arn:aws:iam::[0-9]{12}:(role|user)/.+$", var.admin_principal_arn))
-    error_message = "admin_principal_arn must be an IAM role or user ARN: arn:aws:iam::<12 digits>:role/<name>."
-  }
-
-  validation {
-    condition     = !strcontains(var.admin_principal_arn, "aws-reserved/sso.amazonaws.com")
-    error_message = "admin_principal_arn contains the aws-reserved/sso.amazonaws.com/ path, which EKS access entries do not accept. Use the same role without that path segment: arn:aws:iam::<account>:role/AWSReservedSSO_<permission-set>_<hash>."
+    error_message = "admin_principal_arn must be an IAM role or user ARN, with its path: arn:aws:iam::<12 digits>:role/<path>/<name>."
   }
 }
 
