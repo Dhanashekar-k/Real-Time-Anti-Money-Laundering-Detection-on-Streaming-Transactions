@@ -26,3 +26,4 @@ resources:
   limits: {memory: 1536Mi}
 nodeSelector: {}
 tolerations: []
+deadlineSeconds: 14400            # 4 h, longer than the longest planned replay

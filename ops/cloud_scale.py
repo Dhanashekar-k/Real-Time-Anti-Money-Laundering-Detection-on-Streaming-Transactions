@@ -481,9 +481,36 @@ def uninstall_order(releases: Sequence[Mapping[str, Any]]) -> list[Mapping[str, 
     return list(reversed(list(releases)))
 
 
+OURS_NAMESPACES = {
+    "kafka",
+    "aml",
+}  # the namespaces of our charts (the CSI driver tags a volume with its PVC's)
+
+
+def is_ours(volume: Mapping[str, Any]) -> bool:
+    """A CSI-made volume of this project: the project tag (`extraVolumeTags`, whose key was not
+    verified against the add-on schema) OR a PVC in one of our namespaces, which the driver itself
+    records. A volume in the account that is neither (edgarqa's) must not block our teardown."""
+    tags = {t["Key"]: t["Value"] for t in volume.get("Tags", [])}
+    if tags.get("project") == "stream-aml":
+        return True
+    return tags.get("kubernetes.io/created-for/pvc/namespace") in OURS_NAMESPACES
+
+
 def volumes_left(describe_volumes: Mapping[str, Any]) -> list[str]:
-    """Ids (with state) of the EBS volumes the CSI driver made, from a `describe-volumes` answer."""
-    return [f"{v['VolumeId']} ({v['State']})" for v in describe_volumes.get("Volumes", [])]
+    """Ids (with state) of OUR CSI-made EBS volumes, from a `describe-volumes` answer."""
+    return [
+        f"{v['VolumeId']} ({v['State']})" for v in describe_volumes.get("Volumes", []) if is_ours(v)
+    ]
+
+
+def volumes_unattributed(describe_volumes: Mapping[str, Any]) -> list[str]:
+    """CSI-made volumes that are not ours: reported, never waited for."""
+    return [
+        f"{v['VolumeId']} ({v['State']})"
+        for v in describe_volumes.get("Volumes", [])
+        if not is_ours(v)
+    ]
 
 
 def pvcs_left(kubectl_pvcs: Mapping[str, Any]) -> list[str]:
@@ -655,6 +682,9 @@ def replay(extra_set: Sequence[str] = ()) -> int:
     `key=value` overrides of the chart (pacing, slice, dataset)."""
     out = _tf_outputs()
     profile = out["node_profile"]
+    if profile == "none":
+        print("the cluster was applied with node_profile=none: no nodes, nothing to replay on")
+        return 1
     releases = load_releases(profile=profile, stage="replay")
     if not releases:
         print("NOT STARTING: infra/helm/releases.yaml has no replay-stage release", file=sys.stderr)
@@ -668,33 +698,46 @@ def replay(extra_set: Sequence[str] = ()) -> int:
     return 0
 
 
-def wait_volumes(timeout_s: int = 900, poll_s: int = 15) -> int:
+def wait_volumes(timeout_s: int = 900, poll_s: int = 15, *, kubectl: bool = True) -> int:
     """Fail closed: return non-zero (so the destroy that follows in make does not run) unless every
-    PVC and every EBS volume the CSI driver made is gone within the timeout."""
+    PVC and every EBS volume of ours that the CSI driver made is gone within the timeout.
+    `kubectl=False` (no usable cluster API) checks the volumes through AWS only."""
     import time
 
     deadline = time.time() + timeout_s
+    warned: set[str] = set()
     while True:
-        pvcs = pvcs_left(
-            json.loads(
-                subprocess.run(
-                    ["kubectl", "--kubeconfig", str(KUBECONFIG), "get", "pvc", "-A", "-o", "json"],
-                    capture_output=True,
-                    text=True,
-                    check=True,
-                ).stdout  # fmt: skip
+        pvcs: list[str] = []
+        if kubectl:
+            pvcs = pvcs_left(
+                json.loads(
+                    subprocess.run(
+                        [
+                            "kubectl",
+                            "--kubeconfig",
+                            str(KUBECONFIG),
+                            "get",
+                            "pvc",
+                            "-A",
+                            "-o",
+                            "json",
+                        ],
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                    ).stdout  # fmt: skip
+                )
             )
+        answer = _aws(
+            "ec2", "describe-volumes", "--filters", "Name=tag-key,Values=ebs.csi.aws.com/cluster"
         )
-        vols = volumes_left(
-            _aws(
-                "ec2",
-                "describe-volumes",
-                "--filters",
-                "Name=tag-key,Values=ebs.csi.aws.com/cluster",
-            )
-        )
+        vols = volumes_left(answer)
+        for other in volumes_unattributed(answer):
+            if other not in warned:
+                warned.add(other)
+                print(f"not ours, not waited for (CSI-tagged, no project tag): {other}")
         if not pvcs and not vols:
-            print("no PVCs and no CSI-made EBS volumes left")
+            print("no PVCs and no CSI-made EBS volumes of ours left")
             return 0
         if time.time() > deadline:
             print(
@@ -717,14 +760,38 @@ def state_profile(default: str) -> str:
 
 
 def uninstall() -> int:
-    """Helm releases in reverse order, then wait for the PVCs and volumes (fail closed). A cluster
-    applied with the `none` profile has no nodes, so nothing was ever scheduled on it: skipped."""
-    out = _tf_outputs()
-    if out.get("node_profile") == "none":
-        print("the cluster was applied with node_profile=none: no nodes, no releases, no volumes")
-        return 0
+    """Helm releases in reverse order, then wait for the PVCs and volumes (fail closed).
+
+    Three cases. No state or no cluster (a failed first apply): nothing was deployed, and the
+    AWS-side volume check still runs. Applied with `none`: no node ever existed, so no Helm and no
+    kubectl, but the AWS volume check still runs (the profile output is not proof of what a live
+    cluster once held). Otherwise Helm first; an unreachable API stops here and says so."""
+    try:
+        out = _tf_outputs()
+    except (subprocess.CalledProcessError, OSError, json.JSONDecodeError):
+        out = {}
+    profile = out.get("node_profile")
+    if not out.get("cluster_name") or profile == "none":
+        why = "no cluster in the state" if not out.get("cluster_name") else "node_profile=none"
+        print(f"no Helm releases to remove ({why}); checking for volumes through AWS only")
+        return wait_volumes(kubectl=False)
     _kubeconfig(out["cluster_name"])
-    for r in uninstall_order(load_releases(profile=out.get("node_profile"))):
+    try:
+        subprocess.run(
+            ["kubectl", "--kubeconfig", str(KUBECONFIG), "get", "ns", "--request-timeout=20s"],
+            check=True, capture_output=True, cwd=ROOT,
+        )  # fmt: skip
+    except subprocess.CalledProcessError as exc:
+        print(
+            "STOPPING, nothing destroyed: the cluster's API does not answer (a changed laptop "
+            "address against endpoint_public_access_cidrs, or expired credentials?):\n"
+            + (exc.stderr or b"").decode().strip()
+            + "\nFix that and run again. A raw destroy would skip the volume wait and can orphan "
+            "the Kafka volumes (rule 5): not offered here.",
+            file=sys.stderr,
+        )
+        return 1
+    for r in uninstall_order(load_releases(profile=profile)):
         print(f"helm uninstall {r['name']}")
         subprocess.run(
             ["helm", "uninstall", r["name"], "--namespace", r["namespace"],
@@ -732,6 +799,25 @@ def uninstall() -> int:
             cwd=ROOT, check=False,
         )  # fmt: skip
     return wait_volumes()
+
+
+def guard_up(requested: str) -> int:
+    """`cloud-up` refuses to change the profile of a cluster that exists: node groups and the EBS
+    CSI add-on would be destroyed under running pods (their volumes then outlive the cleanup).
+    Take it down first (`make cloud-down`), then apply the other profile."""
+    try:
+        applied = _tf_outputs().get("node_profile")
+    except (subprocess.CalledProcessError, OSError, json.JSONDecodeError):
+        applied = None
+    if applied and applied != requested:
+        print(
+            f"NOT APPLYING: the state holds a cluster applied with node_profile={applied}, you "
+            f"asked for {requested}. Changing it in place would destroy node groups under Pods. "
+            "Run `make cloud-down` first.",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
 
 
 # --- banners -------------------------------------------------------------------------------------
@@ -868,6 +954,8 @@ def main(argv: list[str] | None = None) -> int:
     img.add_argument("--push", action="store_true")
     for name in ("check-images", "deploy", "uninstall", "wait-volumes"):
         sub.add_parser(name)
+    gu = sub.add_parser("guard-up")
+    gu.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(NODE_PROFILES))
     rp = sub.add_parser("replay")
     rp.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", dest="sets")
     args = p.parse_args(argv)
@@ -891,6 +979,8 @@ def main(argv: list[str] | None = None) -> int:
     }
     if args.cmd in handlers:
         return handlers[args.cmd]()
+    if args.cmd == "guard-up":
+        return guard_up(args.profile)
     if args.cmd == "replay":
         return replay(args.sets)
     if args.cmd == "images":

@@ -186,9 +186,10 @@ def test_uninstall_is_the_reverse_of_install_and_the_waits_fail_closed() -> None
     releases = [{"name": n} for n in ("operator", "kafka", "apps")]
     assert [r["name"] for r in cs.uninstall_order(releases)] == ["apps", "kafka", "operator"]
     assert cs.volumes_left({"Volumes": []}) == [] and cs.pvcs_left({"items": []}) == []
-    assert cs.volumes_left({"Volumes": [{"VolumeId": "vol-1", "State": "available"}]}) == [
-        "vol-1 (available)"
-    ]
+    tag = [{"Key": "project", "Value": "stream-aml"}]
+    assert cs.volumes_left(
+        {"Volumes": [{"VolumeId": "vol-1", "State": "available", "Tags": tag}]}
+    ) == ["vol-1 (available)"]
     pvc = {"metadata": {"namespace": "kafka", "name": "data-0"}}
     assert cs.pvcs_left({"items": [pvc]}) == ["kafka/data-0"]
 
@@ -245,11 +246,80 @@ def test_none_banner_says_no_nodes_and_shows_the_hourly_cost() -> None:
     assert "0 nodes, 0 vCPUs" in text and "$0.1000/hour" in text and "no nodes" in text
 
 
-def test_uninstall_does_nothing_for_a_cluster_applied_with_none(monkeypatch, capsys) -> None:
+def test_uninstall_for_none_skips_helm_but_still_checks_volumes_through_aws(
+    monkeypatch, capsys
+) -> None:
     monkeypatch.setattr(cs, "_tf_outputs", lambda: {"node_profile": "none", "cluster_name": "c"})
     monkeypatch.setattr(cs, "_kubeconfig", lambda c: pytest.fail("no kubeconfig for none"))
+    asked = []
+    monkeypatch.setattr(cs, "_aws", lambda *a, **k: asked.append(a) or {"Volumes": []})
     assert cs.uninstall() == 0
-    assert "no nodes" in capsys.readouterr().out
+    assert asked and "describe-volumes" in asked[0]  # the profile output is not proof of no volumes
+    assert "AWS only" in capsys.readouterr().out
+    # a volume of ours left behind makes it stop, whatever the profile output said
+    mine = {
+        "VolumeId": "vol-1",
+        "State": "available",
+        "Tags": [{"Key": "project", "Value": "stream-aml"}],
+    }
+    monkeypatch.setattr(cs, "_aws", lambda *a, **k: {"Volumes": [mine]})
+    assert cs.wait_volumes(timeout_s=-1, poll_s=0, kubectl=False) == 1
+
+
+def test_uninstall_without_state_still_checks_volumes(monkeypatch) -> None:
+    def no_state() -> dict:
+        raise OSError("no terraform state")
+
+    monkeypatch.setattr(cs, "_tf_outputs", no_state)
+    monkeypatch.setattr(cs, "_aws", lambda *a, **k: {"Volumes": []})
+    assert cs.uninstall() == 0
+
+
+def test_another_projects_csi_volume_does_not_block_our_teardown() -> None:
+    ours_tag = {
+        "VolumeId": "vol-a",
+        "State": "in-use",
+        "Tags": [{"Key": "project", "Value": "stream-aml"}],
+    }
+    ours_pvc = {
+        "VolumeId": "vol-b",
+        "State": "available",
+        "Tags": [{"Key": "kubernetes.io/created-for/pvc/namespace", "Value": "kafka"}],
+    }
+    theirs = {
+        "VolumeId": "vol-c",
+        "State": "in-use",
+        "Tags": [{"Key": "kubernetes.io/created-for/pvc/namespace", "Value": "edgar"}],
+    }
+    answer = {"Volumes": [ours_tag, ours_pvc, theirs]}
+    assert cs.volumes_left(answer) == ["vol-a (in-use)", "vol-b (available)"]
+    assert cs.volumes_unattributed(answer) == ["vol-c (in-use)"]
+
+
+def test_cloud_up_refuses_to_change_the_profile_of_an_existing_cluster(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(cs, "_tf_outputs", lambda: {"node_profile": "q16"})
+    assert cs.guard_up("none") == 1 and "make cloud-down" in capsys.readouterr().err
+    assert cs.guard_up("q16") == 0
+
+    def no_state() -> dict:
+        raise OSError
+
+    monkeypatch.setattr(cs, "_tf_outputs", no_state)
+    assert cs.guard_up("none") == 0
+
+
+def test_an_unreachable_cluster_api_stops_the_teardown(monkeypatch, capsys) -> None:
+    import subprocess as sp
+
+    monkeypatch.setattr(cs, "_tf_outputs", lambda: {"node_profile": "min12", "cluster_name": "c"})
+    monkeypatch.setattr(cs, "_kubeconfig", lambda c: None)
+
+    def refuse(*a, **k):
+        raise sp.CalledProcessError(1, "kubectl", stderr=b"i/o timeout")
+
+    monkeypatch.setattr(cs.subprocess, "run", refuse)
+    assert cs.uninstall() == 1
+    assert "does not answer" in capsys.readouterr().err
 
 
 def test_state_profile_reads_what_was_applied_and_falls_back_without_state(monkeypatch) -> None:

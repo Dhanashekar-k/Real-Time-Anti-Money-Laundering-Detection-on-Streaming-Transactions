@@ -14,6 +14,7 @@ metadata:
 spec:
   backoffLimit: 0                  # a replay that fails is not repeated: it would publish the same messages again
   ttlSecondsAfterFinished: 86400
+  activeDeadlineSeconds: {{ $.Values.deadlineSeconds }}   # a stuck replay must not run while the cluster bills
   template:
     metadata:
       labels: {app.kubernetes.io/name: replayer}

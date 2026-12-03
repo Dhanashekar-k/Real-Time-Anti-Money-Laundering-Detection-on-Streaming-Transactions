@@ -242,3 +242,25 @@ def test_the_min12_system_node_fits_by_requests() -> None:
     assert {"strimzi operator", "flink operator", "prometheus"} <= names
     assert not doc["over_committed"], doc["committed_percent"]
     assert doc["committed_percent"]["cpu"] < 95  # a margin: the allocatable figure is an estimate
+
+
+def test_every_statefulset_deletes_its_volume_claims_and_every_replay_job_has_a_deadline() -> None:
+    seen = 0
+    for profile in ("min12", "kind"):
+        for r in _local(profile):
+            for d in _docs(_template_args(r, profile)):
+                if d["kind"] == "StatefulSet":
+                    seen += 1
+                    policy = d["spec"]["persistentVolumeClaimRetentionPolicy"]
+                    assert policy["whenDeleted"] == "Delete", r["name"]
+                if d["kind"] == "Job" and r["name"] == "replayer":
+                    assert d["spec"]["activeDeadlineSeconds"] > 0
+    assert seen >= 2  # postgres, once per profile
+
+
+def test_the_cloud_profiles_checkpoint_every_30_seconds_and_kind_every_5() -> None:
+    for profile, want in (("min12", 30000), ("q16", 30000), ("full24", 30000), ("kind", 5000)):
+        (fj,) = [r for r in _local(profile) if r["name"] == "flink-job"]
+        (fd,) = [d for d in _docs(_template_args(fj, profile)) if d["kind"] == "FlinkDeployment"]
+        args = fd["spec"]["job"]["args"]
+        assert args[args.index("--checkpoint-ms") + 1] == str(want), profile

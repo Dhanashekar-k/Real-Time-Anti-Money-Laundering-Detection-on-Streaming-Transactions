@@ -340,7 +340,7 @@ NODE_PROFILE ?= $(or $(PROFILE),min12)
 cloud_scale_guard = @[ -t 0 ] || { echo "needs an interactive terminal to type 'yes' (stdin is not a TTY): run it in your own terminal" >&2; exit 2; }
 tf_scale_init = env -u TF_CLI_ARGS -u TF_CLI_ARGS_init AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SCALE) init -input=false -backend-config="bucket=$(TF_STATE_BUCKET)" -backend-config="profile=$(AML_AWS_PROFILE)"
 # the Helm charts must not make an AWS load balancer (rule 5): checked before anything is applied
-no_lb_guard = @! grep -rIn "type: *LoadBalancer" infra/helm 2>/dev/null | grep -v "^[^:]*:[0-9]*: *#" || { echo "a chart asks for Service type LoadBalancer (CLAUDE.md rule 5)" >&2; exit 2; }
+no_lb_guard = @! grep -rIEn "type: *(LoadBalancer|NodePort)" infra/helm 2>/dev/null | grep -v "^[^:]*:[0-9]*: *#" || { echo "a chart asks for Service type LoadBalancer or NodePort (CLAUDE.md rule 5)" >&2; exit 2; }
 
 cloud-preflight: ## [AWS, read-only] does the node profile fit the vCPU quota next to what is running? make cloud-preflight [PROFILE=none|min12|q16|full24]
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale preflight --profile $(NODE_PROFILE)
@@ -349,6 +349,7 @@ cloud-up: cloud-preflight ## [AWS, BILLS] create the EKS cluster: make cloud-up 
 	$(cloud_scale_guard)
 	@test -f $(TF_SCALE)/terraform.tfvars || { echo "create $(TF_SCALE)/terraform.tfvars first (see $(TF_SCALE)/README.md)" >&2; exit 2; }
 	@test -n "$(TF_STATE_BUCKET)" || { echo "state bucket unknown: run make cloud-bootstrap first, or set TF_STATE_BUCKET=" >&2; exit 2; }
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale guard-up --profile $(NODE_PROFILE)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner up --profile $(NODE_PROFILE)
 	$(tf_scale_init)
 	env -u TF_CLI_ARGS -u TF_CLI_ARGS_apply AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SCALE) apply -var node_profile=$(NODE_PROFILE)
@@ -363,12 +364,12 @@ cloud-model-publish: ## [AWS, BILLS] register champion v3 and its attestation in
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner model-publish
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.model_publish --target eks
 
-cloud-images: ## [AWS] build the 5 images for linux/amd64 (buildx), tag = HEAD's full SHA, push to ECR (needs a clean tree and make cloud-up)
+cloud-images: ## [AWS] build the images of infra/docker/images.yaml for linux/amd64 (buildx), tag = HEAD's full SHA, push to ECR (needs a clean tree and make cloud-up)
 	$(cloud_scale_guard)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner images --profile $(NODE_PROFILE)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale images --push
 
-cloud-deploy: ## [AWS, BILLS] helm-install every release of infra/helm/releases.yaml; refuses unless ECR holds HEAD's SHA for all 5 images
+cloud-deploy: ## [AWS, BILLS] helm-install every release of infra/helm/releases.yaml; refuses unless ECR holds HEAD's SHA for every image
 	$(cloud_scale_guard)
 	$(no_lb_guard)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner deploy --profile $(NODE_PROFILE)

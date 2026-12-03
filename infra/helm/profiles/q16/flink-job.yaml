@@ -8,6 +8,7 @@ tolerations:
   value: flink
   effect: NoSchedule
 job:
+  checkpointMs: 30000   # S3 PUTs are billed (cost-guard); the 5 s of the local latency runs needs a deliberate override
   parallelism: 4
 slotsPerTaskManager: 2
 jobManager:

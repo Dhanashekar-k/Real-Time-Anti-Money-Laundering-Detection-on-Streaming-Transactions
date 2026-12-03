@@ -12,7 +12,7 @@ not applied, nothing has run on AWS. `cost-guard` reviewed commit 5d9d578; its f
 |---|---|
 | `aws_vpc.this` + 2 public subnets, internet gateway, route table | 2 AZs, **no NAT gateway**, no load balancers, **no security groups of its own** (nodes use the cluster security group EKS creates). Nodes get public IPs |
 | `aws_vpc_endpoint.s3` | S3 **gateway** endpoint on the public route table (free, VPC docs) |
-| `aws_eks_cluster.this` `stream-aml-scale` | Kubernetes `1.37` (variable), auth mode `API`, control-plane logging **off**, `upgrade_policy STANDARD` (never enters billed extended support), public + private API endpoint |
+| `aws_eks_cluster.this` `stream-aml-scale` | Kubernetes `1.36` (variable; cert-manager 1.21 lists up to 1.36), auth mode `API`, control-plane logging **off**, `upgrade_policy STANDARD` (never enters billed extended support), public + private API endpoint |
 | `aws_eks_access_entry.admin` + policy association | `AmazonEKSClusterAdminPolicy`, cluster scope, for `admin_principal_arn` (see "Who gets kubectl") |
 | `aws_eks_addon` x5 | `vpc-cni`, `kube-proxy`, `eks-pod-identity-agent` (before the nodes), `coredns`, `aws-ebs-csi-driver` (after them) |
 | `aws_eks_node_group.this` (4) | one per group of the profile, fixed size, AL2023, `ON_DEMAND`, label `group=<name>`, taints on kafka and flink |
@@ -25,7 +25,7 @@ not applied, nothing has run on AWS. `cost-guard` reviewed commit 5d9d578; its f
 54 resource instances at `q16`, counting `count`/`for_each` instances and the S3 and ECR sub-resources
 (counted by hand from the config; `terraform plan` is the real count and has not been run).
 
-### Node profiles (`node_profile`, default `q16`)
+### Node profiles (`node_profile`, default `min12`; `none` = control plane only)
 
 The table is `local.profiles` in `profiles.tf` and `NODE_PROFILES` in `ops/cloud_scale.py`; a unit test
 compares them. Every instance is 2 vCPU (`m7i-flex.large` 8 GiB, `c7i-flex.large` 4 GiB). Only those two
@@ -33,7 +33,8 @@ types are allowed (CLAUDE.md rule 10): a precondition on every node group reject
 
 | Profile | system | kafka (taint `dedicated=kafka:NoSchedule`) | flink (taint `dedicated=flink:NoSchedule`) | apps | Nodes | vCPUs |
 |---|---|---|---|---|---|---|
-| `q16` (default) | 1 x m7i-flex | 3 x m7i-flex | 2 x m7i-flex | 2 x c7i-flex | 8 | 16 |
+| `none` (the EKS probe: VPC + control plane, no node group, no add-on; about $0.10/h) | - | - | - | - | 0 | 0 |
+| `q16` (Session B only) | 1 x m7i-flex | 3 x m7i-flex | 2 x m7i-flex | 2 x c7i-flex | 8 | 16 |
 | `min12` | 1 x m7i-flex | 1 x m7i-flex | 2 x m7i-flex | 2 x c7i-flex | 6 | 12 |
 | `full24` | 2 x m7i-flex | 3 x m7i-flex | 4 x m7i-flex | 3 x c7i-flex | 12 | 24 (needs a quota increase, not granted, D24) |
 
@@ -188,7 +189,7 @@ schema) in this session:
   A bad key fails the add-on at apply time.
 - That the current add-on version tags new volumes with `ebs.csi.aws.com/cluster=true`, which the V2
   policy requires (the policy page says so; the driver version was not looked up).
-- That Kubernetes `1.37` exists in `us-east-2` today (taken from the verified-facts brief, not
+- That Kubernetes `1.36` exists in `us-east-2` today (taken from the verified-facts brief, not
   re-read), and which EKS-default add-on versions come with it.
 - That the AL2023 EKS AMI's root snapshot fits the 20 GiB volume (it is the EKS default size).
 - That `bootstrap_self_managed_addons = false` with explicit add-ons reaches Ready nodes in this order,

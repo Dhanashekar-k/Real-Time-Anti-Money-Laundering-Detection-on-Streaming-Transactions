@@ -5,6 +5,11 @@ metadata:
 spec:
   serviceName: postgres
   replicas: 1
+  # The claim goes with the StatefulSet (cost-guard: Helm never deletes volumeClaimTemplates PVCs,
+  # and a left-over PVC makes `cloud-down` stop at its volume wait).
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Delete
+    whenScaled: Retain
   selector:
     matchLabels: {app.kubernetes.io/name: postgres}
   template:
