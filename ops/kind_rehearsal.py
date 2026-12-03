@@ -305,7 +305,8 @@ COUNT_SCRIPT = """
 import os, time, uuid
 from confluent_kafka import Consumer, TopicPartition
 topic = os.environ["COUNT_TOPIC"]
-cfg = {"bootstrap.servers": os.environ["AML_KAFKA_BROKERS"], "group.id": "count-" + uuid.uuid4().hex}
+cfg = {"bootstrap.servers": os.environ["AML_KAFKA_BROKERS"]}
+cfg["group.id"] = "count-" + uuid.uuid4().hex
 cfg.update({"isolation.level": "read_committed", "enable.auto.commit": False})
 cfg.update({"enable.partition.eof": True, "auto.offset.reset": "earliest"})
 c = Consumer(cfg)
@@ -329,7 +330,7 @@ print(n, len(keys), sum(hi for lo, hi in wm.values()), sum(lo for lo, hi in wm.v
 
 def committed_counts(topic: str) -> dict[str, int]:
     """Committed data records of a topic, read inside the cluster (the broker's DNS is internal),
-    next to its end and start offsets: end - start - records = control records of Kafka transactions."""
+    next to its end and start offsets: end - start - records = control records of transactions."""
     out = _text(
         kubectl("exec", "-n", "aml", "deploy/scorer", "--", "env", f"COUNT_TOPIC={topic}",
                 "python", "-c", COUNT_SCRIPT, capture_output=True, text=True)
