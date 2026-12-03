@@ -1,0 +1,8 @@
+# aws glue get-job-runs --job-name aml-features --profile stream-aml --region us-east-2 \
+#   --query 'JobRuns[].[Id,StartedOn,JobRunState,ExecutionTime,NumberOfWorkers]' --output text
+# Run by the owner on 2026-12-03 and pasted into the session; this file is that paste, not the output
+# of a script. Columns: Id, StartedOn (UTC-05:00), JobRunState, ExecutionTime (s), NumberOfWorkers.
+jr_a75e9b7ac6b3e06192bbd31f6532af76ca211c1a8dad70427fb447778cb345e5	2026-12-03T00:53:18.475000-05:00	SUCCEEDED	2796	10
+jr_17b17fff0ce5d8744d622f84dc18c89c5fc4a1584525ec5700c24f389970dbb3	2026-12-02T23:56:09.932000-05:00	FAILED	2943	10
+jr_2e9e465f6c3e3a408c1f2388666e83b62781617eec45623e91b8a1d63e94750e	2026-12-02T21:08:22.896000-05:00	FAILED	3195	10
+jr_aced5fc6eb7e29bae836d9b3e7fa71d9a6a240f54ca83fde1dd1019f699073c0	2026-12-02T17:56:17.264000-05:00	FAILED	4499	10

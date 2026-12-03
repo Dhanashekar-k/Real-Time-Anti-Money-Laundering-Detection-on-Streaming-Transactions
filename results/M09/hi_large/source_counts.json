@@ -1,0 +1,11 @@
+{
+  "git_sha": "838141130394d820c8e8c35fad9fc5360efd8584",
+  "git_dirty": false,
+  "timestamp": "2026-12-03T07:48:32+00:00",
+  "dataset": "hi_large",
+  "csv": "/Volumes/Shekar_ssd/project_2/archive/HI-Large_Trans.csv",
+  "csv_size_bytes": 17052760651,
+  "rows": 179702229,
+  "laundering": 225546,
+  "malformed_labels": 0
+}
