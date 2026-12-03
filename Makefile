@@ -353,6 +353,11 @@ cloud-up: cloud-preflight ## [AWS, BILLS] create the EKS cluster: make cloud-up 
 	$(tf_scale_init)
 	env -u TF_CLI_ARGS -u TF_CLI_ARGS_apply AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SCALE) apply -var node_profile=$(NODE_PROFILE)
 
+cloud-replayer-readcheck: ## [AWS, read-only] read 1,000 rows of aml_<ds>.raw_transactions through the Glue catalog from this machine: make cloud-replayer-readcheck [DS=hi_small]
+	$(cloud_scale_guard)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner readcheck
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m stream.replayer.readcheck --ds $(or $(DS),hi_small) --rows 1000
+
 cloud-images: ## [AWS] build the 5 images for linux/amd64 (buildx), tag = HEAD's full SHA, push to ECR (needs a clean tree and make cloud-up)
 	$(cloud_scale_guard)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner images --profile $(NODE_PROFILE)

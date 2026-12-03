@@ -24,12 +24,12 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any, Protocol
 
 import pyarrow as pa
 import pyarrow.compute as pc
 
+from stream.replayer import catalog as catalog_mod
 from stream.replayer import render
 from stream.replayer.columns import SELECTED_FIELDS
 from stream.settings import BROKERS, CLIENT_CONFIG, PRODUCER_CONFIG
@@ -359,14 +359,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--max-messages", type=int, help="stop after this many messages (a deterministic slice)"
     )
-    parser.add_argument("--out-dir", type=Path)
+    parser.add_argument("--out-dir", help="a directory, or s3://bucket/prefix")
+    parser.add_argument(
+        "--catalog",
+        choices=catalog_mod.CATALOG_KINDS,
+        help="jdbc: Postgres catalog + file:// warehouse (default; local and kind); "
+        "glue: the Glue catalog + S3 warehouse (EKS). Default: $AML_CATALOG or jdbc",
+    )
+    parser.add_argument("--warehouse", help="jdbc only: the warehouse URI (default $AML_WAREHOUSE)")
     args = parser.parse_args(argv)
 
-    common.require_data_root()
-    from pyiceberg.catalog.sql import SqlCatalog
-
-    catalog = SqlCatalog("lake", uri=common.pyiceberg_uri(), warehouse=f"file://{common.WAREHOUSE}")
-    table = catalog.load_table(f"aml_{args.ds}.raw_transactions")
+    settings = catalog_mod.settings_from(args.catalog, warehouse=args.warehouse)
+    if settings.kind == "jdbc":
+        common.require_data_root()
+    table = catalog_mod.load_raw_table(args.ds, settings)
     lo, hi = parse_range(args.frm, args.to)
     first_ts, last_ts = _table_bounds(table)
     lo = first_ts if lo is None else lo
@@ -408,11 +414,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         else None,
         **common.provenance(),
     }
-    out_dir = args.out_dir or common.ROOT / "results" / "M03" / args.ds
-    common.write_json(out_dir / f"replay_{args.run}.json", doc)
+    out_dir = (
+        common.results_location(args.out_dir)
+        if args.out_dir
+        else common.ROOT / "results" / "M03" / args.ds
+    )
+    record = common.result_path(out_dir, f"replay_{args.run}.json")
+    doc["catalog"] = settings.kind
+    common.write_json(record, doc)
     print(
         f"replayed {summary['total_messages']} messages "
-        f"({summary['messages']}) in {seconds:.1f}s -> {out_dir / f'replay_{args.run}.json'}"
+        f"({summary['messages']}) in {seconds:.1f}s -> {record}"
     )
     return 0
 

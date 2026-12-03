@@ -37,3 +37,8 @@ images:
     context: .
     cmd: ["python", "-m", "services.alerts.main"]
     ports: [9101]
+  - name: mlflow
+    dockerfile: infra/docker/mlflow/Dockerfile
+    context: .
+    cmd: ["mlflow", "server"]
+    ports: [5000]

@@ -304,7 +304,7 @@ def test_addons_are_the_five_named_ones_and_ebs_csi_tags_its_volumes() -> None:
 
 def test_ecr_repositories_force_delete_immutable_and_keep_ten() -> None:
     ecr = _code(_read("ecr.tf"))
-    assert '["replayer", "connector", "flink-features", "scorer", "alerts"]' in ecr
+    assert '["replayer", "connector", "flink-features", "scorer", "alerts", "mlflow"]' in ecr
     assert 'name = "stream-aml/${each.key}"' in ecr
     assert re.search(r"force_delete\s*=\s*true", ecr)
     assert 'image_tag_mutability = "IMMUTABLE"' in ecr

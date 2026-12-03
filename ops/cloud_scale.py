@@ -689,7 +689,9 @@ def banner_lines(action: str, profile: str) -> list[str]:
             "the cluster BILLS FROM THE MOMENT IT EXISTS, until cloud-down + teardown-check",
             "the infrastructure tool shows its plan next and asks for `yes` again",
         ],
-        "images": ["build 5 images for linux/amd64 and push them to ECR (storage is small)"],
+        "images": [
+            "build the images of infra/docker/images.yaml for linux/amd64, push them to ECR"
+        ],
         "deploy": ["helm install of every release in infra/helm/releases.yaml; nodes keep billing"],
         "replay": ["start the replayer Jobs; nodes keep billing for as long as the replay runs"],
         "down": [
@@ -698,6 +700,22 @@ def banner_lines(action: str, profile: str) -> list[str]:
         ],
     }[action]
     return [head, hourly_line(profile), *what]
+
+
+def banner_lines_free_of_cluster(action: str) -> list[str]:
+    """Banners of the targets that call AWS but start nothing that bills by the hour."""
+    return {
+        "readcheck": [
+            "read-only: Glue GetDatabase/GetTable and S3 GETs under the Glue bucket's warehouse/",
+            "reads 1,000 rows of the raw-transactions table through the Glue catalog; no Kafka",
+            "cost: a handful of requests and under 100 MB of S3 reads; not measured, under a cent",
+        ],
+        "model-publish": [
+            "needs the cluster up (cloud-up, cloud-deploy): runs a kubectl port-forward to the",
+            "in-cluster MLflow, registers champion v3 with its attestation, writes under models/",
+            "in the scale bucket (a few MB of S3 PUTs; the cluster keeps billing while this runs)",
+        ],
+    }[action]
 
 
 def cost_table() -> dict[str, Any]:
@@ -746,7 +764,10 @@ def cost_table() -> dict[str, Any]:
 def confirm_action(action: str, profile: str) -> None:
     from ops import cloud_glue
 
-    cloud_glue.confirm(banner_lines(action, profile))
+    if action in ("readcheck", "model-publish"):
+        cloud_glue.confirm(banner_lines_free_of_cluster(action))
+    else:
+        cloud_glue.confirm(banner_lines(action, profile))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -756,7 +777,10 @@ def main(argv: list[str] | None = None) -> int:
         sp = sub.add_parser(name)
         sp.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(NODE_PROFILES))
     bn = sub.add_parser("banner")
-    bn.add_argument("action", choices=["up", "images", "deploy", "replay", "down"])
+    bn.add_argument(
+        "action",
+        choices=["up", "images", "deploy", "replay", "down", "readcheck", "model-publish"],
+    )
     bn.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(NODE_PROFILES))
     sub.add_parser("teardown-check")
     img = sub.add_parser("images")

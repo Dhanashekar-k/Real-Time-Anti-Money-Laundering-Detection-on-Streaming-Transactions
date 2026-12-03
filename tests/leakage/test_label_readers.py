@@ -75,6 +75,8 @@ RAW_TABLE = {
     "stream/connectors/bench.py",
     "stream/replayer/columns.py",
     "stream/replayer/replayer.py",
+    "stream/replayer/catalog.py",  # opens the table by name only; every scan is replayer.py's
+    "stream/replayer/readcheck.py",  # replays through replayer.py's scan: SELECTED_FIELDS only
 }
 
 
