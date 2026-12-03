@@ -50,6 +50,19 @@ data "aws_iam_policy_document" "glue_job" {
     resources = ["${aws_s3_bucket.glue.arn}/warehouse/*"]
   }
 
+  # Glue's S3 shuffle (features job): shuffle files are written, read back and cleaned up here.
+  statement {
+    sid = "ReadWriteShuffle"
+    actions = [
+      "s3:GetObject",
+      "s3:PutObject",
+      "s3:DeleteObject",
+      "s3:AbortMultipartUpload",
+      "s3:ListMultipartUploadParts",
+    ]
+    resources = ["${aws_s3_bucket.glue.arn}/shuffle/*"]
+  }
+
   # The jobs write their result JSON here; they cannot read or remove it.
   statement {
     sid       = "WriteResults"

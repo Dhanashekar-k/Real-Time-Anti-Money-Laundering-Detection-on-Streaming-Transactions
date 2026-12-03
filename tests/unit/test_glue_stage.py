@@ -395,3 +395,45 @@ def test_aws_errors_are_printed_not_hidden_behind_an_exit_code(
     with pytest.raises(subprocess.CalledProcessError):
         cloud_glue._aws("glue", "get-job-runs", quiet=True)
     assert capsys.readouterr().err == ""  # an expected failure stays quiet
+
+
+# --- features job: shuffle partitions and Glue's S3 shuffle ---------------------------------------
+
+
+def test_features_job_alone_gets_shuffle_partitions_and_s3_shuffle() -> None:
+    glue_tf = (GLUE / "glue.tf").read_text()
+    assert 'each.key == "features" ? { "--write-shuffle-files-to-s3" = "true" } : {}' in glue_tf
+    assert 'each.key == "features" ? local.features_confs : []' in glue_tf
+    assert "spark.sql.shuffle.partitions=${var.features_shuffle_partitions}" in glue_tf
+    assert "spark.shuffle.glue.s3ShuffleBucket=s3://${aws_s3_bucket.glue.id}/shuffle" in glue_tf
+    assert re.search(
+        r'variable "features_shuffle_partitions".*?default\s*=\s*512',
+        (GLUE / "variables.tf").read_text(),
+        re.S,
+    )
+
+
+def test_shuffle_prefix_is_writable_by_the_role_and_expires() -> None:
+    iam = (GLUE / "iam.tf").read_text()
+    block = re.search(r'sid = "ReadWriteShuffle".*?resources\s*=\s*\[(.*?)\]', iam, re.S)
+    assert block and "/shuffle/*" in block.group(1)
+    for action in ("s3:GetObject", "s3:PutObject", "s3:DeleteObject"):
+        assert action in iam.split('sid = "ReadWriteShuffle"')[1].split("}")[0]
+    s3 = (GLUE / "s3.tf").read_text()
+    assert re.search(r'expire-shuffle-after-2-days.*?prefix = "shuffle/".*?days = 2', s3, re.S)
+
+
+def test_glue_session_keeps_the_jobs_shuffle_partitions_unless_env_overrides(monkeypatch) -> None:
+    from unittest import mock
+
+    monkeypatch.setenv("AML_RUNTIME", "glue")
+    session = mock.MagicMock()
+    with mock.patch.object(common.SparkSession, "builder") as builder:
+        builder.appName.return_value.getOrCreate.return_value = session
+        monkeypatch.delenv("AML_SPARK_SHUFFLE", raising=False)
+        common.get_spark("t")
+        keys = [c.args[0] for c in session.conf.set.call_args_list]
+        assert "spark.sql.shuffle.partitions" not in keys
+        monkeypatch.setenv("AML_SPARK_SHUFFLE", "7")
+        common.get_spark("t")
+        assert mock.call("spark.sql.shuffle.partitions", "7") in session.conf.set.call_args_list

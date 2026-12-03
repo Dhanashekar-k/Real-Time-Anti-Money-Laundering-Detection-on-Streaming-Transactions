@@ -11,6 +11,7 @@ locals {
 #   landing/         raw CSVs copied in by hand (expires after 7 days)
 #   warehouse/       the Iceberg warehouse the jobs write (catalog `lake`)
 #   scripts/         glue_entry.py, the code zip and scripts/config/ (data files), uploaded by this root
+#   shuffle/         Glue S3 shuffle files of the features job (expire after 2 days)
 #   results/         the jobs' result JSON (ingest.json, features.json), written by the jobs
 #   athena-results/  Athena query output
 resource "aws_s3_bucket" "glue" {
@@ -98,6 +99,26 @@ resource "aws_s3_bucket_lifecycle_configuration" "glue" {
 
     abort_incomplete_multipart_upload {
       days_after_initiation = 2
+    }
+  }
+
+  # Glue does not delete S3 shuffle files after a job (Glue docs); the docs advise a short lifecycle
+  # on the prefix. On a versioned bucket the 2 days only add a delete marker; the noncurrent rule
+  # then removes the data about a day later (roughly 3 days in all).
+  rule {
+    id     = "expire-shuffle-after-2-days"
+    status = "Enabled"
+
+    filter {
+      prefix = "shuffle/"
+    }
+
+    expiration {
+      days = 2
+    }
+
+    noncurrent_version_expiration {
+      noncurrent_days = 1
     }
   }
 

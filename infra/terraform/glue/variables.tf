@@ -48,6 +48,17 @@ variable "job_timeout_minutes" {
   }
 }
 
+variable "features_shuffle_partitions" {
+  description = "spark.sql.shuffle.partitions for the features job (180M rows at 32 partitions meant giant tasks and an executor OOM)."
+  type        = number
+  default     = 512
+
+  validation {
+    condition     = var.features_shuffle_partitions >= 32 && var.features_shuffle_partitions <= 1024
+    error_message = "features_shuffle_partitions must be between 32 and 1024."
+  }
+}
+
 variable "athena_bytes_scanned_cutoff" {
   description = "Per-query scan limit for the Athena workgroup, in bytes (Athena bills per TB scanned). Default 10 GiB (the validation queries read two columns of Parquet)."
   type        = number
