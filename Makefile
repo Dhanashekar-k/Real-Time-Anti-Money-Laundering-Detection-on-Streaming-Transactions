@@ -27,7 +27,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
 	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos reconcile drift-experiment results demo \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
-	cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down
+	guard-crt cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down
 
 help: ## list targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -344,7 +344,12 @@ tf_scale_init = env -u TF_CLI_ARGS -u TF_CLI_ARGS_init AWS_PROFILE=$(AML_AWS_PRO
 # the Helm charts must not make an AWS load balancer (rule 5): checked before anything is applied
 no_lb_guard = @! grep -rIEn "type: *(LoadBalancer|NodePort)" infra/helm 2>/dev/null | grep -v "^[^:]*:[0-9]*: *#" || { echo "a chart asks for Service type LoadBalancer or NodePort (CLAUDE.md rule 5)" >&2; exit 2; }
 
-cloud-preflight: ## [AWS, read-only] does the node profile fit the vCPU quota next to what is running? make cloud-preflight [PROFILE=none|min12|q16|full24]
+# Python on this machine needs awscrt to use an `aws login` profile (D84). Not a prerequisite of
+# cloud-down or teardown-check: a teardown must never be blocked by a dependency check.
+guard-crt: ## fail now, not halfway, if this machine's Python cannot use an `aws login` profile (needs the `cloud` group: uv sync)
+	@uv run python -m ops.aws_crt
+
+cloud-preflight: guard-crt ## [AWS, read-only] does the node profile fit the vCPU quota next to what is running? make cloud-preflight [PROFILE=none|min12|q16|full24]
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale preflight --profile $(NODE_PROFILE)
 
 cloud-up: cloud-preflight ## [AWS, BILLS] create the EKS cluster: make cloud-up [PROFILE=none|min12|q16|full24]; banner, yes, then terraform's own plan and yes
@@ -357,7 +362,7 @@ cloud-up: cloud-preflight ## [AWS, BILLS] create the EKS cluster: make cloud-up 
 	$(tf_scale_init)
 	env -u TF_CLI_ARGS -u TF_CLI_ARGS_apply AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SCALE) apply -var node_profile=$(NODE_PROFILE)
 
-cloud-replayer-readcheck: ## [AWS, read-only] read 1,000 rows of aml_<ds>.raw_transactions through the Glue catalog from this machine: make cloud-replayer-readcheck [DS=hi_small]
+cloud-replayer-readcheck: guard-crt ## [AWS, read-only] read 1,000 rows of aml_<ds>.raw_transactions through the Glue catalog from this machine: make cloud-replayer-readcheck [DS=hi_small]
 	$(cloud_scale_guard)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner readcheck
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m stream.replayer.readcheck --ds $(or $(DS),hi_small) --rows 1000

@@ -456,6 +456,11 @@ def _git_head() -> str:
 
 
 def preflight(profile: str) -> int:
+    from ops import aws_crt
+
+    if problem := aws_crt.crt_problem():  # before any AWS call: fail at the start of a session
+        print(f"preflight: {problem}", file=sys.stderr)
+        return 2
     quota = quota_vcpus(
         _aws(
             "service-quotas",

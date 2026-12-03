@@ -8,7 +8,7 @@ dependencies = []
 [tool.uv]
 package = false
 # Explicit, not "all": `shap` is optional (it pulls numba and llvmlite). `uv sync --group shap` adds it.
-default-groups = ["core", "kafka", "lake", "spark", "ml", "svc", "dev"]
+default-groups = ["core", "kafka", "lake", "spark", "ml", "svc", "cloud", "dev"]
 
 [dependency-groups]
 core = ["pyyaml", "pydantic", "numpy", "pandas", "pyarrow"]
@@ -18,6 +18,10 @@ connector = ["pyyaml", "confluent-kafka[schemaregistry]", "fastavro", "prometheu
 lake = ["pyiceberg[sql-postgres,pyarrow,glue,s3fs]", "duckdb"]
 spark = ["pyspark==3.5.*"]
 ml = ["xgboost", "lightgbm", "scikit-learn", "mlflow>=3,<4"]
+# Laptop only (no Dockerfile installs it: they all use --only-group). `aws login` profiles need the
+# AWS Common Runtime for botocore (pyiceberg's Glue catalog and s3fs, used by the readcheck); a pod
+# gets its credentials from EKS Pod Identity and never needs it (D84).
+cloud = ["botocore[crt]"]
 shap = ["shap"]  # optional (M2); kept out of `ml` because it pulls numba/llvmlite
 svc = [
   "fastapi",
