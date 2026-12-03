@@ -14,7 +14,7 @@ pytestmark = pytest.mark.unit
 def test_profiles_use_only_the_allowed_types_and_the_agreed_sizes() -> None:
     for groups in cs.NODE_PROFILES.values():
         assert {t for _, t in groups.values()} <= set(cs.ALLOWED_TYPES)
-        assert set(groups) == {"system", "kafka", "flink", "apps"}
+        assert set(groups) == {"system", "kafka", "flink", "apps"} or groups == {}
     assert (cs.profile_nodes("q16"), cs.profile_vcpus("q16")) == (8, 16)
     assert (cs.profile_nodes("min12"), cs.profile_vcpus("min12")) == (6, 12)
     assert (cs.profile_nodes("full24"), cs.profile_vcpus("full24")) == (12, 24)
@@ -56,13 +56,13 @@ def test_q16_needs_the_whole_quota_and_the_refusal_suggests_min12() -> None:
     ok, msg = cs.fit("q16", 16, 0)
     assert ok and "fits" in msg
     ok, msg = cs.fit("q16", 16, 2)  # edgarqa has one 2-vCPU instance
-    assert not ok and "DOES NOT FIT" in msg and "NODE_PROFILE=min12" in msg
+    assert not ok and "DOES NOT FIT" in msg and "PROFILE=min12" in msg
     ok, msg = cs.fit("min12", 16, 4)
     assert ok
     ok, msg = cs.fit("min12", 16, 8)
     assert not ok and "no profile fits" in msg
     ok, msg = cs.fit("full24", 16, 0)
-    assert not ok and "NODE_PROFILE=q16" in msg
+    assert not ok and "PROFILE=q16" in msg
 
 
 def test_image_guard_wants_the_head_sha_on_every_repository() -> None:
@@ -228,3 +228,39 @@ def test_image_check_refuses_when_ecr_lacks_head(monkeypatch, capsys) -> None:
     assert "stream-aml/alerts: no image tagged aaaaaaaaaaaa" in capsys.readouterr().err
     tags["stream-aml/alerts"] = ["a" * 40]
     assert cs.check_images() == 0
+
+
+# --- the `none` profile: the EKS probe ----------------------------------------------------------
+
+
+def test_none_costs_only_the_control_plane() -> None:
+    c = cs.cost_per_hour("none", node_disk_gb=20, kafka_pvc_gb=100, pvcs=0)
+    assert c["total"] == c["eks_control_plane"] == Decimal("0.1000")
+    assert c["nodes"] == c["ebs"] == c["public_ipv4"] == 0
+
+
+def test_none_banner_says_no_nodes_and_shows_the_hourly_cost() -> None:
+    text = "\n".join(cs.banner_lines("up", "none"))
+    assert "0 nodes, 0 vCPUs" in text and "$0.1000/hour" in text and "no nodes" in text
+
+
+def test_uninstall_does_nothing_for_a_cluster_applied_with_none(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(cs, "_tf_outputs", lambda: {"node_profile": "none", "cluster_name": "c"})
+    monkeypatch.setattr(cs, "_kubeconfig", lambda c: pytest.fail("no kubeconfig for none"))
+    assert cs.uninstall() == 0
+    assert "no nodes" in capsys.readouterr().out
+
+
+def test_state_profile_reads_what_was_applied_and_falls_back_without_state(monkeypatch) -> None:
+    monkeypatch.setattr(cs, "_tf_outputs", lambda: {"node_profile": "q16"})
+    assert cs.state_profile("min12") == "q16"
+
+    def boom() -> dict:
+        raise OSError("no terraform")
+
+    monkeypatch.setattr(cs, "_tf_outputs", boom)
+    assert cs.state_profile("min12") == "min12"
+
+
+def test_the_default_profile_is_min12() -> None:
+    assert cs.DEFAULT_PROFILE == "min12"

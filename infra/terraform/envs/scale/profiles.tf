@@ -17,6 +17,8 @@ locals {
   # Fixed size on purpose: min = max = desired = count and no autoscaler, so the vCPU quota
   # cannot be exceeded by surprise.
   profiles = {
+    # The EKS probe: control plane and VPC only. No node group, so no add-on that needs a node.
+    none = {}
     q16 = {
       system = { count = 1, instance_type = "m7i-flex.large" }
       kafka  = { count = 3, instance_type = "m7i-flex.large" }
@@ -40,6 +42,7 @@ locals {
   node_groups = local.profiles[var.node_profile]
   node_count  = sum([for g in local.node_groups : g.count])
   node_vcpus  = sum([for g in local.node_groups : g.count * local.vcpus_per_type[g.instance_type]])
+  has_nodes   = local.node_count > 0
 
   # Taints keep Kafka and Flink pods off each other's nodes and keep everything else off both.
   # The Helm values use nodeSelector `group: <name>` and tolerate `dedicated=kafka|flink`

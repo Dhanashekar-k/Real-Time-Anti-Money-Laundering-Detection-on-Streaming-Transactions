@@ -1,0 +1,143 @@
+{
+  "git_sha": "d857afe2f45ae7196a42d75bf0b34afc66fb2b5b",
+  "git_dirty": false,
+  "timestamp": "2026-12-03T14:22:52+00:00",
+  "dataset": "hi_large",
+  "source": "athena",
+  "seed": 20261203,
+  "tables": {
+    "raw": "aml_hi_large.raw_transactions",
+    "features": "aml_hi_large.features_tx"
+  },
+  "tx_id_range": [
+    0,
+    179702228
+  ],
+  "rows": 179702229,
+  "sliced_accounts": [
+    "070:100428660",
+    "070:1004286A8",
+    "070:1004286F0",
+    "070:1004287C8",
+    "070:100428810",
+    "070:100428858",
+    "070:1004288A0",
+    "070:1004289C0"
+  ],
+  "slice_days": 2.0,
+  "look_back_ms": 345600000,
+  "sensitivity_test": false,
+  "full_fetch_max_legs": 1500000,
+  "sample_by_category": {
+    "uniform": 800,
+    "sliced": 100,
+    "boundary": 100
+  },
+  "sample_size": 1000,
+  "groups": {
+    "ordinary": {
+      "transactions": 736,
+      "cells": 62560,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    },
+    "all": {
+      "transactions": 1000,
+      "cells": 85000,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    },
+    "sliced_full": {
+      "transactions": 131,
+      "cells": 11135,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    },
+    "sliced_lookback": {
+      "transactions": 133,
+      "cells": 11305,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    }
+  },
+  "oracle_groups": {
+    "full": 1691,
+    "lookback": 68
+  },
+  "features_compared_per_transaction": 85,
+  "mismatches_total": 0,
+  "first_mismatch": null,
+  "mismatches_listed": [],
+  "athena": {
+    "workgroup": "stream-aml",
+    "per_query_cap_bytes": 10737418240,
+    "table_bytes": {
+      "raw_transactions": 7736605926,
+      "features_tx": 21960128435
+    },
+    "estimate_upper_bound_bytes": 55916671065,
+    "scanned_bytes_total": 37473325127,
+    "queries": [
+      {
+        "label": "bounds",
+        "query_execution_id": "b892b26f-25b8-47c6-b641-88ea3ef32146",
+        "data_scanned_bytes": 183281026,
+        "rows": 1
+      },
+      {
+        "label": "uniform rows",
+        "query_execution_id": "0b00e161-7d5b-4e24-a798-5e448af874bc",
+        "data_scanned_bytes": 4537260421,
+        "rows": 800
+      },
+      {
+        "label": "sliced candidates",
+        "query_execution_id": "01b720cc-d37c-470c-a9c6-80630b85c755",
+        "data_scanned_bytes": 4650997622,
+        "rows": 44500
+      },
+      {
+        "label": "first tx of look-back accounts",
+        "query_execution_id": "ce1e9a17-7004-45e4-8403-3ee6e807f921",
+        "data_scanned_bytes": 1874185284,
+        "rows": 2
+      },
+      {
+        "label": "last IN leg before each look-back",
+        "query_execution_id": "08b31041-3fa3-49c4-8ca6-6ca4967f8c41",
+        "data_scanned_bytes": 460341817,
+        "rows": 68
+      },
+      {
+        "label": "legs OUT 1",
+        "query_execution_id": "7d990831-10ad-47bf-bebd-68b2165789a2",
+        "data_scanned_bytes": 3405985889,
+        "rows": 24635176
+      },
+      {
+        "label": "legs IN 1",
+        "query_execution_id": "969150c8-e070-41bf-9161-12b5752a6fb9",
+        "data_scanned_bytes": 3404862606,
+        "rows": 301442
+      },
+      {
+        "label": "features chunk 1",
+        "query_execution_id": "3529aac1-ae3a-4a2a-a54b-ba2973a32870",
+        "data_scanned_bytes": 9345167693,
+        "rows": 1000
+      },
+      {
+        "label": "features chunk 2",
+        "query_execution_id": "980a45ea-6081-47a1-9a0a-0854dde40862",
+        "data_scanned_bytes": 6743709232,
+        "rows": 1000
+      },
+      {
+        "label": "features chunk 3",
+        "query_execution_id": "f68a7a68-5d5e-4bd5-9d70-5c68982ef111",
+        "data_scanned_bytes": 2867533537,
+        "rows": 1000
+      }
+    ]
+  }
+}

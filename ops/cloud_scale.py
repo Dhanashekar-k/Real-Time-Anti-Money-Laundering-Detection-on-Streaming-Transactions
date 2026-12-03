@@ -47,6 +47,7 @@ VCPU = {"m7i-flex.large": 2, "c7i-flex.large": 2}
 # group -> (count, instance type). q16 = the whole 16-vCPU quota, min12 = the manual's 6-node
 # fallback (D24: Kafka keeps one copy of each message), full24 = the manual's 12 nodes.
 NODE_PROFILES: dict[str, dict[str, tuple[int, str]]] = {
+    "none": {},  # the EKS probe: VPC and control plane only
     "q16": {
         "system": (1, "m7i-flex.large"),
         "kafka": (3, "m7i-flex.large"),
@@ -66,9 +67,11 @@ NODE_PROFILES: dict[str, dict[str, tuple[int, str]]] = {
         "apps": (3, "c7i-flex.large"),
     },
 }
-DEFAULT_PROFILE = "q16"
+# min12 is Session A's profile and the default (D81); q16 is Session B only, asked for by name.
+DEFAULT_PROFILE = "min12"
 # What each profile means for the platform (the Helm values per profile say the same; tested).
 PROFILE_PLATFORM = {
+    "none": {"kafka_replicas": 0, "replication_factor": 0, "min_isr": 0, "flink_parallelism": 0},
     "q16": {"kafka_replicas": 3, "replication_factor": 3, "min_isr": 2, "flink_parallelism": 4},
     "min12": {"kafka_replicas": 1, "replication_factor": 1, "min_isr": 1, "flink_parallelism": 4},
     "full24": {"kafka_replicas": 3, "replication_factor": 3, "min_isr": 2, "flink_parallelism": 8},
@@ -125,10 +128,10 @@ def fit(profile: str, quota: int, running: int) -> tuple[bool, str]:
     )
     if need <= free:
         return True, f"{head}: fits"
-    fits = [p for p in NODE_PROFILES if profile_vcpus(p) <= free]
+    fits = [p for p in NODE_PROFILES if p != "none" and profile_vcpus(p) <= free]
     best = max(fits, key=profile_vcpus) if fits else None
     advice = (
-        f"try the {best} profile ({profile_vcpus(best)} vCPUs): make cloud-up NODE_PROFILE={best}"
+        f"try the {best} profile ({profile_vcpus(best)} vCPUs): make cloud-up PROFILE={best}"
         if best
         else "no profile fits: stop the other project's instances or ask for a quota increase"
     )
@@ -622,9 +625,23 @@ def wait_volumes(timeout_s: int = 900, poll_s: int = 15) -> int:
         time.sleep(poll_s)
 
 
+def state_profile(default: str) -> str:
+    """The node profile the cluster was APPLIED with (a Terraform output), not the one typed now:
+    `cloud-down` must describe, and act on, what exists. `default` when there is no state."""
+    try:
+        got = _tf_outputs().get("node_profile")
+    except (subprocess.CalledProcessError, OSError, json.JSONDecodeError):
+        return default
+    return got if got in NODE_PROFILES else default
+
+
 def uninstall() -> int:
-    """Helm releases in reverse order, then wait for the PVCs and volumes (fail closed)."""
+    """Helm releases in reverse order, then wait for the PVCs and volumes (fail closed). A cluster
+    applied with the `none` profile has no nodes, so nothing was ever scheduled on it: skipped."""
     out = _tf_outputs()
+    if out.get("node_profile") == "none":
+        print("the cluster was applied with node_profile=none: no nodes, no releases, no volumes")
+        return 0
     _kubeconfig(out["cluster_name"])
     for r in uninstall_order(load_releases()):
         print(f"helm uninstall {r['name']}")
@@ -663,7 +680,12 @@ def banner_lines(action: str, profile: str) -> list[str]:
     )
     what = {
         "up": [
-            "infra/terraform/envs/scale: VPC, EKS cluster, node groups, ECR, S3, IAM",
+            "infra/terraform/envs/scale: VPC, EKS cluster, ECR, S3, IAM"
+            + (
+                " (control plane only: no nodes, no add-ons)"
+                if profile == "none"
+                else ", node groups"
+            ),
             "the cluster BILLS FROM THE MOMENT IT EXISTS, until cloud-down + teardown-check",
             "the infrastructure tool shows its plan next and asks for `yes` again",
         ],
@@ -745,7 +767,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "preflight":
         return preflight(args.profile)
     if args.cmd == "banner":
-        confirm_action(args.action, args.profile)
+        profile = state_profile(args.profile) if args.action == "down" else args.profile
+        confirm_action(args.action, profile)
         return 0
     if args.cmd == "teardown-check":
         return teardown_check()

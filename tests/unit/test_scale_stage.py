@@ -61,7 +61,9 @@ def parse_profiles(text: str) -> dict[str, dict[str, tuple[int, str]]]:
     """`local.profiles` of profiles.tf -> {profile: {group: (count, instance_type)}}."""
     (body,) = _blocks(text, r"\bprofiles\s*=")
     out: dict[str, dict[str, tuple[int, str]]] = {}
-    for name, inner in re.findall(r"(\w+)\s*=\s*\{(.*?)\n    \}", body, re.S):
+    for name in re.findall(r"^\s*(\w+)\s*=\s*\{\}\s*$", body, re.M):  # `none = {}`
+        out[name] = {}
+    for name, inner in re.findall(r"(\w+)\s*=\s*\{(\s*\n.*?)\n    \}", body, re.S):
         groups = re.findall(
             r'(\w+)\s*=\s*\{\s*count\s*=\s*(\d+),\s*instance_type\s*=\s*"([^"]+)"\s*\}', inner
         )
@@ -126,8 +128,9 @@ def test_profiles_equal_the_python_table_exactly() -> None:
 
 def test_the_python_table_has_the_numbers_the_manual_and_d24_state() -> None:
     nodes = {p: sum(n for n, _ in g.values()) for p, g in cloud_scale.NODE_PROFILES.items()}
-    assert nodes == {"q16": 8, "min12": 6, "full24": 12}
+    assert nodes == {"none": 0, "q16": 8, "min12": 6, "full24": 12}
     assert {p: cloud_scale.profile_vcpus(p) for p in nodes} == {
+        "none": 0,
         "q16": 16,
         "min12": 12,
         "full24": 24,
@@ -154,11 +157,21 @@ def test_every_node_group_checks_the_allowed_types_and_the_vcpu_quota_at_plan_ti
     assert re.search(r"default\s*=\s*16\b", body)
 
 
-def test_default_profile_is_q16_and_only_known_profiles_validate() -> None:
+def test_default_profile_is_min12_and_only_known_profiles_validate() -> None:
     (body,) = _blocks(_read("variables.tf"), r'variable "node_profile"')
-    assert re.search(r'default\s*=\s*"q16"', body)
-    assert '["q16", "min12", "full24"]' in body
-    assert cloud_scale.DEFAULT_PROFILE == "q16"
+    assert re.search(r'default\s*=\s*"min12"', body)
+    assert '["none", "min12", "q16", "full24"]' in body
+    assert cloud_scale.DEFAULT_PROFILE == "min12"
+
+
+def test_the_none_profile_has_no_nodes_and_no_addon_that_needs_one() -> None:
+    assert cloud_scale.NODE_PROFILES["none"] == {}
+    assert cloud_scale.profile_vcpus("none") == 0
+    eks = _code(_read("eks.tf"))
+    for addon in ("vpc_cni", "kube_proxy", "pod_identity_agent", "coredns", "ebs_csi"):
+        (body,) = _blocks(eks, rf'resource "aws_eks_addon" "{addon}"')
+        assert "count = local.has_nodes ? 1 : 0" in body
+    assert "has_nodes   = local.node_count > 0" in _code(_read("profiles.tf"))
 
 
 def test_the_node_groups_are_fixed_size_on_demand_al2023_with_labels_and_taints() -> None:
@@ -274,7 +287,7 @@ def test_cluster_has_logging_off_api_auth_standard_support_and_a_kubectl_entry()
     assert "AmazonEKSClusterAdminPolicy" in eks
     assert re.search(r'access_scope \{\s*type = "cluster"', eks)
     (body,) = _blocks(_read("variables.tf"), r'variable "kubernetes_version"')
-    assert re.search(r'default\s*=\s*"1\.37"', body)
+    assert re.search(r'default\s*=\s*"1\.36"', body)
 
 
 def test_addons_are_the_five_named_ones_and_ebs_csi_tags_its_volumes() -> None:
@@ -439,7 +452,7 @@ def test_kubernetes_version_is_an_allow_list_of_standard_support_versions() -> N
     (body,) = _blocks(_read("variables.tf"), r'variable "kubernetes_version"')
     assert 'contains(["1.37", "1.36", "1.35"], var.kubernetes_version)' in body
     assert "kubernetes-versions.html" in body  # the comment says where to refresh the list
-    assert re.search(r'default\s*=\s*"1\.37"', body)
+    assert re.search(r'default\s*=\s*"1\.36"', body)
     assert "1.34" not in re.findall(r"contains\(\[[^\]]*\]", body)[0]
 
 

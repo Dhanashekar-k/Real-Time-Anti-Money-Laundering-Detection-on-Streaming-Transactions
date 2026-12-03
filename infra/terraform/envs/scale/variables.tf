@@ -38,9 +38,9 @@ variable "cluster_name" {
 }
 
 variable "kubernetes_version" {
-  description = "EKS Kubernetes version, one in STANDARD support (billed $0.10/h; extended support is $0.60/h, so the cluster also sets upgrade_policy to STANDARD). The allow-list below is what the AWS docs showed on 2026-12-03 (1.34's standard support ended 2026-12-02)."
+  description = "EKS Kubernetes version (default 1.36, the newest that cert-manager 1.21 lists, D81), one in STANDARD support (billed $0.10/h; extended support is $0.60/h, so the cluster also sets upgrade_policy to STANDARD). The allow-list below is what the AWS docs showed on 2026-12-03 (1.34's standard support ended 2026-12-02)."
   type        = string
-  default     = "1.37"
+  default     = "1.36"
 
   # UPDATE THIS LIST every session from https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html
   # (versions in standard support only; drop a version the day its standard support ends).
@@ -51,13 +51,13 @@ variable "kubernetes_version" {
 }
 
 variable "node_profile" {
-  description = "Node layout, a key of local.profiles (profiles.tf; ops/cloud_scale.py NODE_PROFILES is the same table). q16 = 8 nodes / 16 vCPU (the whole quota, the default); min12 = 6 nodes / 12 vCPU (the manual's fallback, Kafka without replication); full24 = 12 nodes / 24 vCPU (needs a vCPU quota increase to 24, not granted, D24)."
+  description = "Node layout, a key of local.profiles (profiles.tf; ops/cloud_scale.py NODE_PROFILES is the same table). none = VPC and control plane only, no nodes, no add-ons (the EKS probe, about $0.10/h); min12 = 6 nodes / 12 vCPU (the default and Session A: Kafka without replication); q16 = 8 nodes / 16 vCPU (the whole quota, Session B only); full24 = 12 nodes / 24 vCPU (needs a vCPU quota increase to 24, not granted, D24)."
   type        = string
-  default     = "q16"
+  default     = "min12"
 
   validation {
-    condition     = contains(["q16", "min12", "full24"], var.node_profile)
-    error_message = "node_profile must be one of q16, min12, full24."
+    condition     = contains(["none", "min12", "q16", "full24"], var.node_profile)
+    error_message = "node_profile must be one of none, min12, q16, full24."
   }
 }
 
