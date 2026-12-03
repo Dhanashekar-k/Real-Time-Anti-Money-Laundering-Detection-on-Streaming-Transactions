@@ -1,0 +1,96 @@
+{
+  "git_sha": "c3a183477d18a5b38afff54125f7d2afd9fef345",
+  "git_dirty": true,
+  "timestamp": "2026-12-03T08:14:43+00:00",
+  "dataset": "hi_large",
+  "source": "local",
+  "seed": 20261203,
+  "tables": {
+    "raw": "lake.aml_hi_medium.raw_transactions",
+    "features": "lake.aml_hi_medium_sliced.features_tx"
+  },
+  "tx_id_range": [
+    0,
+    31898237
+  ],
+  "rows": 31898238,
+  "sliced_accounts": [
+    "070:100428660",
+    "070:1004286A8"
+  ],
+  "slice_days": 2.0,
+  "look_back_ms": 345600000,
+  "sensitivity_test": false,
+  "full_fetch_max_legs": 1500000,
+  "sample_by_category": {
+    "uniform": 800,
+    "sliced": 100,
+    "boundary": 100
+  },
+  "sample_size": 1000,
+  "groups": {
+    "sliced_full": {
+      "transactions": 252,
+      "cells": 21420,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    },
+    "all": {
+      "transactions": 1000,
+      "cells": 85000,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    },
+    "ordinary": {
+      "transactions": 748,
+      "cells": 63580,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    }
+  },
+  "oracle_groups": {
+    "full": 1667,
+    "lookback": 0
+  },
+  "features_compared_per_transaction": 85,
+  "mismatches_total": 0,
+  "first_mismatch": null,
+  "mismatches_listed": [],
+  "queries": [
+    {
+      "label": "hot accounts per day",
+      "rows": 32,
+      "seconds": 21.5
+    },
+    {
+      "label": "bounds",
+      "rows": 1,
+      "seconds": 0.1
+    },
+    {
+      "label": "uniform rows",
+      "rows": 800,
+      "seconds": 1.5
+    },
+    {
+      "label": "sliced candidates",
+      "rows": 6081,
+      "seconds": 1.4
+    },
+    {
+      "label": "legs OUT 1",
+      "rows": 2482906,
+      "seconds": 12.2
+    },
+    {
+      "label": "legs IN 1",
+      "rows": 46229,
+      "seconds": 1.8
+    },
+    {
+      "label": "features chunk 1",
+      "rows": 1000,
+      "seconds": 7.6
+    }
+  ]
+}

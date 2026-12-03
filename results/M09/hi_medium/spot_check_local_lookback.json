@@ -1,0 +1,112 @@
+{
+  "git_sha": "c3a183477d18a5b38afff54125f7d2afd9fef345",
+  "git_dirty": true,
+  "timestamp": "2026-12-03T08:16:55+00:00",
+  "dataset": "hi_large",
+  "source": "local",
+  "seed": 20261203,
+  "tables": {
+    "raw": "lake.aml_hi_medium.raw_transactions",
+    "features": "lake.aml_hi_medium_sliced.features_tx"
+  },
+  "tx_id_range": [
+    0,
+    31898237
+  ],
+  "rows": 31898238,
+  "sliced_accounts": [
+    "070:100428660",
+    "070:1004286A8"
+  ],
+  "slice_days": 2.0,
+  "look_back_ms": 345600000,
+  "sensitivity_test": false,
+  "full_fetch_max_legs": 200000,
+  "sample_by_category": {
+    "uniform": 800,
+    "sliced": 100,
+    "boundary": 100
+  },
+  "sample_size": 1000,
+  "groups": {
+    "sliced_full": {
+      "transactions": 78,
+      "cells": 6630,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    },
+    "all": {
+      "transactions": 1000,
+      "cells": 85000,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    },
+    "ordinary": {
+      "transactions": 748,
+      "cells": 63580,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    },
+    "sliced_lookback": {
+      "transactions": 174,
+      "cells": 14790,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    }
+  },
+  "oracle_groups": {
+    "full": 1667,
+    "lookback": 23
+  },
+  "features_compared_per_transaction": 85,
+  "mismatches_total": 0,
+  "first_mismatch": null,
+  "mismatches_listed": [],
+  "queries": [
+    {
+      "label": "hot accounts per day",
+      "rows": 32,
+      "seconds": 22.9
+    },
+    {
+      "label": "bounds",
+      "rows": 1,
+      "seconds": 0.1
+    },
+    {
+      "label": "uniform rows",
+      "rows": 800,
+      "seconds": 1.3
+    },
+    {
+      "label": "sliced candidates",
+      "rows": 6081,
+      "seconds": 1.4
+    },
+    {
+      "label": "first tx of look-back accounts",
+      "rows": 2,
+      "seconds": 3.2
+    },
+    {
+      "label": "last IN leg before each look-back",
+      "rows": 21,
+      "seconds": 1.9
+    },
+    {
+      "label": "legs OUT 1",
+      "rows": 6818760,
+      "seconds": 32.3
+    },
+    {
+      "label": "legs IN 1",
+      "rows": 68240,
+      "seconds": 2.9
+    },
+    {
+      "label": "features chunk 1",
+      "rows": 1000,
+      "seconds": 9.0
+    }
+  ]
+}

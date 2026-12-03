@@ -1,0 +1,622 @@
+{
+  "git_sha": "c3a183477d18a5b38afff54125f7d2afd9fef345",
+  "git_dirty": true,
+  "timestamp": "2026-12-03T08:18:24+00:00",
+  "dataset": "hi_large",
+  "source": "local",
+  "seed": 20261203,
+  "tables": {
+    "raw": "lake.aml_hi_medium.raw_transactions",
+    "features": "lake.aml_hi_medium_sliced.features_tx"
+  },
+  "tx_id_range": [
+    0,
+    31898237
+  ],
+  "rows": 31898238,
+  "sliced_accounts": [
+    "070:100428660",
+    "070:1004286A8"
+  ],
+  "slice_days": 2.0,
+  "look_back_ms": 86400000,
+  "sensitivity_test": true,
+  "full_fetch_max_legs": 200000,
+  "sample_by_category": {
+    "uniform": 800,
+    "sliced": 100,
+    "boundary": 100
+  },
+  "sample_size": 1000,
+  "groups": {
+    "sliced_full": {
+      "transactions": 78,
+      "cells": 6630,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    },
+    "all": {
+      "transactions": 1000,
+      "cells": 85000,
+      "mismatching_transactions": 174,
+      "mismatching_cells": 1610
+    },
+    "ordinary": {
+      "transactions": 748,
+      "cells": 63580,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    },
+    "sliced_lookback": {
+      "transactions": 174,
+      "cells": 14790,
+      "mismatching_transactions": 174,
+      "mismatching_cells": 1610
+    }
+  },
+  "oracle_groups": {
+    "full": 1667,
+    "lookback": 23
+  },
+  "features_compared_per_transaction": 85,
+  "mismatches_total": 1610,
+  "first_mismatch": {
+    "tx_id": 7562807,
+    "feature": "s_out_count_72h",
+    "oracle": "101499",
+    "stored": "192024",
+    "group": "sliced_lookback",
+    "categories": [
+      "boundary"
+    ]
+  },
+  "mismatches_listed": [
+    {
+      "tx_id": 7562807,
+      "feature": "s_out_count_72h",
+      "oracle": "101499",
+      "stored": "192024",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 7562807,
+      "feature": "s_in_count_72h",
+      "oracle": "2221",
+      "stored": "2304",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 7562807,
+      "feature": "s_out_sum_usd_cents_72h",
+      "oracle": "5655175999993",
+      "stored": "11671918153390",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 7562807,
+      "feature": "s_in_sum_usd_cents_72h",
+      "oracle": "106879513",
+      "stored": "109576936",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 7562807,
+      "feature": "s_distinct_out_cp_72h",
+      "oracle": "48257",
+      "stored": "55956",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 7562807,
+      "feature": "s_distinct_in_cp_72h",
+      "oracle": "2221",
+      "stored": "2304",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 7562807,
+      "feature": "s_pass_through_ratio_72h",
+      "oracle": "52911.69318850658",
+      "stored": "106518.01902354707",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 7562807,
+      "feature": "s_avg_hold_minutes_72h",
+      "oracle": "0.7083193757512464",
+      "stored": "25.154295800837005",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 7562807,
+      "feature": "s_format_share_CASH_72h",
+      "oracle": "0.20907595148720676",
+      "stored": "0.21001020705745116",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 7562807,
+      "feature": "s_format_share_CHEQUE_72h",
+      "oracle": "0.4838766884402802",
+      "stored": "0.4835541390659501",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 7562807,
+      "feature": "s_format_share_CREDIT_CARD_72h",
+      "oracle": "0.30704736007251304",
+      "stored": "0.30643565387659877",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 7562807,
+      "feature": "s_amount_vs_out_avg_72h",
+      "oracle": "0.020254944402109107",
+      "stored": "0.018566442466104834",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 8190706,
+      "feature": "s_out_count_72h",
+      "oracle": "125017",
+      "stored": "215542",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8190706,
+      "feature": "s_in_count_72h",
+      "oracle": "2221",
+      "stored": "2304",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8190706,
+      "feature": "s_out_sum_usd_cents_72h",
+      "oracle": "6007624664730",
+      "stored": "12024366818127",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8190706,
+      "feature": "s_in_sum_usd_cents_72h",
+      "oracle": "106879513",
+      "stored": "109576936",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8190706,
+      "feature": "s_distinct_out_cp_72h",
+      "oracle": "48491",
+      "stored": "55956",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8190706,
+      "feature": "s_distinct_in_cp_72h",
+      "oracle": "2221",
+      "stored": "2304",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8190706,
+      "feature": "s_pass_through_ratio_72h",
+      "oracle": "56209.3192240687",
+      "stored": "109734.46837505112",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8190706,
+      "feature": "s_avg_hold_minutes_72h",
+      "oracle": "117.04083477314904",
+      "stored": "90.29466463343546",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8190706,
+      "feature": "s_format_share_CASH_72h",
+      "oracle": "0.20666789316652937",
+      "stored": "0.20851156619127595",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8190706,
+      "feature": "s_format_share_CHEQUE_72h",
+      "oracle": "0.48504603373941146",
+      "stored": "0.48426756734186377",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8190706,
+      "feature": "s_format_share_CREDIT_CARD_72h",
+      "oracle": "0.3082860730940592",
+      "stored": "0.3072208664668603",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8190706,
+      "feature": "s_amount_vs_out_avg_72h",
+      "oracle": "0.0007028691750318884",
+      "stored": "0.0006054494762273068",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8574444,
+      "feature": "s_out_count_72h",
+      "oracle": "28900",
+      "stored": "199158",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8574444,
+      "feature": "s_in_count_72h",
+      "oracle": "1",
+      "stored": "2281",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8574444,
+      "feature": "s_out_sum_usd_cents_72h",
+      "oracle": "418601969127",
+      "stored": "8727721850534",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8574444,
+      "feature": "s_in_sum_usd_cents_72h",
+      "oracle": "29383",
+      "stored": "109576786",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8574444,
+      "feature": "s_distinct_out_cp_72h",
+      "oracle": "11902",
+      "stored": "51863",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8574444,
+      "feature": "s_distinct_in_cp_72h",
+      "oracle": "1",
+      "stored": "2281",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8574444,
+      "feature": "s_pass_through_ratio_72h",
+      "oracle": "14246399.929449001",
+      "stored": "79649.36889583529",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8574444,
+      "feature": "s_avg_hold_minutes_72h",
+      "oracle": "1092.2214532871972",
+      "stored": "186.65108105122567",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8574444,
+      "feature": "s_format_share_CASH_72h",
+      "oracle": "0.1956401384083045",
+      "stored": "0.20579138171702868",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8574444,
+      "feature": "s_format_share_CHEQUE_72h",
+      "oracle": "0.4913840830449827",
+      "stored": "0.4859006417015636",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8574444,
+      "feature": "s_format_share_CREDIT_CARD_72h",
+      "oracle": "0.3129757785467128",
+      "stored": "0.30830797658140774",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 8574444,
+      "feature": "s_amount_vs_out_avg_72h",
+      "oracle": "0.005142670743975599",
+      "stored": "0.001699765473288121",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 9082884,
+      "feature": "s_out_count_72h",
+      "oracle": "47863",
+      "stored": "165106",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 9082884,
+      "feature": "s_in_count_72h",
+      "oracle": "1",
+      "stored": "2269",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 9082884,
+      "feature": "s_out_sum_usd_cents_72h",
+      "oracle": "703639152229",
+      "stored": "6923440754111",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 9082884,
+      "feature": "s_in_sum_usd_cents_72h",
+      "oracle": "29383",
+      "stored": "109576744",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 9082884,
+      "feature": "s_distinct_out_cp_72h",
+      "oracle": "14307",
+      "stored": "49564",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 9082884,
+      "feature": "s_distinct_in_cp_72h",
+      "oracle": "1",
+      "stored": "2269",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 9082884,
+      "feature": "s_pass_through_ratio_72h",
+      "oracle": "23947151.489943165",
+      "stored": "63183.48676349609",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 9082884,
+      "feature": "s_avg_hold_minutes_72h",
+      "oracle": "1562.3241961431586",
+      "stored": "467.06081547611836",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 9082884,
+      "feature": "s_format_share_CASH_72h",
+      "oracle": "0.19562083446503561",
+      "stored": "0.20458372197255098",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 9082884,
+      "feature": "s_format_share_CHEQUE_72h",
+      "oracle": "0.49167415331257963",
+      "stored": "0.4864571850810994",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 9082884,
+      "feature": "s_format_share_CREDIT_CARD_72h",
+      "oracle": "0.3127050122223847",
+      "stored": "0.3089590929463496",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 9082884,
+      "feature": "s_amount_vs_out_avg_72h",
+      "oracle": "0.12072055721873047",
+      "stored": "0.04232258516576629",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 9127847,
+      "feature": "s_out_count_72h",
+      "oracle": "49616",
+      "stored": "162076",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 9127847,
+      "feature": "s_in_count_72h",
+      "oracle": "1",
+      "stored": "2269",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "label": "hot accounts per day",
+      "rows": 32,
+      "seconds": 22.0
+    },
+    {
+      "label": "bounds",
+      "rows": 1,
+      "seconds": 0.1
+    },
+    {
+      "label": "uniform rows",
+      "rows": 800,
+      "seconds": 1.2
+    },
+    {
+      "label": "sliced candidates",
+      "rows": 6081,
+      "seconds": 1.3
+    },
+    {
+      "label": "first tx of look-back accounts",
+      "rows": 2,
+      "seconds": 3.7
+    },
+    {
+      "label": "last IN leg before each look-back",
+      "rows": 23,
+      "seconds": 1.9
+    },
+    {
+      "label": "legs OUT 1",
+      "rows": 3348236,
+      "seconds": 16.1
+    },
+    {
+      "label": "legs IN 1",
+      "rows": 50408,
+      "seconds": 3.2
+    },
+    {
+      "label": "features chunk 1",
+      "rows": 1000,
+      "seconds": 9.9
+    }
+  ]
+}

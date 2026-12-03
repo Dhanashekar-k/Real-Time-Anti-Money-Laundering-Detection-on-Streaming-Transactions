@@ -1,0 +1,622 @@
+{
+  "git_sha": "c3a183477d18a5b38afff54125f7d2afd9fef345",
+  "git_dirty": true,
+  "timestamp": "2026-12-03T08:20:54+00:00",
+  "dataset": "hi_large",
+  "source": "local",
+  "seed": 20261203,
+  "tables": {
+    "raw": "lake.aml_hi_medium.raw_transactions",
+    "features": "lake.aml_hi_medium_sliced.features_tx"
+  },
+  "tx_id_range": [
+    0,
+    31898237
+  ],
+  "rows": 31898238,
+  "sliced_accounts": [
+    "070:100428660",
+    "070:1004286A8"
+  ],
+  "slice_days": 2.0,
+  "look_back_ms": 345600000,
+  "sensitivity_test": true,
+  "full_fetch_max_legs": 200000,
+  "sample_by_category": {
+    "uniform": 800,
+    "sliced": 100,
+    "boundary": 100
+  },
+  "sample_size": 1000,
+  "groups": {
+    "sliced_full": {
+      "transactions": 78,
+      "cells": 6630,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    },
+    "all": {
+      "transactions": 1000,
+      "cells": 85000,
+      "mismatching_transactions": 167,
+      "mismatching_cells": 419
+    },
+    "ordinary": {
+      "transactions": 748,
+      "cells": 63580,
+      "mismatching_transactions": 0,
+      "mismatching_cells": 0
+    },
+    "sliced_lookback": {
+      "transactions": 174,
+      "cells": 14790,
+      "mismatching_transactions": 167,
+      "mismatching_cells": 419
+    }
+  },
+  "oracle_groups": {
+    "full": 1667,
+    "lookback": 23
+  },
+  "features_compared_per_transaction": 85,
+  "mismatches_total": 419,
+  "first_mismatch": {
+    "tx_id": 9174387,
+    "feature": "s_account_age_minutes",
+    "oracle": "5760.0",
+    "stored": "5768.0",
+    "group": "sliced_lookback",
+    "categories": [
+      "boundary"
+    ]
+  },
+  "mismatches_listed": [
+    {
+      "tx_id": 9174387,
+      "feature": "s_account_age_minutes",
+      "oracle": "5760.0",
+      "stored": "5768.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 9260867,
+      "feature": "s_account_age_minutes",
+      "oracle": "5794.0",
+      "stored": "5802.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 9664884,
+      "feature": "s_account_age_minutes",
+      "oracle": "6105.0",
+      "stored": "6113.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 9969976,
+      "feature": "s_account_age_minutes",
+      "oracle": "5760.0",
+      "stored": "6347.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 10194884,
+      "feature": "s_account_age_minutes",
+      "oracle": "5933.0",
+      "stored": "6520.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 10333884,
+      "feature": "s_account_age_minutes",
+      "oracle": "6619.0",
+      "stored": "6627.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 11202863,
+      "feature": "s_account_age_minutes",
+      "oracle": "6665.0",
+      "stored": "7252.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 11211884,
+      "feature": "s_account_age_minutes",
+      "oracle": "6672.0",
+      "stored": "7259.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 11227884,
+      "feature": "s_account_age_minutes",
+      "oracle": "5760.0",
+      "stored": "7271.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 11379884,
+      "feature": "s_account_age_minutes",
+      "oracle": "6802.0",
+      "stored": "7389.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 11762884,
+      "feature": "s_account_age_minutes",
+      "oracle": "6172.0",
+      "stored": "7683.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 12072884,
+      "feature": "s_account_age_minutes",
+      "oracle": "6411.0",
+      "stored": "7922.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 12366925,
+      "feature": "s_account_age_minutes",
+      "oracle": "5760.0",
+      "stored": "8149.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 12748884,
+      "feature": "s_account_age_minutes",
+      "oracle": "6054.0",
+      "stored": "8443.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 12929787,
+      "feature": "s_account_age_minutes",
+      "oracle": "6193.0",
+      "stored": "8582.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 12930087,
+      "feature": "s_account_age_minutes",
+      "oracle": "7071.0",
+      "stored": "8582.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 12942827,
+      "feature": "s_account_age_minutes",
+      "oracle": "7081.0",
+      "stored": "8592.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 12960747,
+      "feature": "s_account_age_minutes",
+      "oracle": "6217.0",
+      "stored": "8606.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 12962107,
+      "feature": "s_account_age_minutes",
+      "oracle": "6218.0",
+      "stored": "8607.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 12972587,
+      "feature": "s_account_age_minutes",
+      "oracle": "6226.0",
+      "stored": "8615.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 12988147,
+      "feature": "s_account_age_minutes",
+      "oracle": "7116.0",
+      "stored": "8627.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 13005467,
+      "feature": "s_account_age_minutes",
+      "oracle": "6251.0",
+      "stored": "8640.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 13019487,
+      "feature": "s_account_age_minutes",
+      "oracle": "7133.0",
+      "stored": "8644.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 13035567,
+      "feature": "s_account_age_minutes",
+      "oracle": "7138.0",
+      "stored": "8649.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 13067587,
+      "feature": "s_account_age_minutes",
+      "oracle": "6270.0",
+      "stored": "8659.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 13097407,
+      "feature": "s_account_age_minutes",
+      "oracle": "6279.0",
+      "stored": "8668.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "boundary"
+      ]
+    },
+    {
+      "tx_id": 14155884,
+      "feature": "s_account_age_minutes",
+      "oracle": "7092.0",
+      "stored": "9481.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14166884,
+      "feature": "s_avg_hold_minutes_1h",
+      "oracle": "None",
+      "stored": "6580.831615120275",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14166884,
+      "feature": "s_avg_hold_minutes_24h",
+      "oracle": "None",
+      "stored": "5885.692146527579",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14166884,
+      "feature": "s_avg_hold_minutes_72h",
+      "oracle": "None",
+      "stored": "4609.564959641756",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14166884,
+      "feature": "s_account_age_minutes",
+      "oracle": "5760.0",
+      "stored": "9489.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14272494,
+      "feature": "s_account_age_minutes",
+      "oracle": "7181.0",
+      "stored": "9570.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 14326884,
+      "feature": "s_avg_hold_minutes_1h",
+      "oracle": "None",
+      "stored": "6703.182701977875",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14326884,
+      "feature": "s_avg_hold_minutes_24h",
+      "oracle": "None",
+      "stored": "6014.018273888155",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14326884,
+      "feature": "s_avg_hold_minutes_72h",
+      "oracle": "None",
+      "stored": "4709.422503927623",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14326884,
+      "feature": "s_account_age_minutes",
+      "oracle": "5760.0",
+      "stored": "9612.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14486884,
+      "feature": "s_avg_hold_minutes_1h",
+      "oracle": "None",
+      "stored": "6825.611261505143",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14486884,
+      "feature": "s_avg_hold_minutes_24h",
+      "oracle": "None",
+      "stored": "6135.239570025111",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14486884,
+      "feature": "s_avg_hold_minutes_72h",
+      "oracle": "None",
+      "stored": "4790.0948602648905",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14486884,
+      "feature": "s_account_age_minutes",
+      "oracle": "6005.0",
+      "stored": "9734.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14550884,
+      "feature": "s_avg_hold_minutes_1h",
+      "oracle": "None",
+      "stored": "6874.480952380953",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14550884,
+      "feature": "s_avg_hold_minutes_24h",
+      "oracle": "None",
+      "stored": "6184.3307351872645",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14550884,
+      "feature": "s_avg_hold_minutes_72h",
+      "oracle": "None",
+      "stored": "4825.108261283565",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14550884,
+      "feature": "s_account_age_minutes",
+      "oracle": "6054.0",
+      "stored": "9783.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14725894,
+      "feature": "s_avg_hold_minutes_1h",
+      "oracle": "None",
+      "stored": "7008.712343096235",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 14725894,
+      "feature": "s_avg_hold_minutes_24h",
+      "oracle": "None",
+      "stored": "6321.9967719976285",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 14725894,
+      "feature": "s_avg_hold_minutes_72h",
+      "oracle": "None",
+      "stored": "4923.845975844617",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 14725894,
+      "feature": "s_account_age_minutes",
+      "oracle": "6189.0",
+      "stored": "9918.0",
+      "group": "sliced_lookback",
+      "categories": [
+        "uniform"
+      ]
+    },
+    {
+      "tx_id": 14912884,
+      "feature": "s_avg_hold_minutes_1h",
+      "oracle": "None",
+      "stored": "7153.680504466632",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    },
+    {
+      "tx_id": 14912884,
+      "feature": "s_avg_hold_minutes_24h",
+      "oracle": "None",
+      "stored": "6466.210766063686",
+      "group": "sliced_lookback",
+      "categories": [
+        "sliced"
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "label": "hot accounts per day",
+      "rows": 32,
+      "seconds": 24.3
+    },
+    {
+      "label": "bounds",
+      "rows": 1,
+      "seconds": 0.1
+    },
+    {
+      "label": "uniform rows",
+      "rows": 800,
+      "seconds": 2.8
+    },
+    {
+      "label": "sliced candidates",
+      "rows": 6081,
+      "seconds": 2.0
+    },
+    {
+      "label": "first tx of look-back accounts",
+      "rows": 2,
+      "seconds": 4.2
+    },
+    {
+      "label": "last IN leg before each look-back",
+      "rows": 21,
+      "seconds": 2.4
+    },
+    {
+      "label": "legs OUT 1",
+      "rows": 6818737,
+      "seconds": 42.7
+    },
+    {
+      "label": "legs IN 1",
+      "rows": 68219,
+      "seconds": 3.7
+    },
+    {
+      "label": "features chunk 1",
+      "rows": 1000,
+      "seconds": 9.3
+    }
+  ]
+}
