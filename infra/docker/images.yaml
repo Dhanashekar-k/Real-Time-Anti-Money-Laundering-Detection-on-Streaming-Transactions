@@ -1,0 +1,39 @@
+# Image manifest for the M9 EKS run. Plain YAML, read by the Makefile / ops code: do not add keys.
+# One entry per image: name, dockerfile (path from the repo root), context ('.' = repo root, which
+# is also the cwd the build runs from), cmd (the default command of the image; Pods pass the real
+# flags as `args`, see the comment at the top of each Dockerfile) and ports (Prometheus metrics ports
+# the service exposes, [] if none).
+#
+# Tagging convention: image tag = the FULL 40-character git SHA of HEAD (never `latest`, never a
+# short SHA), and the OCI label org.opencontainers.image.revision=<sha> (each Dockerfile has
+# `ARG GIT_SHA` -> LABEL). Cloud images are linux/amd64 (CLAUDE.md rule 10); build from a clean tree:
+#   SHA=$(git rev-parse HEAD)
+#   docker buildx build --platform linux/amd64 --build-arg GIT_SHA=$SHA \
+#     -f infra/docker/<name>/Dockerfile -t <name>:$SHA --load .
+# Local rehearsal (kind) builds natively, same Dockerfiles, tag stream-aml/<name>:dev.
+images:
+  - name: replayer
+    dockerfile: infra/docker/replayer/Dockerfile
+    context: .
+    cmd: ["python", "-m", "stream.replayer.replayer"]
+    ports: []
+  - name: connector
+    dockerfile: infra/docker/connector/Dockerfile
+    context: .
+    cmd: ["python", "-m", "stream.connectors.run", "--bank", "A", "--metrics-port", "8000"]
+    ports: [8000]
+  - name: flink-features
+    dockerfile: infra/docker/flink-features/Dockerfile
+    context: .
+    cmd: ["/docker-entrypoint.sh", "help"]
+    ports: []
+  - name: scorer
+    dockerfile: infra/docker/scorer/Dockerfile
+    context: .
+    cmd: ["python", "-m", "services.scorer.main"]
+    ports: [9100]
+  - name: alerts
+    dockerfile: infra/docker/alerts/Dockerfile
+    context: .
+    cmd: ["python", "-m", "services.alerts.main"]
+    ports: [9101]

@@ -175,13 +175,13 @@ services:
 
   # ------------------------------------------------------------------ apps
   # The M3 connectors, one per bank (`make connectors`; needs core and `make topics`). Same image,
-  # built from the repository root (see apps/Dockerfile). A delivery failure stops the process and
+  # built from the repository root (see infra/docker/connector/Dockerfile). A delivery failure stops the process and
   # compose restarts it (at most 5 times): the batch is read again, so duplicates are possible
   # (at-least-once). Stop the compose connectors before `make connector-local` or `make ingest-bench`.
   connector-a:
     build:
       context: ../..
-      dockerfile: infra/compose/apps/Dockerfile
+      dockerfile: infra/docker/connector/Dockerfile
     image: stream-aml/apps:local
     profiles: [apps]
     command: ["python", "-m", "stream.connectors.run", "--bank", "A", "--metrics-port", "8000"]
@@ -208,7 +208,7 @@ services:
   connector-b:
     build:
       context: ../..
-      dockerfile: infra/compose/apps/Dockerfile
+      dockerfile: infra/docker/connector/Dockerfile
     image: stream-aml/apps:local
     profiles: [apps]
     command: ["python", "-m", "stream.connectors.run", "--bank", "B", "--metrics-port", "8000"]

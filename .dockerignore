@@ -1,14 +1,29 @@
-# Allow-list: the app image's build context is the repository root (infra/compose/apps/Dockerfile),
-# and the root holds the venv, local state and results. Add a path here only when the Dockerfile
-# copies it. Images built from other contexts (mlflow/) are not affected.
+# Allow-list: every image's build context is the repository root (infra/docker/<name>/Dockerfile,
+# and infra/compose/docker-compose.yml builds the connector from the same file), and the root holds
+# the venv, local state and results. Add a path here only when a Dockerfile copies it. Images built
+# from other contexts (mlflow/) are not affected.
 *
 !pyproject.toml
 !uv.lock
 !features
 !connectors
 !contracts/canonical_tx.avsc
+!contracts/feature_vector.avsc
+!contracts/score.avsc
 !stream/__init__.py
 !stream/settings.py
 !stream/connectors
+!stream/replayer
+!stream/flink-features/pom.xml
+!stream/flink-features/src
+!batch/__init__.py
+!batch/spark/__init__.py
+!batch/spark/common.py
+!ml/__init__.py
+!ml/registry.py
+!services/__init__.py
+!services/common
+!services/scorer
+!services/alerts
 **/__pycache__
 **/*.pyc
