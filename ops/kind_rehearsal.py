@@ -36,6 +36,8 @@ ROOT = cs.ROOT
 CLUSTER = "stream-aml"
 KUBECONFIG = ROOT / "var" / "kube" / "kind.config"
 CONTEXT = f"kind-{CLUSTER}"
+# EKS runs 1.36 (D81): the node image is pinned to it, not to kind's default (1.37 in v0.33).
+KIND_NODE_IMAGE = "kindest/node:v1.36.4"
 PROFILE = "kind"
 ATTESTATION = ROOT / "results" / "M05" / "hi_small" / "attestation.json"
 REFERENCE = ROOT / "results" / "M05" / "hi_small" / "idempotency.json"
@@ -106,11 +108,13 @@ def sum_offsets(output: str) -> int:
     return total
 
 
-def expected_counts(reference: Mapping[str, Any]) -> dict[str, int]:
+def expected_counts(reference: Mapping[str, Any]) -> dict[str, int | None]:
     """The local run's record: `pipeline.after_1` (rows in Postgres) and `pipeline.drain_1`."""
     after, drain = reference["pipeline"]["after_1"], reference["pipeline"]["drain_1"]
     return {
         "canonical": int(drain["canonical"]),
+        # the record has no count of tx.features: None means "no local figure", never "equal"
+        "features": int(drain["features"]) if "features" in drain else None,
         "scores": int(drain["scores"]),
         "alerts": int(after["alerts"]),
         "cases": int(after["cases"]),
@@ -135,11 +139,15 @@ def replay_sets(*, warehouse: Path, pg_password: str) -> list[str]:
     ]
 
 
-def compare(expected: Mapping[str, int], got: Mapping[str, int | None]) -> dict[str, Any]:
-    rows = {
-        k: {"expected": v, "got": got.get(k), "equal": got.get(k) == v} for k, v in expected.items()
-    }
-    return {"rows": rows, "all_equal": all(r["equal"] for r in rows.values())}
+def compare(expected: Mapping[str, int | None], got: Mapping[str, int | None]) -> dict[str, Any]:
+    """Row by row. A count without a local figure is listed (`equal` null) and cannot pass or fail
+    the run; every other count that differs, or is missing, fails it."""
+    rows = {}
+    for key, want in expected.items():
+        have = got.get(key)
+        rows[key] = {"expected": want, "got": have, "equal": None if want is None else have == want}
+    judged = [r["equal"] for r in rows.values() if r["equal"] is not None]
+    return {"rows": rows, "all_equal": bool(judged) and all(judged)}
 
 
 # --- thin IO ------------------------------------------------------------------------------------
@@ -209,8 +217,8 @@ def step_up() -> None:
         _run(["cp", "-R", str(warehouse / copy.name), str(copy)])
     cfg = ROOT / "var" / "kube" / "kind-config.yaml"
     cfg.write_text(yaml.safe_dump(kind_config(WAREHOUSE_COPY, warehouse)))
-    _run(["kind", "create", "cluster", "--name", CLUSTER, "--kubeconfig", str(KUBECONFIG),
-          "--config", str(cfg), "--wait", "180s"])  # fmt: skip
+    _run(["kind", "create", "cluster", "--name", CLUSTER, "--image", KIND_NODE_IMAGE,
+          "--kubeconfig", str(KUBECONFIG), "--config", str(cfg), "--wait", "180s"])  # fmt: skip
     guard_cluster()
 
 
@@ -320,6 +328,11 @@ def wait_drained(
         time.sleep(10)
 
 
+def kube_version() -> str:
+    out = _text(kubectl("version", "-o", "json", capture_output=True, text=True))
+    return json.loads(out)["serverVersion"]["gitVersion"]
+
+
 def node_image_sizes() -> dict[str, str]:
     """Our images as the kind node's containerd lists them (native arm64, unpacked size)."""
     out = _text(
@@ -363,7 +376,12 @@ def step_report(attested: bool, started: float, sizes: Mapping[str, str]) -> dic
             if attested
             else "NOT DONE: no provenance attestation (D68), the scorer cannot load a model"
         ),
+        "kubernetes_server": kube_version(),
+        "kind_node_image": KIND_NODE_IMAGE,
         "topic_totals": totals,
+        "features_minus_scores": (
+            totals["tx.features"] - totals["tx.scores"] if attested else None
+        ),
         "comparison": cmp,
         "equal_to_local_run": bool(attested and cmp["all_equal"]),
         "image_sizes_in_kind_node_arm64": node_image_sizes(),

@@ -1,0 +1,69 @@
+{
+  "versions": [
+    {
+      "dataset": "hi_small",
+      "model_version": "3",
+      "train_git_sha": "e4f43d552aa41fefae77d69b2742d0117bd26f72",
+      "train_mlflow_run_id": "2cace4e7524243f7abb59412095f8a57",
+      "feature_git_sha": "897c666617e8b36f9e840a8c3face0328dc7d1ba",
+      "head_git_sha": "2059b850d780255830a70ca6c61e456d122f2f17",
+      "accepted_commits_used": [
+        {
+          "sha": "6e30add19eff32a8f0888cb2024f8c376dccbd6c",
+          "reason": "M09 provenance plumbing: glue_entry.py reads the commit from the code zip's comment and sets AML_GIT_SHA so the job's own result JSON names the commit that actually ran. No change to the feature oracle, slicing, money, ordering or any fit. No OWNER: human code."
+        },
+        {
+          "sha": "d47d7d3799da73b66cf1f95e743794416365acba",
+          "reason": "M09 hot-account slicing (D79): accounts above --hot-legs are cut into time slices with a 72h+1d look-back plus the first transaction and the last IN before the look-back; S/R rows merged in one pass. Output byte-identical to the one-group table on HI-Small (hot-legs 100k) and HI-Medium (defaults), plus a property test with two caught mutations. features/reference.py untouched. No OWNER: human code."
+        },
+        {
+          "sha": "9d5c3002d7c8fc0149211b32c75c1713724c966a",
+          "reason": "M09 Glue shuffle tuning: on Glue, spark.sql.shuffle.partitions is honored from --conf (gated by AML_SPARK_SHUFFLE) instead of the hardcoded 32; local default unchanged. No change to the feature oracle, money, ordering or any fit. No OWNER: human code."
+        },
+        {
+          "sha": "7435e59b5e810b4b491f70bbc67eab0779b18d55",
+          "reason": "M09 Glue entrypoint: batch/spark/glue_entry.py passes each job only its own options and drops the arguments Glue injects. It runs only on Glue; local Spark jobs, the feature oracle, money, ordering and every fit are unchanged. No OWNER: human code."
+        },
+        {
+          "sha": "540be3b2fc328e581b5d1de57a4b58c579d97d82",
+          "reason": "M09 config-path resolution and results-to-S3. Diff under features/{config_path,spec,money,expand}.py and batch/spark/* only changes WHERE config files are found (lookup order: AML_CONFIG_DIR, next to the code, cwd, then the code zip) and lets --results-dir accept an s3:// URI. Spec content, money arithmetic and feature math are unchanged, so fits and the feature table are byte-identical. No OWNER: human code. Read at M09 start."
+        },
+        {
+          "sha": "217562f3a82f36e90505a414bffa02ea40252004",
+          "reason": "M09 Glue-readiness. Diff under batch/spark/{common,csv_to_iceberg,features,glue_entry}.py adds --namespace/--warehouse/--catalog parameters and AML_RUNTIME/AML_CATALOG/AML_WAREHOUSE env reads plus a thin Glue entrypoint; defaults reproduce prior local behaviour. Only where tables are read/written changes; the feature oracle, money and ordering are untouched, so fits and the feature table are unaffected. No OWNER: human code. Read at M09 start."
+        },
+        {
+          "sha": "fddc83afcba3dd314307fe974b4583669f5f09f9",
+          "reason": "M07 gate rule 2 (D73): ml/retrain.py trains five seed variants of the challenger (the registered one keeps the champion's seed, so its trees are unchanged) and ml/promote.py judges their mean. Only the challenger/promotion path changes; ml/train.py, features/ and batch/ are untouched, so the champion v3 fit cannot change. No OWNER: human code."
+        },
+        {
+          "sha": "fc2ab957295e71b7251c3b54e25c15c03115481f",
+          "reason": "M07 gate/retrain review fixes (self-gating build loader, three independent-version compares, one gate verdict, a pass held without the swap guard, fixed log location). Diff confined to eval/holdout_gate.py, ml/promote.py, ml/retrain.py and tests; no batch/ or features/ fit or feature-table changes. Read at M07 stop A."
+        },
+        {
+          "sha": "8eb65e16ba73c5c75ac0e0e275f83b579d92d0d2",
+          "reason": "M07 retrain with the champion's fixed recipe plus the five-check promotion gate. Diff confined to ml/ (data.py, promote.py, registry.py, retrain.py) and tests; no batch/ or features/ changes, so the feature table is untouched. retrain.py reuses the recorded recipe; promote.py only moves the serving alias. Read at M07 stop A."
+        },
+        {
+          "sha": "c91e2cecb3437279931d1a3957ac1c90c32bd8be",
+          "reason": "M07 label-delayed training-set builder. Diff touches only batch/spark/build_training_set.py, a 5-line as-of window assertion in eval/holdout_gate.py, and tests. The builder assembles retrain inputs (truth to D-L, covered analyst decisions after, gate window and burn-in excluded); the feature oracle (features/reference.py), money/ordering and the recorded feature table are not in the diff, so fits are unaffected. Read at M07 stop A."
+        },
+        {
+          "sha": "9cb49bc2e784a6505d229dd1c3f9079f0bddded3",
+          "reason": "D50 registry aliases. In ml/train.py the diff is the import of ml.registry and the loop that sets champion_<ds>; no fit, feature, threshold or data-loading line changes. Read at M05 start."
+        },
+        {
+          "sha": "fc71ffd75fa0c4c27eeb7f5918eb2f8ece78db0f",
+          "reason": "For features.json: the sole change under batch/ is one pathspec in git_dirty (thresholds*.yaml). Read at M05 start."
+        },
+        {
+          "sha": "a595ad0cbb875638ebcd4c86ab64d23c577ecd2d",
+          "reason": "For features.json (features/ and batch/ only): the sole change under batch/ is the git_dirty helper in batch/spark/common.py (provenance, not feature logic). Its ml/ changes precede the training SHA e4f43d5 and are not in the range checked for train.json. Read at M05 start."
+        }
+      ],
+      "run_id": "2cace4e7524243f7abb59412095f8a57"
+    }
+  ],
+  "timestamp": "2026-12-03T16:40:00+00:00",
+  "what": "model versions the gate found reproducible from their recorded runs (D51, D59)"
+}
