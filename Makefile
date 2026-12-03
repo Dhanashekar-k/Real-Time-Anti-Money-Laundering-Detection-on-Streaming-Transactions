@@ -27,7 +27,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
 	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos reconcile drift-experiment results demo \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
-	cloud-down cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down
+	cloud-preflight cloud-down cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down
 
 help: ## list targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -264,7 +264,8 @@ retrain: ## M7: training set as of AS_OF -> challenger -> gate [DB= TEST_ACCESS=
 api ui airflow: ; $(call stub,M7)
 chaos reconcile drift-experiment: ; $(call stub,M8)
 results demo: ; $(call stub,M11)
-teardown-check: ; $(call stub,M9)
+teardown-check: ## [AWS, read-only] every billable resource tagged project=stream-aml (and what blocks deleting the VPC); must say CLEAN
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale teardown-check
 
 # ------------------------------------------------- cloud-* (AWS; each one needs your approval)
 TF_BOOTSTRAP := infra/terraform/bootstrap
@@ -331,4 +332,46 @@ cloud-glue-down: ## [AWS] tear down infra/terraform/glue INCLUDING the warehouse
 	$(tf_glue_init)
 	env -u TF_CLI_ARGS -u TF_CLI_ARGS_destroy AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_GLUE) destroy
 
-cloud-up cloud-images cloud-deploy cloud-replay cloud-down: ; $(call stub,M9)
+# ---- the EKS scale replay (M09 Part B): infra/terraform/envs/scale + infra/helm. Every target here
+# calls AWS, bills, prints a banner and asks for `yes` (CLAUDE.md rule 5); nothing has been run yet.
+TF_SCALE := infra/terraform/envs/scale
+NODE_PROFILE ?= q16
+cloud_scale_guard = @[ -t 0 ] || { echo "needs an interactive terminal to type 'yes' (stdin is not a TTY): run it in your own terminal" >&2; exit 2; }
+tf_scale_init = env -u TF_CLI_ARGS -u TF_CLI_ARGS_init AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SCALE) init -input=false -backend-config="bucket=$(TF_STATE_BUCKET)" -backend-config="profile=$(AML_AWS_PROFILE)"
+# the Helm charts must not make an AWS load balancer (rule 5): checked before anything is applied
+no_lb_guard = @! grep -rIn "type: *LoadBalancer" infra/helm 2>/dev/null | grep -v "^[^:]*:[0-9]*: *#" || { echo "a chart asks for Service type LoadBalancer (CLAUDE.md rule 5)" >&2; exit 2; }
+
+cloud-preflight: ## [AWS, read-only] does the node profile fit the vCPU quota next to what is running? make cloud-preflight [NODE_PROFILE=q16|min12|full24]
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale preflight --profile $(NODE_PROFILE)
+
+cloud-up: cloud-preflight ## [AWS, BILLS] create the EKS cluster: make cloud-up [NODE_PROFILE=q16]; banner, yes, then terraform's own plan and yes
+	$(cloud_scale_guard)
+	@test -f $(TF_SCALE)/terraform.tfvars || { echo "create $(TF_SCALE)/terraform.tfvars first (see $(TF_SCALE)/README.md)" >&2; exit 2; }
+	@test -n "$(TF_STATE_BUCKET)" || { echo "state bucket unknown: run make cloud-bootstrap first, or set TF_STATE_BUCKET=" >&2; exit 2; }
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner up --profile $(NODE_PROFILE)
+	$(tf_scale_init)
+	env -u TF_CLI_ARGS -u TF_CLI_ARGS_apply AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SCALE) apply -var node_profile=$(NODE_PROFILE)
+
+cloud-images: ## [AWS] build the 5 images for linux/amd64 (buildx), tag = HEAD's full SHA, push to ECR (needs a clean tree and make cloud-up)
+	$(cloud_scale_guard)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner images --profile $(NODE_PROFILE)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale images --push
+
+cloud-deploy: ## [AWS, BILLS] helm-install every release of infra/helm/releases.yaml; refuses unless ECR holds HEAD's SHA for all 5 images
+	$(cloud_scale_guard)
+	$(no_lb_guard)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner deploy --profile $(NODE_PROFILE)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale deploy
+
+cloud-replay: ## [AWS, BILLS] start the replayer Jobs (BLOCKED until the replayer can read a dataset in a cluster, D82)
+	$(cloud_scale_guard)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner replay --profile $(NODE_PROFILE)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale replay
+
+cloud-down: ## [AWS] helm uninstall, wait until PVCs and EBS volumes are gone (fail closed), then terraform destroy; then run make teardown-check
+	$(cloud_scale_guard)
+	@test -n "$(TF_STATE_BUCKET)" || { echo "state bucket unknown: run make cloud-bootstrap first, or set TF_STATE_BUCKET=" >&2; exit 2; }
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner down --profile $(NODE_PROFILE)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale uninstall
+	$(tf_scale_init)
+	env -u TF_CLI_ARGS -u TF_CLI_ARGS_destroy AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SCALE) destroy -var node_profile=$(NODE_PROFILE)

@@ -1,0 +1,230 @@
+"""ops/cloud_scale.py: profiles, the quota arithmetic, the image guard, the leftover classifier and
+the cost arithmetic. AWS is never called."""
+
+import json
+from decimal import Decimal
+
+import pytest
+
+from ops import cloud_scale as cs
+
+pytestmark = pytest.mark.unit
+
+
+def test_profiles_use_only_the_allowed_types_and_the_agreed_sizes() -> None:
+    for groups in cs.NODE_PROFILES.values():
+        assert {t for _, t in groups.values()} <= set(cs.ALLOWED_TYPES)
+        assert set(groups) == {"system", "kafka", "flink", "apps"}
+    assert (cs.profile_nodes("q16"), cs.profile_vcpus("q16")) == (8, 16)
+    assert (cs.profile_nodes("min12"), cs.profile_vcpus("min12")) == (6, 12)
+    assert (cs.profile_nodes("full24"), cs.profile_vcpus("full24")) == (12, 24)
+    assert cs.NODE_PROFILES["q16"]["apps"] == (2, "c7i-flex.large")
+    assert cs.NODE_PROFILES["min12"]["kafka"][0] == 1  # one broker: RF 1, a stated limitation
+    assert cs.PROFILE_PLATFORM["min12"]["replication_factor"] == 1
+    assert cs.PROFILE_PLATFORM["q16"]["min_isr"] == 2
+    with pytest.raises(ValueError):
+        cs.profile_vcpus("nope")
+
+
+def _instance(state: str, cores: int, threads: int, project: str | None) -> dict:
+    inst = {"State": {"Name": state}, "CpuOptions": {"CoreCount": cores, "ThreadsPerCore": threads}}
+    if project:
+        inst["Tags"] = [{"Key": "project", "Value": project}]
+    return inst
+
+
+def test_running_vcpus_counts_live_instances_by_project() -> None:
+    answer = {
+        "Reservations": [
+            {
+                "Instances": [
+                    _instance("running", 1, 2, "edgarqa"),
+                    _instance("pending", 2, 2, None),
+                    _instance("stopped", 4, 2, "edgarqa"),  # not counted
+                    _instance("terminated", 1, 2, "stream-aml"),
+                ]
+            }
+        ]
+    }
+    total, by = cs.running_vcpus(answer)
+    assert total == 6 and by == {"edgarqa": 2, "untagged": 4}
+    assert cs.running_vcpus({}) == (0, {})
+    assert cs.quota_vcpus({"Quota": {"Value": 16.0}}) == 16
+
+
+def test_q16_needs_the_whole_quota_and_the_refusal_suggests_min12() -> None:
+    ok, msg = cs.fit("q16", 16, 0)
+    assert ok and "fits" in msg
+    ok, msg = cs.fit("q16", 16, 2)  # edgarqa has one 2-vCPU instance
+    assert not ok and "DOES NOT FIT" in msg and "NODE_PROFILE=min12" in msg
+    ok, msg = cs.fit("min12", 16, 4)
+    assert ok
+    ok, msg = cs.fit("min12", 16, 8)
+    assert not ok and "no profile fits" in msg
+    ok, msg = cs.fit("full24", 16, 0)
+    assert not ok and "NODE_PROFILE=q16" in msg
+
+
+def test_image_guard_wants_the_head_sha_on_every_repository() -> None:
+    head = "a" * 40
+    repos = ["replayer", "scorer"]
+    assert cs.tag_problems(repos, {"replayer": [head], "scorer": ["b" * 40, head]}, head) == []
+    out = cs.tag_problems(repos, {"replayer": [head], "scorer": ["b" * 40]}, head)
+    assert len(out) == 1 and out[0].startswith("scorer: no image tagged aaaaaaaaaaaa")
+    assert "no tags" in cs.tag_problems(["x"], {}, head)[0]
+
+
+def test_teardown_classifier_says_clean_only_without_leftovers() -> None:
+    clean, lines = cs.classify([])
+    assert clean and lines == []
+    found = [cs.Leftover("ebs", "vol-1", "available"), cs.Leftover("s3", "state-bucket")]
+    clean, lines = cs.classify(found, expected_permanent=["state-bucket"])
+    assert not clean
+    assert any(line.startswith("LEFTOVER ebs: vol-1") for line in lines)
+    assert any("expected (ttl=permanent) s3: state-bucket" in line for line in lines)
+    assert cs.classify(found[1:], expected_permanent=["state-bucket"])[0]
+
+
+def test_cost_arithmetic_refuses_missing_prices_and_adds_the_parts() -> None:
+    with pytest.raises(ValueError, match="prices not filled in"):
+        cs.cost_per_hour(
+            "q16",
+            node_disk_gb=20,
+            kafka_pvc_gb=100,
+            pvcs=3,
+            prices={**cs.PRICES, "ecr_gb_month": None},
+        )
+    prices = {
+        "m7i-flex.large": Decimal("0.10"),
+        "c7i-flex.large": Decimal("0.08"),
+        "eks_control_plane": Decimal("0.10"),
+        "ebs_gp3_gb_month": Decimal("0.073"),
+        "public_ipv4_hour": Decimal("0.005"),
+    }
+    out = cs.cost_per_hour("q16", node_disk_gb=20, kafka_pvc_gb=100, pvcs=3, prices=prices)
+    assert out["nodes"] == Decimal("0.7600")  # 6 x 0.10 + 2 x 0.08
+    assert out["public_ipv4"] == Decimal("0.0400")  # 8 nodes
+    assert out["ebs"] == Decimal("0.0460")  # (8 x 20 + 3 x 100) GB x 0.073 / 730, rounded
+    assert out["total"] == out["nodes"] + out["eks_control_plane"] + out["ebs"] + out["public_ipv4"]
+
+
+def test_cost_table_uses_cited_prices_and_marks_itself_an_estimate() -> None:
+    table = cs.cost_table()
+    assert table["kind"].startswith("estimate") and table["prices_read_on"] == "2026-12-03"
+    assert set(table["price_sources"]) <= set(table["prices_usd"])
+    assert all(v is not None for v in cs.PRICES.values())
+    q16 = table["profiles"]["q16"]
+    assert q16["nodes"] == 8 and q16["vcpus"] == 16
+    assert float(q16["usd_per_hour"]["total"]) > float(
+        table["profiles"]["min12"]["usd_per_hour"]["total"]
+    )
+    assert "cross-AZ data transfer" in table["not_included"]
+
+
+def test_banners_say_what_bills_and_the_profile() -> None:
+    lines = cs.banner_lines("up", "q16")
+    text = "\n".join(lines)
+    assert "q16" in text and "16 vCPUs" in text and "BILLS" in text and "estimate" in text
+    assert "wait for the PVCs and EBS volumes to go" in "\n".join(cs.banner_lines("down", "min12"))
+    with pytest.raises(KeyError):
+        cs.banner_lines("nope", "q16")
+
+
+def test_tagged_leftovers_keep_only_billable_things_and_honour_permanent() -> None:
+    answer = {
+        "ResourceTagMappingList": [
+            {
+                "ResourceARN": "arn:aws:ec2:us-east-2:111122223333:volume/vol-1",
+                "Tags": [{"Key": "ttl", "Value": "session"}],
+            },
+            {
+                "ResourceARN": "arn:aws:s3:::state-bucket",
+                "Tags": [{"Key": "ttl", "Value": "permanent"}],
+            },
+            {"ResourceARN": "arn:aws:iam::111122223333:role/x", "Tags": []},
+            {"ResourceARN": "arn:aws:ec2:us-east-2:111122223333:subnet/subnet-1", "Tags": []},
+        ]
+    }
+    found = cs.tagged_leftovers(answer)
+    assert [f.kind for f, _ in found] == ["ec2:volume", "s3"]
+    clean, lines = cs.verdict(found)
+    assert not clean and any("vol-1" in line for line in lines)
+    assert cs.verdict(found[1:])[0] is True
+    assert cs.arn_kind("arn:aws:eks:us-east-2:111122223333:nodegroup/c/n/uuid") == (
+        "eks",
+        "nodegroup",
+    )
+
+
+def test_helm_args_pin_the_image_tag_and_use_local_chart_paths(tmp_path) -> None:
+    release = {
+        "name": "apps",
+        "chart": "apps",
+        "namespace": "aml",
+        "values": ["profiles/q16.yaml"],
+        "image_tag": True,
+        "timeout": "10m",
+    }
+    args = cs.helm_install_args(release, sha="a" * 40, registry="reg.example", kubeconfig=tmp_path)
+    assert args[:4] == ["helm", "upgrade", "--install", "apps"]
+    assert str(cs.HELM_DIR / "apps") in args and str(cs.HELM_DIR / "profiles/q16.yaml") in args
+    assert "image.tag=" + "a" * 40 in args and "image.registry=reg.example" in args
+    assert args[args.index("--timeout") + 1] == "10m" and "--wait" in args
+    upstream = {
+        "name": "cm",
+        "chart": "jetstack/cert-manager",
+        "version": "v1.21.3",
+        "namespace": "cm",
+    }
+    up = cs.helm_install_args(upstream, sha="a" * 40, registry="r", kubeconfig=tmp_path)
+    assert "jetstack/cert-manager" in up and up[up.index("--version") + 1] == "v1.21.3"
+    assert not any(a.startswith("image.") for a in up)
+
+
+def test_uninstall_is_the_reverse_of_install_and_the_waits_fail_closed() -> None:
+    releases = [{"name": n} for n in ("operator", "kafka", "apps")]
+    assert [r["name"] for r in cs.uninstall_order(releases)] == ["apps", "kafka", "operator"]
+    assert cs.volumes_left({"Volumes": []}) == [] and cs.pvcs_left({"items": []}) == []
+    assert cs.volumes_left({"Volumes": [{"VolumeId": "vol-1", "State": "available"}]}) == [
+        "vol-1 (available)"
+    ]
+    pvc = {"metadata": {"namespace": "kafka", "name": "data-0"}}
+    assert cs.pvcs_left({"items": [pvc]}) == ["kafka/data-0"]
+
+
+def test_wait_volumes_returns_nonzero_on_timeout_so_make_does_not_destroy(monkeypatch) -> None:
+    import subprocess
+
+    class Done:
+        stdout = json.dumps({"items": [{"metadata": {"namespace": "k", "name": "p"}}]})
+
+    monkeypatch.setattr(cs.subprocess, "run", lambda *a, **k: Done())
+    monkeypatch.setattr(cs, "_aws", lambda *a, **k: {"Volumes": []})
+    assert cs.wait_volumes(timeout_s=-1, poll_s=0) == 1
+    Done.stdout = json.dumps({"items": []})
+    assert cs.wait_volumes(timeout_s=5, poll_s=0) == 0
+    assert subprocess is not None
+
+
+def test_load_releases_refuses_a_missing_or_empty_file(tmp_path) -> None:
+    with pytest.raises(SystemExit, match="do not exist|does not exist"):
+        cs.load_releases(tmp_path / "releases.yaml")
+    empty = tmp_path / "e.yaml"
+    empty.write_text("releases: []\n")
+    with pytest.raises(SystemExit, match="no releases"):
+        cs.load_releases(empty)
+    bad = tmp_path / "b.yaml"
+    bad.write_text("releases:\n  - name: x\n")
+    with pytest.raises(SystemExit, match="missing"):
+        cs.load_releases(bad)
+
+
+def test_image_check_refuses_when_ecr_lacks_head(monkeypatch, capsys) -> None:
+    monkeypatch.setattr(cs, "_git_head", lambda: "a" * 40)
+    monkeypatch.setattr(cs, "load_images", lambda *a: [{"name": "scorer"}, {"name": "alerts"}])
+    tags = {"stream-aml/scorer": ["a" * 40], "stream-aml/alerts": ["b" * 40]}
+    monkeypatch.setattr(cs, "ecr_tags", lambda repo: tags[repo])
+    assert cs.check_images() == 1
+    assert "stream-aml/alerts: no image tagged aaaaaaaaaaaa" in capsys.readouterr().err
+    tags["stream-aml/alerts"] = ["a" * 40]
+    assert cs.check_images() == 0

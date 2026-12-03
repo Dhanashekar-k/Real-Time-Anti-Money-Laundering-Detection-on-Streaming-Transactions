@@ -1,0 +1,770 @@
+"""The EKS scale replay (M09 Part B): what the `cloud-*` make targets run.
+
+    python -m ops.cloud_scale preflight [--profile q16]          # read-only: quota vs running vCPUs
+    python -m ops.cloud_scale banner up|images|deploy|replay|down --profile q16   # then asks `yes`
+    python -m ops.cloud_scale images [--push]                    # buildx linux/amd64, tag = HEAD
+    python -m ops.cloud_scale check-images                       # ECR tags must equal HEAD (deploy)
+    python -m ops.cloud_scale deploy | uninstall | wait-volumes  # helm, order of releases.yaml
+    python -m ops.cloud_scale teardown-check                     # read-only: must say CLEAN
+    python -m ops.cloud_scale cost-table                         # per-profile $/hour from PRICES
+
+Everything here that calls AWS is behind a make target the owner types in their own terminal, shows
+what it will do and bill, and waits for `yes` (CLAUDE.md rule 5). The pure helpers (profiles,
+quota arithmetic, the image/tag guard, the leftover classifier, the cost arithmetic) are
+unit-tested with AWS mocked; nothing in this file has been run against AWS yet.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from decimal import ROUND_HALF_EVEN, Decimal
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+TF_SCALE = ROOT / "infra" / "terraform" / "envs" / "scale"
+HELM_DIR = ROOT / "infra" / "helm"
+IMAGES_YAML = ROOT / "infra" / "docker" / "images.yaml"
+RELEASES_YAML = HELM_DIR / "releases.yaml"
+REGION = "us-east-2"
+PROFILE = os.environ.get("AML_AWS_PROFILE") or "stream-aml"
+QUOTA_CODE = (
+    "L-1216C47A"  # Running On-Demand Standard (A, C, D, H, I, M, R, T, Z) instances (vCPUs)
+)
+ALLOWED_TYPES = ("m7i-flex.large", "c7i-flex.large")  # D24 / CLAUDE.md rule 10
+VCPU = {"m7i-flex.large": 2, "c7i-flex.large": 2}
+
+# --- node profiles (the same table is `local.profiles` in infra/terraform/envs/scale; a test
+# compares them) ----------------------------------------------------------------------------------
+# group -> (count, instance type). q16 = the whole 16-vCPU quota, min12 = the manual's 6-node
+# fallback (D24: Kafka keeps one copy of each message), full24 = the manual's 12 nodes.
+NODE_PROFILES: dict[str, dict[str, tuple[int, str]]] = {
+    "q16": {
+        "system": (1, "m7i-flex.large"),
+        "kafka": (3, "m7i-flex.large"),
+        "flink": (2, "m7i-flex.large"),
+        "apps": (2, "c7i-flex.large"),
+    },
+    "min12": {
+        "system": (1, "m7i-flex.large"),
+        "kafka": (1, "m7i-flex.large"),
+        "flink": (2, "m7i-flex.large"),
+        "apps": (2, "c7i-flex.large"),
+    },
+    "full24": {
+        "system": (2, "m7i-flex.large"),
+        "kafka": (3, "m7i-flex.large"),
+        "flink": (4, "m7i-flex.large"),
+        "apps": (3, "c7i-flex.large"),
+    },
+}
+DEFAULT_PROFILE = "q16"
+# What each profile means for the platform (the Helm values per profile say the same; tested).
+PROFILE_PLATFORM = {
+    "q16": {"kafka_replicas": 3, "replication_factor": 3, "min_isr": 2, "flink_parallelism": 4},
+    "min12": {"kafka_replicas": 1, "replication_factor": 1, "min_isr": 1, "flink_parallelism": 4},
+    "full24": {"kafka_replicas": 3, "replication_factor": 3, "min_isr": 2, "flink_parallelism": 8},
+}
+
+
+def profile_nodes(profile: str) -> int:
+    return sum(n for n, _ in NODE_PROFILES[_known(profile)].values())
+
+
+def profile_vcpus(profile: str) -> int:
+    return sum(n * VCPU[t] for n, t in NODE_PROFILES[_known(profile)].values())
+
+
+def _known(profile: str) -> str:
+    if profile not in NODE_PROFILES:
+        raise ValueError(f"node profile must be one of {sorted(NODE_PROFILES)}, got {profile!r}")
+    return profile
+
+
+# --- preflight: the quota arithmetic -------------------------------------------------------------
+
+
+def quota_vcpus(answer: Mapping[str, Any]) -> int:
+    """`aws service-quotas get-service-quota` answer -> the vCPU limit."""
+    return int(float(answer["Quota"]["Value"]))
+
+
+def running_vcpus(describe_instances: Mapping[str, Any]) -> tuple[int, dict[str, int]]:
+    """(total vCPUs of the pending/running instances, the same by `project` tag) from a
+    `describe-instances` answer. The account is shared (D16): the other project's instances count
+    against the same quota."""
+    total, by_project = 0, {}
+    for reservation in describe_instances.get("Reservations", []):
+        for inst in reservation.get("Instances", []):
+            if inst.get("State", {}).get("Name") not in {"pending", "running"}:
+                continue
+            cpu = inst.get("CpuOptions", {})
+            n = int(cpu.get("CoreCount", 0)) * int(cpu.get("ThreadsPerCore", 1))
+            tags = {t["Key"]: t["Value"] for t in inst.get("Tags", [])}
+            owner = tags.get("project") or "untagged"
+            total += n
+            by_project[owner] = by_project.get(owner, 0) + n
+    return total, by_project
+
+
+def fit(profile: str, quota: int, running: int) -> tuple[bool, str]:
+    """(fits, message). A profile that does not fit names the largest one that does."""
+    need = profile_vcpus(profile)
+    free = quota - running
+    head = (
+        f"profile {profile}: {profile_nodes(profile)} nodes = {need} vCPUs; "
+        f"quota {quota}, running {running}, free {free}"
+    )
+    if need <= free:
+        return True, f"{head}: fits"
+    fits = [p for p in NODE_PROFILES if profile_vcpus(p) <= free]
+    best = max(fits, key=profile_vcpus) if fits else None
+    advice = (
+        f"try the {best} profile ({profile_vcpus(best)} vCPUs): make cloud-up NODE_PROFILE={best}"
+        if best
+        else "no profile fits: stop the other project's instances or ask for a quota increase"
+    )
+    return False, f"{head}: DOES NOT FIT; {advice}"
+
+
+# --- images: tags equal HEAD ----------------------------------------------------------------------
+
+
+def load_images(path: Path = IMAGES_YAML) -> list[dict[str, Any]]:
+    doc = yaml.safe_load(path.read_text())
+    return doc["images"] if isinstance(doc, dict) else doc
+
+
+def tag_problems(
+    repositories: Sequence[str], tags_by_repo: Mapping[str, Sequence[str]], head: str
+) -> list[str]:
+    """Repos that do not have an image tagged with HEAD's full SHA (the deploy guard)."""
+    out = []
+    for repo in repositories:
+        tags = tags_by_repo.get(repo, [])
+        if head not in tags:
+            have = ", ".join(t[:12] for t in tags) or "no tags"
+            out.append(f"{repo}: no image tagged {head[:12]} (has: {have})")
+    return out
+
+
+# --- teardown-check: what is left ----------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Leftover:
+    kind: str
+    name: str
+    detail: str = ""
+
+
+def classify(
+    found: Sequence[Leftover], expected_permanent: Sequence[str] = ()
+) -> tuple[bool, list[str]]:
+    """(clean, lines). `expected_permanent` are names that are meant to stay (ttl=permanent: the
+    state bucket); they are listed apart and do not stop the answer being CLEAN."""
+    stay = [f for f in found if f.name in expected_permanent]
+    bad = [f for f in found if f.name not in expected_permanent]
+    lines = [f"LEFTOVER {f.kind}: {f.name} {f.detail}".rstrip() for f in bad]
+    lines += [f"expected (ttl=permanent) {f.kind}: {f.name}" for f in stay]
+    return not bad, lines
+
+
+# --- cost: prices cited, arithmetic only ---------------------------------------------------------
+
+
+# USD, us-east-2, Linux On-Demand, shared tenancy. Read on 2026-12-03 from AWS's public Price List
+# files (the pricing web pages render no prices); `PRICE_SOURCES` has the file and its publish time.
+PRICES: dict[str, Decimal | None] = {
+    "m7i-flex.large": Decimal("0.09576"),  # per hour
+    "c7i-flex.large": Decimal("0.08479"),  # per hour
+    "eks_control_plane": Decimal("0.10"),  # per cluster-hour, standard support
+    "ebs_gp3_gb_month": Decimal("0.08"),  # 3,000 IOPS and 125 MB/s included
+    "public_ipv4_hour": Decimal("0.005"),  # per address-hour
+    "ecr_gb_month": Decimal("0.10"),
+}
+PRICES_READ_ON = "2026-12-03"
+_PL = "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws"
+PRICE_SOURCES = {
+    "m7i-flex.large": f"{_PL}/AmazonEC2/current/us-east-2/index.json (2026-12-01T19:55:09Z)",
+    "c7i-flex.large": f"{_PL}/AmazonEC2/current/us-east-2/index.json (2026-12-01T19:55:09Z)",
+    "ebs_gp3_gb_month": f"{_PL}/AmazonEC2/current/us-east-2/index.json (2026-12-01T19:55:09Z)",
+    "eks_control_plane": f"{_PL}/AmazonEKS/current/us-east-2/index.json (2026-11-11T15:35:57Z)",
+    "public_ipv4_hour": f"{_PL}/AmazonVPC/current/us-east-2/index.json (2026-11-30T18:27:28Z)",
+    "ecr_gb_month": f"{_PL}/AmazonECR/current/us-east-2/index.json (2026-11-27T15:28:12Z)",
+}
+# The manual's planned session lengths (M09 B3, B4): plan figures, not measurements.
+SESSION_HOURS = {"A (bring-up and smoke test)": Decimal("2.5"), "B (scale)": Decimal("5")}
+NODE_DISK_GB = 20
+KAFKA_PVC_GB = 100  # B2: gp3 100 Gi per broker
+HOURS_PER_MONTH = Decimal(730)  # AWS's convention for monthly-to-hourly
+
+
+def cost_per_hour(
+    profile: str,
+    *,
+    node_disk_gb: int,
+    kafka_pvc_gb: int,
+    pvcs: int,
+    prices: Mapping[str, Decimal | None] | None = None,
+) -> dict[str, Decimal]:
+    """$/hour of a profile: nodes + EKS control plane + EBS (node root volumes and Kafka PVCs) +
+    one public IPv4 per node. An estimate from list prices, not a measurement."""
+    prices = prices or PRICES
+    missing = [k for k, v in prices.items() if v is None]
+    if missing:
+        raise ValueError(f"prices not filled in: {missing}")
+    nodes = Decimal(0)
+    for count, itype in NODE_PROFILES[_known(profile)].values():
+        nodes += count * prices[itype]  # type: ignore[operator]
+    n_nodes = profile_nodes(profile)
+    ebs_gb = n_nodes * node_disk_gb + pvcs * kafka_pvc_gb
+    parts = {
+        "nodes": nodes,
+        "eks_control_plane": prices["eks_control_plane"],  # type: ignore[dict-item]
+        "ebs": ebs_gb * prices["ebs_gp3_gb_month"] / HOURS_PER_MONTH,  # type: ignore[operator]
+        "public_ipv4": n_nodes * prices["public_ipv4_hour"],  # type: ignore[operator]
+    }
+    parts["total"] = sum(parts.values(), Decimal(0))
+    return {k: v.quantize(Decimal("0.0001"), ROUND_HALF_EVEN) for k, v in parts.items()}
+
+
+# --- teardown-check: the tagging API's answer -----------------------------------------------------
+
+# ARN service/type pairs that bill while they exist (or block removing a VPC); anything else that
+# carries the project tag (IAM roles, subnets, security groups, Glue jobs) is free to leave.
+BILLABLE = {
+    ("ec2", "instance"),
+    ("ec2", "volume"),
+    ("ec2", "snapshot"),
+    ("ec2", "natgateway"),
+    ("ec2", "elastic-ip"),
+    ("ec2", "network-interface"),
+    ("eks", "cluster"),
+    ("eks", "nodegroup"),
+    ("elasticloadbalancing", "loadbalancer"),
+    ("ecr", "repository"),
+    ("s3", ""),
+    ("logs", "log-group"),
+}
+
+
+def arn_kind(arn: str) -> tuple[str, str]:
+    """`arn:aws:ec2:us-east-2:111:volume/vol-1` -> ('ec2', 'volume'); S3 buckets have no type."""
+    parts = arn.split(":", 5)
+    service = parts[2] if len(parts) > 2 else ""
+    resource = parts[5] if len(parts) > 5 else ""
+    kind = resource.split("/", 1)[0].split(":", 1)[0] if service != "s3" else ""
+    return service, kind
+
+
+def tagged_leftovers(answer: Mapping[str, Any]) -> list[tuple[Leftover, str]]:
+    """(leftover, ttl tag) for every billable resource in a `get-resources` answer."""
+    out = []
+    for item in answer.get("ResourceTagMappingList", []):
+        arn = item["ResourceARN"]
+        if arn_kind(arn) not in BILLABLE:
+            continue
+        tags = {t["Key"]: t["Value"] for t in item.get("Tags", [])}
+        service, kind = arn_kind(arn)
+        name = arn.split(":", 5)[-1]
+        out.append((Leftover(f"{service}:{kind}" if kind else service, name), tags.get("ttl", "?")))
+    return out
+
+
+def verdict(found: Sequence[tuple[Leftover, str]]) -> tuple[bool, list[str]]:
+    """CLEAN unless something that is not ttl=permanent is left. Permanent ones (the Terraform state
+    bucket) are listed as expected."""
+    permanent = [f.name for f, ttl in found if ttl == "permanent"]
+    return classify([f for f, _ in found], expected_permanent=permanent)
+
+
+def teardown_check() -> int:
+    answer = _aws(
+        "resourcegroupstaggingapi",
+        "get-resources",
+        "--tag-filters",
+        "Key=project,Values=stream-aml",
+    )
+    found = tagged_leftovers(answer)
+    # what the tagging API does not always return: CSI volumes, NAT gateways, clusters by name
+    extra: list[Leftover] = []
+    for cluster in _aws("eks", "list-clusters")["clusters"]:
+        if cluster.startswith("stream-aml"):
+            extra.append(Leftover("eks:cluster", cluster))
+    vols = _aws(
+        "ec2", "describe-volumes", "--filters", "Name=tag-key,Values=ebs.csi.aws.com/cluster"
+    )
+    extra += [Leftover("ec2:volume", v["VolumeId"], v["State"]) for v in vols["Volumes"]]
+    nat = _aws("ec2", "describe-nat-gateways", "--filter", "Name=state,Values=available,pending")
+    extra += [Leftover("ec2:natgateway", n["NatGatewayId"]) for n in nat["NatGateways"]]
+    # what blocks deleting the VPC or bills without the project tag (a stray LoadBalancer Service)
+    vpcs = _aws("ec2", "describe-vpcs", "--filters", "Name=tag:project,Values=stream-aml")["Vpcs"]
+    for vpc in vpcs:
+        extra.append(Leftover("ec2:vpc", vpc["VpcId"], "(free, but destroy did not remove it)"))
+        flt = f"Name=vpc-id,Values={vpc['VpcId']}"
+        enis = _aws("ec2", "describe-network-interfaces", "--filters", flt)["NetworkInterfaces"]
+        extra += [Leftover("ec2:network-interface", e["NetworkInterfaceId"]) for e in enis]
+        sgs = _aws("ec2", "describe-security-groups", "--filters", flt)["SecurityGroups"]
+        extra += [
+            Leftover("ec2:security-group", g["GroupId"]) for g in sgs if g["GroupName"] != "default"
+        ]
+    for lb in _aws("elbv2", "describe-load-balancers")["LoadBalancers"]:
+        if lb.get("VpcId") in {v["VpcId"] for v in vpcs}:
+            extra.append(Leftover("elbv2:loadbalancer", lb["LoadBalancerName"]))
+    extra += [
+        Leftover(
+            "ec2:elastic-ip", a["AllocationId"], "unassociated" if "AssociationId" not in a else ""
+        )
+        for a in _aws(
+            "ec2", "describe-addresses", "--filters", "Name=tag:project,Values=stream-aml"
+        )["Addresses"]
+    ]
+    groups = _aws("logs", "describe-log-groups", "--log-group-name-prefix", "/aws/eks/stream-aml")
+    extra += [Leftover("logs:log-group", g["logGroupName"]) for g in groups["logGroups"]]
+    seen = {f.name for f, _ in found}
+    clean, lines = verdict(found + [(e, "session") for e in extra if e.name not in seen])
+    print("\n".join(lines) if lines else "no tagged billable resources")
+    print("CLEAN" if clean else "NOT CLEAN")
+    return 0 if clean else 1
+
+
+# --- AWS / helm / terraform: thin ----------------------------------------------------------------
+
+
+def _aws(*args: str) -> Any:
+    cmd = ["aws", "--profile", PROFILE, "--region", REGION, "--output", "json", *args]
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+    except subprocess.CalledProcessError as exc:
+        print(f"aws {' '.join(args[:2])} failed (exit {exc.returncode}):", file=sys.stderr)
+        print((exc.stderr or "").strip() or "(no stderr)", file=sys.stderr)
+        raise
+    return json.loads(out) if out.strip() else None
+
+
+def _git_head() -> str:
+    return subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
+def preflight(profile: str) -> int:
+    quota = quota_vcpus(
+        _aws(
+            "service-quotas",
+            "get-service-quota",
+            "--service-code",
+            "ec2",
+            "--quota-code",
+            QUOTA_CODE,
+        )
+    )
+    running, by_project = running_vcpus(
+        _aws(
+            "ec2",
+            "describe-instances",
+            "--filters",
+            "Name=instance-state-name,Values=pending,running",
+        )
+    )
+    ok, message = fit(profile, quota, running)
+    print(message)
+    if by_project:
+        print("running vCPUs by project tag: " + json.dumps(by_project, sort_keys=True))
+    return 0 if ok else 1
+
+
+# --- images, deploy, uninstall: pure parts -------------------------------------------------------
+
+
+def load_releases(path: Path = RELEASES_YAML) -> list[dict[str, Any]]:
+    """The ordered Helm releases (`infra/helm/releases.yaml`). Refuses a file that is missing or
+    empty: `cloud-deploy` then has nothing to install and must say so, not do nothing quietly."""
+    if not path.is_file():
+        raise SystemExit(f"{path} does not exist: the Helm charts have not been written yet")
+    doc = yaml.safe_load(path.read_text()) or {}
+    releases = doc.get("releases") if isinstance(doc, dict) else None
+    if not releases:
+        raise SystemExit(f"{path} lists no releases")
+    for r in releases:
+        missing = [k for k in ("name", "chart", "namespace") if k not in r]
+        if missing:
+            raise SystemExit(f"release {r.get('name', '?')}: missing {missing} in {path}")
+    return releases
+
+
+def helm_install_args(release: Mapping[str, Any], *, sha: str, registry: str, kubeconfig: Path):
+    """`helm upgrade --install` arguments for one release. Local charts are paths under
+    infra/helm; images are `--set image.registry=... --set image.tag=<git sha>`."""
+    chart = str(release["chart"])
+    if not chart.startswith(("oci://", "http")) and "/" not in chart.removeprefix("./"):
+        chart = str(HELM_DIR / chart)
+    elif (HELM_DIR / chart).exists():
+        chart = str(HELM_DIR / chart)
+    args = [
+        "helm", "upgrade", "--install", release["name"], chart,
+        "--namespace", release["namespace"], "--create-namespace",
+        "--kubeconfig", str(kubeconfig),
+    ]  # fmt: skip
+    if release.get("version"):
+        args += ["--version", str(release["version"])]
+    for values in release.get("values", []):
+        args += ["--values", str(HELM_DIR / values)]
+    if release.get("image_tag"):
+        args += ["--set", f"image.registry={registry}", "--set", f"image.tag={sha}"]
+    if release.get("wait", True):
+        args += ["--wait", "--timeout", str(release.get("timeout", "15m"))]
+    return args
+
+
+def uninstall_order(releases: Sequence[Mapping[str, Any]]) -> list[Mapping[str, Any]]:
+    """Reverse of the install order: apps and the Kafka custom resource go before the operators
+    that must still be running to delete the PVCs (Strimzi `deleteClaim`)."""
+    return list(reversed(list(releases)))
+
+
+def volumes_left(describe_volumes: Mapping[str, Any]) -> list[str]:
+    """Ids (with state) of the EBS volumes the CSI driver made, from a `describe-volumes` answer."""
+    return [f"{v['VolumeId']} ({v['State']})" for v in describe_volumes.get("Volumes", [])]
+
+
+def pvcs_left(kubectl_pvcs: Mapping[str, Any]) -> list[str]:
+    return [
+        f"{i['metadata']['namespace']}/{i['metadata']['name']}"
+        for i in kubectl_pvcs.get("items", [])
+    ]
+
+
+# --- images, deploy, uninstall: thin (AWS, docker, helm, kubectl) --------------------------------
+
+KUBECONFIG = ROOT / "var" / "kube" / "scale.config"
+
+
+def _sh(cmd: Sequence[str], **kw: Any) -> subprocess.CompletedProcess:
+    return subprocess.run(list(cmd), cwd=ROOT, check=True, **kw)
+
+
+def _tf_outputs() -> dict[str, Any]:
+    out = subprocess.run(
+        ["terraform", f"-chdir={TF_SCALE}", "output", "-json"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    return {k: v["value"] for k, v in json.loads(out).items()}
+
+
+def _registry(urls: Mapping[str, str]) -> str:
+    return next(iter(urls.values())).split("/", 1)[0]  # the host holds the account id: not printed
+
+
+def ecr_tags(repo: str) -> list[str]:
+    try:
+        out = _aws("ecr", "describe-images", "--repository-name", repo)
+    except subprocess.CalledProcessError:
+        return []
+    return [t for i in out["imageDetails"] for t in i.get("imageTags", [])]
+
+
+def check_images() -> int:
+    head = _git_head()
+    repos = [f"stream-aml/{i['name']}" for i in load_images()]
+    problems = tag_problems(repos, {r: ecr_tags(r) for r in repos}, head)
+    if problems:
+        print(
+            f"NOT DEPLOYING: ECR does not hold HEAD ({head[:12]}) for every image:", file=sys.stderr
+        )
+        print("\n".join(f"  - {p}" for p in problems), file=sys.stderr)
+        print("run `make cloud-images` after committing, then this again", file=sys.stderr)
+        return 1
+    print(f"all {len(repos)} images are tagged {head[:12]} in ECR")
+    return 0
+
+
+def build_images(push: bool) -> int:
+    sha = _git_head()
+    dirty = subprocess.run(
+        ["git", "status", "--porcelain", "--untracked-files=no"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout.strip()  # fmt: skip
+    if dirty:
+        print(
+            "NOT BUILDING: tracked files have uncommitted changes (the tag is the commit):",
+            file=sys.stderr,
+        )
+        print(dirty, file=sys.stderr)
+        return 1
+    urls = _tf_outputs()["ecr_repositories"] if push else {}
+    if push:
+        password = subprocess.run(
+            ["aws", "--profile", PROFILE, "--region", REGION, "ecr", "get-login-password"],
+            capture_output=True, text=True, check=True,
+        ).stdout  # fmt: skip
+        _sh(
+            ["docker", "login", "--username", "AWS", "--password-stdin", _registry(urls)],
+            input=password,
+            text=True,
+        )
+    for image in load_images():
+        name = image["name"]
+        if push and sha in ecr_tags(f"stream-aml/{name}"):
+            print(f"{name}: {sha[:12]} is already in ECR (tags are immutable): skipped")
+            continue
+        tag = f"{urls[name]}:{sha}" if push else f"stream-aml/{name}:{sha}"
+        cmd = [
+            "docker", "buildx", "build", "--platform", "linux/amd64",
+            "--build-arg", f"GIT_SHA={sha}", "-f", image["dockerfile"], "-t", tag,
+            "--push" if push else "--load", image.get("context", "."),
+        ]  # fmt: skip
+        print(f"{name}: building {tag.rsplit('/', 1)[-1][:40]}")
+        _sh(cmd)
+    return 0
+
+
+def _kubeconfig(cluster: str) -> Path:
+    KUBECONFIG.parent.mkdir(parents=True, exist_ok=True)
+    _aws(
+        "eks",
+        "update-kubeconfig",
+        "--name",
+        cluster,
+        "--kubeconfig",
+        str(KUBECONFIG),
+        "--alias",
+        "stream-aml-scale",
+    )
+    return KUBECONFIG
+
+
+def deploy() -> int:
+    if check_images():
+        return 1
+    releases = load_releases()
+    out = _tf_outputs()
+    kubeconfig = _kubeconfig(out["cluster_name"])
+    sha, registry = _git_head(), _registry(out["ecr_repositories"])
+    for r in releases:
+        if r.get("repo"):
+            _sh(["helm", "repo", "add", r["repo"]["name"], r["repo"]["url"], "--force-update"])
+    for r in releases:
+        print(f"helm: {r['name']}")
+        _sh(helm_install_args(r, sha=sha, registry=registry, kubeconfig=kubeconfig))
+    return 0
+
+
+def replay() -> int:
+    """Start the replayer Jobs: the `replayer` release of releases.yaml, upgraded in place. Refuses
+    while the replayer cannot read a dataset inside a cluster (D82)."""
+    releases = {r["name"]: r for r in load_releases()}
+    if "replayer" not in releases:
+        print(
+            "NOT STARTING: infra/helm/releases.yaml has no `replayer` release. The replayer image "
+            "cannot read a dataset in a cluster yet (D82: it needs a Postgres-catalog Iceberg "
+            "table on a local file:// warehouse).",
+            file=sys.stderr,
+        )
+        return 1
+    out = _tf_outputs()
+    kubeconfig = _kubeconfig(out["cluster_name"])
+    registry = _registry(out["ecr_repositories"])
+    _sh(
+        helm_install_args(
+            releases["replayer"], sha=_git_head(), registry=registry, kubeconfig=kubeconfig
+        )
+    )
+    return 0
+
+
+def wait_volumes(timeout_s: int = 900, poll_s: int = 15) -> int:
+    """Fail closed: return non-zero (so the destroy that follows in make does not run) unless every
+    PVC and every EBS volume the CSI driver made is gone within the timeout."""
+    import time
+
+    deadline = time.time() + timeout_s
+    while True:
+        pvcs = pvcs_left(
+            json.loads(
+                subprocess.run(
+                    ["kubectl", "--kubeconfig", str(KUBECONFIG), "get", "pvc", "-A", "-o", "json"],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                ).stdout  # fmt: skip
+            )
+        )
+        vols = volumes_left(
+            _aws(
+                "ec2",
+                "describe-volumes",
+                "--filters",
+                "Name=tag-key,Values=ebs.csi.aws.com/cluster",
+            )
+        )
+        if not pvcs and not vols:
+            print("no PVCs and no CSI-made EBS volumes left")
+            return 0
+        if time.time() > deadline:
+            print(
+                f"STOPPING, nothing destroyed: still there after {timeout_s}s: {pvcs + vols}",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"waiting: PVCs {pvcs}, volumes {vols}")
+        time.sleep(poll_s)
+
+
+def uninstall() -> int:
+    """Helm releases in reverse order, then wait for the PVCs and volumes (fail closed)."""
+    out = _tf_outputs()
+    _kubeconfig(out["cluster_name"])
+    for r in uninstall_order(load_releases()):
+        print(f"helm uninstall {r['name']}")
+        subprocess.run(
+            ["helm", "uninstall", r["name"], "--namespace", r["namespace"],
+             "--kubeconfig", str(KUBECONFIG), "--wait"],
+            cwd=ROOT, check=False,
+        )  # fmt: skip
+    return wait_volumes()
+
+
+# --- banners -------------------------------------------------------------------------------------
+
+
+def hourly_line(profile: str) -> str:
+    try:
+        c = cost_per_hour(
+            profile,
+            node_disk_gb=20,
+            kafka_pvc_gb=100,
+            pvcs=PROFILE_PLATFORM[profile]["kafka_replicas"],
+        )
+    except ValueError:
+        return "cost per hour: TBD (prices not filled in)"
+    return (
+        f"list-price estimate while up: ${c['total']}/hour (nodes ${c['nodes']}, "
+        f"EKS ${c['eks_control_plane']}, EBS ${c['ebs']}, public IPv4 ${c['public_ipv4']}); "
+        "an estimate, not a measurement"
+    )
+
+
+def banner_lines(action: str, profile: str) -> list[str]:
+    head = (
+        f"node profile {profile}: {profile_nodes(profile)} nodes, {profile_vcpus(profile)} vCPUs "
+        "(quota 16, shared with edgarqa)"
+    )
+    what = {
+        "up": [
+            "infra/terraform/envs/scale: VPC, EKS cluster, node groups, ECR, S3, IAM",
+            "the cluster BILLS FROM THE MOMENT IT EXISTS, until cloud-down + teardown-check",
+            "the infrastructure tool shows its plan next and asks for `yes` again",
+        ],
+        "images": ["build 5 images for linux/amd64 and push them to ECR (storage is small)"],
+        "deploy": ["helm install of every release in infra/helm/releases.yaml; nodes keep billing"],
+        "replay": ["start the replayer Jobs; nodes keep billing for as long as the replay runs"],
+        "down": [
+            "helm uninstall every release, wait for the PVCs and EBS volumes to go, then destroy",
+            "the infrastructure tool shows the destroy plan and asks for `yes` again",
+        ],
+    }[action]
+    return [head, hourly_line(profile), *what]
+
+
+def cost_table() -> dict[str, Any]:
+    """Per-profile $/hour and the estimate for the two planned sessions (list prices x the manual's
+    planned hours). Not included, because they are not measured: cross-AZ data transfer (the one
+    figure read firsthand is $0.010 per GB regional), disk growth, S3, ECR."""
+    rows = {}
+    for profile in NODE_PROFILES:
+        c = cost_per_hour(
+            profile,
+            node_disk_gb=NODE_DISK_GB,
+            kafka_pvc_gb=KAFKA_PVC_GB,
+            pvcs=PROFILE_PLATFORM[profile]["kafka_replicas"],
+        )
+        rows[profile] = {
+            "nodes": profile_nodes(profile),
+            "vcpus": profile_vcpus(profile),
+            "usd_per_hour": {k: str(v) for k, v in c.items()},
+            "sessions_usd": {
+                name: str((c["total"] * h).quantize(Decimal("0.01"), ROUND_HALF_EVEN))
+                for name, h in SESSION_HOURS.items()
+            },
+        }
+    return {
+        "kind": "estimate from list prices, not a measurement",
+        "prices_read_on": PRICES_READ_ON,
+        "prices_usd": {k: str(v) for k, v in PRICES.items()},
+        "price_sources": PRICE_SOURCES,
+        "assumptions": {
+            "node_root_volume_gb": NODE_DISK_GB,
+            "kafka_pvc_gb": KAFKA_PVC_GB,
+            "one_public_ipv4_per_node": True,
+            "hours_per_month": str(HOURS_PER_MONTH),
+            "session_hours_from_the_manual": {k: str(v) for k, v in SESSION_HOURS.items()},
+        },
+        "not_included": [
+            "cross-AZ data transfer",
+            "disk growth beyond the sizes above",
+            "S3 and ECR storage and requests",
+            "CloudWatch",
+        ],
+        "profiles": rows,
+    }
+
+
+def confirm_action(action: str, profile: str) -> None:
+    from ops import cloud_glue
+
+    cloud_glue.confirm(banner_lines(action, profile))
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    for name in ("preflight", "cost-table"):
+        sp = sub.add_parser(name)
+        sp.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(NODE_PROFILES))
+    bn = sub.add_parser("banner")
+    bn.add_argument("action", choices=["up", "images", "deploy", "replay", "down"])
+    bn.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(NODE_PROFILES))
+    sub.add_parser("teardown-check")
+    img = sub.add_parser("images")
+    img.add_argument("--push", action="store_true")
+    for name in ("check-images", "deploy", "uninstall", "wait-volumes", "replay"):
+        sub.add_parser(name)
+    args = p.parse_args(argv)
+    if args.cmd == "preflight":
+        return preflight(args.profile)
+    if args.cmd == "banner":
+        confirm_action(args.action, args.profile)
+        return 0
+    if args.cmd == "teardown-check":
+        return teardown_check()
+    handlers = {
+        "check-images": check_images,
+        "deploy": deploy,
+        "uninstall": uninstall,
+        "wait-volumes": wait_volumes,
+        "replay": replay,
+    }
+    if args.cmd in handlers:
+        return handlers[args.cmd]()
+    if args.cmd == "images":
+        return build_images(args.push)
+    if args.cmd == "cost-table":
+        print(json.dumps(cost_table(), indent=2))
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

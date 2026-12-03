@@ -64,6 +64,8 @@ RAW_TABLE = {
     "eval/m06_fp_neighbourhood.py",
     "eval/m06_populate_cases.py",
     "eval/m06_smoke_coverage.py",
+    "eval/m09_source_counts.py",  # counts the CSV's label column (ingest check); docstring only
+    "eval/m09_spot_check.py",  # explicit feature-input columns, never the label (unit-tested)
     "eval/memory_gate.py",
     "eval/oracle_timing.py",
     "eval/pattern_gap.py",
