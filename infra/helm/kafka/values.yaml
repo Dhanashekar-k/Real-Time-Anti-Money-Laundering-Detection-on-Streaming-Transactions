@@ -13,10 +13,12 @@ jvm: {xms: 3g, xmx: 3g}
 spreadAcrossNodes: false     # required pod anti-affinity on the node, for replicas > 1
 nodeAffinityGroup: ""        # node label group=<this>; "" = anywhere
 tolerations: []
-# Partitions follow the real consumer parallelism (README of the chart): one source subtask per
-# partition in the Flink job, so tx.canonical and tx.features = the job's parallelism; the connectors
-# are one pod per bank, so the raw topics need no more than 2; nothing consumes tx.late / tx.dlq in parallel.
-partitions: {raw: 2, canonical: 4, features: 4, scores: 4, late: 1, dlq: 1}
+# Partitions follow the real consumer parallelism, except tx.canonical: each connector writes only its
+# own bank's range (connectors/banks/*.yaml, D57: bank A 0-5, bank B 6-11) and refuses to start on
+# fewer than 12 partitions, so it is 12 whatever the Flink parallelism (4 source subtasks read 3 each).
+# tx.features / tx.scores = the job's parallelism; the raw topics 2 (one connector Pod per bank; the
+# range size 6 must be a multiple of the input partitions); late and DLQ have no parallel consumer.
+partitions: {raw: 2, canonical: 12, features: 4, scores: 4, late: 1, dlq: 1}
 retention:                   # ms, as infra/compose/topics.sh
   raw: 86400000
   canonical: 172800000

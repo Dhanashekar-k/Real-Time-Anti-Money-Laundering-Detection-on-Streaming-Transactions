@@ -17,7 +17,7 @@ exporter:
   enabled: false
 partitions:
   raw: 2
-  canonical: 2
+  canonical: 12
   features: 2
   scores: 2
   late: 1

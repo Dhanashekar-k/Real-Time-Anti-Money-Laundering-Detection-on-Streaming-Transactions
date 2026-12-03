@@ -108,7 +108,7 @@ def test_kafka_matches_the_profile_table(profile: str) -> None:
 
 
 @pytest.mark.parametrize("profile", ["min12", "q16", "full24"])
-def test_partitions_follow_the_flink_parallelism_and_topics_follow_the_replication(profile) -> None:
+def test_partitions_follow_the_consumers_and_topics_follow_the_replication(profile) -> None:
     (rel,) = [r for r in _local(profile) if r["name"] == "kafka"]
     topics = {
         d["spec"]["topicName"]: d["spec"]
@@ -116,7 +116,8 @@ def test_partitions_follow_the_flink_parallelism_and_topics_follow_the_replicati
         if d["kind"] == "KafkaTopic"
     }
     par = cs.PROFILE_PLATFORM[profile]["flink_parallelism"]
-    assert topics["tx.canonical"]["partitions"] == par
+    # tx.canonical is fixed by the connectors' bank ranges (D57), the others follow the job
+    assert topics["tx.canonical"]["partitions"] == 12
     assert topics["tx.features"]["partitions"] == par
     assert {t["replicas"] for t in topics.values()} == {
         cs.PROFILE_PLATFORM[profile]["replication_factor"]
@@ -274,3 +275,31 @@ def test_kind_flink_pods_get_a_writable_checkpoint_directory_and_eks_ones_none()
         assert bool(pod.get("volumes")) is expect
         if expect:
             assert pod["containers"][0]["volumeMounts"][0]["mountPath"] == "/flink-checkpoints"
+
+
+def test_every_bank_range_fits_the_canonical_topic_and_the_raw_topics_divide_it() -> None:
+    cfg = {
+        b: yaml.safe_load((cs.ROOT / f"connectors/banks/bank_{b}.yaml").read_text()) for b in "ab"
+    }
+    ends = []
+    for b, doc in cfg.items():
+        rng = doc["output"]["canonical_partitions"] if "output" in doc else None
+        if rng is None:  # find it wherever the config keeps it
+            rng = next(v for k, v in _walk(doc) if k == "canonical_partitions")
+        ends.append(rng["first"] + rng["count"])
+        for profile in ("min12", "q16", "full24", "kind"):
+            (rel,) = [r for r in _local(profile) if r["name"] == "kafka"]
+            topics = {
+                d["spec"]["topicName"]: d["spec"]
+                for d in _docs(_template_args(rel, profile))
+                if d["kind"] == "KafkaTopic"
+            }
+            assert rng["first"] + rng["count"] <= topics["tx.canonical"]["partitions"], profile
+            assert rng["count"] % topics[f"bank_{b}.raw"]["partitions"] == 0, profile
+
+
+def _walk(node, key=""):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            yield k, v
+            yield from _walk(v, k)

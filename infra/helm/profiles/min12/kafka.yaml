@@ -15,7 +15,7 @@ tolerations:
   effect: NoSchedule
 partitions:
   raw: 2
-  canonical: 4
+  canonical: 12
   features: 4
   scores: 4
   late: 1
