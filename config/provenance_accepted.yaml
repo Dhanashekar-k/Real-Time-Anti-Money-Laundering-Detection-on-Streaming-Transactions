@@ -57,3 +57,10 @@ accepted:
       the code, cwd, then the code zip) and lets --results-dir accept an s3:// URI. Spec content, money
       arithmetic and feature math are unchanged, so fits and the feature table are byte-identical. No
       OWNER: human code. Read at M09 start.
+
+  - sha: 9d5c3002d7c8fc0149211b32c75c1713724c966a
+    applies_to: [train, features]
+    reason: >-
+      M09 Glue shuffle tuning: on Glue, spark.sql.shuffle.partitions is honored from --conf (gated by
+      AML_SPARK_SHUFFLE) instead of the hardcoded 32; local default unchanged. No change to the feature
+      oracle, money, ordering or any fit. No OWNER: human code.
