@@ -64,3 +64,12 @@ accepted:
       M09 Glue shuffle tuning: on Glue, spark.sql.shuffle.partitions is honored from --conf (gated by
       AML_SPARK_SHUFFLE) instead of the hardcoded 32; local default unchanged. No change to the feature
       oracle, money, ordering or any fit. No OWNER: human code.
+
+  - sha: d47d7d3799da73b66cf1f95e743794416365acba
+    applies_to: [train, features]
+    reason: >-
+      M09 hot-account slicing (D79): accounts above --hot-legs are cut into time slices with a
+      72h+1d look-back plus the first transaction and the last IN before the look-back; S/R rows
+      merged in one pass. Output byte-identical to the one-group table on HI-Small (hot-legs 100k)
+      and HI-Medium (defaults), plus a property test with two caught mutations. features/reference.py
+      untouched. No OWNER: human code.
