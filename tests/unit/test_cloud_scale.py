@@ -3,6 +3,7 @@ the cost arithmetic. AWS is never called."""
 
 import json
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
@@ -292,6 +293,8 @@ def test_kind_mounts_the_warehouse_read_only_at_the_same_path(tmp_path) -> None:
 
     mount = kr.kind_config(tmp_path)["nodes"][0]["extraMounts"][0]
     assert mount == {"hostPath": str(tmp_path), "containerPath": str(tmp_path), "readOnly": True}
+    other = kr.kind_config(tmp_path, Path("/Volumes/ssd/warehouse"))["nodes"][0]["extraMounts"][0]
+    assert other["hostPath"] == str(tmp_path) and other["containerPath"] == "/Volumes/ssd/warehouse"
 
 
 def test_offsets_are_summed_over_partitions_and_the_reference_is_read() -> None:

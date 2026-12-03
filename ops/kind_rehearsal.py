@@ -48,6 +48,7 @@ LOCAL_CONTAINERS_TO_PAUSE = [
     "stream-aml-redpanda-console-1",
     "stream-aml-redpanda-1",
 ]
+WAREHOUSE_COPY = ROOT / "var" / "kind-warehouse"
 SLICE = {"from": "2022-09-05", "max_messages": 120000, "rate": 3000, "dataset": "hi_small"}
 LOCAL_ONLY_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
 
@@ -70,9 +71,11 @@ def server_is_local(kubeconfig_text: str) -> bool:
     return host in LOCAL_ONLY_HOSTS
 
 
-def kind_config(warehouse: Path) -> dict[str, Any]:
-    """One node; the Iceberg warehouse is mounted at the SAME absolute path as on the host, because
-    the table metadata holds absolute file: paths."""
+def kind_config(host_dir: Path, container_dir: Path | None = None) -> dict[str, Any]:
+    """One node; the Iceberg warehouse is mounted at the SAME absolute path the table metadata holds
+    (`container_dir`, default = `host_dir`). Docker Desktop could not bind-mount the external SSD
+    (the run hung at container start), so `host_dir` is a copy of the one table under var/."""
+    container_dir = container_dir or host_dir
     return {
         "kind": "Cluster",
         "apiVersion": "kind.x-k8s.io/v1alpha4",
@@ -80,7 +83,11 @@ def kind_config(warehouse: Path) -> dict[str, Any]:
             {
                 "role": "control-plane",
                 "extraMounts": [
-                    {"hostPath": str(warehouse), "containerPath": str(warehouse), "readOnly": True}
+                    {
+                        "hostPath": str(host_dir),
+                        "containerPath": str(container_dir),
+                        "readOnly": True,
+                    }
                 ],
             }
         ],
@@ -186,8 +193,12 @@ def step_up() -> None:
         )
     warehouse = DATA_ROOT / "warehouse"
     KUBECONFIG.parent.mkdir(parents=True, exist_ok=True)
+    copy = WAREHOUSE_COPY / f"aml_{SLICE['dataset']}"
+    if not copy.is_dir():  # only the one table, copied once (about 0.8 GB for hi_small)
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        _run(["cp", "-R", str(warehouse / copy.name), str(copy)])
     cfg = ROOT / "var" / "kube" / "kind-config.yaml"
-    cfg.write_text(yaml.safe_dump(kind_config(warehouse)))
+    cfg.write_text(yaml.safe_dump(kind_config(WAREHOUSE_COPY, warehouse)))
     _run(["kind", "create", "cluster", "--name", CLUSTER, "--kubeconfig", str(KUBECONFIG),
           "--config", str(cfg), "--wait", "180s"])  # fmt: skip
     guard_cluster()
