@@ -301,6 +301,46 @@ def topic_total(topic: str) -> int:
     return sum_offsets(_text(out))
 
 
+COUNT_SCRIPT = """
+import os, time, uuid
+from confluent_kafka import Consumer, TopicPartition
+topic = os.environ["COUNT_TOPIC"]
+cfg = {"bootstrap.servers": os.environ["AML_KAFKA_BROKERS"], "group.id": "count-" + uuid.uuid4().hex}
+cfg.update({"isolation.level": "read_committed", "enable.auto.commit": False})
+cfg.update({"enable.partition.eof": True, "auto.offset.reset": "earliest"})
+c = Consumer(cfg)
+parts = sorted(c.list_topics(topic, timeout=20).topics[topic].partitions)
+wm = {p: c.get_watermark_offsets(TopicPartition(topic, p), timeout=20) for p in parts}
+c.assign([TopicPartition(topic, p, wm[p][0]) for p in parts])
+n, keys, done, t0 = 0, set(), set(), time.time()
+while len(done) < len(parts) and time.time() - t0 < 180:
+    m = c.poll(2)
+    if m is None:
+        continue
+    if m.error():
+        if m.error().code() == -191:
+            done.add(m.partition())
+        continue
+    n += 1
+    keys.add(m.key())
+print(n, len(keys), sum(hi for lo, hi in wm.values()), sum(lo for lo, hi in wm.values()))
+"""
+
+
+def committed_counts(topic: str) -> dict[str, int]:
+    """Committed data records of a topic, read inside the cluster (the broker's DNS is internal),
+    next to its end and start offsets: end - start - records = control records of Kafka transactions."""
+    out = _text(
+        kubectl("exec", "-n", "aml", "deploy/scorer", "--", "env", f"COUNT_TOPIC={topic}",
+                "python", "-c", COUNT_SCRIPT, capture_output=True, text=True)
+    )  # fmt: skip
+    records, keys, end, start = (int(x) for x in out.strip().splitlines()[-1].split())
+    return {
+        "records": records, "distinct_keys": keys, "end_offsets": end, "start_offsets": start,
+        "control_records": end - start - records,
+    }  # fmt: skip
+
+
 def pg_counts() -> dict[str, int]:
     out = kubectl("exec", "-n", "aml", "postgres-0", "--", "psql", "-U", "postgres", "-d", "aml",
                   "-At", "-F", ",",
@@ -379,6 +419,7 @@ def step_report(attested: bool, started: float, sizes: Mapping[str, str]) -> dic
         "kubernetes_server": kube_version(),
         "kind_node_image": KIND_NODE_IMAGE,
         "topic_totals": totals,
+        "committed_records": {t: committed_counts(t) for t in watch},
         "features_minus_scores": (
             totals["tx.features"] - totals["tx.scores"] if attested else None
         ),
