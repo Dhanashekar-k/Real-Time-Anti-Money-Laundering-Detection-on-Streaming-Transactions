@@ -1,0 +1,50 @@
+{
+  "what": "linux/amd64 cross-builds on an arm64 Mac (docker buildx --platform linux/amd64), the images cloud-images pushes; sizes as Docker reports them (containerd image store: not a registry's compressed size)",
+  "built_from_git_sha_label": true,
+  "measured_at": "2026-12-03T15:10:21+00:00",
+  "git_sha_at_recording": "23e3dc525f02144b1d98d8d8787d00c31cd85c4a",
+  "images": {
+    "replayer": {
+      "docker_images_size": "550MB",
+      "inspect_size_bytes": 549654840,
+      "architecture": "amd64",
+      "os": "linux",
+      "revision_label": "dc112a093a7e5f4abc1317f26cfc559b81109804"
+    },
+    "connector": {
+      "docker_images_size": "89.1MB",
+      "inspect_size_bytes": 89140363,
+      "architecture": "amd64",
+      "os": "linux",
+      "revision_label": "dc112a093a7e5f4abc1317f26cfc559b81109804"
+    },
+    "flink-features": {
+      "docker_images_size": "695MB",
+      "inspect_size_bytes": 694780758,
+      "architecture": "amd64",
+      "os": "linux",
+      "revision_label": "dc112a093a7e5f4abc1317f26cfc559b81109804"
+    },
+    "scorer": {
+      "docker_images_size": "822MB",
+      "inspect_size_bytes": 822375123,
+      "architecture": "amd64",
+      "os": "linux",
+      "revision_label": "dc112a093a7e5f4abc1317f26cfc559b81109804"
+    },
+    "alerts": {
+      "docker_images_size": "106MB",
+      "inspect_size_bytes": 105607118,
+      "architecture": "amd64",
+      "os": "linux",
+      "revision_label": "dc112a093a7e5f4abc1317f26cfc559b81109804"
+    },
+    "mlflow": {
+      "docker_images_size": "325MB",
+      "inspect_size_bytes": 324912867,
+      "architecture": "amd64",
+      "os": "linux",
+      "revision_label": "dc112a093a7e5f4abc1317f26cfc559b81109804"
+    }
+  }
+}

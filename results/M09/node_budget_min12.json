@@ -1,6 +1,6 @@
 {
-  "git_sha": "dc112a093a7e5f4abc1317f26cfc559b81109804",
-  "timestamp": "2026-12-03T14:45:39+00:00",
+  "git_sha": "23e3dc525f02144b1d98d8d8787d00c31cd85c4a",
+  "timestamp": "2026-12-03T15:29:45+00:00",
   "profile": "min12",
   "rows": [
     {
@@ -18,7 +18,7 @@
     {
       "what": "mlflow/mlflow",
       "cpu_m": 100.0,
-      "memory_mi": 512.0,
+      "memory_mi": 768.0,
       "source": "rendered chart"
     },
     {
@@ -126,7 +126,7 @@
   ],
   "requests": {
     "cpu_m": 1705,
-    "memory_mi": 5264
+    "memory_mi": 5520
   },
   "allocatable_estimate": {
     "cpu_m": 1930,
@@ -134,7 +134,7 @@
   },
   "committed_percent": {
     "cpu": 88.3,
-    "memory": 74.1
+    "memory": 77.7
   },
   "over_committed": false,
   "kind": "sum of requests against an ESTIMATED allocatable; not a measurement of use"

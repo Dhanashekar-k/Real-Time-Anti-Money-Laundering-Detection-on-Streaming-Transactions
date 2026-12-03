@@ -51,6 +51,7 @@ spec:
             - name: PGPASSWORD
               valueFrom: {secretKeyRef: {name: postgres-credentials, key: postgres}}
             - {name: AWS_REGION, value: {{ .Values.region | quote }}}
+            - {name: MLFLOW_SERVER_ENABLE_JOB_EXECUTION, value: "false"}
           ports: [{name: http, containerPort: 5000}]
           readinessProbe:
             exec:

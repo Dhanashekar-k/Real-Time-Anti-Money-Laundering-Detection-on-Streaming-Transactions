@@ -10,7 +10,10 @@ region: us-east-2
 # MLflow 3.x refuses a Host header it does not know.
 allowedHosts: "mlflow,mlflow:*,mlflow.aml,mlflow.aml:*,mlflow.aml.svc,mlflow.aml.svc:*,mlflow.aml.svc.cluster.local,mlflow.aml.svc.cluster.local:*,localhost,localhost:*,127.0.0.1,127.0.0.1:*"
 resources:
-  requests: {cpu: 100m, memory: 512Mi}
-  limits: {memory: 512Mi}
+  # Measured on kind (cgroup anon memory): 1.85 GiB with the job executor on (one job runner and
+  # eight huey consumers of ~230 MiB each; 512 Mi and 1280 Mi were both OOMKilled), 0.36 GiB with
+  # it off (env below). The scorer needs no MLflow jobs.
+  requests: {cpu: 100m, memory: 768Mi}
+  limits: {memory: 768Mi}
 nodeSelector: {}
 tolerations: []

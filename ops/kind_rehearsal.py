@@ -163,8 +163,16 @@ def _text(proc: subprocess.CompletedProcess) -> str:
     return proc.stdout if isinstance(proc.stdout, str) else proc.stdout.decode()
 
 
+TAG_FILE = ROOT / "var" / "kube" / "kind_image_tag"
+
+
 def _sha() -> str:
     return cs._git_head()
+
+
+def _image_tag() -> str:
+    """Tag of the images loaded into the node (the commit they were built from); HEAD if none."""
+    return TAG_FILE.read_text().strip() if TAG_FILE.is_file() else _sha()
 
 
 def step_free_memory() -> list[str]:
@@ -217,6 +225,7 @@ def step_images() -> dict[str, str]:
             "tracked files have uncommitted changes (the tag is the commit):\n" + dirty
         )
     sizes = {}
+    TAG_FILE.write_text(sha)
     for image in cs.load_images():
         name = image["name"]
         tag = f"stream-aml/{name}:{sha}"
@@ -245,7 +254,7 @@ def step_deploy() -> None:
     guard_cluster()
     releases = cs.load_releases(profile=PROFILE, stage="deploy")
     cs.install_releases(
-        releases, sha=_sha(), registry="", kubeconfig=KUBECONFIG, profile=PROFILE,
+        releases, sha=_image_tag(), registry="", kubeconfig=KUBECONFIG, profile=PROFILE,
         outputs=None, run_id=cs.new_run_id(),
     )  # fmt: skip
 
@@ -266,7 +275,7 @@ def step_replay() -> None:
     releases = cs.load_releases(profile=PROFILE, stage="replay")
     pw = os.environ.get("AML_PG_PASSWORD", "postgres")
     cs.install_releases(
-        releases, sha=_sha(), registry="", kubeconfig=KUBECONFIG, profile=PROFILE,
+        releases, sha=_image_tag(), registry="", kubeconfig=KUBECONFIG, profile=PROFILE,
         outputs=None, run_id=cs.new_run_id(),
         extra_set=replay_sets(warehouse=DATA_ROOT / "warehouse", pg_password=pw),
     )  # fmt: skip
@@ -326,6 +335,7 @@ def step_report(attested: bool, started: float, sizes: Mapping[str, str]) -> dic
     pods = _text(kubectl("get", "pods", "-A", "-o", "wide", capture_output=True, text=True))
     record = {
         "git_sha": _sha(),
+        "image_tag": _image_tag(),
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()),
         "what": "kind rehearsal of Session A: no AWS call, native-arch images, local catalog",
         "slice": SLICE,
