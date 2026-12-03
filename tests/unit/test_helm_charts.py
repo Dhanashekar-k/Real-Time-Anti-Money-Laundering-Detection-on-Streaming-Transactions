@@ -264,3 +264,13 @@ def test_the_cloud_profiles_checkpoint_every_30_seconds_and_kind_every_5() -> No
         (fd,) = [d for d in _docs(_template_args(fj, profile)) if d["kind"] == "FlinkDeployment"]
         args = fd["spec"]["job"]["args"]
         assert args[args.index("--checkpoint-ms") + 1] == str(want), profile
+
+
+def test_kind_flink_pods_get_a_writable_checkpoint_directory_and_eks_ones_none() -> None:
+    for profile, expect in (("kind", True), ("min12", False)):
+        (fj,) = [r for r in _local(profile) if r["name"] == "flink-job"]
+        (fd,) = [d for d in _docs(_template_args(fj, profile)) if d["kind"] == "FlinkDeployment"]
+        pod = fd["spec"]["podTemplate"]["spec"]
+        assert bool(pod.get("volumes")) is expect
+        if expect:
+            assert pod["containers"][0]["volumeMounts"][0]["mountPath"] == "/flink-checkpoints"

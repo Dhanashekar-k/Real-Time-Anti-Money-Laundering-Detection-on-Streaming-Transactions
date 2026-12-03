@@ -50,6 +50,16 @@ spec:
           ports:
             - {name: metrics, containerPort: {{ .Values.metrics.port }}}
           {{- end }}
+          {{- if not .Values.checkpointBucket }}
+          volumeMounts:
+            - {name: checkpoints, mountPath: /flink-checkpoints}
+          {{- end }}
+      {{- if not .Values.checkpointBucket }}
+      # kind: checkpoints on each Pod's own disk. A restore after a Pod loss is NOT possible this way
+      # (the JobManager cannot read a TaskManager's files); only the EKS setting (S3) is recoverable.
+      volumes:
+        - {name: checkpoints, emptyDir: {}}
+      {{- end }}
   job:
     jarURI: local:///opt/flink/usrlib/flink-features.jar
     entryClass: com.streamaml.features.FeatureJob
