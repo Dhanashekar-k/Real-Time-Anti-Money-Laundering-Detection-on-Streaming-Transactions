@@ -22,11 +22,5 @@ partitions:
   scores: 2
   late: 1
   dlq: 1
-# Records carry their 2022 event time as the Kafka timestamp, so a 24 h retention deletes closed
-# segments while a replay runs (seen on kind: log start offsets 4,337 and 4,130 on tx.features).
-# Kept forever here so the rehearsal's counts are of the whole topic; EKS: see D83.
-retention:
-  raw: -1
-  canonical: -1
-  features: -1
-  scores: -1
+# Retention: the chart's default (no time limit, no size limit). Records carry their 2022 event time as the
+# Kafka timestamp, so a time retention deleted old segments during the rehearsal's first run (D83).

@@ -20,3 +20,15 @@ partitions:
   scores: 8
   late: 1
   dlq: 1
+# retention.bytes per partition: python -m ops.kafka_disk_budget (results/M09/kafka_disk_budget.json); a unit test
+# recomputes it. retention.ms stays -1 (chart default). Together with 256 MiB segments, the worst case on one
+# broker is under 80 GiB of its 100 GiB volume.
+retention:
+  bytes:
+    bankA: 1812987904
+    bankB: 3753902080
+    canonical: 717225984
+    features: 5754585088
+    scores: 835715072
+    late: 1073741824
+    dlq: 1073741824

@@ -1,12 +1,12 @@
 {{- $v := .Values }}
 {{- $topics := list
-  (dict "name" "bank_a.raw" "p" $v.partitions.raw "r" $v.retention.raw)
-  (dict "name" "bank_b.raw" "p" $v.partitions.raw "r" $v.retention.raw)
-  (dict "name" "tx.canonical" "p" $v.partitions.canonical "r" $v.retention.canonical)
-  (dict "name" "tx.features" "p" $v.partitions.features "r" $v.retention.features)
-  (dict "name" "tx.scores" "p" $v.partitions.scores "r" $v.retention.scores)
-  (dict "name" "tx.late" "p" $v.partitions.late "r" $v.retention.late)
-  (dict "name" "tx.dlq" "p" $v.partitions.dlq "r" $v.retention.dlq) }}
+  (dict "name" "bank_a.raw" "p" $v.partitions.raw "r" $v.retention.bytes.bankA)
+  (dict "name" "bank_b.raw" "p" $v.partitions.raw "r" $v.retention.bytes.bankB)
+  (dict "name" "tx.canonical" "p" $v.partitions.canonical "r" $v.retention.bytes.canonical)
+  (dict "name" "tx.features" "p" $v.partitions.features "r" $v.retention.bytes.features)
+  (dict "name" "tx.scores" "p" $v.partitions.scores "r" $v.retention.bytes.scores)
+  (dict "name" "tx.late" "p" $v.partitions.late "r" $v.retention.bytes.late)
+  (dict "name" "tx.dlq" "p" $v.partitions.dlq "r" $v.retention.bytes.dlq) }}
 {{- range $t := $topics }}
 ---
 apiVersion: kafka.strimzi.io/v1
@@ -21,5 +21,7 @@ spec:
   partitions: {{ $t.p }}
   replicas: {{ $v.replicationFactor }}
   config:
-    retention.ms: {{ $t.r }}
+    retention.ms: {{ $v.retention.ms | int64 }}
+    retention.bytes: {{ $t.r | int64 }}
+    segment.bytes: {{ $v.retention.segmentBytes | int64 }}
 {{- end }}

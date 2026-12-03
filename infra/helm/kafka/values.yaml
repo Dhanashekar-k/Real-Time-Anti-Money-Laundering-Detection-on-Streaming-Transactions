@@ -19,13 +19,22 @@ tolerations: []
 # tx.features / tx.scores = the job's parallelism; the raw topics 2 (one connector Pod per bank; the
 # range size 6 must be a multiple of the input partitions); late and DLQ have no parallel consumer.
 partitions: {raw: 2, canonical: 12, features: 4, scores: 4, late: 1, dlq: 1}
-retention:                   # ms, as infra/compose/topics.sh
-  raw: 86400000
-  canonical: 172800000
-  features: 86400000
-  scores: 172800000
-  late: 604800000
-  dlq: 604800000
+# NO time retention on any profile (D83). Replayed records carry their 2022 event time as the Kafka
+# timestamp (Flink's event time depends on it, so it is not changed), which is older than any
+# retention.ms: Kafka deleted old segments while a replay ran (kind run 1). What bounds a volume is
+# retention.bytes PER PARTITION, set per EKS profile from ops/kafka_disk_budget.py
+# (results/M09/kafka_disk_budget.json); -1 here = unbounded (kind: a 120,000-record slice on a small disk).
+retention:
+  ms: -1
+  segmentBytes: 268435456    # 256 MiB (Kafka's default 1 GiB would let each partition overshoot its cap by that much)
+  bytes:                     # per partition, -1 = unlimited
+    bankA: -1
+    bankB: -1
+    canonical: -1
+    features: -1
+    scores: -1
+    late: -1
+    dlq: -1
 exporter:
   enabled: true
   resources:

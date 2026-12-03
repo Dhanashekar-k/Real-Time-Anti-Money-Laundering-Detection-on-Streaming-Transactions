@@ -303,3 +303,60 @@ def _walk(node, key=""):
         for k, v in node.items():
             yield k, v
             yield from _walk(v, k)
+
+
+# --- topic retention (D83): no time limit anywhere; a size cap bounds every EKS volume ------------
+
+
+def _topic_specs(profile: str) -> dict[str, dict]:
+    (rel,) = [r for r in _local(profile) if r["name"] == "kafka"]
+    return {
+        d["spec"]["topicName"]: d["spec"]
+        for d in _docs(_template_args(rel, profile))
+        if d["kind"] == "KafkaTopic"
+    }
+
+
+@pytest.mark.parametrize("profile", ["min12", "q16", "full24", "kind"])
+def test_no_profile_deletes_records_by_age(profile: str) -> None:
+    """Replayed records carry 2022 event time as their Kafka timestamp: any retention.ms deletes
+    them while the replay runs (kind run 1). Every topic, every profile: -1."""
+    topics = _topic_specs(profile)
+    assert topics
+    for name, spec in topics.items():
+        assert int(spec["config"]["retention.ms"]) == -1, f"{profile} {name}"
+        assert int(spec["config"]["segment.bytes"]) == 268435456
+
+
+@pytest.mark.parametrize("profile", ["min12", "q16", "full24"])
+def test_every_eks_topic_has_a_size_cap_that_fits_the_volume(profile: str) -> None:
+    from ops import kafka_disk_budget as kb
+
+    topics = _topic_specs(profile)
+    k = kb.profile_kafka(profile)
+    volume = kb.gib_of(k["storage"]["size"])
+    seg = kb.SEGMENT_BYTES
+    caps = {n: int(s["config"]["retention.bytes"]) for n, s in topics.items()}
+    assert all(c > 0 for c in caps.values()), f"{profile}: an EKS topic is unbounded: {caps}"
+    # every broker holds one replica of every partition (replicas == RF), each up to cap + a segment
+    worst = sum(s["partitions"] * (caps[n] + seg) for n, s in topics.items())
+    assert worst <= volume * kb.USABLE_FRACTION, (
+        f"{profile}: {worst} bytes > 80 % of the volume (D84)"
+    )
+
+
+@pytest.mark.parametrize("profile", ["min12", "q16", "full24"])
+def test_the_committed_caps_are_what_the_budget_computes(profile: str) -> None:
+    """The profile files hold the numbers of results/M09/kafka_disk_budget.json, which the budget
+    computes from the record sizes it wrote down: a change of either one fails here."""
+    from ops import kafka_disk_budget as kb
+
+    doc = json.loads((kb.ROOT / "results" / "M09" / "kafka_disk_budget.json").read_text())
+    want = kb.budget(profile, doc["per_record_disk_bytes"], doc["fraction_of_replayed_records"])
+    assert doc["profiles"][profile] == json.loads(json.dumps(want))
+    names = {
+        "bank_a.raw": "bankA", "bank_b.raw": "bankB", "tx.canonical": "canonical",
+        "tx.features": "features", "tx.scores": "scores", "tx.late": "late", "tx.dlq": "dlq",
+    }  # fmt: skip
+    have = yaml.safe_load((HELM / "profiles" / profile / "kafka.yaml").read_text())["retention"]
+    assert {names[t]: c for t, c in want["retention_bytes_per_partition"].items()} == have["bytes"]

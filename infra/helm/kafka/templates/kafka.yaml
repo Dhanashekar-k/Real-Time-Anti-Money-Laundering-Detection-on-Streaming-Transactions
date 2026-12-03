@@ -20,6 +20,8 @@ spec:
       transaction.state.log.min.isr: {{ .Values.minInsyncReplicas }}
       auto.create.topics.enable: "false"   # a typo in a topic name must fail, as on the local broker
       transaction.max.timeout.ms: 900000   # the Flink sinks use 600000
+      log.retention.check.interval.ms: 10000   # retention.bytes is enforced every 10 s (default 300 s) ...
+      log.segment.delete.delay.ms: 5000        # ... and deleted segments free their space after 5 s (default 60 s)
   entityOperator:
     topicOperator: {}
     {{- if or .Values.nodeAffinityGroup .Values.tolerations }}

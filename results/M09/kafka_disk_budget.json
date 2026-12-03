@@ -1,0 +1,154 @@
+{
+  "assumptions": {
+    "compression": "not applied (upper bound); Flink's sink sets none, the replayer and scorer use zstd",
+    "hi_large_rows": 179702229,
+    "internal_reserve_bytes": 2147483648,
+    "key_bytes": 16,
+    "record_overhead_bytes": 12,
+    "segment_bytes": 268435456,
+    "small_topic_cap_bytes": 1073741824,
+    "usable_fraction_of_a_volume": 0.8
+  },
+  "fraction_of_replayed_records": {
+    "bank_a.raw": 0.5463648606650782,
+    "bank_b.raw": 0.4536351393349218,
+    "tx.canonical": 1.0,
+    "tx.features": 1.0,
+    "tx.scores": 1.0
+  },
+  "git_dirty": true,
+  "git_sha": "052d475d24239830611c6a2547031c078ac3c692",
+  "inputs": {
+    "avro_upper_bounds_computed": {
+      "n_features": 85,
+      "tx.features": 838,
+      "tx.scores_candidate": 1110,
+      "tx.scores_non_candidate": 97
+    },
+    "candidate_share_measured": 0.000825,
+    "canonical_value_bytes_measured": 133.9,
+    "scores_value_bytes_blended": 97.83572500000001
+  },
+  "per_record_disk_bytes": {
+    "bank_a.raw": 124.89567430025446,
+    "bank_b.raw": 311.3236765061864,
+    "tx.canonical": 161.9,
+    "tx.features": 866,
+    "tx.scores": 125.83572500000001
+  },
+  "profiles": {
+    "full24": {
+      "bytes_one_copy_of_the_whole_replay_needs": 244970382639,
+      "partitions": {
+        "bank_a.raw": 2,
+        "bank_b.raw": 2,
+        "tx.canonical": 12,
+        "tx.dlq": 1,
+        "tx.features": 8,
+        "tx.late": 1,
+        "tx.scores": 8
+      },
+      "records_each_topic_keeps": 53167167,
+      "replicas": 3,
+      "replication_factor": 3,
+      "retention_bytes_per_partition": {
+        "bank_a.raw": 1812987904,
+        "bank_b.raw": 3753902080,
+        "tx.canonical": 717225984,
+        "tx.dlq": 1073741824,
+        "tx.features": 5754585088,
+        "tx.late": 1073741824,
+        "tx.scores": 835715072
+      },
+      "segment_bytes": 268435456,
+      "share_of_hi_large_kept": 0.2959,
+      "usable_bytes": 85899345920,
+      "volume_gib": 100,
+      "volume_gib_that_would_hold_it": 301,
+      "whole_replay_fits": false,
+      "worst_case_bytes_on_one_broker": 83737182208,
+      "worst_case_fits_the_volume": true
+    },
+    "min12": {
+      "bytes_one_copy_of_the_whole_replay_needs": 244970382639,
+      "partitions": {
+        "bank_a.raw": 2,
+        "bank_b.raw": 2,
+        "tx.canonical": 12,
+        "tx.dlq": 1,
+        "tx.features": 4,
+        "tx.late": 1,
+        "tx.scores": 4
+      },
+      "records_each_topic_keeps": 54742491,
+      "replicas": 1,
+      "replication_factor": 1,
+      "retention_bytes_per_partition": {
+        "bank_a.raw": 1867513856,
+        "bank_b.raw": 3865051136,
+        "tx.canonical": 738197504,
+        "tx.dlq": 1073741824,
+        "tx.features": 11851005952,
+        "tx.late": 1073741824,
+        "tx.scores": 1721761792
+      },
+      "segment_bytes": 268435456,
+      "share_of_hi_large_kept": 0.3046,
+      "usable_bytes": 85899345920,
+      "volume_gib": 100,
+      "volume_gib_that_would_hold_it": 299,
+      "whole_replay_fits": false,
+      "worst_case_bytes_on_one_broker": 83741376512,
+      "worst_case_fits_the_volume": true
+    },
+    "q16": {
+      "bytes_one_copy_of_the_whole_replay_needs": 244970382639,
+      "partitions": {
+        "bank_a.raw": 2,
+        "bank_b.raw": 2,
+        "tx.canonical": 12,
+        "tx.dlq": 1,
+        "tx.features": 4,
+        "tx.late": 1,
+        "tx.scores": 4
+      },
+      "records_each_topic_keeps": 54742491,
+      "replicas": 3,
+      "replication_factor": 3,
+      "retention_bytes_per_partition": {
+        "bank_a.raw": 1867513856,
+        "bank_b.raw": 3865051136,
+        "tx.canonical": 738197504,
+        "tx.dlq": 1073741824,
+        "tx.features": 11851005952,
+        "tx.late": 1073741824,
+        "tx.scores": 1721761792
+      },
+      "segment_bytes": 268435456,
+      "share_of_hi_large_kept": 0.3046,
+      "usable_bytes": 85899345920,
+      "volume_gib": 100,
+      "volume_gib_that_would_hold_it": 299,
+      "whole_replay_fits": false,
+      "worst_case_bytes_on_one_broker": 83741376512,
+      "worst_case_fits_the_volume": true
+    }
+  },
+  "raw_sample": {
+    "day": "2022-09-05",
+    "mean_key_plus_value_bytes": {
+      "bank_a.raw": 112.89567430025446,
+      "bank_b.raw": 299.3236765061864
+    },
+    "messages": {
+      "bank_a.raw": 263703,
+      "bank_b.raw": 218947
+    },
+    "share_of_messages": {
+      "bank_a.raw": 0.5463648606650782,
+      "bank_b.raw": 0.4536351393349218
+    }
+  },
+  "timestamp": "2026-12-03T20:12:46+00:00",
+  "what": "Kafka disk budget of the HI-Large replay per EKS profile (D83); sizes are uncompressed upper bounds"
+}
