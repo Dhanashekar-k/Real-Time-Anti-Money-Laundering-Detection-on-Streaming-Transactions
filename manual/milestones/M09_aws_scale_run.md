@@ -7,14 +7,15 @@
 **Timebox:** 14 h fast / 18 h full · **Trigger:** cluster unhealthy after 2 h in Session A → destroy, debug locally (kind/k3d), retry another day. Never debug for hours on a billing cluster.
 **Role signal:** Cloud (Terraform, EKS, S3, Glue, Athena, IAM), big data at real volume, cost discipline with receipts.
 
-## Status (2026-12-03; checklist, see D80-D82 and `results/M09/`)
-- [x] **Part A, T1:** HI-Large ingest and features on Glue 5.1 ran (D80; `results/M09/hi_large/glue_*.json`, counts equal the CSV's, checked in Athena and by `source_counts.json`).
-- [ ] **Part A step 5, the 1,000-row spot check:** `eval/m09_spot_check.py` and `make cloud-glue-spotcheck DS=hi_large` are written; proven locally on HI-Medium (0 of 85,000 cells differ, including a run that forces the look-back path; two sensitivity runs fail as they should, `results/M09/hi_medium/spot_check_local_*.json`). **Not yet run on HI-Large (an Athena run that bills).**
-- [x] Terraform `infra/terraform/envs/scale/` written, `fmt`/`validate` clean, cost-guard reviewed and fixed (D81). Not planned or applied.
-- [x] Images: five Dockerfiles built natively and one cross-built for amd64 (D82). Open: the replayer cannot read a dataset in a cluster, the scorer needs an MLflow server and an attestation file.
-- [x] Node profiles `q16` (default, the whole 16-vCPU quota), `min12`, `full24`; `make cloud-preflight`, `cloud-up`, `cloud-images`, `cloud-deploy`, `cloud-replay`, `cloud-down`, `teardown-check` written and unit-tested with AWS mocked; never run.
-- [x] `ops/reconcile_runs.py` (B4.5 needs a run-vs-run diff; none existed).
-- [ ] **Helm charts (`infra/helm/`) and `releases.yaml`: not written.** [ ] **kind rehearsal (the free Session A): not done.** [ ] Session A, Session B, T4/T5, fault at scale, T11 cost: not started.
+## Status (2026-12-03; checklist, see D80-D83 and `results/M09/`)
+- [x] **Part A, T1:** HI-Large ingest and features on Glue 5.1 ran (D80).
+- [x] **Part A step 5, the 1,000-row spot check:** ran on HI-Large through Athena, 0 mismatches in 85,000 cells (`results/M09/hi_large/spot_check.json`, D81 update).
+- [x] Terraform `infra/terraform/envs/scale/`: `fmt`/`validate` clean, cost-guard reviewed twice and fixed (D81). Profiles `none` (EKS probe), `min12` (Session A, default), `q16` (Session B), `full24`; Kubernetes 1.36. **Not planned or applied.**
+- [x] Helm charts, `releases.yaml`, per-profile values (D83); rendered for every profile in unit tests; the single system node of min12 is at 88% CPU and 78% memory of requests (an estimate, `results/M09/node_budget_min12.json`).
+- [x] Six images build for linux/amd64 (`results/M09/image_sizes_amd64.json`); never run as amd64.
+- [x] Replayer catalog (jdbc or Glue), `make cloud-replayer-readcheck`, `make cloud-model-publish`, thresholds export (D82 update). [ ] HI-Small is not on Glue yet (`make cloud-glue-run JOB=csv_to_iceberg DS=hi_small`).
+- [x] kind rehearsal: everything up to `tx.features` ran, canonical count equal to the local run (`results/M09/kind_rehearsal.json`). [ ] **Alert count equal to the local run: NOT DONE, blocked on the provenance attestation (D68: two commits wait for the owner).**
+- [ ] EKS probe (`make cloud-up PROFILE=none`), Session A, Session B, T4/T5, fault at scale (`ops/reconcile_runs.py`), T11 cost: not started.
 
 ## Preconditions
 - [ ] Phase 0 AWS steps done: credits recorded, days remaining recorded (Phase 5 must finish inside the 6-month window), allowed instance types confirmed with `aws ec2 describe-instance-types --filters Name=free-tier-eligible,Values=true`
