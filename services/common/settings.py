@@ -17,3 +17,7 @@ API_DB_USER = "aml_api"  # row-level security applies to it (CLAUDE.md rule 11)
 API_DB_PASSWORD = os.environ.get("AML_API_DB_PASSWORD", "aml_api_dev")
 
 MLFLOW_URI = os.environ.get("MLFLOW_TRACKING_URI", "http://localhost:5001")
+
+# Where the Prometheus endpoint of the scorer and the alert service listens. Loopback by default
+# (a laptop run exposes nothing); a Pod sets 0.0.0.0, or the kubelet and Prometheus cannot reach it.
+METRICS_ADDR = os.environ.get("AML_METRICS_ADDR", "127.0.0.1")

@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 from services.alerts import loop
-from services.common import avro_wire, db, thresholds
+from services.common import avro_wire, db, settings, thresholds
 
 ROOT = Path(__file__).resolve().parents[2]
 SCORE_SCHEMA = json.loads((ROOT / "contracts" / "score.avsc").read_text())
@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
         buckets=(50, 100, 250, 500, 1000, 2000, 5000, 10000, 30000, 60000, 300000),
     )
     if args.metrics_port:
-        start_http_server(args.metrics_port, addr="127.0.0.1")
+        start_http_server(args.metrics_port, addr=settings.METRICS_ADDR)
 
     decoder = avro_wire.Decoder(avro_wire.ConfluentRegistry(SCHEMA_REGISTRY), SCORE_SCHEMA)
     pool = db.service_pool(dbname=args.dbname)

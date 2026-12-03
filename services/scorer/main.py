@@ -133,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     batch_s = Histogram("batch_seconds", "seconds per batch")
     gauge = Gauge("model_version", "the loaded model version (numeric)")
     if args.metrics_port:
-        start_http_server(args.metrics_port, addr="127.0.0.1")
+        start_http_server(args.metrics_port, addr=settings.METRICS_ADDR)
 
     registry_client = avro_wire.ConfluentRegistry(SCHEMA_REGISTRY)
     decoder = avro_wire.Decoder(registry_client, FEATURE_SCHEMA)
