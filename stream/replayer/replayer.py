@@ -1,4 +1,5 @@
-"""Replay the lake's transactions as two banks' native records onto `bank_a.raw` / `bank_b.raw`.
+"""Replay the lake's transactions as the banks' native records onto `bank_a.raw` / `bank_b.raw`
+(and `bank_c.raw` with `--owners 3`, M10).
 
     make replay DS=hi_small FROM=2022-09-01 TO=2022-09-02 ASAP=1
     uv run python -m stream.replayer.replayer --ds hi_small --from 2022-09-01 --to 2022-09-02 \
@@ -31,11 +32,12 @@ import pyarrow as pa
 import pyarrow.compute as pc
 
 from stream.replayer import catalog as catalog_mod
+from stream.replayer import owners as owners_mod
 from stream.replayer import render
 from stream.replayer.columns import SELECTED_FIELDS
 from stream.settings import BROKERS, CLIENT_CONFIG, PRODUCER_CONFIG
 
-TOPICS = {"A": "bank_a.raw", "B": "bank_b.raw"}
+TOPICS = {"A": "bank_a.raw", "B": "bank_b.raw", "C": "bank_c.raw"}
 DAY_MS = 86_400_000
 HEADER = "replay_emit_ts_ms"
 
@@ -54,7 +56,7 @@ class Shift:
     `amount_scale`: both amounts (minor units) times `factor`, rounded half-even (Decimal: money is
     never a float). `currency_mix`: a fixed share `factor` (0..1) of the bank's rows, picked by a
     hash of tx_id so a repeat run shifts the same rows, is sent with `to` (default EUR) as the
-    PAYMENT currency, the amounts unchanged. Spec (`bank` is `A`, `B`, `bank_a` or `bank_b`):
+    PAYMENT currency, the amounts unchanged. Spec (`bank` is `A`, `B`, `C`, `bank_a`, ...):
     `bank=bank_b,from_day=2022-09-09,kind=amount_scale,factor=3`.
     """
 
@@ -92,7 +94,9 @@ def parse_shift(text: str) -> Shift:
         raise ValueError(f"--shift: missing {sorted(missing)}, unknown {sorted(extra)}")
     bank = fields["bank"].removeprefix("bank_").upper()
     if bank not in TOPICS:
-        raise ValueError(f"--shift bank must be A or B (bank_a, bank_b), got {fields['bank']!r}")
+        raise ValueError(
+            f"--shift bank must be one of {sorted(TOPICS)} (or bank_a, ...), got {fields['bank']!r}"
+        )
     if fields["kind"] not in Shift.KINDS:
         raise ValueError(f"--shift kind must be one of {Shift.KINDS}, got {fields['kind']!r}")
     factor = Decimal(fields["factor"])
@@ -303,14 +307,17 @@ def replay(
     *,
     lo_ms: int,
     hi_ms: int,
-    banks: Sequence[str] = ("A", "B"),
+    banks: Sequence[str] | None = None,
     now_ms: Callable[[], int] = _wall_ms,
     topics: Mapping[str, str] = TOPICS,
     max_messages: int | None = None,
     on_emit: Callable[[str, int], None] | None = None,
     shift: Shift | None = None,
+    owners: int = 2,
 ) -> dict[str, Any]:
     """Emit [lo, hi) from `table` (a PyIceberg table or anything with its `scan` call).
+
+    `owners` 2 uses the lake's `owner_bank_id`; 3 recomputes it from `sender_bank` (D87 b).
 
     `max_messages` stops after exactly that many messages in total order (a deterministic slice for
     benchmarks and repeat-replay tests); later days are then not scanned. `on_emit(bank,
@@ -318,6 +325,11 @@ def replay(
     """
     if max_messages is not None and max_messages <= 0:
         raise ValueError("max_messages must be positive")
+    all_banks = owners_mod.bank_names(owners)  # also refuses an unsupported `owners`
+    banks = all_banks if banks is None else banks  # None: every bank this `owners` has
+    unknown = set(banks) - set(all_banks)
+    if unknown:
+        raise ValueError(f"banks {sorted(unknown)} do not exist with --owners {owners}")
     done = False
     messages = {b: 0 for b in banks}
     first: dict[str, int] = {}
@@ -352,16 +364,22 @@ def replay(
                 f"tx_id is not strictly increasing in time order near day starting {start}"
             )
         last_global = ids[-1]
-        if len(banks) < 2:
+        if owners != 2:  # D87 b: the owner is decided here, from the sender's bank code only
+            names = [
+                owners_mod.owner_bank_id(b, owners) for b in day.column("sender_bank").to_pylist()
+            ]
+            at = day.schema.get_field_index("owner_bank_id")
+            day = day.set_column(at, "owner_bank_id", pa.array(names, type=pa.string()))
+        if (len(banks) < 2) if owners == 2 else (set(banks) != set(all_banks)):
             day = day.filter(pc.is_in(day.column("owner_bank_id"), value_set=pa.array(list(banks))))
             if day.num_rows == 0:
                 empty += 1
                 continue
         columns = {name: day.column(name).to_pylist() for name in SELECTED_FIELDS}
-        owners = columns["owner_bank_id"]
+        row_owners = columns["owner_bank_id"]
         for i in range(day.num_rows):
             row = {name: values[i] for name, values in columns.items()}
-            bank = owners[i]
+            bank = row_owners[i]
             tx_id = row["tx_id"]
             if bank in last and tx_id <= last[bank]:
                 raise OrderError(
@@ -444,6 +462,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     pace.add_argument("--rate", type=float, help="messages per second")
     pace.add_argument("--asap", action="store_true")
     parser.add_argument("--bank", choices=sorted(TOPICS), help="only this bank's stream")
+    parser.add_argument(
+        "--owners",
+        type=int,
+        choices=owners_mod.SUPPORTED,
+        default=2,
+        help="2 (default): the lake's owner (A or B). 3: owner by md5(sender_bank) mod 3, adding "
+        "Bank C (M10, D87); the lake is not rewritten",
+    )
     parser.add_argument("--run", default=datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ"))
     parser.add_argument("--brokers", default=BROKERS)
     parser.add_argument("--dry-run", action="store_true", help="render only; no Kafka")
@@ -477,7 +503,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     first_ts, last_ts = _table_bounds(table)
     lo = first_ts if lo is None else lo
     hi = last_ts + 1 if hi is None else hi
-    banks = (args.bank,) if args.bank else ("A", "B")
+    if args.bank and args.bank not in owners_mod.bank_names(args.owners):
+        parser.error(f"--bank {args.bank} needs --owners 3 (with --owners 2 no row is Bank C's)")
+    banks = (args.bank,) if args.bank else owners_mod.bank_names(args.owners)
     if args.speedup is not None:
         pacer = Pacer.speedup(args.speedup)
     elif args.rate is not None:
@@ -493,7 +521,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         summary = replay(
             table, sink, pacer, lo_ms=lo, hi_ms=hi, banks=banks, topics=topics,
-            max_messages=args.max_messages, on_emit=on_emit, shift=shift,
+            max_messages=args.max_messages, on_emit=on_emit, shift=shift, owners=args.owners,
         )  # fmt: skip
     except Exception as exc:
         _count_error(type(exc).__name__)
@@ -510,6 +538,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "topics": {b: topics[b] for b in banks},
             "dry_run": args.dry_run,
             "shift": args.shift,
+            "owners": args.owners,
             "brokers": None if args.dry_run else args.brokers,
             "producer": PRODUCER_CONFIG,
             "selected_fields": list(SELECTED_FIELDS),

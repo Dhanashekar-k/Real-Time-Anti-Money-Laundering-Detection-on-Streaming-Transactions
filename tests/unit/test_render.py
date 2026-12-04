@@ -58,8 +58,9 @@ def test_bank_b_matches_the_manual_example() -> None:
 def test_render_dispatches_on_the_bank() -> None:
     assert render.render("A", ROW) == render.render_bank_a(ROW)
     assert render.render("B", ROW) == render.render_bank_b(ROW)
+    assert render.render("C", ROW) == render.render_bank_c(ROW)  # M10
     with pytest.raises(ValueError):
-        render.render("C", ROW)
+        render.render("D", ROW)
 
 
 def test_rendering_is_deterministic_and_has_no_newline() -> None:
