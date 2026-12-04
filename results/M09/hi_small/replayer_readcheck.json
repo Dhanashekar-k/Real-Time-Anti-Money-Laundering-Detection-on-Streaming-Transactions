@@ -1,0 +1,43 @@
+{
+  "bytes_rendered": 190754,
+  "catalog": "glue",
+  "columns_read": [
+    "tx_id",
+    "event_ts_ms",
+    "sender_bank",
+    "sender_account",
+    "receiver_bank",
+    "receiver_account",
+    "payment_currency",
+    "amount_paid_minor",
+    "receiving_currency",
+    "amount_received_minor",
+    "payment_format",
+    "owner_bank_id"
+  ],
+  "dataset": "hi_small",
+  "day_slices_scanned": 1,
+  "first_tx_id": {
+    "A": 0,
+    "B": 4
+  },
+  "git_dirty": false,
+  "git_sha": "c61c9c8b193e1cf29f7ca82d73764ef7eaadb467",
+  "last_tx_id": {
+    "A": 999,
+    "B": 994
+  },
+  "messages_by_bank": {
+    "A": 512,
+    "B": 488
+  },
+  "region": "us-east-2",
+  "rows_read": 1000,
+  "table": "aml_hi_small.raw_transactions",
+  "table_event_ts_ms": [
+    1661990400000,
+    1663517880000
+  ],
+  "table_location": "s3://stream-aml-glue-<account-id>/warehouse/aml_hi_small.db/raw_transactions",
+  "timestamp": "2026-12-04T01:53:07+00:00"
+}
