@@ -310,6 +310,7 @@ def test_stop_drains_with_a_savepoint() -> None:
     assert cmd[:5] == ["docker", "exec", flink_job.JM, "flink", "stop"]
     assert "--drain" in cmd
     assert cmd[cmd.index("--savepointPath") + 1].startswith("file:///flink-checkpoints/savepoints")
+    assert f"-Dclient.timeout={flink_job.STOP_CLIENT_TIMEOUT}" in cmd  # a drain of big state > 60 s
     assert cmd[-1] == JOB_ID
 
 

@@ -199,13 +199,19 @@ def wait_finished(
     raise TimeoutError(f"job {job_id} was still {state} after {timeout_s:.0f} s")
 
 
+# The CLI waits for the savepoint at most `client.timeout` (60 s by default). `--drain` fires every
+# buffered timer first, which on the state of a multi-day replay took longer: the CLI then exited
+# with a TimeoutException while the job was still stopping (M08 drift run, 5 M records).
+STOP_CLIENT_TIMEOUT = "1800s"
+
+
 def stop(rest: Rest = _rest, run: Run = _run, savepoint_dir: str = SAVEPOINT_DIR) -> list[str]:
     """Stop every live feature job with a savepoint and `--drain`; returns the ids stopped."""
     stopped = []
     for job in feature_jobs(rest, LIVE_STATES):
         cmd = [
-            "docker", "exec", JM, "flink", "stop", "--drain", "--savepointPath", savepoint_dir,
-            job["jid"],
+            "docker", "exec", JM, "flink", "stop", f"-Dclient.timeout={STOP_CLIENT_TIMEOUT}",
+            "--drain", "--savepointPath", savepoint_dir, job["jid"],
         ]  # fmt: skip
         run(cmd)
         stopped.append(job["jid"])

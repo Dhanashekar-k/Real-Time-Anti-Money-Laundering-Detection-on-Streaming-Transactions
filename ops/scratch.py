@@ -54,14 +54,19 @@ def pace_args(pacing: str) -> list[str]:
     return [flag, number]
 
 
-def create_topics(topics: dict[str, int], brokers: str) -> None:
+def create_topics(
+    topics: dict[str, int], brokers: str, config: dict[str, str] | None = None
+) -> None:
     from confluent_kafka.admin import AdminClient, NewTopic
 
     from stream.settings import CLIENT_CONFIG
 
     admin = AdminClient({"bootstrap.servers": brokers, **CLIENT_CONFIG})
     futures = admin.create_topics(
-        [NewTopic(t, num_partitions=n, replication_factor=1) for t, n in topics.items()]
+        [
+            NewTopic(t, num_partitions=n, replication_factor=1, config=config or {})
+            for t, n in topics.items()
+        ]
     )
     for future in futures.values():
         future.result(timeout=30)
