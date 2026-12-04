@@ -1,0 +1,220 @@
+{
+  "assumptions": [
+    {
+      "area": "registry",
+      "assumption": "No file lists the banks; every consumer names A and B itself.",
+      "fix_sha": "209c697",
+      "id": "P1",
+      "note": "config/banks.yaml holds A and B; stream/banks.py validates it against the mapping YAMLs.",
+      "status": "fixed",
+      "third_bank_hits_it": "yes",
+      "where": "config/banks.yaml (absent)"
+    },
+    {
+      "area": "topics",
+      "assumption": "tx.canonical has 12 partitions, A at 0-5 and B at 6-11 (D57). A third bank has no free range: its connector refuses to start (stream/connectors/run.py:60, measured: check_partition_layout((12,3),3,12) raises 'does not fit'; with 15 partitions it passes).",
+      "fix_sha": "209c697",
+      "id": "P2",
+      "note": "tx.canonical's partition count is now max(12, end of the last registered range); `make topics GROW=1` adds partitions and never shrinks.",
+      "status": "fixed",
+      "third_bank_hits_it": "yes",
+      "where": "infra/compose/topics.sh:20"
+    },
+    {
+      "area": "topics",
+      "assumption": "Raw topics are a static list (bank_c.raw happens to be pre-created); a bank D would need a script edit.",
+      "fix_sha": "209c697",
+      "id": "P3",
+      "note": "a registered bank's raw topic is created from the registry when the static list lacks it.",
+      "status": "fixed",
+      "third_bank_hits_it": "yes (bank beyond C)",
+      "where": "infra/compose/topics.sh:17-19"
+    },
+    {
+      "area": "make",
+      "assumption": "`make connectors` starts connector-a and connector-b by name.",
+      "fix_sha": "209c697",
+      "id": "P4",
+      "note": "the service list comes from `python -m stream.banks services`.",
+      "status": "fixed",
+      "third_bank_hits_it": "yes",
+      "where": "Makefile:187"
+    },
+    {
+      "area": "compose",
+      "assumption": "One hand-written connector service block per bank, metrics ports 18101/18102.",
+      "fix_sha": null,
+      "id": "P5",
+      "note": "onboarding adds a block; counted as config in D87 a; template in docs/onboarding.md.",
+      "status": "config (not code)",
+      "third_bank_hits_it": "yes",
+      "where": "infra/compose/docker-compose.yml:193,220"
+    },
+    {
+      "area": "prometheus",
+      "assumption": "Scrape targets name connector-a:8000 and connector-b:8000: a new connector's metrics are silently not scraped.",
+      "fix_sha": null,
+      "id": "P6",
+      "note": "onboarding adds a target; in docs/onboarding.md.",
+      "status": "config (not code)",
+      "third_bank_hits_it": "yes",
+      "where": "infra/compose/prometheus.yml:18"
+    },
+    {
+      "area": "thresholds",
+      "assumption": "Initial thresholds are seeded only from config/thresholds_<ds>.yaml, which holds the banks the M02 training run knew.",
+      "fix_sha": "f66ee69",
+      "id": "P7",
+      "note": "`seed-thresholds FILE=... VERSION=...` seeds any file of the same shape; a file's meta.variant makes its version name distinct (the insert ignores a repeated (bank, version)).",
+      "status": "fixed",
+      "third_bank_hits_it": "yes",
+      "where": "services/common/thresholds.py:86"
+    },
+    {
+      "area": "alerts",
+      "assumption": "A score of a bank with no bank_thresholds row is counted (`no_threshold`) and skipped, by design ('never guess a threshold'). A new bank alerts on nothing until its threshold is seeded.",
+      "fix_sha": null,
+      "id": "P8",
+      "note": "a step in docs/onboarding.md, ahead of the first replay.",
+      "status": "by design; documented",
+      "third_bank_hits_it": "yes",
+      "where": "services/alerts/core.py:96"
+    },
+    {
+      "area": "scorer",
+      "assumption": "The candidate rule uses the lowest threshold of the banks in the table; a new bank's threshold can lower it, which sends more rows through SHAP. The model has no bank feature (features/spec.yaml has only same_bank), so scores do not depend on the bank.",
+      "fix_sha": null,
+      "id": "P9",
+      "note": "",
+      "status": "no change",
+      "third_bank_hits_it": "partly (cost only)",
+      "where": "services/scorer/core.py:120"
+    },
+    {
+      "area": "rls",
+      "assumption": "Row-level security compares bank_id text with app.bank_id; no enum, no CHECK on bank values, no per-bank role. The SQL test only uses A and B.",
+      "fix_sha": null,
+      "id": "P10",
+      "note": "B1 adds API tests that an A analyst sees none of B's or C's cases.",
+      "status": "no change needed",
+      "third_bank_hits_it": "no",
+      "where": "contracts/postgres_schema.sql (policies on bank_id); contracts/rls_isolation_test.sql:8"
+    },
+    {
+      "area": "contract",
+      "assumption": "bank_id is a string ('A, B, C' in its doc).",
+      "fix_sha": null,
+      "id": "P11",
+      "note": "",
+      "status": "no change needed",
+      "third_bank_hits_it": "no",
+      "where": "contracts/canonical_tx.avsc:8"
+    },
+    {
+      "area": "drift",
+      "assumption": "The baseline is global and banks are read from the data. The alert-rate rule (a gauge since D86 update 2) matches a bank's active threshold to a mode in config/thresholds_<ds>.yaml; a threshold from another file matches none, so that bank's rate gauge is off.",
+      "fix_sha": null,
+      "id": "P12",
+      "note": "the two rules that alert (score PSI, >= 3 retained features) are unaffected.",
+      "status": "not blocking; documented",
+      "third_bank_hits_it": "yes, for every bank once D87 d thresholds are seeded",
+      "where": "services/drift/core.py:13; services/drift/main.py:46"
+    },
+    {
+      "area": "flink",
+      "assumption": "With source idleness 0 (parity, chaos, golden and drift runs) the watermark is the minimum over all partitions. After tx.canonical grows to hold a third bank, its partitions are empty unless that bank is replayed, so a run on the LIVE topics that leaves the bank out never advances.",
+      "fix_sha": null,
+      "id": "P13",
+      "note": "changing idleness would change D86; after onboarding a live-topic run needs --owners 3 and the third connector, or scratch topics (--topic-prefix), which have their own partition counts.",
+      "status": "documented, not fixed",
+      "third_bank_hits_it": "yes, after onboarding (not during it)",
+      "where": "stream/flink-features/.../FeatureJob.java:101; D86"
+    },
+    {
+      "area": "replayer",
+      "assumption": "TOPICS knew only A and B. This is the simulated customer, not the platform.",
+      "fix_sha": "87592c6",
+      "id": "P14",
+      "note": "C added; --owners 3.",
+      "status": "fixed",
+      "third_bank_hits_it": "yes (the simulator)",
+      "where": "stream/replayer/replayer.py:38"
+    },
+    {
+      "area": "owner rule",
+      "assumption": "Owner bank is the last md5 hex digit modulo 2, written into the lake and features_tx.",
+      "fix_sha": null,
+      "id": "P15",
+      "note": "owners-3 is decided at replay time; features_tx.bank_id stays modulo 2, so Spark-vs-Flink parity is not claimed on an owners-3 replay (bank_id is not a feature).",
+      "status": "no change (D87 b)",
+      "third_bank_hits_it": "not on the stream path",
+      "where": "batch/spark/common.py:284,291"
+    },
+    {
+      "area": "onboard-check",
+      "assumption": "The engine takes one record per message (`csv.header: true` is refused), and onboard-check read every line of a sample as a record, so a customer's sample file with a header row could never reach a 0% DLQ rate unless the header was cut by hand.",
+      "fix_sha": "d82ef7d",
+      "id": "P16",
+      "note": "`--skip-header` / `HEADER=1` on onboard-check. It changes how a sample FILE is read, not the engine and not what a record is.",
+      "status": "fixed",
+      "third_bank_hits_it": "yes (any bank whose sample has a header)",
+      "where": "stream/connectors/engine.py:641; stream/connectors/onboard_check.py:39"
+    },
+    {
+      "area": "M08/M04/M03 harness",
+      "assumption": "These loops and container names list A and B. They are test and measurement harnesses, not the onboarding path.",
+      "fix_sha": null,
+      "id": "P17",
+      "note": "chaos, golden-run and skew results are two-bank results; do not read them as covering a third bank.",
+      "status": "not fixed",
+      "third_bank_hits_it": "no (they would ignore a third bank)",
+      "where": "ops/chaos_session.py:267,336,592; ops/scratch.py:133; ops/realtime.py:52; eval/m04_skew.py:314; stream/connectors/bench.py:424,463"
+    },
+    {
+      "area": "cloud",
+      "assumption": "The Helm charts list banks A and B. Cloud onboarding of a third bank is not part of M10.",
+      "fix_sha": null,
+      "id": "P18",
+      "note": "",
+      "status": "not fixed (infra change: cost-guard and rule 5)",
+      "third_bank_hits_it": "only for a cloud onboarding",
+      "where": "infra/helm/apps/templates/connectors.yaml:1; infra/helm/kafka/templates/topics.yaml:3"
+    },
+    {
+      "area": "glue",
+      "assumption": "Glue ships bank_a.yaml for the IBM CSV vocabulary of the batch loader, not as a bank list.",
+      "fix_sha": null,
+      "id": "P19",
+      "note": "",
+      "status": "no change",
+      "third_bank_hits_it": "no",
+      "where": "ops/cloud_glue.py:66; infra/terraform/glue/s3.tf:183"
+    }
+  ],
+  "bank_specific_engine_operations": {
+    "built": [],
+    "listed": [],
+    "note": "None listed or built. This audit read platform code only; it did not map any Bank C data (D87 f), so it does not say whether the generic engine suffices. That is what the timed onboarding measures."
+  },
+  "base_commit": "a533e21",
+  "check": "M10 A3: platform audit for two-bank assumptions (read of the code and config, plus one measured refusal for P2; hand-authored, no measured numbers)",
+  "config": {
+    "method": "grep for bank names and the A/B pairs over ops eval services batch ml airflow infra Makefile contracts features stream config, then reading each hit"
+  },
+  "dataset": "none (code and config audit)",
+  "fix_commits": {
+    "bank_c_renderer_and_owners": "87592c6",
+    "onboard_check_skip_header": "d82ef7d",
+    "registry_topics_connectors": "209c697",
+    "seed_thresholds_file": "f66ee69"
+  },
+  "git_dirty": false,
+  "git_sha": "d82ef7d300531eba5c006152b94344895faadaf0",
+  "line_numbers_refer_to": "a533e21",
+  "summary": {
+    "assumptions_listed": 19,
+    "config_not_code": 2,
+    "fixed_generically": 7
+  },
+  "timestamp": "2026-12-04T21:41:13+00:00"
+}
