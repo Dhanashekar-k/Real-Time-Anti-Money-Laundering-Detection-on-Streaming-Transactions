@@ -1,0 +1,96 @@
+{
+  "end_offsets": {
+    "bank_a.raw": {
+      "0": 30995,
+      "1": 33941
+    },
+    "bank_b.raw": {
+      "0": 27203,
+      "1": 27861
+    },
+    "tx.canonical": {
+      "0": 9233,
+      "1": 10662,
+      "10": 9260,
+      "11": 9308,
+      "2": 9672,
+      "3": 13488,
+      "4": 12090,
+      "5": 9791,
+      "6": 8768,
+      "7": 9378,
+      "8": 9175,
+      "9": 9175
+    },
+    "tx.dlq": {
+      "0": 0
+    },
+    "tx.features": {
+      "0": 29426,
+      "1": 29930,
+      "2": 29769,
+      "3": 29924
+    },
+    "tx.late": {
+      "0": 0
+    },
+    "tx.scores": {
+      "0": 29754,
+      "1": 29755,
+      "2": 29753,
+      "3": 29755
+    }
+  },
+  "git_dirty": true,
+  "git_sha": "3fdbf37afbb9232d8a1a04ecf9db9a52a540359b",
+  "node_profile": "min12",
+  "note": "an end offset counts transaction commit markers as well as records; a start offset above 0 means Kafka deleted records (retention.bytes): counts of it are short",
+  "replayer_job_completed": true,
+  "run_id": "r1204045647",
+  "start_offsets": {
+    "bank_a.raw": {
+      "0": 0,
+      "1": 0
+    },
+    "bank_b.raw": {
+      "0": 0,
+      "1": 0
+    },
+    "tx.canonical": {
+      "0": 0,
+      "1": 0,
+      "10": 0,
+      "11": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0
+    },
+    "tx.dlq": {
+      "0": 0
+    },
+    "tx.features": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0
+    },
+    "tx.late": {
+      "0": 0
+    },
+    "tx.scores": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0
+    }
+  },
+  "status": "VALID",
+  "timestamp": "2026-12-04T04:58:25+00:00",
+  "topics_with_deleted_records": {},
+  "what": "log start and end offsets of every topic after the replay (D84)"
+}

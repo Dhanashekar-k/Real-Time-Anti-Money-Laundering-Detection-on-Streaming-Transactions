@@ -342,7 +342,7 @@ NODE_PROFILE ?= $(or $(PROFILE),min12)
 cloud_scale_guard = @[ -t 0 ] || { echo "needs an interactive terminal to type 'yes' (stdin is not a TTY): run it in your own terminal" >&2; exit 2; }
 tf_scale_init = env -u TF_CLI_ARGS -u TF_CLI_ARGS_init AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SCALE) init -input=false -backend-config="bucket=$(TF_STATE_BUCKET)" -backend-config="profile=$(AML_AWS_PROFILE)"
 # the Helm charts must not make an AWS load balancer (rule 5): checked before anything is applied
-no_lb_guard = @! grep -rIEn "type: *(LoadBalancer|NodePort)" infra/helm 2>/dev/null | grep -v "^[^:]*:[0-9]*: *#" || { echo "a chart asks for Service type LoadBalancer or NodePort (CLAUDE.md rule 5)" >&2; exit 2; }
+no_lb_guard = @! grep -rIEn "type: *(LoadBalancer|NodePort)" infra/helm 2>/dev/null | grep -v "^[^:]*:[0-9]*: *\#" || { echo "a chart asks for Service type LoadBalancer or NodePort (CLAUDE.md rule 5)" >&2; exit 2; }
 
 # Python on this machine needs awscrt to use an `aws login` profile (D84). Not a prerequisite of
 # cloud-down or teardown-check: a teardown must never be blocked by a dependency check.

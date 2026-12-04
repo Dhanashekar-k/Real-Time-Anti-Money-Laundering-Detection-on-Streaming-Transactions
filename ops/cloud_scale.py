@@ -814,7 +814,12 @@ def push_images() -> int:
 
 def _kubeconfig(cluster: str) -> Path:
     KUBECONFIG.parent.mkdir(parents=True, exist_ok=True)
-    _aws(
+    cmd = [
+        "aws",
+        "--profile",
+        PROFILE,
+        "--region",
+        REGION,
         "eks",
         "update-kubeconfig",
         "--name",
@@ -823,7 +828,13 @@ def _kubeconfig(cluster: str) -> Path:
         str(KUBECONFIG),
         "--alias",
         "stream-aml-scale",
-    )
+    ]
+    try:
+        subprocess.run(cmd, capture_output=True, text=True, check=True)
+    except subprocess.CalledProcessError as exc:
+        print(f"aws eks update-kubeconfig failed (exit {exc.returncode}):", file=sys.stderr)
+        print((exc.stderr or "").strip() or "(no stderr)", file=sys.stderr)
+        raise
     return KUBECONFIG
 
 

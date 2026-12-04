@@ -49,7 +49,7 @@ releases:
     version: 94.4.1
     namespace: monitoring
     values: [common/monitoring.yaml]
-    skip_profiles: [kind]
+    skip_profiles: [kind, min12]
     timeout: 20m
 
   - name: postgres

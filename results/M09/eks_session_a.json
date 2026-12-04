@@ -1,0 +1,319 @@
+{
+  "attestation": {
+    "attested_versions": [
+      null
+    ],
+    "cluster_sha256": "0c24b2dddb1f8ad11bfba906d2148a42ee06a219feae2cf242a34bb55b36ea8f",
+    "configmap": "scorer-attestation",
+    "equal": true,
+    "local_file": "results/M05/hi_small/attestation.json",
+    "local_sha256": "0c24b2dddb1f8ad11bfba906d2148a42ee06a219feae2cf242a34bb55b36ea8f"
+  },
+  "committed_records": {
+    "tx.canonical": {
+      "control_records": 0,
+      "distinct_keys": 49623,
+      "end_offsets": 120000,
+      "records": 120000,
+      "start_offsets": 0
+    },
+    "tx.features": {
+      "control_records": 32,
+      "distinct_keys": 119017,
+      "end_offsets": 119049,
+      "records": 119017,
+      "start_offsets": 0
+    },
+    "tx.scores": {
+      "control_records": 0,
+      "distinct_keys": 119017,
+      "end_offsets": 119017,
+      "records": 119017,
+      "start_offsets": 0
+    }
+  },
+  "comparison": {
+    "all_equal": true,
+    "rows": {
+      "alerts": {
+        "equal": true,
+        "expected": 19,
+        "got": 19
+      },
+      "audit_log": {
+        "equal": true,
+        "expected": 19,
+        "got": 19
+      },
+      "canonical": {
+        "equal": true,
+        "expected": 120000,
+        "got": 120000
+      },
+      "case_jobs": {
+        "equal": true,
+        "expected": 18,
+        "got": 18
+      },
+      "cases": {
+        "equal": true,
+        "expected": 18,
+        "got": 18
+      },
+      "features": {
+        "equal": null,
+        "expected": null,
+        "got": 119017
+      },
+      "scores": {
+        "equal": true,
+        "expected": 119017,
+        "got": 119017
+      }
+    }
+  },
+  "consumer_lag": {
+    "alerts": {
+      "tx.scores": 0
+    },
+    "aml-features-r1204044955": {
+      "tx.canonical": 0
+    },
+    "connector-a": {
+      "bank_a.raw": 0
+    },
+    "connector-b": {
+      "bank_b.raw": 0
+    },
+    "scorer": {
+      "tx.features": 0
+    }
+  },
+  "consumer_lag_note": "informational: a read_committed consumer can sit one transaction marker behind the end offset, so a lag of a few per partition is not a stall",
+  "drained": {
+    "definition": "drained = every replayer Job has completed, the Flink job is RUNNING, and for 120 consecutive seconds (sampled every 15 s) nothing moved in: the end offsets of tx.canonical, tx.features, tx.scores, the row counts of alerts, cases, case_jobs and audit_log, and the state of the Flink job. Gives up after 3600 s: then the run is NOT drained.",
+    "drained": true,
+    "samples": 6,
+    "state": {
+      "alerts": 19,
+      "audit_log": 19,
+      "case_jobs": 18,
+      "cases": 18,
+      "flink": "RUNNING",
+      "tx.canonical": 120000,
+      "tx.features": 119049,
+      "tx.scores": 119017
+    },
+    "waited_s": 130
+  },
+  "failures": [],
+  "git_dirty": true,
+  "git_sha": "3fdbf37afbb9232d8a1a04ecf9db9a52a540359b",
+  "kubernetes_server": "v1.36.5-eks-91f89a9",
+  "node_profile": "min12",
+  "offsets_check": {
+    "end_offsets": {
+      "bank_a.raw": {
+        "0": 30995,
+        "1": 33941
+      },
+      "bank_b.raw": {
+        "0": 27203,
+        "1": 27861
+      },
+      "tx.canonical": {
+        "0": 9233,
+        "1": 10662,
+        "10": 9260,
+        "11": 9308,
+        "2": 9672,
+        "3": 13488,
+        "4": 12090,
+        "5": 9791,
+        "6": 8768,
+        "7": 9378,
+        "8": 9175,
+        "9": 9175
+      },
+      "tx.dlq": {
+        "0": 0
+      },
+      "tx.features": {
+        "0": 29426,
+        "1": 29930,
+        "2": 29769,
+        "3": 29924
+      },
+      "tx.late": {
+        "0": 0
+      },
+      "tx.scores": {
+        "0": 29754,
+        "1": 29755,
+        "2": 29753,
+        "3": 29755
+      }
+    },
+    "node_profile": "min12",
+    "note": "an end offset counts transaction commit markers as well as records; a start offset above 0 means Kafka deleted records (retention.bytes): counts of it are short",
+    "replayer_job_completed": true,
+    "run_id": "report",
+    "start_offsets": {
+      "bank_a.raw": {
+        "0": 0,
+        "1": 0
+      },
+      "bank_b.raw": {
+        "0": 0,
+        "1": 0
+      },
+      "tx.canonical": {
+        "0": 0,
+        "1": 0,
+        "10": 0,
+        "11": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0
+      },
+      "tx.dlq": {
+        "0": 0
+      },
+      "tx.features": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      },
+      "tx.late": {
+        "0": 0
+      },
+      "tx.scores": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0
+      }
+    },
+    "status": "VALID",
+    "topics_with_deleted_records": {},
+    "what": "log start and end offsets of every topic after the replay (D84)"
+  },
+  "pods": [
+    "NAMESPACE      NAME                                                   READY   STATUS             RESTARTS       AGE     IP            NODE                                        NOMINATED NODE   READINESS GATES",
+    "aml            alerts-66c57598fc-grxnr                                1/1     Running            0              8m21s   10.42.0.146   ip-10-42-0-14.us-east-2.compute.internal    <none>           <none>",
+    "aml            connector-a-967b76678-tkfv2                            1/1     Running            0              8m21s   10.42.0.27    ip-10-42-0-14.us-east-2.compute.internal    <none>           <none>",
+    "aml            connector-b-5c7b7bf54-8czfc                            1/1     Running            0              8m21s   10.42.0.124   ip-10-42-0-14.us-east-2.compute.internal    <none>           <none>",
+    "aml            features-5897dc5ff9-rcg6b                              1/1     Running            0              10m     10.42.1.158   ip-10-42-1-240.us-east-2.compute.internal   <none>           <none>",
+    "aml            features-taskmanager-1-1                               1/1     Running            0              8m57s   10.42.1.26    ip-10-42-1-240.us-east-2.compute.internal   <none>           <none>",
+    "aml            features-taskmanager-1-2                               1/1     Running            0              8m57s   10.42.0.76    ip-10-42-0-229.us-east-2.compute.internal   <none>           <none>",
+    "aml            flink-kubernetes-operator-75b99c5ffc-wdnqg             2/2     Running            0              27m     10.42.0.224   ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "aml            mlflow-674495fc6f-6wqzk                                1/1     Running            0              10m     10.42.0.156   ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "aml            postgres-0                                             1/1     Running            0              13m     10.42.0.32    ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "aml            replay-r1204045647-all-7ln54                           0/1     Completed          0              6m42s   10.42.0.199   ip-10-42-0-14.us-east-2.compute.internal    <none>           <none>",
+    "aml            schema-registry-7f7876fdbd-55h88                       1/1     Running            0              10m     10.42.0.191   ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "aml            scorer-865d9648cc-gjbm8                                1/1     Running            0              8m21s   10.42.1.29    ip-10-42-1-24.us-east-2.compute.internal    <none>           <none>",
+    "cert-manager   cert-manager-8588865455-l676v                          1/1     Running            0              28m     10.42.0.208   ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "cert-manager   cert-manager-cainjector-7689b5d494-4fgv7               1/1     Running            0              28m     10.42.0.174   ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "cert-manager   cert-manager-webhook-76897789c7-8rqpr                  1/1     Running            0              28m     10.42.0.168   ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "kafka          aml-dual-0                                             1/1     Running            0              12m     10.42.0.140   ip-10-42-0-200.us-east-2.compute.internal   <none>           <none>",
+    "kafka          aml-entity-operator-867c7c8d96-45xvh                   1/1     Running            0              11m     10.42.0.234   ip-10-42-0-200.us-east-2.compute.internal   <none>           <none>",
+    "kafka          aml-kafka-exporter-c89487c9b-dnrdv                     1/1     Running            0              11m     10.42.0.127   ip-10-42-0-200.us-east-2.compute.internal   <none>           <none>",
+    "kafka          strimzi-cluster-operator-7449b7ffbc-bn2tr              1/1     Running            0              28m     10.42.0.96    ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    aws-node-6bkmt                                         2/2     Running            0              53m     10.42.0.14    ip-10-42-0-14.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    aws-node-csb7g                                         2/2     Running            0              53m     10.42.1.24    ip-10-42-1-24.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    aws-node-gn527                                         2/2     Running            0              53m     10.42.0.90    ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    aws-node-gpt56                                         2/2     Running            0              53m     10.42.1.240   ip-10-42-1-240.us-east-2.compute.internal   <none>           <none>",
+    "kube-system    aws-node-p72h2                                         2/2     Running            0              53m     10.42.0.229   ip-10-42-0-229.us-east-2.compute.internal   <none>           <none>",
+    "kube-system    aws-node-sds47                                         2/2     Running            0              53m     10.42.0.200   ip-10-42-0-200.us-east-2.compute.internal   <none>           <none>",
+    "kube-system    coredns-748b84dc49-ppq5z                               1/1     Running            0              52m     10.42.0.122   ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    coredns-748b84dc49-zn75g                               1/1     Running            0              52m     10.42.1.186   ip-10-42-1-24.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    ebs-csi-controller-6d7b475768-clgjk                    6/6     Running            0              52m     10.42.0.115   ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    ebs-csi-controller-6d7b475768-tcrpj                    6/6     Running            0              52m     10.42.1.111   ip-10-42-1-24.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    ebs-csi-node-5skqz                                     3/3     Running            0              52m     10.42.0.11    ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    ebs-csi-node-9ms8b                                     3/3     Running            0              52m     10.42.0.10    ip-10-42-0-229.us-east-2.compute.internal   <none>           <none>",
+    "kube-system    ebs-csi-node-kcm4d                                     3/3     Running            0              52m     10.42.1.233   ip-10-42-1-24.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    ebs-csi-node-sjc6f                                     3/3     Running            0              52m     10.42.0.203   ip-10-42-0-14.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    ebs-csi-node-xqr6c                                     3/3     Running            0              52m     10.42.0.136   ip-10-42-0-200.us-east-2.compute.internal   <none>           <none>",
+    "kube-system    ebs-csi-node-zjwnw                                     3/3     Running            0              52m     10.42.1.33    ip-10-42-1-240.us-east-2.compute.internal   <none>           <none>",
+    "kube-system    eks-pod-identity-agent-cqt5t                           1/1     Running            0              53m     10.42.0.90    ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    eks-pod-identity-agent-rvv6z                           1/1     Running            0              53m     10.42.0.14    ip-10-42-0-14.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    eks-pod-identity-agent-tc5mj                           1/1     Running            0              53m     10.42.1.24    ip-10-42-1-24.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    eks-pod-identity-agent-tqqvn                           1/1     Running            0              53m     10.42.0.229   ip-10-42-0-229.us-east-2.compute.internal   <none>           <none>",
+    "kube-system    eks-pod-identity-agent-vpb6n                           1/1     Running            0              53m     10.42.0.200   ip-10-42-0-200.us-east-2.compute.internal   <none>           <none>",
+    "kube-system    eks-pod-identity-agent-zv882                           1/1     Running            0              53m     10.42.1.240   ip-10-42-1-240.us-east-2.compute.internal   <none>           <none>",
+    "kube-system    kube-proxy-48nx8                                       1/1     Running            0              53m     10.42.1.240   ip-10-42-1-240.us-east-2.compute.internal   <none>           <none>",
+    "kube-system    kube-proxy-8rph6                                       1/1     Running            0              53m     10.42.1.24    ip-10-42-1-24.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    kube-proxy-gxjq2                                       1/1     Running            0              53m     10.42.0.90    ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "kube-system    kube-proxy-nhlfs                                       1/1     Running            0              53m     10.42.0.229   ip-10-42-0-229.us-east-2.compute.internal   <none>           <none>",
+    "kube-system    kube-proxy-pxjqd                                       1/1     Running            0              53m     10.42.0.200   ip-10-42-0-200.us-east-2.compute.internal   <none>           <none>",
+    "kube-system    kube-proxy-wdmq8                                       1/1     Running            0              53m     10.42.0.14    ip-10-42-0-14.us-east-2.compute.internal    <none>           <none>",
+    "monitoring     monitoring-grafana-85f6cb699-jh2vv                     0/3     CrashLoopBackOff   30 (14s ago)   27m     10.42.0.9     ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "monitoring     monitoring-kube-prometheus-operator-5bd9b56b95-qxj8c   1/1     Running            0              27m     10.42.0.173   ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "monitoring     monitoring-kube-state-metrics-c7d8574bb-lq6dm          1/1     Running            0              27m     10.42.0.108   ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "monitoring     monitoring-prometheus-node-exporter-25vnt              1/1     Running            0              27m     10.42.1.24    ip-10-42-1-24.us-east-2.compute.internal    <none>           <none>",
+    "monitoring     monitoring-prometheus-node-exporter-7fmzr              1/1     Running            0              27m     10.42.0.200   ip-10-42-0-200.us-east-2.compute.internal   <none>           <none>",
+    "monitoring     monitoring-prometheus-node-exporter-7k5ln              1/1     Running            0              27m     10.42.0.229   ip-10-42-0-229.us-east-2.compute.internal   <none>           <none>",
+    "monitoring     monitoring-prometheus-node-exporter-f5cb7              1/1     Running            0              27m     10.42.1.240   ip-10-42-1-240.us-east-2.compute.internal   <none>           <none>",
+    "monitoring     monitoring-prometheus-node-exporter-fptkm              1/1     Running            0              27m     10.42.0.90    ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>",
+    "monitoring     monitoring-prometheus-node-exporter-szjxg              1/1     Running            0              27m     10.42.0.14    ip-10-42-0-14.us-east-2.compute.internal    <none>           <none>",
+    "monitoring     prometheus-monitoring-kube-prometheus-prometheus-0     2/2     Running            0              26m     10.42.0.89    ip-10-42-0-90.us-east-2.compute.internal    <none>           <none>"
+  ],
+  "postgres_counts": {
+    "alerts": 19,
+    "audit_log": 19,
+    "case_jobs": 18,
+    "cases": 18
+  },
+  "reference": "results/M05/hi_small/idempotency.json, pipeline.after_1 and drain_1",
+  "replay_record": {
+    "file": "results/M09/eks_replay_r1204045647.json",
+    "status": "VALID"
+  },
+  "replayer_jobs": [
+    {
+      "args": [
+        "python",
+        "-m",
+        "stream.replayer.replayer",
+        "--ds",
+        "hi_small",
+        "--catalog",
+        "glue",
+        "--run",
+        "r1204045647-all",
+        "--rate",
+        "3000",
+        "--from",
+        "2022-09-05",
+        "--max-messages",
+        "120000",
+        "--out-dir",
+        "/tmp/replay"
+      ],
+      "failed": 0,
+      "name": "replay-r1204045647-all",
+      "succeeded": 1
+    }
+  ],
+  "seconds": 177,
+  "slice": {
+    "dataset": "hi_small",
+    "from": "2022-09-05",
+    "max_messages": 120000,
+    "rate": 3000
+  },
+  "status": "PASS",
+  "thresholds": {
+    "csv_sha256": "8caeac01552a5817513f23180082c431fdd3668d91b37eb2fac66dc22cfef899",
+    "loaded_from": "infra/helm/postgres/files/bank_thresholds.csv (sha256 checked before load)",
+    "rows_in_bank_thresholds": 2
+  },
+  "timestamp": "2026-12-04T05:03:30+00:00",
+  "what": "EKS Session A: counts of the cluster's pipeline against the local run (D84)"
+}
