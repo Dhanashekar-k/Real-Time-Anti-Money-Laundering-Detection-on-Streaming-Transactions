@@ -23,7 +23,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 .DEFAULT_GOAL := help
 
 .PHONY: help up up-all rebuild down ps logs nuke-local dirs bootstrap fmt lint tf-check test itest test-rls topics \
-	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench \
+	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench bank-c-sample \
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
 	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos golden-run reconcile drift-experiment results demo \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
@@ -203,6 +203,10 @@ onboard-check: ## dry-run a bank's mapping on a sample file, no Kafka: make onbo
 	$(if $(BANK),,$(error BANK is required, e.g. make $@ BANK=b SAMPLE=tests/fixtures/bank_b_sample.jsonl))
 	$(if $(SAMPLE),,$(error SAMPLE is required, e.g. make $@ BANK=b SAMPLE=tests/fixtures/bank_b_sample.jsonl))
 	uv run python -m stream.connectors.onboard_check --bank $(BANK) --sample $(SAMPLE) $(if $(JSON),--json $(JSON))
+
+bank-c-sample: ## M10: 1,000 rows of one test day as Bank C writes them -> data/samples/bank_c_sample.csv (needs make up, SSD; prints quirk counts only)
+	$(ssd_check)
+	uv run python -m ops.bank_c_sample --ds $(or $(DS),hi_small)
 
 parity: ## Spark vs Flink parity of the feature vectors -> results/M04/<ds>/parity.json (needs up, SSD, flink-build; stop the compose connectors)
 	$(require_ds)

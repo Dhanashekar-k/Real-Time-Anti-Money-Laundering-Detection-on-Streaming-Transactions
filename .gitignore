@@ -45,3 +45,6 @@ results/**/raw/
 .claude/settings.local.json
 infra/terraform/glue/build/
 results/M09/smoke/
+
+# customer sample files (M10): synthetic, derived from the licensed dataset
+data/samples/

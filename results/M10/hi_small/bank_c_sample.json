@@ -1,0 +1,55 @@
+{
+  "bank_c_rows_in_the_day": 271486,
+  "check": "Bank C sample file (M10 A2): quirk counts only",
+  "dataset": "hi_small",
+  "day": "2022-09-09",
+  "git_dirty": true,
+  "git_sha": "87592c6dcd18715e1310dfa4253297e5ff906f27",
+  "owners": 3,
+  "quirks": {
+    "empty_receiving_currency": 987,
+    "injection_style_memos": 27,
+    "methods": {
+      "ACH": 121,
+      "CHEQUE": 355,
+      "CRIPTO": 49,
+      "EFECTIVO": 126,
+      "REINVERSION": 10,
+      "TARJETA": 291,
+      "TRANSFERENCIA": 48
+    },
+    "negative_offsets": 387,
+    "rows": 1000,
+    "rows_with_4_digit_branch": 1000,
+    "rows_with_a_thousands_dot": 515,
+    "rows_with_decimal_comma": 973,
+    "utc_offsets": {
+      "+00:00": 120,
+      "+01:00": 112,
+      "+02:00": 128,
+      "+05:30": 144,
+      "+09:00": 109,
+      "-03:00": 129,
+      "-05:00": 132,
+      "-08:00": 126
+    },
+    "zero_offset_rows": 120
+  },
+  "rule": {
+    "min_empty_receiving_currency": 50,
+    "per_injection_memo": 2,
+    "per_method": 10,
+    "per_offset": 10,
+    "rest": "even stride over the day's remaining Bank C rows"
+  },
+  "sample_path": "data/samples/bank_c_sample.csv",
+  "sample_sha256": "d8959be2c3d5e3cfb76b3d960505f60074b79c77ebba905418599f6d6643d493",
+  "timestamp": "2026-12-04T21:37:10+00:00",
+  "topped_up": {
+    "REINVERSION": {
+      "from_day": "2022-09-01",
+      "rows": 10,
+      "why": "the method has no row on `day`"
+    }
+  }
+}
