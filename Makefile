@@ -25,7 +25,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 .PHONY: help up up-all rebuild down ps logs nuke-local dirs bootstrap fmt lint tf-check test itest test-rls topics \
 	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench \
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
-	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos reconcile drift-experiment results demo \
+	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos golden-run reconcile drift-experiment results demo \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
 	guard-crt cloud-images-build cloud-report cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down
 
@@ -264,7 +264,28 @@ retrain: ## M7: training set as of AS_OF -> challenger -> gate [DB= TEST_ACCESS=
 	@test -n "$(AS_OF)" || { echo "usage: make retrain AS_OF=2022-09-08 [DB=aml_m07_hi_small] [TEST_ACCESS=1] [DRY=1]" >&2; exit 2; }
 	uv run python -m ops.nightly --ds $(or $(DS),hi_small) --as-of "$(AS_OF)" $(if $(DB),--db $(DB),) $(if $(filter 1,$(TEST_ACCESS)),--test-access,) $(if $(filter 1,$(DRY)),--dry-run,)
 api ui airflow: ; $(call stub,M7)
-chaos reconcile drift-experiment: ; $(call stub,M8)
+golden-run: ## M8: the no-fault reference run, cached in results/M08/golden/ (FORCE=1 recomputes; SPEEDUP= default 600; needs make up-all, the SSD, flink-build, a pinned model)
+	$(ssd_check)
+	uv run python -m ops.reconcile golden $(if $(filter 1,$(FORCE)),--force) $(if $(SPEEDUP),--speedup $(SPEEDUP))
+
+chaos: ## M8: RUNS=20 fault runs (needs golden-run first), each ~5 min: results/M08/run_<i>/{faults,reconcile}.json + summary.json
+	$(ssd_check)
+	@test -n "$(RUNS)" || { echo "usage: make chaos RUNS=20 [FIRST=1 DURATION=300 FAULTS=4 SPEEDUP=600]" >&2; exit 2; }
+	@test -f results/M08/golden/expected.json || { echo "no cached golden run: make golden-run first" >&2; exit 2; }
+	@failed=0; i=$(or $(FIRST),1); last=$$(( $(or $(FIRST),1) + $(RUNS) - 1 )); \
+	while [ $$i -le $$last ]; do \
+		uv run python -m ops.fault_injection --run $$i --duration $(or $(DURATION),300) --faults $(or $(FAULTS),4) $(if $(SPEEDUP),--speedup $(SPEEDUP)) --seed $$i || failed=$$((failed + 1)); \
+		i=$$((i + 1)); \
+	done; \
+	uv run python -m ops.reconcile summarize; \
+	echo "chaos: $$failed run(s) did not pass (see results/M08/summary.json)"; test $$failed -eq 0
+
+reconcile: ## M8: re-summarize results/M08/run_*/reconcile.json into results/M08/summary.json
+	uv run python -m ops.reconcile summarize
+
+drift-experiment: ## M8 v2: PHASE=false-alarm (default; unshifted replay -> results/M08/drift/<day>.json + drift_false_alarm.json) | PHASE=shift SHIFT="bank=bank_b,from_day=2022-09-09,kind=amount_scale,factor=3" (-> drift_shift_run_f<factor>.json) | PHASE=report (false-alarm check + the factor sweep drift_shift_run_f*.json -> drift_experiment.json)
+	$(ssd_check)
+	uv run python -m ops.drift_experiment $(or $(PHASE),false-alarm) $(if $(SHIFT),--shift "$(SHIFT)") $(if $(SPEEDUP),--speedup $(SPEEDUP))
 results demo: ; $(call stub,M11)
 teardown-check: ## [AWS, read-only] nothing of the scale stack (tag stack=scale) is left, and what blocks deleting the VPC; must say CLEAN. Other stacks are listed as kept with their monthly cost. STACK=glue|bootstrap|all judges those instead
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale teardown-check --stack $(or $(STACK),scale)
