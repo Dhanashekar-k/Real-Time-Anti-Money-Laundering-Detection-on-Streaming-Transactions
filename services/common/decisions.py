@@ -6,8 +6,10 @@ and write. The decision, the case's `decided` status and the audit row are one t
 
 The database stamps every time. `view_started_at` is the time of the reviewer's own latest
 `view_start` event on the case, never a time the caller gives: it bounds which alerts the decision
-covers in a later training set (D70). Editing the narrative is not built, so `edited_narrative`
-and `edit_distance_ratio` stay NULL.
+covers in a later training set (D70). The reviewer's edited narrative and its `edit_distance_ratio`
+against the draft are written when the HTTP layer (services/api, M10 B1) passes them; without them
+both stay NULL. With `study_event=True` the decision also writes its own `study_events` row, in the
+same transaction, so the study's decision time is the server's.
 """
 
 from __future__ import annotations
@@ -89,6 +91,9 @@ def record_decision(
     reason_code: str,
     draft_id: int | None,
     ui_mode: str = "assisted",
+    edited_narrative: str | None = None,
+    edit_distance_ratio: float | None = None,
+    study_event: bool = False,
 ) -> Recorded:
     """Decide a case once: `decisions`, `cases.status` and `audit_log` in one transaction.
 
@@ -118,10 +123,20 @@ def record_decision(
                     )
             decision_id, decided_at = conn.execute(
                 "INSERT INTO decisions (case_id, reviewer, decision, reason_code, draft_id, "
-                "ui_mode, view_started_at) VALUES (%s, %s, %s, %s, %s, %s, %s) "
+                "ui_mode, view_started_at, edited_narrative, edit_distance_ratio) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s) "
                 "RETURNING decision_id, decided_at",
-                (case_id, reviewer, decision, reason_code, draft_id, ui_mode, viewed),
-            ).fetchone()
+                (
+                    case_id, reviewer, decision, reason_code, draft_id, ui_mode, viewed,
+                    edited_narrative, edit_distance_ratio,
+                ),
+            ).fetchone()  # fmt: skip
+            if study_event:
+                conn.execute(
+                    "INSERT INTO study_events (case_id, reviewer, ui_mode, event) "
+                    "VALUES (%s, %s, %s, 'decision')",
+                    (case_id, reviewer, ui_mode),
+                )
             conn.execute(
                 "UPDATE cases SET status = 'decided', updated_at = now() WHERE case_id = %s",
                 (case_id,),
@@ -140,6 +155,7 @@ def record_decision(
                             "reason_code": reason_code,
                             "draft_id": draft_id,
                             "ui_mode": ui_mode,
+                            "edited": edited_narrative is not None,
                         }
                     ),
                 ),

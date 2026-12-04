@@ -271,7 +271,13 @@ retrain: ## M7: training set as of AS_OF -> challenger -> gate [DB= TEST_ACCESS=
 	$(ssd_check)
 	@test -n "$(AS_OF)" || { echo "usage: make retrain AS_OF=2022-09-08 [DB=aml_m07_hi_small] [TEST_ACCESS=1] [DRY=1]" >&2; exit 2; }
 	uv run python -m ops.nightly --ds $(or $(DS),hi_small) --as-of "$(AS_OF)" $(if $(DB),--db $(DB),) $(if $(filter 1,$(TEST_ACCESS)),--test-access,) $(if $(filter 1,$(DRY)),--dry-run,)
-api ui airflow: ; $(call stub,M7)
+api: ## M10: the review API on 127.0.0.1:$(or $(PORT),8000) as aml_api (make up first): make api [DB=aml_m10_study] [PORT=]
+	uv run python -m services.api.main $(if $(DB),--db $(DB)) $(if $(PORT),--port $(PORT))
+
+ui: ## M10: the review UI dev server on 127.0.0.1:5173, proxying /api to the API (make api first): open http://localhost:5173/?mode=assisted
+	cd web && npm install --no-audit --no-fund && npm run dev -- --host 127.0.0.1
+
+airflow: ; $(call stub,M7)
 golden-run: ## M8: the no-fault reference run, cached in results/M08/golden/ (FORCE=1 recomputes; SPEEDUP= default 600; needs make up-all, the SSD, flink-build, a pinned model)
 	$(ssd_check)
 	uv run python -m ops.reconcile golden $(if $(filter 1,$(FORCE)),--force) $(if $(SPEEDUP),--speedup $(SPEEDUP))
