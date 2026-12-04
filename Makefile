@@ -23,7 +23,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 .DEFAULT_GOAL := help
 
 .PHONY: help up up-all rebuild down ps logs nuke-local dirs bootstrap fmt lint tf-check test itest test-rls topics \
-	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench bank-c-sample budget-threshold \
+	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench bank-c-sample budget-threshold study-seed study-reset triage-export triage-summary \
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
 	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos golden-run reconcile drift-experiment results demo \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
@@ -211,6 +211,20 @@ bank-c-sample: ## M10: 1,000 rows of one test day as Bank C writes them -> data/
 budget-threshold: ## M10: budget-rule thresholds under the OWNERS=3 split from the champion's validation scores, no retrain: make budget-threshold [BANK=C] OWNERS=3 DS=hi_small (needs make up, SSD)
 	$(ssd_check)
 	uv run python -m ops.budget_threshold --ds $(or $(DS),hi_small) --owners $(or $(OWNERS),3) $(if $(BANK),--bank $(BANK))
+
+study-seed: ## M10: build the triage-study database aml_m10_study from saved M06 drafts, R=3|4|5 reviewers [RECREATE=1] (needs make up; no model call)
+	$(if $(R),,$(error R is required: make $@ R=5))
+	uv run python -m eval.m10_study seed --reviewers $(R) $(if $(DB),--db $(DB)) $(if $(RECREATE),--recreate)
+
+study-reset: ## M10: clear one reviewer's session so they can start again: make study-reset R=R2 [DB=]
+	$(if $(R),,$(error R is required, e.g. make $@ R=R2))
+	uv run python -m eval.m10_study reset --reviewer $(R) $(if $(DB),--db $(DB))
+
+triage-export: ## M10: decisions -> results/M10/triage_raw.csv (anonymized: reviewer code, case code, mode, seconds, decision, correct, Likert) [DB=]
+	uv run python -m eval.m10_study export $(if $(DB),--db $(DB)) $(if $(OUT),--out $(OUT))
+
+triage-summary: ## M10: results/M10/triage_raw.csv -> results/M10/triage_summary.json (medians and counts with n; records the protocol commit)
+	uv run python -m eval.m10_study summary $(if $(DB),--db $(DB)) $(if $(CSV),--csv $(CSV)) $(if $(OUT),--out $(OUT))
 
 parity: ## Spark vs Flink parity of the feature vectors -> results/M04/<ds>/parity.json (needs up, SSD, flink-build; stop the compose connectors)
 	$(require_ds)

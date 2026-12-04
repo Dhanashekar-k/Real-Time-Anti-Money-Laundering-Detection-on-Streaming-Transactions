@@ -42,6 +42,7 @@ LABEL = {
     "eval/m06_feasibility.py": "M06 feasibility, logged",
     "eval/m06_fp_neighbourhood.py": "M06, validation only",
     "eval/holdout_gate.py": "the M07 gate",
+    "eval/m10_study.py": "M10 study truth table; service role only, aml_api has no grant",
     "stream/replayer/columns.py": "docstring: never selected",
     "ops/cloud_glue.py": OPS_ATHENA,
 }
@@ -98,7 +99,10 @@ PATTERN_TYPE = {
     "eval/pattern_gap.py",
     "ml/data.py",
     "ml/drift_baseline.py",  # lists it as forbidden
+    "eval/m10_study.py",  # M10 study truth (service role only) and the pattern spread of the pool
     "services/agent/models.py",  # the DRAFT's suggested pattern (agent output schema)
+    "services/api/models.py",  # the DRAFT's suggested pattern, shown to the reviewer
+    "services/api/store.py",  # reads the draft's pattern_type from the stored draft
     "services/agent/validator.py",
 }
 

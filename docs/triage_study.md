@@ -130,8 +130,9 @@ learning across the 20 cases is only partly balanced by block order; one operato
 session; nothing here supports "saves time" as a claim about analysts in general.
 
 ## 7. One-page session checklist (for the owner)
-**Before (once):** `make up`. `make study-seed R=4` (builds `aml_m10_study`
-for R1 to R4; use 3 or 5 if that is who you have). Check: `make api DB=aml_m10_study` answers
+**Before (once):** `make up`. The database `aml_m10_study` is already built for R1 to R5 (copies
+for all five; use R1 to R3, R4 or R5 as people turn up). To rebuild it: `make study-seed R=5
+RECREATE=1` (refuses if it holds decisions). Check: `make api DB=aml_m10_study` answers
 `curl -s localhost:8000/healthz` with `"study": true`.
 **Before each person:** `make study-reset R=Rn` (clears Rn's decisions and events, so a rehearsal
 or a restart is clean). Start `make api DB=aml_m10_study` and `make ui`. Browser at

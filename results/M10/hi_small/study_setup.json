@@ -1,0 +1,349 @@
+{
+  "balance_by_number_of_reviewers": [
+    {
+      "assisted_first": 1,
+      "baseline_first": 2,
+      "cases_seen_in_both_modes": 20,
+      "cases_seen_in_one_mode_only": 20,
+      "cases_seen_three_times": 0,
+      "reviewers": 3,
+      "views": 60
+    },
+    {
+      "assisted_first": 2,
+      "baseline_first": 2,
+      "cases_seen_in_both_modes": 40,
+      "cases_seen_in_one_mode_only": 0,
+      "cases_seen_three_times": 0,
+      "reviewers": 4,
+      "views": 80
+    },
+    {
+      "assisted_first": 2,
+      "baseline_first": 3,
+      "cases_seen_in_both_modes": 40,
+      "cases_seen_in_one_mode_only": 0,
+      "cases_seen_three_times": 20,
+      "reviewers": 5,
+      "views": 100
+    }
+  ],
+  "candidates": {
+    "eligible_by_kind_and_draft": {
+      "clean:passes": 77,
+      "false_positive:passes": 49
+    }
+  },
+  "check": "triage study database seeded from saved M06 drafts (no model call)",
+  "config": {
+    "draft_policy": "sonnet_only",
+    "excluded_cases": [
+      1,
+      12
+    ],
+    "fallback_used": false,
+    "first_full_test_day": "2022-09-09",
+    "new_api_calls": 0,
+    "protocol": "docs/triage_study.md",
+    "reviewers": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+    ],
+    "rule_version": "m10-study-v1",
+    "source_db": "aml_m06_hi_small",
+    "study_db": "aml_m10_study"
+  },
+  "dataset": "hi_small",
+  "git_dirty": true,
+  "git_sha": "6e35a61103631303e90322f74f35407036fea2b5",
+  "pool": {
+    "false_positive": [
+      {
+        "case": "S21",
+        "rank": "0f70ece7aa83251d9f3198b845f4d47156602b6b6ebd9f33332ed330d5670dac",
+        "source_case_id": 1005
+      },
+      {
+        "case": "S22",
+        "rank": "1524951cbcb8c4aed4d47f5198a2fddb350eb94e291337e07aa379858417f226",
+        "source_case_id": 186
+      },
+      {
+        "case": "S23",
+        "rank": "1793c997ec6959e637188b272f68f7e6b72f0beaede69a73055d075cbea9ce85",
+        "source_case_id": 293
+      },
+      {
+        "case": "S24",
+        "rank": "1796830e0c0efdd15170691e96c5a416bd476f365bdfd1ee0ace79b7611ca8b8",
+        "source_case_id": 191
+      },
+      {
+        "case": "S25",
+        "rank": "23c7f7a6ca4f838268ab9f8c18152327e6a02c62ca3d0c04c46d6a1c674a2f76",
+        "source_case_id": 724
+      },
+      {
+        "case": "S26",
+        "rank": "2441eccfa26716668b893edc318519b94397998385f7900dc2a6e26ffdc04302",
+        "source_case_id": 788
+      },
+      {
+        "case": "S27",
+        "rank": "27b06aa73b0521845eae70b174577d4a8c187fa48aa45b4b45d688dab531cc3c",
+        "source_case_id": 406
+      },
+      {
+        "case": "S28",
+        "rank": "2a6a2eb70f5d6106a60add528209912052fcf0cfd1477ff60bd41172bb6d5a65",
+        "source_case_id": 723
+      },
+      {
+        "case": "S29",
+        "rank": "2b4de02081dab1be22a7c905cca6603b393404b98de497e1e50ffb51414efc64",
+        "source_case_id": 956
+      },
+      {
+        "case": "S30",
+        "rank": "3b8b1098b1d6419776cd8b7c0dcac5ee0f7c8c2c3e9c598d3e487240589aff6e",
+        "source_case_id": 676
+      },
+      {
+        "case": "S31",
+        "rank": "3f8a7d1c22681384380985ae03525bf53439ed759bf2bfc3760283224571f3c1",
+        "source_case_id": 906
+      },
+      {
+        "case": "S32",
+        "rank": "41ec117b8b389b138ba4966477ac9e7891a8f1d5a62be72a19125da036c44a4d",
+        "source_case_id": 830
+      },
+      {
+        "case": "S33",
+        "rank": "4a179257e12ead4c0aec1301ad4424505409757b59f74870cb32544d16de671c",
+        "source_case_id": 1003
+      },
+      {
+        "case": "S34",
+        "rank": "5516d2ee04aa94c885afcbcaef30ee7ba9da55fc924a887e5ac9df7b56c53b20",
+        "source_case_id": 550
+      },
+      {
+        "case": "S35",
+        "rank": "6104e0048b2793536aadedb1374b0096a96c64156189a8d84f8d87d02bb56c3a",
+        "source_case_id": 1502
+      },
+      {
+        "case": "S36",
+        "rank": "6af5718566c159035cd4bca3ec2331516dc3d2d317f49172a62a73c98c662599",
+        "source_case_id": 229
+      },
+      {
+        "case": "S37",
+        "rank": "6b4a9051026ec8e9f89cd1332bf57f536f3c16ba7d57efbf1482705f4ee8c193",
+        "source_case_id": 530
+      },
+      {
+        "case": "S38",
+        "rank": "6bb2b6604ffdce70201eb6fb0baa71b2c130036e20d1a8a517891d5a5d1185b1",
+        "source_case_id": 651
+      },
+      {
+        "case": "S39",
+        "rank": "71c005275f5d608423a1dfb6f202dcd82a93b870b18726e0f783419bd521b964",
+        "source_case_id": 900
+      },
+      {
+        "case": "S40",
+        "rank": "7737650be794e5e7a8f4efa6dfc507d13d513044cec4ee75c4c5fe1bc2c3aa4b",
+        "source_case_id": 886
+      }
+    ],
+    "laundering": [
+      {
+        "case": "S01",
+        "pattern": "BIPARTITE",
+        "rank": "025838aa4f5fbfd711a40e789e5fe48e9ac41b8c21af79d12f90fb732e823c65",
+        "source_case_id": 1240
+      },
+      {
+        "case": "S02",
+        "pattern": "CYCLE",
+        "rank": "10eadcb891bba3f9c9bbf73e9c08e2ba0bf8ec132b420a2bc349263e03318963",
+        "source_case_id": 1036
+      },
+      {
+        "case": "S03",
+        "pattern": "FAN_IN",
+        "rank": "1dfa54f425d0f1bf2b4f0518c4dae6c3575182cf377afd531ced518c6c00ec65",
+        "source_case_id": 1186
+      },
+      {
+        "case": "S04",
+        "pattern": "FAN_OUT",
+        "rank": "188f4b9a29ff53bb8f63292569d3783556be6272962bf61fd64ee59105a609ba",
+        "source_case_id": 259
+      },
+      {
+        "case": "S05",
+        "pattern": "GATHER_SCATTER",
+        "rank": "1385c5a050511db56f62c92318df6bf73c1486f2c8b31eba69b1afd43b96e3df",
+        "source_case_id": 1111
+      },
+      {
+        "case": "S06",
+        "pattern": "RANDOM",
+        "rank": "0c14a8f5cafb9e7e5e0ac325bb657d836869badb11d220d013ecbd1d92c2188d",
+        "source_case_id": 962
+      },
+      {
+        "case": "S07",
+        "pattern": "SCATTER_GATHER",
+        "rank": "116f7b4197991ddc9e72c99a803c99e293c6313d0dfc43e7802095719a1eb8fa",
+        "source_case_id": 1101
+      },
+      {
+        "case": "S08",
+        "pattern": "STACK",
+        "rank": "26667a88e77b0632e041b327de86e3a3c433353f5b309d58d653924e05a3e19b",
+        "source_case_id": 281
+      },
+      {
+        "case": "S09",
+        "pattern": "BIPARTITE",
+        "rank": "15758d1eb943a1bcd3cd38a3c59a849279f2648711cd5404d46a2368c03d1151",
+        "source_case_id": 219
+      },
+      {
+        "case": "S10",
+        "pattern": "CYCLE",
+        "rank": "1f9576f2edbbfc01f05edc8b7cfbf217b36a11fef29fa8f671a89530b8027d66",
+        "source_case_id": 1220
+      },
+      {
+        "case": "S11",
+        "pattern": "FAN_IN",
+        "rank": "31197c1cc3c95760dc0711b43de545b315b1b37576c0b5383e843fb70fb7fd6b",
+        "source_case_id": 959
+      },
+      {
+        "case": "S12",
+        "pattern": "FAN_OUT",
+        "rank": "64d29e49f6a0f5a956194ebc92896f92f6b880cf34cd6ab688cb2c20c2b770de",
+        "source_case_id": 967
+      },
+      {
+        "case": "S13",
+        "pattern": "GATHER_SCATTER",
+        "rank": "16677e8e2f869d637e4d8a8abf52f98744bd388baee6373c482b0a9e8420f3e7",
+        "source_case_id": 1188
+      },
+      {
+        "case": "S14",
+        "pattern": "RANDOM",
+        "rank": "2e1709cb7543e488a6ede81bcb14cdf7924baadff600456fc11a135f0fb78654",
+        "source_case_id": 778
+      },
+      {
+        "case": "S15",
+        "pattern": "SCATTER_GATHER",
+        "rank": "5bfe3e95fc1987c17ceb4f59bf67228596e1a6cfe6a93451ef190490a96b3b24",
+        "source_case_id": 951
+      },
+      {
+        "case": "S16",
+        "pattern": "STACK",
+        "rank": "b20f86751d5d6d0e7b63fd010b3aaea3ec2e207c8eb93096ebd03240585a1872",
+        "source_case_id": 996
+      },
+      {
+        "case": "S17",
+        "pattern": "BIPARTITE",
+        "rank": "238ac191e8d3f2aa8305a0396cc6468f6382d7f50a4c78d21bf50f0c293a1c04",
+        "source_case_id": 461
+      },
+      {
+        "case": "S18",
+        "pattern": "CYCLE",
+        "rank": "378895bd50fb258cfabfa9ad9bfbcc7200ee87764a037c8b3b371143d4357192",
+        "source_case_id": 1827
+      },
+      {
+        "case": "S19",
+        "pattern": "FAN_IN",
+        "rank": "57b4ea968a0fdeb34a665b7e66c20064755f7caacd8464a93c3d6e1f0def2b88",
+        "source_case_id": 1225
+      },
+      {
+        "case": "S20",
+        "pattern": "FAN_OUT",
+        "rank": "654222128c817c984b814edd1572ab2e5999773c18a41d8d0949f70f5fa3663e",
+        "source_case_id": 1069
+      }
+    ],
+    "practice": [
+      {
+        "case": "P1",
+        "source_case_id": 1068
+      },
+      {
+        "case": "P2",
+        "source_case_id": 190
+      }
+    ],
+    "quarters": [
+      [
+        1240,
+        1111,
+        219,
+        1188,
+        461,
+        1005,
+        724,
+        956,
+        1003,
+        530
+      ],
+      [
+        1036,
+        962,
+        1220,
+        778,
+        1827,
+        186,
+        788,
+        676,
+        550,
+        651
+      ],
+      [
+        1186,
+        1101,
+        959,
+        951,
+        1225,
+        293,
+        406,
+        906,
+        1502,
+        900
+      ],
+      [
+        259,
+        281,
+        967,
+        996,
+        1069,
+        191,
+        723,
+        830,
+        229,
+        886
+      ]
+    ]
+  },
+  "timestamp": "2026-12-04T21:53:31+00:00"
+}
