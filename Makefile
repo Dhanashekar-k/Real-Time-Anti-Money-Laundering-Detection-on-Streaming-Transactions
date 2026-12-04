@@ -175,12 +175,12 @@ eval: ## final evaluation; reads the test split, so it needs FINAL=1 (logs the a
 # per minute), RATE=<msgs/s> or ASAP=1. FROM/TO are UTC dates, half open (FROM=2022-09-01 TO=2022-09-02
 # is one day); BANK=A|B shards one bank; DRY=1 renders without Kafka; PREFIX= writes to scratch topics.
 replay_pace = $(if $(SPEEDUP),--speedup $(SPEEDUP),$(if $(RATE),--rate $(RATE),$(if $(filter 1,$(ASAP)),--asap)))
-replay: ## replay the lake as the banks' native records (SPEEDUP= | RATE= | ASAP=1; FROM= TO= BANK= DRY=1)
+replay: ## replay the lake as the banks' native records (SPEEDUP= | RATE= | ASAP=1; FROM= TO= BANK= DRY=1; OWNERS=3 adds Bank C, M10)
 	$(require_ds)
 	$(ssd_check)
 	$(if $(replay_pace),,$(error give a pace: SPEEDUP=1440, RATE=5000 or ASAP=1))
 	uv run python -m stream.replayer.replayer --ds $(DS) $(replay_pace) \
-		$(if $(FROM),--from $(FROM)) $(if $(TO),--to $(TO)) $(if $(BANK),--bank $(BANK)) \
+		$(if $(FROM),--from $(FROM)) $(if $(TO),--to $(TO)) $(if $(BANK),--bank $(BANK)) $(if $(OWNERS),--owners $(OWNERS)) \
 		$(if $(filter 1,$(DRY)),--dry-run) $(if $(PREFIX),--topic-prefix $(PREFIX)) $(if $(RUN),--run $(RUN))
 
 connectors: ## start every registered bank's connector (config/banks.yaml) as a compose service (run make up and make topics first; rebuilds the image)
