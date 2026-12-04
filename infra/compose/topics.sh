@@ -4,6 +4,12 @@
 # created; a topic whose partitions or retention differ is reported as DRIFT and the script exits
 # 1 without changing it (partitions cannot shrink, and a silent retention change would hide a bug).
 #
+# The banks come from config/banks.yaml (D88): a registered bank's raw topic is created if the static
+# list below does not have it, and tx.canonical gets as many partitions as the banks' ranges need
+# (never fewer than the static count). A topic with FEWER partitions than expected is grown, never
+# shrunk, only when AML_TOPICS_GROW=1 (`make topics GROW=1`): adding partitions to tx.canonical for
+# a new bank is a config change, and it is done on purpose.
+#
 # Run via `make topics` (needs `make up`). Redpanda has auto_create_topics_enabled=false, so a
 # producer typo fails instead of creating a stray topic.
 set -euo pipefail
@@ -34,6 +40,27 @@ if [[ -n "${AML_TOPICS_SPEC:-}" ]]; then
   done <<<"$AML_TOPICS_SPEC"
 fi
 
+# The bank registry. Skipped when a test supplies its own topic spec.
+if [[ -z "${AML_TOPICS_SPEC:-}" ]]; then
+  ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+  registry=$(cd "$ROOT_DIR" && uv run --quiet python -m stream.banks topics) || {
+    echo "config/banks.yaml is not valid (uv run python -m stream.banks check)" >&2
+    exit 1
+  }
+  while read -r kind a b c; do
+    if [[ "$kind" == "raw" ]]; then
+      listed=0
+      for row in "${TOPICS[@]}"; do [[ "${row%% *}" == "$a" ]] && listed=1; done
+      [[ "$listed" -eq 0 ]] && TOPICS+=("$a $b $c")
+    elif [[ "$kind" == "canonical" ]]; then
+      for i in "${!TOPICS[@]}"; do
+        read -r n p r <<<"${TOPICS[$i]}"
+        if [[ "$n" == "tx.canonical" && "$a" -gt "$p" ]]; then TOPICS[$i]="$n $a $r"; fi
+      done
+    fi
+  done <<<"$registry"
+fi
+
 rpk_() { rpk "$@" -X "brokers=$BROKERS"; }
 
 if ! existing_json=$(rpk_ topic list --format json 2>&1); then
@@ -42,7 +69,7 @@ if ! existing_json=$(rpk_ topic list --format json 2>&1); then
   exit 1
 fi
 
-created=0 unchanged=0 drift=0
+created=0 unchanged=0 drift=0 grown=0
 for row in "${TOPICS[@]}"; do
   read -r name partitions retention <<<"$row"
 
@@ -53,8 +80,15 @@ for row in "${TOPICS[@]}"; do
     if [[ "$have_p" == "$partitions" && "$have_r" == "$retention" ]]; then
       echo "ok       $name (partitions=$have_p, retention.ms=$have_r)"
       unchanged=$((unchanged + 1))
+    elif [[ "${AML_TOPICS_GROW:-0}" == "1" && "$have_p" -lt "$partitions" && "$have_r" == "$retention" ]]; then
+      rpk_ topic add-partitions "$name" -n "$((partitions - have_p))" >/dev/null
+      echo "grown    $name: partitions $have_p -> $partitions"
+      grown=$((grown + 1))
     else
       echo "DRIFT    $name: partitions=$have_p retention.ms=$have_r, expected partitions=$partitions retention.ms=$retention" >&2
+      if [[ "$have_p" -lt "$partitions" && "$have_r" == "$retention" ]]; then
+        echo "         (fewer partitions than expected: make topics GROW=1 adds them)" >&2
+      fi
       drift=$((drift + 1))
     fi
   else
@@ -64,5 +98,5 @@ for row in "${TOPICS[@]}"; do
   fi
 done
 
-echo "topics: created=$created unchanged=$unchanged drift=$drift"
+echo "topics: created=$created unchanged=$unchanged grown=$grown drift=$drift"
 [[ "$drift" -eq 0 ]]

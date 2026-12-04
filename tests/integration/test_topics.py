@@ -88,7 +88,7 @@ def test_topics_idempotent(admin: AdminClient) -> None:
     assert second.returncode == 0, second.stdout + second.stderr
     assert _snapshot(admin) == before
     # The config snapshot alone could not tell "left alone" from "dropped and recreated".
-    assert f"created=0 unchanged={len(EXPECTED)} drift=0" in second.stdout, second.stdout
+    assert f"created=0 unchanged={len(EXPECTED)} grown=0 drift=0" in second.stdout, second.stdout
 
 
 def test_topics_fails_on_drift_and_does_not_change_the_topic(admin: AdminClient) -> None:
@@ -118,6 +118,48 @@ def test_topics_fails_on_drift_and_does_not_change_the_topic(admin: AdminClient)
 
         value = admin.describe_configs([resource])[resource].result()["retention.ms"].value
         assert value == "1000", "make topics changed a drifted topic instead of reporting it"
+    finally:
+        for fut in admin.delete_topics([topic]).values():
+            try:
+                fut.result()
+            except Exception:  # noqa: BLE001 - the topic may not exist if the first run failed
+                pass
+
+
+def test_a_topic_with_fewer_partitions_is_grown_only_on_request_and_never_shrunk(
+    admin: AdminClient,
+) -> None:
+    """`make topics GROW=1` adds partitions (a new bank's `tx.canonical` range, D88); without it
+    the shortfall is drift and the topic is left alone; one with MORE partitions is always drift."""
+    topic = f"itest.grow.{uuid.uuid4().hex[:8]}"
+    retention = 3_600_000
+    try:
+        first = _make_topics(f"{topic} 2 {retention}")
+        assert first.returncode == 0 and "created=1" in first.stdout, first.stdout + first.stderr
+
+        refused = _make_topics(f"{topic} 5 {retention}")
+        assert refused.returncode != 0 and "GROW=1" in refused.stderr, (
+            refused.stdout + refused.stderr
+        )
+        assert len(admin.list_topics(timeout=10).topics[topic].partitions) == 2
+
+        env = os.environ.copy()
+        env.pop("AML_TOPICS_SPEC", None)
+        env["AML_TOPICS_SPEC"] = f"{topic} 5 {retention}"
+        grown = subprocess.run(
+            ["make", "topics", "GROW=1"], cwd=ROOT, env=env, capture_output=True, text=True,
+            timeout=120, check=False,
+        )  # fmt: skip
+        assert grown.returncode == 0 and "grown=1" in grown.stdout, grown.stdout + grown.stderr
+        assert len(admin.list_topics(timeout=10).topics[topic].partitions) == 5
+
+        env["AML_TOPICS_SPEC"] = f"{topic} 3 {retention}"
+        shrink = subprocess.run(
+            ["make", "topics", "GROW=1"], cwd=ROOT, env=env, capture_output=True, text=True,
+            timeout=120, check=False,
+        )  # fmt: skip
+        assert shrink.returncode != 0 and "DRIFT" in shrink.stderr
+        assert len(admin.list_topics(timeout=10).topics[topic].partitions) == 5
     finally:
         for fut in admin.delete_topics([topic]).values():
             try:

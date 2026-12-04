@@ -103,8 +103,8 @@ test-rls: ## tenant-isolation tests on a throwaway database (need `make up`); wr
 	uv run pytest -m integration tests/integration/test_contracts_db.py -k "rls or schema or migrated"
 	uv run python -m eval.m05_isolation --ds hi_small
 
-topics: ## create Kafka topics (idempotent; fails on drift; needs `make up`)
-	@bash infra/compose/topics.sh
+topics: ## create Kafka topics from topics.sh + config/banks.yaml (idempotent; fails on drift; GROW=1 adds partitions a bank's range needs; needs `make up`)
+	@AML_TOPICS_GROW=$(if $(GROW),1,0) bash infra/compose/topics.sh
 
 # ------------------------------------------------------------------ data in Iceberg (M01)
 # DS is hi_small | hi_medium. Needs the raw files in $(AML_DATA_ROOT)/raw and `make up` (the Iceberg catalog is
@@ -183,8 +183,8 @@ replay: ## replay the lake as the banks' native records (SPEEDUP= | RATE= | ASAP
 		$(if $(FROM),--from $(FROM)) $(if $(TO),--to $(TO)) $(if $(BANK),--bank $(BANK)) \
 		$(if $(filter 1,$(DRY)),--dry-run) $(if $(PREFIX),--topic-prefix $(PREFIX)) $(if $(RUN),--run $(RUN))
 
-connectors: ## start both connectors as compose services (run make up and make topics first; rebuilds the image)
-	$(COMPOSE) --profile core --profile apps up -d --build --wait connector-a connector-b
+connectors: ## start every registered bank's connector (config/banks.yaml) as a compose service (run make up and make topics first; rebuilds the image)
+	$(COMPOSE) --profile core --profile apps up -d --build --wait $(shell uv run python -m stream.banks services)
 
 register-schemas: ## register contracts/canonical_tx.avsc as tx.canonical-value (BACKWARD; idempotent; needs make up)
 	uv run python -m stream.connectors.registry register

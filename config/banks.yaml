@@ -1,0 +1,23 @@
+# The banks this platform serves (M10, D88). One entry per onboarded bank.
+#
+# Onboarding bank N is: its mapping YAML under connectors/banks/, an entry here, `make topics`
+# (creates its raw topic, grows tx.canonical if its partition range needs it), a compose connector
+# service and a Prometheus scrape target (config, not code), then the thresholds
+# (`make budget-threshold` and `make seed-thresholds FILE=...`). docs/onboarding.md has the order.
+#
+# The raw topic and the tx.canonical partition range are NOT repeated here: they are read from the
+# bank's own mapping YAML (`source.topic`, `output.canonical_partitions`, D57), so there is one
+# place to get them wrong, not two.
+canonical_topic:
+  min_partitions: 12        # tx.canonical never has fewer (the topic cannot shrink)
+banks:
+  A:
+    mapping: connectors/banks/bank_a.yaml
+    raw_partitions: 6
+    raw_retention_hours: 24
+    connector: {service: connector-a, metrics_port: 18101}
+  B:
+    mapping: connectors/banks/bank_b.yaml
+    raw_partitions: 6
+    raw_retention_hours: 24
+    connector: {service: connector-b, metrics_port: 18102}
