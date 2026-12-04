@@ -1,0 +1,526 @@
+{
+  "what_it_is": "a SYNTHETIC shift (the replayer multiplies one bank's amounts from one day on; labels unchanged), swept over its size. It tests the monitor, not real-world drift. Threshold 0.25 and the two rules (score PSI > 0.25; >= 3 retained features > 0.25) are the same in every run.",
+  "false_alarm": {
+    "judged_bank_days": 4,
+    "max_score_psi_judged": {
+      "day": "2022-09-09",
+      "bank": "A",
+      "complete": true,
+      "monitor_judged": true,
+      "judged": true,
+      "rows_scores": 353762,
+      "score_psi": 0.16630876459893673,
+      "max_retained_feature_psi": 0.2047511816605319,
+      "top_retained_feature": {
+        "feature": "s_pass_through_ratio_1h",
+        "psi": 0.2047511816605319
+      },
+      "retained_features_over_watch": 5,
+      "retained_features_over_act": 0,
+      "max_excluded_feature_psi": 8.208022711659837,
+      "alerts": 423,
+      "alerts_per_1k": 1.1957191558166225,
+      "alerts_per_1k_baseline": 0.6322797738924296,
+      "alerts_rate_ratio": 1.8911235266242303,
+      "alerts_rate_outside_band": true,
+      "alert_reasons": []
+    },
+    "max_retained_feature_psi_judged": {
+      "day": "2022-09-09",
+      "bank": "B",
+      "complete": true,
+      "monitor_judged": true,
+      "judged": true,
+      "rows_scores": 300705,
+      "score_psi": 0.05236051270344423,
+      "max_retained_feature_psi": 0.2876628178571907,
+      "top_retained_feature": {
+        "feature": "s_amount_vs_out_avg_72h",
+        "psi": 0.2876628178571907
+      },
+      "retained_features_over_watch": 5,
+      "retained_features_over_act": 1,
+      "max_excluded_feature_psi": 8.208698523540676,
+      "alerts": 331,
+      "alerts_per_1k": 1.1007465788729818,
+      "alerts_per_1k_baseline": 0.7188338820504356,
+      "alerts_rate_ratio": 1.5312947905754808,
+      "alerts_rate_outside_band": true,
+      "alert_reasons": []
+    },
+    "judged_bank_days_firing_by_rule": {
+      "score_psi": 0,
+      "features_over_act": 0
+    },
+    "passed": true
+  },
+  "sweep": {
+    "f3": {
+      "shift": "bank=bank_b,from_day=2022-09-09,kind=amount_scale,factor=3",
+      "detection_delay_days": null,
+      "first_alert_day": null,
+      "alert_days": [],
+      "any_rule_fired": false,
+      "bank_days": [
+        {
+          "day": "2022-09-09",
+          "bank": "A",
+          "shifted": false,
+          "rows_features": 353762,
+          "rows_scores": 353762,
+          "scores_over_features": 1.0,
+          "score_psi": 0.16359826617965773,
+          "retained_features_over_act": [],
+          "amount_features_psi": {
+            "s_in_sum_usd_cents_1h": 0.11309902245699299,
+            "s_amount_vs_out_avg_72h": 0.09070453328274952,
+            "s_in_sum_usd_cents_24h": 0.04910904265932446,
+            "s_out_sum_usd_cents_1h": 0.048536456447291765,
+            "r_out_sum_usd_cents_24h": 0.03928225210084103,
+            "r_in_sum_usd_cents_24h": 0.016149722716451084,
+            "log10_amount_paid_usd": 0.004877414388232265,
+            "r_in_sum_usd_cents_1h": 0.003970262141826618,
+            "r_out_sum_usd_cents_1h": 0.00034250627496234154
+          },
+          "rule_score_psi_fires": false,
+          "rule_3_features_fires": false,
+          "alert_reasons": []
+        },
+        {
+          "day": "2022-09-09",
+          "bank": "B",
+          "shifted": true,
+          "rows_features": 300705,
+          "rows_scores": 300705,
+          "scores_over_features": 1.0,
+          "score_psi": 0.09369224699500128,
+          "retained_features_over_act": [
+            {
+              "feature": "s_amount_vs_out_avg_72h",
+              "psi": 0.6343912422192857,
+              "amount_feature": true
+            }
+          ],
+          "amount_features_psi": {
+            "s_amount_vs_out_avg_72h": 0.6343912422192857,
+            "log10_amount_paid_usd": 0.2310243778479536,
+            "s_out_sum_usd_cents_1h": 0.18543559878386268,
+            "r_in_sum_usd_cents_1h": 0.10748263058602307,
+            "r_in_sum_usd_cents_24h": 0.04311292721027151,
+            "r_out_sum_usd_cents_24h": 0.03967730125554433,
+            "s_in_sum_usd_cents_24h": 0.01839233777396357,
+            "s_in_sum_usd_cents_1h": 0.006757232135728557,
+            "r_out_sum_usd_cents_1h": 0.0005655038996100268
+          },
+          "rule_score_psi_fires": false,
+          "rule_3_features_fires": false,
+          "alert_reasons": []
+        },
+        {
+          "day": "2022-09-10",
+          "bank": "A",
+          "shifted": false,
+          "rows_features": 112799,
+          "rows_scores": 112799,
+          "scores_over_features": 1.0,
+          "score_psi": 0.09971605782624474,
+          "retained_features_over_act": [],
+          "amount_features_psi": {
+            "r_out_sum_usd_cents_24h": 0.05922553507380371,
+            "s_in_sum_usd_cents_1h": 0.04920193265388337,
+            "s_amount_vs_out_avg_72h": 0.029923561451566088,
+            "s_in_sum_usd_cents_24h": 0.026679980628125315,
+            "s_out_sum_usd_cents_1h": 0.023479084026496046,
+            "log10_amount_paid_usd": 0.019865827293414913,
+            "r_out_sum_usd_cents_1h": 0.012046503989449672,
+            "r_in_sum_usd_cents_1h": 0.008852507262322768,
+            "r_in_sum_usd_cents_24h": 0.0070815945237625
+          },
+          "rule_score_psi_fires": false,
+          "rule_3_features_fires": false,
+          "alert_reasons": []
+        },
+        {
+          "day": "2022-09-10",
+          "bank": "B",
+          "shifted": true,
+          "rows_features": 95526,
+          "rows_scores": 95526,
+          "scores_over_features": 1.0,
+          "score_psi": 0.11875289452016508,
+          "retained_features_over_act": [],
+          "amount_features_psi": {
+            "s_amount_vs_out_avg_72h": 0.1828474971852055,
+            "s_out_sum_usd_cents_1h": 0.16830190111144974,
+            "log10_amount_paid_usd": 0.09848132744788507,
+            "r_in_sum_usd_cents_24h": 0.06401566096499393,
+            "r_out_sum_usd_cents_24h": 0.05973187866255726,
+            "r_in_sum_usd_cents_1h": 0.04967340954708202,
+            "s_in_sum_usd_cents_1h": 0.04445275550029135,
+            "s_in_sum_usd_cents_24h": 0.024804223147840393,
+            "r_out_sum_usd_cents_1h": 0.009623107754762635
+          },
+          "rule_score_psi_fires": false,
+          "rule_3_features_fires": false,
+          "alert_reasons": []
+        }
+      ],
+      "max_lateness_ms_over_the_run": {
+        "features": 75420000,
+        "scores": 76740000
+      },
+      "late_after_close_total": 0
+    },
+    "f10": {
+      "shift": "bank=bank_b,from_day=2022-09-09,kind=amount_scale,factor=10",
+      "detection_delay_days": 0,
+      "first_alert_day": "2022-09-09",
+      "alert_days": [
+        "2022-09-09",
+        "2022-09-10"
+      ],
+      "any_rule_fired": true,
+      "bank_days": [
+        {
+          "day": "2022-09-09",
+          "bank": "A",
+          "shifted": false,
+          "rows_features": 353762,
+          "rows_scores": 353762,
+          "scores_over_features": 1.0,
+          "score_psi": 0.16008661379381287,
+          "retained_features_over_act": [
+            {
+              "feature": "s_pass_through_ratio_1h",
+              "psi": 0.29489521895285964,
+              "amount_feature": false
+            }
+          ],
+          "amount_features_psi": {
+            "s_in_sum_usd_cents_1h": 0.11312314041990877,
+            "s_amount_vs_out_avg_72h": 0.09070453328274952,
+            "s_in_sum_usd_cents_24h": 0.08866732023952864,
+            "s_out_sum_usd_cents_1h": 0.048536456447291765,
+            "r_out_sum_usd_cents_24h": 0.04270449411918356,
+            "r_in_sum_usd_cents_24h": 0.014696192270264342,
+            "log10_amount_paid_usd": 0.004877414388232265,
+            "r_in_sum_usd_cents_1h": 0.004479894107680598,
+            "r_out_sum_usd_cents_1h": 0.00034250627496234154
+          },
+          "rule_score_psi_fires": false,
+          "rule_3_features_fires": false,
+          "alert_reasons": []
+        },
+        {
+          "day": "2022-09-09",
+          "bank": "B",
+          "shifted": true,
+          "rows_features": 300705,
+          "rows_scores": 300705,
+          "scores_over_features": 1.0,
+          "score_psi": 0.1508125666201857,
+          "retained_features_over_act": [
+            {
+              "feature": "s_amount_vs_out_avg_72h",
+              "psi": 1.0284913253058057,
+              "amount_feature": true
+            },
+            {
+              "feature": "log10_amount_paid_usd",
+              "psi": 0.8964312329872304,
+              "amount_feature": true
+            },
+            {
+              "feature": "r_in_sum_usd_cents_1h",
+              "psi": 0.3739928242363486,
+              "amount_feature": true
+            },
+            {
+              "feature": "s_out_sum_usd_cents_1h",
+              "psi": 0.37373072613108677,
+              "amount_feature": true
+            }
+          ],
+          "amount_features_psi": {
+            "s_amount_vs_out_avg_72h": 1.0284913253058057,
+            "log10_amount_paid_usd": 0.8964312329872304,
+            "r_in_sum_usd_cents_1h": 0.3739928242363486,
+            "s_out_sum_usd_cents_1h": 0.37373072613108677,
+            "r_in_sum_usd_cents_24h": 0.1257136165838236,
+            "r_out_sum_usd_cents_24h": 0.045641303679621,
+            "s_in_sum_usd_cents_24h": 0.011948841952410296,
+            "s_in_sum_usd_cents_1h": 0.006916208772649191,
+            "r_out_sum_usd_cents_1h": 0.0005655038996100268
+          },
+          "rule_score_psi_fires": false,
+          "rule_3_features_fires": true,
+          "alert_reasons": [
+            "4 features with PSI > 0.25"
+          ]
+        },
+        {
+          "day": "2022-09-10",
+          "bank": "A",
+          "shifted": false,
+          "rows_features": 112799,
+          "rows_scores": 112799,
+          "scores_over_features": 1.0,
+          "score_psi": 0.09851764479933744,
+          "retained_features_over_act": [],
+          "amount_features_psi": {
+            "s_in_sum_usd_cents_24h": 0.0885438407477937,
+            "r_out_sum_usd_cents_24h": 0.07773304225458294,
+            "s_in_sum_usd_cents_1h": 0.049189207933022894,
+            "s_amount_vs_out_avg_72h": 0.029923561451566088,
+            "s_out_sum_usd_cents_1h": 0.023479084026496046,
+            "log10_amount_paid_usd": 0.019865827293414913,
+            "r_out_sum_usd_cents_1h": 0.012046503989449672,
+            "r_in_sum_usd_cents_1h": 0.0101363491034464,
+            "r_in_sum_usd_cents_24h": 0.004013822053587658
+          },
+          "rule_score_psi_fires": false,
+          "rule_3_features_fires": false,
+          "alert_reasons": []
+        },
+        {
+          "day": "2022-09-10",
+          "bank": "B",
+          "shifted": true,
+          "rows_features": 95526,
+          "rows_scores": 95526,
+          "scores_over_features": 1.0,
+          "score_psi": 0.12033675642633188,
+          "retained_features_over_act": [
+            {
+              "feature": "log10_amount_paid_usd",
+              "psi": 0.5977026714580693,
+              "amount_feature": true
+            },
+            {
+              "feature": "r_in_sum_usd_cents_24h",
+              "psi": 0.3317749605394406,
+              "amount_feature": true
+            },
+            {
+              "feature": "s_out_sum_usd_cents_1h",
+              "psi": 0.28368303865611816,
+              "amount_feature": true
+            },
+            {
+              "feature": "r_in_sum_usd_cents_1h",
+              "psi": 0.2716436029638395,
+              "amount_feature": true
+            },
+            {
+              "feature": "s_amount_vs_out_avg_72h",
+              "psi": 0.26153275004940224,
+              "amount_feature": true
+            }
+          ],
+          "amount_features_psi": {
+            "log10_amount_paid_usd": 0.5977026714580693,
+            "r_in_sum_usd_cents_24h": 0.3317749605394406,
+            "s_out_sum_usd_cents_1h": 0.28368303865611816,
+            "r_in_sum_usd_cents_1h": 0.2716436029638395,
+            "s_amount_vs_out_avg_72h": 0.26153275004940224,
+            "r_out_sum_usd_cents_24h": 0.08645476672663116,
+            "s_in_sum_usd_cents_1h": 0.04448997387568071,
+            "s_in_sum_usd_cents_24h": 0.030462284675696116,
+            "r_out_sum_usd_cents_1h": 0.009623107754762635
+          },
+          "rule_score_psi_fires": false,
+          "rule_3_features_fires": true,
+          "alert_reasons": [
+            "5 features with PSI > 0.25"
+          ]
+        }
+      ],
+      "max_lateness_ms_over_the_run": {
+        "features": 85080000,
+        "scores": 90720000
+      },
+      "late_after_close_total": 0
+    },
+    "f30": {
+      "shift": "bank=bank_b,from_day=2022-09-09,kind=amount_scale,factor=30",
+      "detection_delay_days": 0,
+      "first_alert_day": "2022-09-09",
+      "alert_days": [
+        "2022-09-09",
+        "2022-09-10"
+      ],
+      "any_rule_fired": true,
+      "bank_days": [
+        {
+          "day": "2022-09-09",
+          "bank": "A",
+          "shifted": false,
+          "rows_features": 353762,
+          "rows_scores": 353762,
+          "scores_over_features": 1.0,
+          "score_psi": 0.15782519717557097,
+          "retained_features_over_act": [
+            {
+              "feature": "s_pass_through_ratio_1h",
+              "psi": 0.37234199024290676,
+              "amount_feature": false
+            }
+          ],
+          "amount_features_psi": {
+            "s_in_sum_usd_cents_24h": 0.16139031145013258,
+            "s_in_sum_usd_cents_1h": 0.11314197934541476,
+            "s_amount_vs_out_avg_72h": 0.09070453328274952,
+            "r_out_sum_usd_cents_24h": 0.05317851569217201,
+            "s_out_sum_usd_cents_1h": 0.048536456447291765,
+            "r_in_sum_usd_cents_24h": 0.019066402034293807,
+            "r_in_sum_usd_cents_1h": 0.005042750283030604,
+            "log10_amount_paid_usd": 0.004877414388232265,
+            "r_out_sum_usd_cents_1h": 0.00034250627496234154
+          },
+          "rule_score_psi_fires": false,
+          "rule_3_features_fires": false,
+          "alert_reasons": []
+        },
+        {
+          "day": "2022-09-09",
+          "bank": "B",
+          "shifted": true,
+          "rows_features": 300705,
+          "rows_scores": 300705,
+          "scores_over_features": 1.0,
+          "score_psi": 0.15181029720035313,
+          "retained_features_over_act": [
+            {
+              "feature": "log10_amount_paid_usd",
+              "psi": 1.8156686689435833,
+              "amount_feature": true
+            },
+            {
+              "feature": "s_amount_vs_out_avg_72h",
+              "psi": 1.2541238992231345,
+              "amount_feature": true
+            },
+            {
+              "feature": "r_in_sum_usd_cents_1h",
+              "psi": 0.7208082590004292,
+              "amount_feature": true
+            },
+            {
+              "feature": "s_out_sum_usd_cents_1h",
+              "psi": 0.6531037272340194,
+              "amount_feature": true
+            },
+            {
+              "feature": "r_in_sum_usd_cents_24h",
+              "psi": 0.2613053511451925,
+              "amount_feature": true
+            }
+          ],
+          "amount_features_psi": {
+            "log10_amount_paid_usd": 1.8156686689435833,
+            "s_amount_vs_out_avg_72h": 1.2541238992231345,
+            "r_in_sum_usd_cents_1h": 0.7208082590004292,
+            "s_out_sum_usd_cents_1h": 0.6531037272340194,
+            "r_in_sum_usd_cents_24h": 0.2613053511451925,
+            "r_out_sum_usd_cents_24h": 0.06155407147856948,
+            "s_in_sum_usd_cents_24h": 0.030956441233550173,
+            "s_in_sum_usd_cents_1h": 0.006989170701448909,
+            "r_out_sum_usd_cents_1h": 0.0005655038996100268
+          },
+          "rule_score_psi_fires": false,
+          "rule_3_features_fires": true,
+          "alert_reasons": [
+            "5 features with PSI > 0.25"
+          ]
+        },
+        {
+          "day": "2022-09-10",
+          "bank": "A",
+          "shifted": false,
+          "rows_features": 112799,
+          "rows_scores": 112799,
+          "scores_over_features": 1.0,
+          "score_psi": 0.0961955924170466,
+          "retained_features_over_act": [],
+          "amount_features_psi": {
+            "s_in_sum_usd_cents_24h": 0.19206981810740537,
+            "r_out_sum_usd_cents_24h": 0.10910665951375512,
+            "s_in_sum_usd_cents_1h": 0.049189207933022894,
+            "s_amount_vs_out_avg_72h": 0.029923561451566088,
+            "s_out_sum_usd_cents_1h": 0.023479084026496046,
+            "log10_amount_paid_usd": 0.019865827293414913,
+            "r_in_sum_usd_cents_24h": 0.014601370564065855,
+            "r_out_sum_usd_cents_1h": 0.012046503989449672,
+            "r_in_sum_usd_cents_1h": 0.01013725173948667
+          },
+          "rule_score_psi_fires": false,
+          "rule_3_features_fires": false,
+          "alert_reasons": []
+        },
+        {
+          "day": "2022-09-10",
+          "bank": "B",
+          "shifted": true,
+          "rows_features": 95526,
+          "rows_scores": 95526,
+          "scores_over_features": 1.0,
+          "score_psi": 0.07791265316146534,
+          "retained_features_over_act": [
+            {
+              "feature": "log10_amount_paid_usd",
+              "psi": 1.376950342155698,
+              "amount_feature": true
+            },
+            {
+              "feature": "r_in_sum_usd_cents_24h",
+              "psi": 0.741009501252689,
+              "amount_feature": true
+            },
+            {
+              "feature": "r_in_sum_usd_cents_1h",
+              "psi": 0.6073954996726412,
+              "amount_feature": true
+            },
+            {
+              "feature": "s_out_sum_usd_cents_1h",
+              "psi": 0.5370843144284005,
+              "amount_feature": true
+            },
+            {
+              "feature": "s_amount_vs_out_avg_72h",
+              "psi": 0.2997386328775979,
+              "amount_feature": true
+            }
+          ],
+          "amount_features_psi": {
+            "log10_amount_paid_usd": 1.376950342155698,
+            "r_in_sum_usd_cents_24h": 0.741009501252689,
+            "r_in_sum_usd_cents_1h": 0.6073954996726412,
+            "s_out_sum_usd_cents_1h": 0.5370843144284005,
+            "s_amount_vs_out_avg_72h": 0.2997386328775979,
+            "r_out_sum_usd_cents_24h": 0.13363951460127663,
+            "s_in_sum_usd_cents_24h": 0.08540390419260026,
+            "s_in_sum_usd_cents_1h": 0.04448997387568071,
+            "r_out_sum_usd_cents_1h": 0.009623107754762635
+          },
+          "rule_score_psi_fires": false,
+          "rule_3_features_fires": true,
+          "alert_reasons": [
+            "5 features with PSI > 0.25"
+          ]
+        }
+      ],
+      "max_lateness_ms_over_the_run": {
+        "features": 78540000,
+        "scores": 80100000
+      },
+      "late_after_close_total": 0
+    }
+  },
+  "outcomes": null,
+  "recovery": null,
+  "not_run": "precision/recall, the recovery nights and their gate verdicts: TBD (not measured): they read test-period labels and need a clean tree",
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T18:14:52+00:00"
+}

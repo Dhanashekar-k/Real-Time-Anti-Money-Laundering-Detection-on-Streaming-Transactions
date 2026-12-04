@@ -1,0 +1,59 @@
+{
+  "day": "2022-09-11",
+  "complete": false,
+  "baseline": {
+    "model_version": "3",
+    "source": "results/M02/hi_small/baseline_dist.json",
+    "alerts_per_day_source": "config/thresholds_hi_small.yaml, validation alerts per day of ['A:f1_optimal', 'B:f1_optimal']",
+    "model_versions_scored_differ": false
+  },
+  "config": {
+    "min_rows": 2000,
+    "grace_ms": 600000,
+    "psi_floor": 0.0001,
+    "watch": 0.1,
+    "act": 0.25,
+    "features_over_act": 3,
+    "alerts_band": 0.5,
+    "excluded_features": {
+      "day_of_week": "one value within a day: its daily PSI against a multi-day baseline is constant"
+    }
+  },
+  "late_after_close_so_far": 156995,
+  "spec_mismatch_so_far": 0,
+  "banks": {
+    "A": {
+      "rows_features": 180,
+      "rows_scores": 180,
+      "psi_valid": false,
+      "model_versions": {
+        "3": 180
+      },
+      "alerts": 91,
+      "alerts_baseline": 117.0,
+      "alerts_ratio": 0.7777777777777778,
+      "alert_reasons": []
+    },
+    "B": {
+      "rows_features": 212,
+      "rows_scores": 212,
+      "psi_valid": false,
+      "model_versions": {
+        "3": 212
+      },
+      "alerts": 111,
+      "alerts_baseline": 110.33333333333333,
+      "alerts_ratio": 1.0060422960725075,
+      "alert_reasons": []
+    }
+  },
+  "drift_alert": {
+    "fired": false,
+    "by_bank": {}
+  },
+  "ds": "hi_small",
+  "topic_prefix": "m8d65399.",
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T06:23:31+00:00"
+}

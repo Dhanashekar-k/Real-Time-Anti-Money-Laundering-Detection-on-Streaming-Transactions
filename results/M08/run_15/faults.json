@@ -1,0 +1,103 @@
+{
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T20:20:37+00:00",
+  "config": {
+    "run": 15,
+    "seed": 15,
+    "duration_s": 300.0,
+    "window_s": 260.90999999999997,
+    "faults": 4,
+    "slice": [
+      "2022-09-05",
+      "2022-09-07"
+    ],
+    "speedup": 600,
+    "model_version": "3",
+    "hot_swap": false,
+    "flink_idleness_ms": 0
+  },
+  "plan": [
+    {
+      "at_s": 13.1,
+      "kind": "connector_kill",
+      "target": "connector_A",
+      "downtime_s": 5.4
+    },
+    {
+      "at_s": 58.6,
+      "kind": "alerts_kill",
+      "target": "alerts",
+      "downtime_s": 6.0
+    },
+    {
+      "at_s": 209.1,
+      "kind": "scorer_kill",
+      "target": "scorer",
+      "downtime_s": 3.0
+    },
+    {
+      "at_s": 248.4,
+      "kind": "flink_tm_kill",
+      "target": "stream-aml-flink-taskmanager-1",
+      "downtime_s": null
+    }
+  ],
+  "events": [
+    {
+      "at_s": 13.1,
+      "kind": "connector_kill",
+      "target": "connector_A",
+      "downtime_s": 5.4,
+      "fired_at_s": 13.1,
+      "fired_at_wall_ms": 1796415669095,
+      "during_replay": true,
+      "pid_killed": 304,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 18.52
+    },
+    {
+      "at_s": 58.6,
+      "kind": "alerts_kill",
+      "target": "alerts",
+      "downtime_s": 6.0,
+      "fired_at_s": 58.6,
+      "fired_at_wall_ms": 1796415714595,
+      "during_replay": true,
+      "pid_killed": 294,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 64.62
+    },
+    {
+      "at_s": 209.1,
+      "kind": "scorer_kill",
+      "target": "scorer",
+      "downtime_s": 3.0,
+      "fired_at_s": 209.1,
+      "fired_at_wall_ms": 1796415865098,
+      "during_replay": true,
+      "pid_killed": 293,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 212.14
+    },
+    {
+      "at_s": 248.4,
+      "kind": "flink_tm_kill",
+      "target": "stream-aml-flink-taskmanager-1",
+      "downtime_s": null,
+      "fired_at_s": 248.41,
+      "fired_at_wall_ms": 1796415904405,
+      "during_replay": true,
+      "restarted_by": "injector",
+      "new_taskmanager_after_s": 10.5,
+      "ok": true,
+      "recovered_at_s": 259.37
+    }
+  ],
+  "faults_fired": 4,
+  "faults_during_replay": 4,
+  "faults_failed": []
+}

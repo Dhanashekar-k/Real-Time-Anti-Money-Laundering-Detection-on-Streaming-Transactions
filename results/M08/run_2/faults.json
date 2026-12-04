@@ -1,0 +1,103 @@
+{
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T19:05:43+00:00",
+  "config": {
+    "run": 2,
+    "seed": 2,
+    "duration_s": 300.0,
+    "window_s": 260.90999999999997,
+    "faults": 4,
+    "slice": [
+      "2022-09-05",
+      "2022-09-07"
+    ],
+    "speedup": 600,
+    "model_version": "3",
+    "hot_swap": false,
+    "flink_idleness_ms": 0
+  },
+  "plan": [
+    {
+      "at_s": 65.7,
+      "kind": "scorer_kill",
+      "target": "scorer",
+      "downtime_s": 4.4
+    },
+    {
+      "at_s": 151.2,
+      "kind": "redpanda_restart",
+      "target": "stream-aml-redpanda-1",
+      "downtime_s": null
+    },
+    {
+      "at_s": 183.1,
+      "kind": "alerts_kill",
+      "target": "alerts",
+      "downtime_s": 4.4
+    },
+    {
+      "at_s": 221.2,
+      "kind": "connector_kill",
+      "target": "connector_A",
+      "downtime_s": 6.0
+    }
+  ],
+  "events": [
+    {
+      "at_s": 65.7,
+      "kind": "scorer_kill",
+      "target": "scorer",
+      "downtime_s": 4.4,
+      "fired_at_s": 65.7,
+      "fired_at_wall_ms": 1796411227862,
+      "during_replay": true,
+      "pid_killed": 98269,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 70.14
+    },
+    {
+      "at_s": 151.2,
+      "kind": "redpanda_restart",
+      "target": "stream-aml-redpanda-1",
+      "downtime_s": null,
+      "fired_at_s": 151.2,
+      "fired_at_wall_ms": 1796411313358,
+      "during_replay": true,
+      "restart_seconds": 1.0,
+      "restarted_by": "docker",
+      "ok": true,
+      "recovered_at_s": 152.21
+    },
+    {
+      "at_s": 183.1,
+      "kind": "alerts_kill",
+      "target": "alerts",
+      "downtime_s": 4.4,
+      "fired_at_s": 183.1,
+      "fired_at_wall_ms": 1796411345258,
+      "during_replay": true,
+      "pid_killed": 98270,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 187.52
+    },
+    {
+      "at_s": 221.2,
+      "kind": "connector_kill",
+      "target": "connector_A",
+      "downtime_s": 6.0,
+      "fired_at_s": 221.2,
+      "fired_at_wall_ms": 1796411383358,
+      "during_replay": true,
+      "pid_killed": 98285,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 227.23
+    }
+  ],
+  "faults_fired": 4,
+  "faults_during_replay": 4,
+  "faults_failed": []
+}

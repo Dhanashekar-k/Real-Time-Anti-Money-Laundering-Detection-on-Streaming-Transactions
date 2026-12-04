@@ -1,0 +1,103 @@
+{
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T19:34:18+00:00",
+  "config": {
+    "run": 7,
+    "seed": 7,
+    "duration_s": 300.0,
+    "window_s": 260.90999999999997,
+    "faults": 4,
+    "slice": [
+      "2022-09-05",
+      "2022-09-07"
+    ],
+    "speedup": 600,
+    "model_version": "3",
+    "hot_swap": false,
+    "flink_idleness_ms": 0
+  },
+  "plan": [
+    {
+      "at_s": 20.5,
+      "kind": "connector_kill",
+      "target": "connector_A",
+      "downtime_s": 2.1
+    },
+    {
+      "at_s": 43.1,
+      "kind": "flink_tm_kill",
+      "target": "stream-aml-flink-taskmanager-1",
+      "downtime_s": null
+    },
+    {
+      "at_s": 116.2,
+      "kind": "alerts_kill",
+      "target": "alerts",
+      "downtime_s": 3.7
+    },
+    {
+      "at_s": 166.9,
+      "kind": "redpanda_restart",
+      "target": "stream-aml-redpanda-1",
+      "downtime_s": null
+    }
+  ],
+  "events": [
+    {
+      "at_s": 20.5,
+      "kind": "connector_kill",
+      "target": "connector_A",
+      "downtime_s": 2.1,
+      "fired_at_s": 20.51,
+      "fired_at_wall_ms": 1796412897435,
+      "during_replay": true,
+      "pid_killed": 99078,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 22.63
+    },
+    {
+      "at_s": 43.1,
+      "kind": "flink_tm_kill",
+      "target": "stream-aml-flink-taskmanager-1",
+      "downtime_s": null,
+      "fired_at_s": 43.1,
+      "fired_at_wall_ms": 1796412920034,
+      "during_replay": true,
+      "restarted_by": "injector",
+      "new_taskmanager_after_s": 10.5,
+      "ok": true,
+      "recovered_at_s": 54.06
+    },
+    {
+      "at_s": 116.2,
+      "kind": "alerts_kill",
+      "target": "alerts",
+      "downtime_s": 3.7,
+      "fired_at_s": 116.2,
+      "fired_at_wall_ms": 1796412993131,
+      "during_replay": true,
+      "pid_killed": 99073,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 119.92
+    },
+    {
+      "at_s": 166.9,
+      "kind": "redpanda_restart",
+      "target": "stream-aml-redpanda-1",
+      "downtime_s": null,
+      "fired_at_s": 166.9,
+      "fired_at_wall_ms": 1796413043835,
+      "during_replay": true,
+      "restart_seconds": 0.9,
+      "restarted_by": "docker",
+      "ok": true,
+      "recovered_at_s": 167.85
+    }
+  ],
+  "faults_fired": 4,
+  "faults_during_replay": 4,
+  "faults_failed": []
+}

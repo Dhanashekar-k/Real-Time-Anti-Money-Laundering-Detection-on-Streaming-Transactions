@@ -1,0 +1,186 @@
+{
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T19:28:37+00:00",
+  "run": 6,
+  "config": {
+    "run": 6,
+    "seed": 6,
+    "duration_s": 300.0,
+    "window_s": 260.90999999999997,
+    "faults": 4,
+    "slice": [
+      "2022-09-05",
+      "2022-09-07"
+    ],
+    "speedup": 600,
+    "model_version": "3",
+    "hot_swap": false,
+    "flink_idleness_ms": 0
+  },
+  "invalid": null,
+  "faults_fired": 4,
+  "golden": {
+    "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+    "timestamp": "2026-12-04T18:59:39+00:00",
+    "n_alerts": 479,
+    "n_scores": 964739
+  },
+  "saved_actual": {
+    "scores": "actual_scores.parquet",
+    "case_keys": "actual_case_keys.parquet",
+    "alerts": "actual_alerts.json"
+  },
+  "replay": {
+    "wall_seconds": 290.4,
+    "messages": 964739,
+    "first_tx_id": {
+      "A": 2284183,
+      "B": 2284182
+    },
+    "last_tx_id": {
+      "A": 3248920,
+      "B": 3248919
+    },
+    "achieved_messages_per_second": 3348.1
+  },
+  "drain": {
+    "connectors_caught_up": {
+      "seconds": 0.0,
+      "partitions_checked": 12,
+      "residual_tolerated": 0
+    },
+    "flink_read_canonical": {
+      "seconds": 10.4,
+      "partitions_checked": 12,
+      "residual_tolerated": 0
+    },
+    "flink_stopped": [
+      "8fed58bac38262cab0d3f1cb584d1380"
+    ],
+    "flink_final_state": "FINISHED",
+    "flink_drain_seconds": 11.4,
+    "consumers_caught_up": {
+      "seconds": 0.0,
+      "partitions_checked": 24,
+      "residual_tolerated": 0
+    }
+  },
+  "evidence": {
+    "alerts": 479,
+    "cases": 395,
+    "score_records": 964739,
+    "distinct_scored_tx_ids": 964739,
+    "model_versions_in_tx_scores": {
+      "3": 964739
+    },
+    "pinned_model_version": "3",
+    "thresholds": [
+      {
+        "bank": "A",
+        "threshold_version": "hi_small-v3-f1_optimal",
+        "model_version": "3",
+        "threshold": 0.2519081234931946
+      },
+      {
+        "bank": "B",
+        "threshold_version": "hi_small-v3-f1_optimal",
+        "model_version": "3",
+        "threshold": 0.2724377512931824
+      }
+    ],
+    "duplicates_suppressed": {
+      "total": 0.0,
+      "restarts_seen": 0,
+      "samples": 330
+    },
+    "alert_service": {
+      "duplicates_suppressed_total": {
+        "total": 0.0,
+        "restarts_seen": 0,
+        "samples": 330
+      },
+      "alerts_created_total": {
+        "total": 479.0,
+        "restarts_seen": 1,
+        "samples": 330
+      },
+      "records_in_total": {
+        "total": 964739.0,
+        "restarts_seen": 1,
+        "samples": 330
+      }
+    },
+    "scorer": {
+      "rows_scored_total": {
+        "total": 964739.0,
+        "restarts_seen": 1,
+        "samples": 331
+      },
+      "records_in_total": {
+        "total": 964739.0,
+        "restarts_seen": 1,
+        "samples": 331
+      }
+    },
+    "flink": {
+      "late_legs": {
+        "total": 0.0,
+        "restarts_seen": 0,
+        "samples": 156
+      },
+      "duplicates_dropped": {
+        "total": 0.0,
+        "restarts_seen": 0,
+        "samples": 156
+      },
+      "orphan_halves": {
+        "total": 0.0,
+        "restarts_seen": 0,
+        "samples": 156
+      }
+    },
+    "flink_checkpoints": {
+      "completed": 57,
+      "failed": 5,
+      "restored": 1,
+      "total": 62
+    },
+    "tx_dlq_records": 0,
+    "tx_late_records": 0,
+    "unexpected_process_exits": [],
+    "lower_bound_note": "counters of a killed process are summed across restarts from scrapes taken every 1 s (alerts, scorer) or 2 s (Flink): what was counted after the last scrape and before the kill is not in them"
+  },
+  "report": {
+    "lost": {
+      "count": 0,
+      "first": []
+    },
+    "extra": {
+      "count": 0,
+      "first": []
+    },
+    "dup_cases": {
+      "count": 0,
+      "first": []
+    },
+    "duplicates_produced": {
+      "count": 0,
+      "records_beyond_the_first": 0,
+      "first": {}
+    },
+    "score_mismatches": {
+      "count": 0,
+      "first": []
+    }
+  },
+  "verdict": {
+    "lost": 0,
+    "extra": 0,
+    "dup_cases": 0,
+    "score_mismatches": 0,
+    "duplicates_produced": 0,
+    "passed": true
+  },
+  "compare": "ops/reconcile.py:compare"
+}

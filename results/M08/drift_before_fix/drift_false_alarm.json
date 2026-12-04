@@ -1,0 +1,738 @@
+{
+  "phase": "false-alarm",
+  "dataset": "hi_small",
+  "slice": [
+    "2022-09-01",
+    "2022-09-12"
+  ],
+  "speedup": 1500,
+  "model_version": "3",
+  "shift": null,
+  "day_files_removed_before": 2,
+  "days_written": [
+    "2022-09-01",
+    "2022-09-02",
+    "2022-09-03",
+    "2022-09-04",
+    "2022-09-05",
+    "2022-09-06",
+    "2022-09-07",
+    "2022-09-08",
+    "2022-09-09",
+    "2022-09-10",
+    "2022-09-11"
+  ],
+  "days_complete": [
+    "2022-09-01",
+    "2022-09-02",
+    "2022-09-03",
+    "2022-09-04",
+    "2022-09-05",
+    "2022-09-06",
+    "2022-09-07",
+    "2022-09-08",
+    "2022-09-09",
+    "2022-09-10"
+  ],
+  "replay": {
+    "wall_seconds": 635.9,
+    "messages": 5077633,
+    "first_tx_id": {
+      "A": 0,
+      "B": 4
+    },
+    "last_tx_id": {
+      "A": 5077630,
+      "B": 5077632
+    },
+    "achieved_messages_per_second": 8009.8
+  },
+  "drain": {
+    "connectors_caught_up": {
+      "seconds": 0.0,
+      "partitions_checked": 12,
+      "residual_tolerated": 0
+    },
+    "flink_read_canonical": {
+      "seconds": 1065.4,
+      "partitions_checked": 12,
+      "residual_tolerated": 0
+    },
+    "flink_stopped": [
+      "0f079064e440cf2c36cb76111a8bf97c"
+    ],
+    "flink_final_state": "FINISHED",
+    "flink_drain_seconds": 4.6,
+    "consumers_caught_up": {
+      "seconds": 0.1,
+      "partitions_checked": 24,
+      "residual_tolerated": 0
+    }
+  },
+  "monitor": {
+    "records": 10155258,
+    "committed_records": 10155258,
+    "seconds": 0.0
+  },
+  "pipeline": {
+    "alerts": 3597,
+    "cases": 2957,
+    "case_jobs": 2957,
+    "audit_log": 3617
+  },
+  "baseline": {
+    "model_version": "3",
+    "source": "results/M02/hi_small/baseline_dist.json",
+    "alerts_per_day_source": "config/thresholds_hi_small.yaml, validation alerts per day of ['A:f1_optimal', 'B:f1_optimal']",
+    "model_versions_scored_differ": false
+  },
+  "monitor_config": {
+    "min_rows": 2000,
+    "grace_ms": 600000,
+    "psi_floor": 0.0001,
+    "watch": 0.1,
+    "act": 0.25,
+    "features_over_act": 3,
+    "alerts_band": 0.5,
+    "excluded_features": {
+      "day_of_week": "one value within a day: its daily PSI against a multi-day baseline is constant"
+    }
+  },
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T06:52:40+00:00",
+  "result": {
+    "judged_from": "2022-09-09",
+    "bank_days": [
+      {
+        "day": "2022-09-01",
+        "bank": "A",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 575571,
+        "score_psi": 0.4915432337650866,
+        "max_feature_psi": 8.675538163457405,
+        "top_feature": {
+          "feature": "r_account_age_minutes",
+          "psi": 8.675538163457405
+        },
+        "features_over_watch": 68,
+        "features_over_act": 52,
+        "alerts": 112,
+        "alerts_baseline": 117.0,
+        "alerts_ratio": 0.9572649572649573,
+        "alert_reasons": [
+          "score_psi 0.492 > 0.25",
+          "52 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-01",
+        "bank": "B",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 524422,
+        "score_psi": 0.49991445831493386,
+        "max_feature_psi": 8.73288259287469,
+        "top_feature": {
+          "feature": "r_account_age_minutes",
+          "psi": 8.73288259287469
+        },
+        "features_over_watch": 71,
+        "features_over_act": 58,
+        "alerts": 96,
+        "alerts_baseline": 110.33333333333333,
+        "alerts_ratio": 0.8700906344410877,
+        "alert_reasons": [
+          "score_psi 0.500 > 0.25",
+          "58 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-02",
+        "bank": "A",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 407183,
+        "score_psi": 0.14429263816615492,
+        "max_feature_psi": 4.4815108107879045,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 4.4815108107879045
+        },
+        "features_over_watch": 36,
+        "features_over_act": 20,
+        "alerts": 121,
+        "alerts_baseline": 117.0,
+        "alerts_ratio": 1.0341880341880343,
+        "alert_reasons": [
+          "20 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-02",
+        "bank": "B",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 344733,
+        "score_psi": 0.18711483670023435,
+        "max_feature_psi": 4.488657166697669,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 4.488657166697669
+        },
+        "features_over_watch": 42,
+        "features_over_act": 26,
+        "alerts": 99,
+        "alerts_baseline": 110.33333333333333,
+        "alerts_ratio": 0.8972809667673717,
+        "alert_reasons": [
+          "26 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-03",
+        "bank": "A",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 101847,
+        "score_psi": 0.08876978732066382,
+        "max_feature_psi": 5.679452734858684,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 5.679452734858684
+        },
+        "features_over_watch": 37,
+        "features_over_act": 24,
+        "alerts": 122,
+        "alerts_baseline": 117.0,
+        "alerts_ratio": 1.0427350427350428,
+        "alert_reasons": [
+          "24 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-03",
+        "bank": "B",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 86449,
+        "score_psi": 0.07123765121041864,
+        "max_feature_psi": 5.557797766702914,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 5.557797766702914
+        },
+        "features_over_watch": 42,
+        "features_over_act": 31,
+        "alerts": 115,
+        "alerts_baseline": 110.33333333333333,
+        "alerts_ratio": 1.042296072507553,
+        "alert_reasons": [
+          "31 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-04",
+        "bank": "A",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 112447,
+        "score_psi": 0.07260862516997628,
+        "max_feature_psi": 5.869170279448731,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 5.869170279448731
+        },
+        "features_over_watch": 30,
+        "features_over_act": 16,
+        "alerts": 157,
+        "alerts_baseline": 117.0,
+        "alerts_ratio": 1.3418803418803418,
+        "alert_reasons": [
+          "16 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-04",
+        "bank": "B",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 94983,
+        "score_psi": 0.049072639648903835,
+        "max_feature_psi": 5.738554751666901,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 5.738554751666901
+        },
+        "features_over_watch": 35,
+        "features_over_act": 23,
+        "alerts": 121,
+        "alerts_baseline": 110.33333333333333,
+        "alerts_ratio": 1.096676737160121,
+        "alert_reasons": [
+          "23 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-05",
+        "bank": "A",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 254405,
+        "score_psi": 0.10790134631078507,
+        "max_feature_psi": 4.794610604877194,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 4.794610604877194
+        },
+        "features_over_watch": 36,
+        "features_over_act": 19,
+        "alerts": 133,
+        "alerts_baseline": 117.0,
+        "alerts_ratio": 1.1367521367521367,
+        "alert_reasons": [
+          "19 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-05",
+        "bank": "B",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 211362,
+        "score_psi": 0.0845602172487578,
+        "max_feature_psi": 4.753559489020762,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 4.753559489020762
+        },
+        "features_over_watch": 42,
+        "features_over_act": 25,
+        "alerts": 158,
+        "alerts_baseline": 110.33333333333333,
+        "alerts_ratio": 1.43202416918429,
+        "alert_reasons": [
+          "25 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-06",
+        "bank": "A",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 257819,
+        "score_psi": 0.040766056640130804,
+        "max_feature_psi": 6.096256449023684,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 6.096256449023684
+        },
+        "features_over_watch": 33,
+        "features_over_act": 21,
+        "alerts": 175,
+        "alerts_baseline": 117.0,
+        "alerts_ratio": 1.4957264957264957,
+        "alert_reasons": [
+          "21 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-06",
+        "bank": "B",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 214168,
+        "score_psi": 0.10183307649183443,
+        "max_feature_psi": 5.972934927313444,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 5.972934927313444
+        },
+        "features_over_watch": 40,
+        "features_over_act": 27,
+        "alerts": 161,
+        "alerts_baseline": 110.33333333333333,
+        "alerts_ratio": 1.4592145015105742,
+        "alert_reasons": [
+          "27 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-07",
+        "bank": "A",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 260964,
+        "score_psi": 0.03460195757426489,
+        "max_feature_psi": 8.025709319416643,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 8.025709319416643
+        },
+        "features_over_watch": 35,
+        "features_over_act": 22,
+        "alerts": 166,
+        "alerts_baseline": 117.0,
+        "alerts_ratio": 1.4188034188034189,
+        "alert_reasons": [
+          "22 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-07",
+        "bank": "B",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 216716,
+        "score_psi": 0.09756801176155507,
+        "max_feature_psi": 7.892126599164113,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 7.892126599164113
+        },
+        "features_over_watch": 42,
+        "features_over_act": 30,
+        "alerts": 148,
+        "alerts_baseline": 110.33333333333333,
+        "alerts_ratio": 1.341389728096677,
+        "alert_reasons": [
+          "30 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-08",
+        "bank": "A",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 254096,
+        "score_psi": 0.03198677874004342,
+        "max_feature_psi": 8.200714432828281,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 8.200714432828281
+        },
+        "features_over_watch": 34,
+        "features_over_act": 23,
+        "alerts": 163,
+        "alerts_baseline": 117.0,
+        "alerts_ratio": 1.393162393162393,
+        "alert_reasons": [
+          "23 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-08",
+        "bank": "B",
+        "complete": true,
+        "psi_valid": true,
+        "judged": false,
+        "rows_scores": 211536,
+        "score_psi": 0.0977586727484225,
+        "max_feature_psi": 8.14919740179093,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 8.14919740179093
+        },
+        "features_over_watch": 42,
+        "features_over_act": 30,
+        "alerts": 158,
+        "alerts_baseline": 110.33333333333333,
+        "alerts_ratio": 1.43202416918429,
+        "alert_reasons": [
+          "30 features with PSI > 0.25"
+        ]
+      },
+      {
+        "day": "2022-09-09",
+        "bank": "A",
+        "complete": true,
+        "psi_valid": true,
+        "judged": true,
+        "rows_scores": 331973,
+        "score_psi": 0.1687425915088977,
+        "max_feature_psi": 8.208022711659837,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 8.208022711659837
+        },
+        "features_over_watch": 36,
+        "features_over_act": 17,
+        "alerts": 409,
+        "alerts_baseline": 117.0,
+        "alerts_ratio": 3.4957264957264957,
+        "alert_reasons": [
+          "17 features with PSI > 0.25",
+          "alerts per day 409 is 3.50x the baseline 117.0"
+        ]
+      },
+      {
+        "day": "2022-09-09",
+        "bank": "B",
+        "complete": true,
+        "psi_valid": true,
+        "judged": true,
+        "rows_scores": 282457,
+        "score_psi": 0.05333316878118168,
+        "max_feature_psi": 8.208698523540676,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 8.208698523540676
+        },
+        "features_over_watch": 42,
+        "features_over_act": 28,
+        "alerts": 315,
+        "alerts_baseline": 110.33333333333333,
+        "alerts_ratio": 2.854984894259819,
+        "alert_reasons": [
+          "28 features with PSI > 0.25",
+          "alerts per day 315 is 2.85x the baseline 110.33333333333333"
+        ]
+      },
+      {
+        "day": "2022-09-10",
+        "bank": "A",
+        "complete": true,
+        "psi_valid": true,
+        "judged": true,
+        "rows_scores": 100333,
+        "score_psi": 0.1026249734034167,
+        "max_feature_psi": 8.084721068668763,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 8.084721068668763
+        },
+        "features_over_watch": 27,
+        "features_over_act": 17,
+        "alerts": 191,
+        "alerts_baseline": 117.0,
+        "alerts_ratio": 1.6324786324786325,
+        "alert_reasons": [
+          "17 features with PSI > 0.25",
+          "alerts per day 191 is 1.63x the baseline 117.0"
+        ]
+      },
+      {
+        "day": "2022-09-10",
+        "bank": "B",
+        "complete": true,
+        "psi_valid": true,
+        "judged": true,
+        "rows_scores": 84932,
+        "score_psi": 0.07263035138780533,
+        "max_feature_psi": 7.990866655622681,
+        "top_feature": {
+          "feature": "s_account_age_minutes",
+          "psi": 7.990866655622681
+        },
+        "features_over_watch": 35,
+        "features_over_act": 25,
+        "alerts": 189,
+        "alerts_baseline": 110.33333333333333,
+        "alerts_ratio": 1.7129909365558913,
+        "alert_reasons": [
+          "25 features with PSI > 0.25",
+          "alerts per day 189 is 1.71x the baseline 110.33333333333333"
+        ]
+      },
+      {
+        "day": "2022-09-11",
+        "bank": "A",
+        "complete": false,
+        "psi_valid": false,
+        "judged": false,
+        "rows_scores": 180,
+        "score_psi": null,
+        "max_feature_psi": null,
+        "top_feature": null,
+        "features_over_watch": null,
+        "features_over_act": null,
+        "alerts": 91,
+        "alerts_baseline": 117.0,
+        "alerts_ratio": 0.7777777777777778,
+        "alert_reasons": []
+      },
+      {
+        "day": "2022-09-11",
+        "bank": "B",
+        "complete": false,
+        "psi_valid": false,
+        "judged": false,
+        "rows_scores": 212,
+        "score_psi": null,
+        "max_feature_psi": null,
+        "top_feature": null,
+        "features_over_watch": null,
+        "features_over_act": null,
+        "alerts": 111,
+        "alerts_baseline": 110.33333333333333,
+        "alerts_ratio": 1.0060422960725075,
+        "alert_reasons": []
+      }
+    ],
+    "judged_bank_days": 4,
+    "max_score_psi_judged": {
+      "day": "2022-09-09",
+      "bank": "A",
+      "complete": true,
+      "psi_valid": true,
+      "judged": true,
+      "rows_scores": 331973,
+      "score_psi": 0.1687425915088977,
+      "max_feature_psi": 8.208022711659837,
+      "top_feature": {
+        "feature": "s_account_age_minutes",
+        "psi": 8.208022711659837
+      },
+      "features_over_watch": 36,
+      "features_over_act": 17,
+      "alerts": 409,
+      "alerts_baseline": 117.0,
+      "alerts_ratio": 3.4957264957264957,
+      "alert_reasons": [
+        "17 features with PSI > 0.25",
+        "alerts per day 409 is 3.50x the baseline 117.0"
+      ]
+    },
+    "max_feature_psi_judged": {
+      "day": "2022-09-09",
+      "bank": "B",
+      "complete": true,
+      "psi_valid": true,
+      "judged": true,
+      "rows_scores": 282457,
+      "score_psi": 0.05333316878118168,
+      "max_feature_psi": 8.208698523540676,
+      "top_feature": {
+        "feature": "s_account_age_minutes",
+        "psi": 8.208698523540676
+      },
+      "features_over_watch": 42,
+      "features_over_act": 28,
+      "alerts": 315,
+      "alerts_baseline": 110.33333333333333,
+      "alerts_ratio": 2.854984894259819,
+      "alert_reasons": [
+        "28 features with PSI > 0.25",
+        "alerts per day 315 is 2.85x the baseline 110.33333333333333"
+      ]
+    },
+    "max_score_psi_all_valid": {
+      "day": "2022-09-01",
+      "bank": "B",
+      "complete": true,
+      "psi_valid": true,
+      "judged": false,
+      "rows_scores": 524422,
+      "score_psi": 0.49991445831493386,
+      "max_feature_psi": 8.73288259287469,
+      "top_feature": {
+        "feature": "r_account_age_minutes",
+        "psi": 8.73288259287469
+      },
+      "features_over_watch": 71,
+      "features_over_act": 58,
+      "alerts": 96,
+      "alerts_baseline": 110.33333333333333,
+      "alerts_ratio": 0.8700906344410877,
+      "alert_reasons": [
+        "score_psi 0.500 > 0.25",
+        "58 features with PSI > 0.25"
+      ]
+    },
+    "max_feature_psi_all_valid": {
+      "day": "2022-09-01",
+      "bank": "B",
+      "complete": true,
+      "psi_valid": true,
+      "judged": false,
+      "rows_scores": 524422,
+      "score_psi": 0.49991445831493386,
+      "max_feature_psi": 8.73288259287469,
+      "top_feature": {
+        "feature": "r_account_age_minutes",
+        "psi": 8.73288259287469
+      },
+      "features_over_watch": 71,
+      "features_over_act": 58,
+      "alerts": 96,
+      "alerts_baseline": 110.33333333333333,
+      "alerts_ratio": 0.8700906344410877,
+      "alert_reasons": [
+        "score_psi 0.500 > 0.25",
+        "58 features with PSI > 0.25"
+      ]
+    },
+    "judged_bank_days_over_act": [
+      [
+        "2022-09-09",
+        "A"
+      ],
+      [
+        "2022-09-09",
+        "B"
+      ],
+      [
+        "2022-09-10",
+        "A"
+      ],
+      [
+        "2022-09-10",
+        "B"
+      ]
+    ],
+    "judged_bank_days_with_any_drift_alert": [
+      [
+        "2022-09-09",
+        "A",
+        [
+          "17 features with PSI > 0.25",
+          "alerts per day 409 is 3.50x the baseline 117.0"
+        ]
+      ],
+      [
+        "2022-09-09",
+        "B",
+        [
+          "28 features with PSI > 0.25",
+          "alerts per day 315 is 2.85x the baseline 110.33333333333333"
+        ]
+      ],
+      [
+        "2022-09-10",
+        "A",
+        [
+          "17 features with PSI > 0.25",
+          "alerts per day 191 is 1.63x the baseline 117.0"
+        ]
+      ],
+      [
+        "2022-09-10",
+        "B",
+        [
+          "25 features with PSI > 0.25",
+          "alerts per day 189 is 1.71x the baseline 110.33333333333333"
+        ]
+      ]
+    ],
+    "thresholds": {
+      "watch": 0.1,
+      "act": 0.25
+    }
+  }
+}

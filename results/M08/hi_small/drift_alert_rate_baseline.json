@@ -1,0 +1,48 @@
+{
+  "banks": {
+    "A": {
+      "budget": {
+        "alerts_on_validation": 600,
+        "alerts_per_1k": 1.0808201263118453,
+        "threshold": 0.09848427027463913,
+        "validation_rows": 555134
+      },
+      "f1_optimal": {
+        "alerts_on_validation": 351,
+        "alerts_per_1k": 0.6322797738924296,
+        "threshold": 0.2519081234931946,
+        "validation_rows": 555134
+      }
+    },
+    "B": {
+      "budget": {
+        "alerts_on_validation": 600,
+        "alerts_per_1k": 1.3030221426896114,
+        "threshold": 0.09479870647192001,
+        "validation_rows": 460468
+      },
+      "f1_optimal": {
+        "alerts_on_validation": 331,
+        "alerts_per_1k": 0.7188338820504356,
+        "threshold": 0.2724377512931824,
+        "validation_rows": 460468
+      }
+    }
+  },
+  "dataset": "hi_small",
+  "difference_vs_split_column": 0,
+  "git_dirty": true,
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "model_version": "3",
+  "timestamp": "2026-12-04T07:18:52+00:00",
+  "validation_rows_by_bank": {
+    "A": 555134,
+    "B": 460468
+  },
+  "validation_rows_split_column": 1015602,
+  "validation_rows_total_time_window": 1015602,
+  "window_ms": [
+    1662471360000,
+    1662653520000
+  ]
+}

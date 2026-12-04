@@ -1,0 +1,440 @@
+{
+  "day": "2022-09-04",
+  "complete": true,
+  "baseline": {
+    "model_version": "3",
+    "source": "results/M02/hi_small/baseline_dist.json",
+    "alerts_per_day_source": "config/thresholds_hi_small.yaml, validation alerts per day of ['A:f1_optimal', 'B:f1_optimal']",
+    "alert_rate_source": "results/M08/hi_small/drift_alert_rate_baseline.json, validation alerts per 1,000 rows of ['A:f1_optimal', 'B:f1_optimal']",
+    "model_versions_scored_differ": false
+  },
+  "config": {
+    "min_rows": 10000,
+    "grace_ms": 172800000,
+    "watermark": "per partition, minimum over partitions and topics",
+    "psi_floor": 0.0001,
+    "watch": 0.1,
+    "act": 0.25,
+    "features_over_act": 3,
+    "alerts_band": 0.5,
+    "excluded_from_rules": {
+      "day_of_week": "one value within a day: its daily PSI against a multi-day baseline is constant",
+      "s_out_count_1h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+      "s_out_count_24h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+      "s_out_count_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+      "s_in_count_24h": "screen: PSI > 0.25 on 3 of 4 training-window days",
+      "s_in_count_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+      "s_out_sum_usd_cents_24h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+      "s_out_sum_usd_cents_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+      "s_in_sum_usd_cents_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+      "s_distinct_out_cp_1h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+      "s_distinct_out_cp_24h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+      "s_distinct_out_cp_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+      "s_distinct_in_cp_24h": "screen: PSI > 0.25 on 2 of 4 training-window days",
+      "s_distinct_in_cp_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+      "s_pass_through_ratio_24h": "screen: PSI > 0.25 on 2 of 4 training-window days",
+      "s_pass_through_ratio_72h": "screen: PSI > 0.25 on 3 of 4 training-window days",
+      "s_avg_hold_minutes_1h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+      "s_avg_hold_minutes_24h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+      "s_avg_hold_minutes_72h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+      "s_format_share_ACH_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+      "s_format_share_BITCOIN_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+      "s_format_share_CASH_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+      "s_format_share_CHEQUE_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+      "s_format_share_CREDIT_CARD_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+      "s_format_share_REINVESTMENT_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+      "s_format_share_WIRE_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+      "s_account_age_minutes": "category account_age: monotonic in time: an account's age grows with the history it has in the job",
+      "r_out_count_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+      "r_in_count_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+      "r_out_sum_usd_cents_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+      "r_in_sum_usd_cents_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+      "r_distinct_out_cp_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+      "r_distinct_in_cp_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+      "r_pass_through_ratio_72h": "screen: PSI > 0.25 on 3 of 4 training-window days",
+      "r_avg_hold_minutes_24h": "screen: PSI > 0.25 on 3 of 4 training-window days",
+      "r_avg_hold_minutes_72h": "screen: PSI > 0.25 on 2 of 4 training-window days",
+      "r_format_share_ACH_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+      "r_format_share_BITCOIN_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+      "r_format_share_CASH_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+      "r_format_share_CHEQUE_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+      "r_format_share_CREDIT_CARD_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+      "r_format_share_REINVESTMENT_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+      "r_format_share_WIRE_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+      "r_account_age_minutes": "category account_age: monotonic in time: an account's age grows with the history it has in the job"
+    },
+    "retained_features": [
+      "log10_amount_paid_usd",
+      "is_cross_currency",
+      "payment_format_code",
+      "payment_currency_code",
+      "receiving_currency_code",
+      "hour_of_day",
+      "same_bank",
+      "self_transfer",
+      "s_in_count_1h",
+      "s_out_sum_usd_cents_1h",
+      "s_in_sum_usd_cents_1h",
+      "s_in_sum_usd_cents_24h",
+      "s_distinct_in_cp_1h",
+      "s_pass_through_ratio_1h",
+      "s_cross_currency_share_1h",
+      "s_cross_currency_share_24h",
+      "s_cross_currency_share_72h",
+      "s_log_empty",
+      "r_out_count_1h",
+      "r_out_count_24h",
+      "r_in_count_1h",
+      "r_in_count_24h",
+      "r_out_sum_usd_cents_1h",
+      "r_out_sum_usd_cents_24h",
+      "r_in_sum_usd_cents_1h",
+      "r_in_sum_usd_cents_24h",
+      "r_distinct_out_cp_1h",
+      "r_distinct_out_cp_24h",
+      "r_distinct_in_cp_1h",
+      "r_distinct_in_cp_24h",
+      "r_pass_through_ratio_1h",
+      "r_pass_through_ratio_24h",
+      "r_avg_hold_minutes_1h",
+      "r_cross_currency_share_1h",
+      "r_cross_currency_share_24h",
+      "r_cross_currency_share_72h",
+      "r_log_empty",
+      "s_new_counterparty_72h",
+      "r_new_counterparty_72h",
+      "r_returned_funds_24h",
+      "s_amount_vs_out_avg_72h"
+    ]
+  },
+  "late_after_close_so_far": 0,
+  "max_lateness_ms_so_far": {
+    "features": 40080000,
+    "scores": 42000000
+  },
+  "watermark_ms": {
+    "features": 1662508800000,
+    "scores": 1662508800000
+  },
+  "spec_mismatch_so_far": 0,
+  "banks": {
+    "A": {
+      "rows_features": 112447,
+      "rows_scores": 112447,
+      "judged": true,
+      "model_versions": {
+        "3": 112447
+      },
+      "alerts": 157,
+      "alerts_baseline_per_day": 117.0,
+      "alerts_per_1k": 1.3962133271674655,
+      "alerts_per_1k_baseline": 0.6322797738924296,
+      "alerts_rate_ratio": 2.208220766848387,
+      "alerts_rate_outside_band": true,
+      "score_psi": 0.07260862516997628,
+      "feature_psi": {
+        "log10_amount_paid_usd": 0.020141145217317614,
+        "is_cross_currency": 0.00022145042346023003,
+        "payment_format_code": 0.0020769118539191674,
+        "payment_currency_code": 0.009776809989084837,
+        "receiving_currency_code": 0.00956961198815585,
+        "hour_of_day": 0.015942880707336952,
+        "same_bank": 0.0005543230726983078,
+        "self_transfer": 0.00014075465191091668,
+        "s_in_count_1h": 0.0737426920783574,
+        "s_out_sum_usd_cents_1h": 0.02277788182012668,
+        "s_in_sum_usd_cents_1h": 0.06441467328014801,
+        "s_in_sum_usd_cents_24h": 0.5668499629170324,
+        "s_distinct_in_cp_1h": 0.09777401141428235,
+        "s_pass_through_ratio_1h": 0.17083832110305933,
+        "s_cross_currency_share_1h": 0.0006230276864747907,
+        "s_cross_currency_share_24h": 0.009465735959249252,
+        "s_cross_currency_share_72h": 0.03652671300731604,
+        "s_log_empty": 0.08576775508640076,
+        "r_out_count_1h": 0.01616720806325184,
+        "r_out_count_24h": 0.27350803319509187,
+        "r_in_count_1h": 0.0014847300732448118,
+        "r_in_count_24h": 0.12461390976993761,
+        "r_out_sum_usd_cents_1h": 0.01616720806325184,
+        "r_out_sum_usd_cents_24h": 0.28558535018729975,
+        "r_in_sum_usd_cents_1h": 0.010320752915088417,
+        "r_in_sum_usd_cents_24h": 0.1279820187591868,
+        "r_distinct_out_cp_1h": 0.017721420935645046,
+        "r_distinct_out_cp_24h": 0.18852344932652956,
+        "r_distinct_in_cp_1h": 0.0006923342580245221,
+        "r_distinct_in_cp_24h": 0.32758002809376946,
+        "r_pass_through_ratio_1h": 0.008067013181392359,
+        "r_pass_through_ratio_24h": 0.2767670751783994,
+        "r_avg_hold_minutes_1h": 0.020217465551095364,
+        "r_cross_currency_share_1h": 0.0012044507126351294,
+        "r_cross_currency_share_24h": 0.03617116334036271,
+        "r_cross_currency_share_72h": 0.018618199329962896,
+        "r_log_empty": 0.004645901850219109,
+        "s_new_counterparty_72h": 0.04606206340365111,
+        "r_new_counterparty_72h": 0.04606206340365111,
+        "r_returned_funds_24h": 0.0002690466874839589,
+        "s_amount_vs_out_avg_72h": 0.06964521350466309
+      },
+      "feature_psi_excluded": {
+        "day_of_week": 8.977082956834208,
+        "s_out_count_1h": 0.06405875223495076,
+        "s_out_count_24h": 0.21966993242358865,
+        "s_out_count_72h": 0.18945481795318875,
+        "s_in_count_24h": 0.6084738188755024,
+        "s_in_count_72h": 0.16220914847923457,
+        "s_out_sum_usd_cents_24h": 0.14303660213837316,
+        "s_out_sum_usd_cents_72h": 0.0679206447821759,
+        "s_in_sum_usd_cents_72h": 0.08389365335053593,
+        "s_distinct_out_cp_1h": 0.07610658026697542,
+        "s_distinct_out_cp_24h": 0.29446410659063665,
+        "s_distinct_out_cp_72h": 0.07900530764330314,
+        "s_distinct_in_cp_24h": 0.6687081089482718,
+        "s_distinct_in_cp_72h": 0.1323570223459396,
+        "s_pass_through_ratio_24h": 0.5140170652405347,
+        "s_pass_through_ratio_72h": 0.12193796936936163,
+        "s_avg_hold_minutes_1h": 0.5393398235421255,
+        "s_avg_hold_minutes_24h": 0.5431217310477617,
+        "s_avg_hold_minutes_72h": 0.28896112901058174,
+        "s_format_share_ACH_72h": 0.029299905895674203,
+        "s_format_share_BITCOIN_72h": 0.024788987011286484,
+        "s_format_share_CASH_72h": 0.05293813576167062,
+        "s_format_share_CHEQUE_72h": 0.08428315778347027,
+        "s_format_share_CREDIT_CARD_72h": 0.07704196318112647,
+        "s_format_share_REINVESTMENT_72h": 0.24653353059438826,
+        "s_format_share_WIRE_72h": 0.027056464243196694,
+        "s_account_age_minutes": 5.869170279448731,
+        "r_out_count_72h": 0.045675885569145654,
+        "r_in_count_72h": 0.5101453611029622,
+        "r_out_sum_usd_cents_72h": 0.011151011401979277,
+        "r_in_sum_usd_cents_72h": 0.05956926780853558,
+        "r_distinct_out_cp_72h": 0.0067421911473292085,
+        "r_distinct_in_cp_72h": 0.10635805789934755,
+        "r_pass_through_ratio_72h": 0.07679889209628624,
+        "r_avg_hold_minutes_24h": 0.28921005022815255,
+        "r_avg_hold_minutes_72h": 0.10393530415775122,
+        "r_format_share_ACH_72h": 0.01980301107747021,
+        "r_format_share_BITCOIN_72h": 0.008146509213614383,
+        "r_format_share_CASH_72h": 0.017416367388052155,
+        "r_format_share_CHEQUE_72h": 0.043992074629092416,
+        "r_format_share_CREDIT_CARD_72h": 0.028287471688069967,
+        "r_format_share_REINVESTMENT_72h": 0.11596201686571207,
+        "r_format_share_WIRE_72h": 0.011984739377360668,
+        "r_account_age_minutes": 5.5121393767516125
+      },
+      "features_over_watch": 9,
+      "features_over_act": 5,
+      "top_features": [
+        {
+          "feature": "s_in_sum_usd_cents_24h",
+          "psi": 0.5668499629170324
+        },
+        {
+          "feature": "r_distinct_in_cp_24h",
+          "psi": 0.32758002809376946
+        },
+        {
+          "feature": "r_out_sum_usd_cents_24h",
+          "psi": 0.28558535018729975
+        },
+        {
+          "feature": "r_pass_through_ratio_24h",
+          "psi": 0.2767670751783994
+        },
+        {
+          "feature": "r_out_count_24h",
+          "psi": 0.27350803319509187
+        },
+        {
+          "feature": "r_distinct_out_cp_24h",
+          "psi": 0.18852344932652956
+        },
+        {
+          "feature": "s_pass_through_ratio_1h",
+          "psi": 0.17083832110305933
+        },
+        {
+          "feature": "r_in_sum_usd_cents_24h",
+          "psi": 0.1279820187591868
+        },
+        {
+          "feature": "r_in_count_24h",
+          "psi": 0.12461390976993761
+        },
+        {
+          "feature": "s_distinct_in_cp_1h",
+          "psi": 0.09777401141428235
+        }
+      ],
+      "alert_reasons": [
+        "5 features with PSI > 0.25"
+      ]
+    },
+    "B": {
+      "rows_features": 94983,
+      "rows_scores": 94983,
+      "judged": true,
+      "model_versions": {
+        "3": 94983
+      },
+      "alerts": 121,
+      "alerts_baseline_per_day": 110.33333333333333,
+      "alerts_per_1k": 1.2739121737574093,
+      "alerts_per_1k_baseline": 0.7188338820504356,
+      "alerts_rate_ratio": 1.7721927215278754,
+      "alerts_rate_outside_band": true,
+      "score_psi": 0.049072639648903835,
+      "feature_psi": {
+        "log10_amount_paid_usd": 0.024889910543662498,
+        "is_cross_currency": 0.00021205624226233846,
+        "payment_format_code": 0.011800329757520642,
+        "payment_currency_code": 0.01609958805152182,
+        "receiving_currency_code": 0.015430142599092252,
+        "hour_of_day": 0.020894991260190027,
+        "same_bank": 0.0008488004173823613,
+        "self_transfer": 0.00021965320799054893,
+        "s_in_count_1h": 0.0566109077548276,
+        "s_out_sum_usd_cents_1h": 0.24571263314030917,
+        "s_in_sum_usd_cents_1h": 0.04525934542696534,
+        "s_in_sum_usd_cents_24h": 0.41451040957471236,
+        "s_distinct_in_cp_1h": 0.08397887539991145,
+        "s_pass_through_ratio_1h": 0.1567411645582328,
+        "s_cross_currency_share_1h": 0.032687127213315764,
+        "s_cross_currency_share_24h": 0.0218885173863617,
+        "s_cross_currency_share_72h": 0.0312694318537282,
+        "s_log_empty": 0.08104047261541236,
+        "r_out_count_1h": 0.011372444964568755,
+        "r_out_count_24h": 0.26283214377817726,
+        "r_in_count_1h": 0.0022558998174828527,
+        "r_in_count_24h": 0.11027457413084926,
+        "r_out_sum_usd_cents_1h": 0.011372444964568755,
+        "r_out_sum_usd_cents_24h": 0.27425667398397835,
+        "r_in_sum_usd_cents_1h": 0.007403774111166555,
+        "r_in_sum_usd_cents_24h": 0.12161268233162079,
+        "r_distinct_out_cp_1h": 0.012502108560322512,
+        "r_distinct_out_cp_24h": 0.18224525579465026,
+        "r_distinct_in_cp_1h": 0.0027385067657521847,
+        "r_distinct_in_cp_24h": 0.33424612936223813,
+        "r_pass_through_ratio_1h": 0.004915899179811546,
+        "r_pass_through_ratio_24h": 0.2644057462741108,
+        "r_avg_hold_minutes_1h": 0.015959287415519264,
+        "r_cross_currency_share_1h": 0.0004487839904065706,
+        "r_cross_currency_share_24h": 0.03564688401678232,
+        "r_cross_currency_share_72h": 0.01606154226587957,
+        "r_log_empty": 0.004237377980332614,
+        "s_new_counterparty_72h": 0.023199775828419297,
+        "r_new_counterparty_72h": 0.023199775828419297,
+        "r_returned_funds_24h": 0.00029378099761507415,
+        "s_amount_vs_out_avg_72h": 0.051985916485199644
+      },
+      "feature_psi_excluded": {
+        "day_of_week": 8.977082956834208,
+        "s_out_count_1h": 0.46341406961712384,
+        "s_out_count_24h": 0.883527047383528,
+        "s_out_count_72h": 0.43382205560550113,
+        "s_in_count_24h": 0.45831725393793143,
+        "s_in_count_72h": 0.09254151442607268,
+        "s_out_sum_usd_cents_24h": 0.5730380760627576,
+        "s_out_sum_usd_cents_72h": 0.3035451157056591,
+        "s_in_sum_usd_cents_72h": 0.030708585218550095,
+        "s_distinct_out_cp_1h": 0.7031966522962637,
+        "s_distinct_out_cp_24h": 0.9723387676498405,
+        "s_distinct_out_cp_72h": 0.37463410471644365,
+        "s_distinct_in_cp_24h": 0.5501568085796313,
+        "s_distinct_in_cp_72h": 0.1353455735030465,
+        "s_pass_through_ratio_24h": 0.3562076558558399,
+        "s_pass_through_ratio_72h": 0.21348898104091363,
+        "s_avg_hold_minutes_1h": 0.2644433002010937,
+        "s_avg_hold_minutes_24h": 0.36528679496516414,
+        "s_avg_hold_minutes_72h": 0.3704181387079318,
+        "s_format_share_ACH_72h": 0.040620460876566844,
+        "s_format_share_BITCOIN_72h": 0.016654128098434487,
+        "s_format_share_CASH_72h": 0.06478464511072948,
+        "s_format_share_CHEQUE_72h": 0.06804150913608334,
+        "s_format_share_CREDIT_CARD_72h": 0.10260311897962959,
+        "s_format_share_REINVESTMENT_72h": 0.19745678009787737,
+        "s_format_share_WIRE_72h": 0.028425637468592904,
+        "s_account_age_minutes": 5.738554751666901,
+        "r_out_count_72h": 0.04476984197513699,
+        "r_in_count_72h": 0.5120462499148566,
+        "r_out_sum_usd_cents_72h": 0.008484707044798354,
+        "r_in_sum_usd_cents_72h": 0.05729019201029945,
+        "r_distinct_out_cp_72h": 0.008697695888413013,
+        "r_distinct_in_cp_72h": 0.12369617486920681,
+        "r_pass_through_ratio_72h": 0.06716166493458509,
+        "r_avg_hold_minutes_24h": 0.2786120982969952,
+        "r_avg_hold_minutes_72h": 0.10247639458352187,
+        "r_format_share_ACH_72h": 0.020071232430447634,
+        "r_format_share_BITCOIN_72h": 0.004578391822309888,
+        "r_format_share_CASH_72h": 0.013091872820630531,
+        "r_format_share_CHEQUE_72h": 0.03891937120960639,
+        "r_format_share_CREDIT_CARD_72h": 0.024676527892941752,
+        "r_format_share_REINVESTMENT_72h": 0.10568796196991094,
+        "r_format_share_WIRE_72h": 0.009417609961285699,
+        "r_account_age_minutes": 5.488618615721796
+      },
+      "features_over_watch": 10,
+      "features_over_act": 5,
+      "top_features": [
+        {
+          "feature": "s_in_sum_usd_cents_24h",
+          "psi": 0.41451040957471236
+        },
+        {
+          "feature": "r_distinct_in_cp_24h",
+          "psi": 0.33424612936223813
+        },
+        {
+          "feature": "r_out_sum_usd_cents_24h",
+          "psi": 0.27425667398397835
+        },
+        {
+          "feature": "r_pass_through_ratio_24h",
+          "psi": 0.2644057462741108
+        },
+        {
+          "feature": "r_out_count_24h",
+          "psi": 0.26283214377817726
+        },
+        {
+          "feature": "s_out_sum_usd_cents_1h",
+          "psi": 0.24571263314030917
+        },
+        {
+          "feature": "r_distinct_out_cp_24h",
+          "psi": 0.18224525579465026
+        },
+        {
+          "feature": "s_pass_through_ratio_1h",
+          "psi": 0.1567411645582328
+        },
+        {
+          "feature": "r_in_sum_usd_cents_24h",
+          "psi": 0.12161268233162079
+        },
+        {
+          "feature": "r_in_count_24h",
+          "psi": 0.11027457413084926
+        }
+      ],
+      "alert_reasons": [
+        "5 features with PSI > 0.25"
+      ]
+    }
+  },
+  "drift_alert": {
+    "fired": true,
+    "by_bank": {
+      "A": [
+        "5 features with PSI > 0.25"
+      ],
+      "B": [
+        "5 features with PSI > 0.25"
+      ]
+    }
+  },
+  "ds": "hi_small",
+  "topic_prefix": "m8d6251.",
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T17:44:23+00:00"
+}

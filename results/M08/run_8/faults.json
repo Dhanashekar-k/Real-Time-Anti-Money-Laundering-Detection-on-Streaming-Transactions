@@ -1,0 +1,103 @@
+{
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T19:40:00+00:00",
+  "config": {
+    "run": 8,
+    "seed": 8,
+    "duration_s": 300.0,
+    "window_s": 260.90999999999997,
+    "faults": 4,
+    "slice": [
+      "2022-09-05",
+      "2022-09-07"
+    ],
+    "speedup": 600,
+    "model_version": "3",
+    "hot_swap": false,
+    "flink_idleness_ms": 0
+  },
+  "plan": [
+    {
+      "at_s": 17.9,
+      "kind": "alerts_kill",
+      "target": "alerts",
+      "downtime_s": 4.0
+    },
+    {
+      "at_s": 54.8,
+      "kind": "flink_tm_kill",
+      "target": "stream-aml-flink-taskmanager-1",
+      "downtime_s": null
+    },
+    {
+      "at_s": 84.9,
+      "kind": "connector_kill",
+      "target": "connector_B",
+      "downtime_s": 4.6
+    },
+    {
+      "at_s": 216.8,
+      "kind": "scorer_kill",
+      "target": "scorer",
+      "downtime_s": 3.8
+    }
+  ],
+  "events": [
+    {
+      "at_s": 17.9,
+      "kind": "alerts_kill",
+      "target": "alerts",
+      "downtime_s": 4.0,
+      "fired_at_s": 17.9,
+      "fired_at_wall_ms": 1796413237166,
+      "during_replay": true,
+      "pid_killed": 99206,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 21.94
+    },
+    {
+      "at_s": 54.8,
+      "kind": "flink_tm_kill",
+      "target": "stream-aml-flink-taskmanager-1",
+      "downtime_s": null,
+      "fired_at_s": 54.8,
+      "fired_at_wall_ms": 1796413274069,
+      "during_replay": true,
+      "restarted_by": "injector",
+      "new_taskmanager_after_s": 10.5,
+      "ok": true,
+      "recovered_at_s": 65.74
+    },
+    {
+      "at_s": 84.9,
+      "kind": "connector_kill",
+      "target": "connector_B",
+      "downtime_s": 4.6,
+      "fired_at_s": 84.9,
+      "fired_at_wall_ms": 1796413304170,
+      "during_replay": true,
+      "pid_killed": 99212,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 89.53
+    },
+    {
+      "at_s": 216.8,
+      "kind": "scorer_kill",
+      "target": "scorer",
+      "downtime_s": 3.8,
+      "fired_at_s": 216.8,
+      "fired_at_wall_ms": 1796413436067,
+      "during_replay": true,
+      "pid_killed": 99205,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 220.63
+    }
+  ],
+  "faults_fired": 4,
+  "faults_during_replay": 4,
+  "faults_failed": []
+}

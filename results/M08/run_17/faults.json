@@ -1,0 +1,103 @@
+{
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T20:32:21+00:00",
+  "config": {
+    "run": 17,
+    "seed": 17,
+    "duration_s": 300.0,
+    "window_s": 260.90999999999997,
+    "faults": 4,
+    "slice": [
+      "2022-09-05",
+      "2022-09-07"
+    ],
+    "speedup": 600,
+    "model_version": "3",
+    "hot_swap": false,
+    "flink_idleness_ms": 0
+  },
+  "plan": [
+    {
+      "at_s": 62.4,
+      "kind": "flink_tm_kill",
+      "target": "stream-aml-flink-taskmanager-1",
+      "downtime_s": null
+    },
+    {
+      "at_s": 149.7,
+      "kind": "scorer_kill",
+      "target": "scorer",
+      "downtime_s": 2.4
+    },
+    {
+      "at_s": 177.4,
+      "kind": "redpanda_restart",
+      "target": "stream-aml-redpanda-1",
+      "downtime_s": null
+    },
+    {
+      "at_s": 208.6,
+      "kind": "alerts_kill",
+      "target": "alerts",
+      "downtime_s": 2.1
+    }
+  ],
+  "events": [
+    {
+      "at_s": 62.4,
+      "kind": "flink_tm_kill",
+      "target": "stream-aml-flink-taskmanager-1",
+      "downtime_s": null,
+      "fired_at_s": 62.41,
+      "fired_at_wall_ms": 1796416422378,
+      "during_replay": true,
+      "restarted_by": "injector",
+      "new_taskmanager_after_s": 10.5,
+      "ok": true,
+      "recovered_at_s": 73.41
+    },
+    {
+      "at_s": 149.7,
+      "kind": "scorer_kill",
+      "target": "scorer",
+      "downtime_s": 2.4,
+      "fired_at_s": 149.7,
+      "fired_at_wall_ms": 1796416509673,
+      "during_replay": true,
+      "pid_killed": 752,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 152.14
+    },
+    {
+      "at_s": 177.4,
+      "kind": "redpanda_restart",
+      "target": "stream-aml-redpanda-1",
+      "downtime_s": null,
+      "fired_at_s": 177.41,
+      "fired_at_wall_ms": 1796416537382,
+      "during_replay": true,
+      "restart_seconds": 0.9,
+      "restarted_by": "docker",
+      "ok": true,
+      "recovered_at_s": 178.31
+    },
+    {
+      "at_s": 208.6,
+      "kind": "alerts_kill",
+      "target": "alerts",
+      "downtime_s": 2.1,
+      "fired_at_s": 208.61,
+      "fired_at_wall_ms": 1796416568580,
+      "during_replay": true,
+      "pid_killed": 753,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 210.74
+    }
+  ],
+  "faults_fired": 4,
+  "faults_during_replay": 4,
+  "faults_failed": []
+}

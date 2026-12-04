@@ -1,0 +1,103 @@
+{
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T20:14:52+00:00",
+  "config": {
+    "run": 14,
+    "seed": 14,
+    "duration_s": 300.0,
+    "window_s": 260.90999999999997,
+    "faults": 4,
+    "slice": [
+      "2022-09-05",
+      "2022-09-07"
+    ],
+    "speedup": 600,
+    "model_version": "3",
+    "hot_swap": false,
+    "flink_idleness_ms": 0
+  },
+  "plan": [
+    {
+      "at_s": 23.1,
+      "kind": "connector_kill",
+      "target": "connector_B",
+      "downtime_s": 3.6
+    },
+    {
+      "at_s": 82.6,
+      "kind": "scorer_kill",
+      "target": "scorer",
+      "downtime_s": 5.6
+    },
+    {
+      "at_s": 131.4,
+      "kind": "alerts_kill",
+      "target": "alerts",
+      "downtime_s": 3.1
+    },
+    {
+      "at_s": 154.4,
+      "kind": "redpanda_restart",
+      "target": "stream-aml-redpanda-1",
+      "downtime_s": null
+    }
+  ],
+  "events": [
+    {
+      "at_s": 23.1,
+      "kind": "connector_kill",
+      "target": "connector_B",
+      "downtime_s": 3.6,
+      "fired_at_s": 23.11,
+      "fired_at_wall_ms": 1796415333651,
+      "during_replay": true,
+      "pid_killed": 171,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 26.73
+    },
+    {
+      "at_s": 82.6,
+      "kind": "scorer_kill",
+      "target": "scorer",
+      "downtime_s": 5.6,
+      "fired_at_s": 82.6,
+      "fired_at_wall_ms": 1796415393146,
+      "during_replay": true,
+      "pid_killed": 158,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 88.24
+    },
+    {
+      "at_s": 131.4,
+      "kind": "alerts_kill",
+      "target": "alerts",
+      "downtime_s": 3.1,
+      "fired_at_s": 131.4,
+      "fired_at_wall_ms": 1796415441946,
+      "during_replay": true,
+      "pid_killed": 159,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 134.52
+    },
+    {
+      "at_s": 154.4,
+      "kind": "redpanda_restart",
+      "target": "stream-aml-redpanda-1",
+      "downtime_s": null,
+      "fired_at_s": 154.4,
+      "fired_at_wall_ms": 1796415464949,
+      "during_replay": true,
+      "restart_seconds": 0.9,
+      "restarted_by": "docker",
+      "ok": true,
+      "recovered_at_s": 155.34
+    }
+  ],
+  "faults_fired": 4,
+  "faults_during_replay": 4,
+  "faults_failed": []
+}

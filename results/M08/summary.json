@@ -1,0 +1,471 @@
+{
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "runs": 20,
+  "runs_passed": 20,
+  "runs_failed": 0,
+  "runs_invalid": 0,
+  "numbers": {
+    "lost": {
+      "median": 0.0,
+      "max": 0.0,
+      "runs_with_value": 20,
+      "missing": 0
+    },
+    "extra": {
+      "median": 0.0,
+      "max": 0.0,
+      "runs_with_value": 20,
+      "missing": 0
+    },
+    "dup_cases": {
+      "median": 0.0,
+      "max": 0.0,
+      "runs_with_value": 20,
+      "missing": 0
+    },
+    "score_mismatches": {
+      "median": 0.0,
+      "max": 0.0,
+      "runs_with_value": 20,
+      "missing": 0
+    },
+    "duplicates_produced": {
+      "median": 0.0,
+      "max": 408.0,
+      "runs_with_value": 20,
+      "missing": 0
+    },
+    "duplicates_produced_extra_records": {
+      "median": 0.0,
+      "max": 408.0,
+      "runs_with_value": 20,
+      "missing": 0
+    },
+    "duplicates_suppressed": {
+      "median": 0.0,
+      "max": 0.0,
+      "runs_with_value": 20,
+      "missing": 0
+    },
+    "flink_late_legs": {
+      "median": 0.0,
+      "max": 0.0,
+      "runs_with_value": 20,
+      "missing": 0
+    },
+    "flink_duplicates_dropped": {
+      "median": 0.0,
+      "max": 0.0,
+      "runs_with_value": 20,
+      "missing": 0
+    },
+    "flink_orphan_halves": {
+      "median": 0.0,
+      "max": 0.0,
+      "runs_with_value": 20,
+      "missing": 0
+    },
+    "score_records": {
+      "median": 964739.0,
+      "max": 965147.0,
+      "runs_with_value": 20,
+      "missing": 0
+    },
+    "alerts": {
+      "median": 479.0,
+      "max": 479.0,
+      "runs_with_value": 20,
+      "missing": 0
+    },
+    "faults_fired": {
+      "median": 4.0,
+      "max": 4.0,
+      "runs_with_value": 20,
+      "missing": 0
+    }
+  },
+  "run_dirs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "per_run": [
+    {
+      "run": 1,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "scorer_kill",
+        "alerts_kill",
+        "connector_kill",
+        "flink_tm_kill"
+      ]
+    },
+    {
+      "run": 2,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "scorer_kill",
+        "redpanda_restart",
+        "alerts_kill",
+        "connector_kill"
+      ]
+    },
+    {
+      "run": 3,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "flink_tm_kill",
+        "scorer_kill",
+        "alerts_kill",
+        "connector_kill"
+      ]
+    },
+    {
+      "run": 4,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 408,
+      "duplicates_produced_extra_records": 408.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "alerts_kill",
+        "connector_kill",
+        "flink_tm_kill",
+        "scorer_kill"
+      ]
+    },
+    {
+      "run": 5,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "flink_tm_kill",
+        "redpanda_restart",
+        "alerts_kill",
+        "scorer_kill"
+      ]
+    },
+    {
+      "run": 6,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "alerts_kill",
+        "scorer_kill",
+        "redpanda_restart",
+        "flink_tm_kill"
+      ]
+    },
+    {
+      "run": 7,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "connector_kill",
+        "flink_tm_kill",
+        "alerts_kill",
+        "redpanda_restart"
+      ]
+    },
+    {
+      "run": 8,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "alerts_kill",
+        "flink_tm_kill",
+        "connector_kill",
+        "scorer_kill"
+      ]
+    },
+    {
+      "run": 9,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "connector_kill",
+        "flink_tm_kill",
+        "redpanda_restart",
+        "scorer_kill"
+      ]
+    },
+    {
+      "run": 10,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "alerts_kill",
+        "scorer_kill",
+        "redpanda_restart",
+        "flink_tm_kill"
+      ]
+    },
+    {
+      "run": 11,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "scorer_kill",
+        "flink_tm_kill",
+        "redpanda_restart",
+        "connector_kill"
+      ]
+    },
+    {
+      "run": 12,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "flink_tm_kill",
+        "redpanda_restart",
+        "connector_kill",
+        "scorer_kill"
+      ]
+    },
+    {
+      "run": 13,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "redpanda_restart",
+        "flink_tm_kill",
+        "alerts_kill",
+        "connector_kill"
+      ]
+    },
+    {
+      "run": 14,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "connector_kill",
+        "scorer_kill",
+        "alerts_kill",
+        "redpanda_restart"
+      ]
+    },
+    {
+      "run": 15,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "connector_kill",
+        "alerts_kill",
+        "scorer_kill",
+        "flink_tm_kill"
+      ]
+    },
+    {
+      "run": 16,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "flink_tm_kill",
+        "connector_kill",
+        "redpanda_restart",
+        "alerts_kill"
+      ]
+    },
+    {
+      "run": 17,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "flink_tm_kill",
+        "scorer_kill",
+        "redpanda_restart",
+        "alerts_kill"
+      ]
+    },
+    {
+      "run": 18,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "alerts_kill",
+        "connector_kill",
+        "scorer_kill",
+        "flink_tm_kill"
+      ]
+    },
+    {
+      "run": 19,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "redpanda_restart",
+        "alerts_kill",
+        "scorer_kill",
+        "connector_kill"
+      ]
+    },
+    {
+      "run": 20,
+      "passed": true,
+      "invalid": null,
+      "lost": 0,
+      "extra": 0,
+      "dup_cases": 0,
+      "score_mismatches": 0,
+      "duplicates_produced": 0,
+      "duplicates_produced_extra_records": 0.0,
+      "duplicates_suppressed": 0.0,
+      "faults_during_replay": [
+        "connector_kill",
+        "flink_tm_kill",
+        "alerts_kill",
+        "scorer_kill"
+      ]
+    }
+  ]
+}

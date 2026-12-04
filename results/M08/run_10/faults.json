@@ -1,0 +1,103 @@
+{
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T19:51:21+00:00",
+  "config": {
+    "run": 10,
+    "seed": 10,
+    "duration_s": 300.0,
+    "window_s": 260.90999999999997,
+    "faults": 4,
+    "slice": [
+      "2022-09-05",
+      "2022-09-07"
+    ],
+    "speedup": 600,
+    "model_version": "3",
+    "hot_swap": false,
+    "flink_idleness_ms": 0
+  },
+  "plan": [
+    {
+      "at_s": 47.3,
+      "kind": "alerts_kill",
+      "target": "alerts",
+      "downtime_s": 4.6
+    },
+    {
+      "at_s": 134.6,
+      "kind": "scorer_kill",
+      "target": "scorer",
+      "downtime_s": 2.6
+    },
+    {
+      "at_s": 197.1,
+      "kind": "redpanda_restart",
+      "target": "stream-aml-redpanda-1",
+      "downtime_s": null
+    },
+    {
+      "at_s": 219.0,
+      "kind": "flink_tm_kill",
+      "target": "stream-aml-flink-taskmanager-1",
+      "downtime_s": null
+    }
+  ],
+  "events": [
+    {
+      "at_s": 47.3,
+      "kind": "alerts_kill",
+      "target": "alerts",
+      "downtime_s": 4.6,
+      "fired_at_s": 47.3,
+      "fired_at_wall_ms": 1796413947061,
+      "during_replay": true,
+      "pid_killed": 99466,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 51.94
+    },
+    {
+      "at_s": 134.6,
+      "kind": "scorer_kill",
+      "target": "scorer",
+      "downtime_s": 2.6,
+      "fired_at_s": 134.6,
+      "fired_at_wall_ms": 1796414034362,
+      "during_replay": true,
+      "pid_killed": 99465,
+      "restarted_by": "injector",
+      "ok": true,
+      "recovered_at_s": 137.24
+    },
+    {
+      "at_s": 197.1,
+      "kind": "redpanda_restart",
+      "target": "stream-aml-redpanda-1",
+      "downtime_s": null,
+      "fired_at_s": 197.11,
+      "fired_at_wall_ms": 1796414096868,
+      "during_replay": true,
+      "restart_seconds": 0.9,
+      "restarted_by": "docker",
+      "ok": true,
+      "recovered_at_s": 198.03
+    },
+    {
+      "at_s": 219.0,
+      "kind": "flink_tm_kill",
+      "target": "stream-aml-flink-taskmanager-1",
+      "downtime_s": null,
+      "fired_at_s": 219.0,
+      "fired_at_wall_ms": 1796414118763,
+      "during_replay": true,
+      "restarted_by": "injector",
+      "new_taskmanager_after_s": 10.5,
+      "ok": true,
+      "recovered_at_s": 229.94
+    }
+  ],
+  "faults_fired": 4,
+  "faults_during_replay": 4,
+  "faults_failed": []
+}

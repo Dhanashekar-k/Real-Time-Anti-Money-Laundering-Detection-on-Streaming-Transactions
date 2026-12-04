@@ -1,0 +1,573 @@
+{
+  "phase": "shift",
+  "dataset": "hi_small",
+  "slice": [
+    "2022-09-01",
+    "2022-09-12"
+  ],
+  "speedup": 1500,
+  "model_version": "3",
+  "shift": "bank=bank_b,from_day=2022-09-09,kind=amount_scale,factor=3",
+  "day_files_removed_before": 0,
+  "days_written": [
+    "2022-09-01",
+    "2022-09-02",
+    "2022-09-03",
+    "2022-09-04",
+    "2022-09-05",
+    "2022-09-06",
+    "2022-09-07",
+    "2022-09-08",
+    "2022-09-09",
+    "2022-09-10",
+    "2022-09-11"
+  ],
+  "days_complete": [
+    "2022-09-01",
+    "2022-09-02",
+    "2022-09-03",
+    "2022-09-04",
+    "2022-09-05",
+    "2022-09-06",
+    "2022-09-07",
+    "2022-09-08",
+    "2022-09-09",
+    "2022-09-10"
+  ],
+  "replay": {
+    "wall_seconds": 635.9,
+    "messages": 5077633,
+    "first_tx_id": {
+      "A": 0,
+      "B": 4
+    },
+    "last_tx_id": {
+      "A": 5077630,
+      "B": 5077632
+    },
+    "achieved_messages_per_second": 8008.8
+  },
+  "drain": {
+    "connectors_caught_up": {
+      "seconds": 0.0,
+      "partitions_checked": 12,
+      "residual_tolerated": 0
+    },
+    "flink_read_canonical": {
+      "seconds": 1167.1,
+      "partitions_checked": 12,
+      "residual_tolerated": 0
+    },
+    "flink_stopped": [
+      "44646d2cd7267fb3b94e722a47904e7f"
+    ],
+    "flink_final_state": "FINISHED",
+    "flink_drain_seconds": 118.9,
+    "consumers_caught_up": {
+      "seconds": 0.1,
+      "partitions_checked": 24,
+      "residual_tolerated": 0
+    }
+  },
+  "monitor": {
+    "records": 10155266,
+    "committed_records": 10155266,
+    "seconds": 0.0
+  },
+  "pipeline": {
+    "alerts": 3855,
+    "cases": 3270,
+    "case_jobs": 3270,
+    "audit_log": 3859
+  },
+  "saved_alerts": {
+    "alerts": 3855,
+    "directory": "var/chaos/drift_shift",
+    "thresholds": [
+      {
+        "bank": "A",
+        "threshold_version": "hi_small-v3-f1_optimal",
+        "model_version": "3",
+        "threshold": 0.2519081234931946
+      },
+      {
+        "bank": "B",
+        "threshold_version": "hi_small-v3-f1_optimal",
+        "model_version": "3",
+        "threshold": 0.2724377512931824
+      }
+    ]
+  },
+  "baseline": {
+    "model_version": "3",
+    "source": "results/M02/hi_small/baseline_dist.json",
+    "alerts_per_day_source": "config/thresholds_hi_small.yaml, validation alerts per day of ['A:f1_optimal', 'B:f1_optimal']",
+    "alert_rate_source": "results/M08/hi_small/drift_alert_rate_baseline.json, validation alerts per 1,000 rows of ['A:f1_optimal', 'B:f1_optimal']",
+    "model_versions_scored_differ": false
+  },
+  "monitor_config": {
+    "min_rows": 10000,
+    "grace_ms": 600000,
+    "psi_floor": 0.0001,
+    "watch": 0.1,
+    "act": 0.25,
+    "features_over_act": 3,
+    "alerts_band": 0.5,
+    "retained_features": [
+      "log10_amount_paid_usd",
+      "is_cross_currency",
+      "payment_format_code",
+      "payment_currency_code",
+      "receiving_currency_code",
+      "hour_of_day",
+      "same_bank",
+      "self_transfer",
+      "s_in_count_1h",
+      "s_out_sum_usd_cents_1h",
+      "s_in_sum_usd_cents_1h",
+      "s_in_sum_usd_cents_24h",
+      "s_distinct_in_cp_1h",
+      "s_pass_through_ratio_1h",
+      "s_cross_currency_share_1h",
+      "s_cross_currency_share_24h",
+      "s_cross_currency_share_72h",
+      "s_log_empty",
+      "r_out_count_1h",
+      "r_out_count_24h",
+      "r_in_count_1h",
+      "r_in_count_24h",
+      "r_out_sum_usd_cents_1h",
+      "r_out_sum_usd_cents_24h",
+      "r_in_sum_usd_cents_1h",
+      "r_in_sum_usd_cents_24h",
+      "r_distinct_out_cp_1h",
+      "r_distinct_out_cp_24h",
+      "r_distinct_in_cp_1h",
+      "r_distinct_in_cp_24h",
+      "r_pass_through_ratio_1h",
+      "r_pass_through_ratio_24h",
+      "r_avg_hold_minutes_1h",
+      "r_cross_currency_share_1h",
+      "r_cross_currency_share_24h",
+      "r_cross_currency_share_72h",
+      "r_log_empty",
+      "s_new_counterparty_72h",
+      "r_new_counterparty_72h",
+      "r_returned_funds_24h",
+      "s_amount_vs_out_avg_72h"
+    ]
+  },
+  "excluded_from_rules": {
+    "day_of_week": "one value within a day: its daily PSI against a multi-day baseline is constant",
+    "s_out_count_1h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+    "s_out_count_24h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+    "s_out_count_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+    "s_in_count_24h": "screen: PSI > 0.25 on 3 of 4 training-window days",
+    "s_in_count_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+    "s_out_sum_usd_cents_24h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+    "s_out_sum_usd_cents_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+    "s_in_sum_usd_cents_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+    "s_distinct_out_cp_1h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+    "s_distinct_out_cp_24h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+    "s_distinct_out_cp_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+    "s_distinct_in_cp_24h": "screen: PSI > 0.25 on 2 of 4 training-window days",
+    "s_distinct_in_cp_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+    "s_pass_through_ratio_24h": "screen: PSI > 0.25 on 2 of 4 training-window days",
+    "s_pass_through_ratio_72h": "screen: PSI > 0.25 on 3 of 4 training-window days",
+    "s_avg_hold_minutes_1h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+    "s_avg_hold_minutes_24h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+    "s_avg_hold_minutes_72h": "screen: PSI > 0.25 on 4 of 4 training-window days",
+    "s_format_share_ACH_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+    "s_format_share_BITCOIN_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+    "s_format_share_CASH_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+    "s_format_share_CHEQUE_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+    "s_format_share_CREDIT_CARD_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+    "s_format_share_REINVESTMENT_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+    "s_format_share_WIRE_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+    "s_account_age_minutes": "category account_age: monotonic in time: an account's age grows with the history it has in the job",
+    "r_out_count_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+    "r_in_count_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+    "r_out_sum_usd_cents_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+    "r_in_sum_usd_cents_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+    "r_distinct_out_cp_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+    "r_distinct_in_cp_72h": "category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with the population and history",
+    "r_pass_through_ratio_72h": "screen: PSI > 0.25 on 3 of 4 training-window days",
+    "r_avg_hold_minutes_24h": "screen: PSI > 0.25 on 3 of 4 training-window days",
+    "r_avg_hold_minutes_72h": "screen: PSI > 0.25 on 2 of 4 training-window days",
+    "r_format_share_ACH_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+    "r_format_share_BITCOIN_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+    "r_format_share_CASH_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+    "r_format_share_CHEQUE_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+    "r_format_share_CREDIT_CARD_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+    "r_format_share_REINVESTMENT_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+    "r_format_share_WIRE_72h": "category format_share: shares of a payment format: depend on how much history the account has",
+    "r_account_age_minutes": "category account_age: monotonic in time: an account's age grows with the history it has in the job"
+  },
+  "git_sha": "c15fde4c3b9924addae172e54d33bb89532ac8e0",
+  "git_dirty": true,
+  "timestamp": "2026-12-04T15:16:14+00:00",
+  "result": {
+    "shift_day": "2022-09-09",
+    "shifted_bank": "B",
+    "first_alert_day": null,
+    "detection_delay_days": null,
+    "at_first_alert": [],
+    "alert_days": [],
+    "per_bank_day": [
+      {
+        "day": "2022-09-09",
+        "bank": "A",
+        "complete": true,
+        "judged": true,
+        "rows_scores": 338220,
+        "score_psi": 0.16513197224061799,
+        "retained_features_over_act": 0,
+        "alerts": 375,
+        "alerts_per_1k": 1.1087457867660102,
+        "alerts_per_1k_baseline": 0.6322797738924296,
+        "alert_reasons": []
+      },
+      {
+        "day": "2022-09-09",
+        "bank": "B",
+        "complete": true,
+        "judged": true,
+        "rows_scores": 287578,
+        "score_psi": 0.09718082846578716,
+        "retained_features_over_act": 1,
+        "alerts": 466,
+        "alerts_per_1k": 1.6204299355305343,
+        "alerts_per_1k_baseline": 0.7188338820504356,
+        "alert_reasons": []
+      },
+      {
+        "day": "2022-09-10",
+        "bank": "A",
+        "complete": true,
+        "judged": true,
+        "rows_scores": 96780,
+        "score_psi": 0.096443361396223,
+        "retained_features_over_act": 0,
+        "alerts": 183,
+        "alerts_per_1k": 1.8908865468071916,
+        "alerts_per_1k_baseline": 0.6322797738924296,
+        "alert_reasons": []
+      },
+      {
+        "day": "2022-09-10",
+        "bank": "B",
+        "complete": true,
+        "judged": true,
+        "rows_scores": 82250,
+        "score_psi": 0.12591348230086843,
+        "retained_features_over_act": 0,
+        "alerts": 331,
+        "alerts_per_1k": 4.024316109422492,
+        "alerts_per_1k_baseline": 0.7188338820504356,
+        "alert_reasons": []
+      },
+      {
+        "day": "2022-09-11",
+        "bank": "A",
+        "complete": false,
+        "judged": false,
+        "rows_scores": 182,
+        "score_psi": null,
+        "retained_features_over_act": null,
+        "alerts": 91,
+        "alerts_per_1k": 500.0,
+        "alerts_per_1k_baseline": 0.6322797738924296,
+        "alert_reasons": []
+      },
+      {
+        "day": "2022-09-11",
+        "bank": "B",
+        "complete": false,
+        "judged": false,
+        "rows_scores": 214,
+        "score_psi": null,
+        "retained_features_over_act": null,
+        "alerts": 106,
+        "alerts_per_1k": 495.32710280373834,
+        "alerts_per_1k_baseline": 0.7188338820504356,
+        "alert_reasons": []
+      }
+    ]
+  },
+  "day_table": [
+    {
+      "day": "2022-09-01",
+      "bank": "A",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 581028,
+      "score_psi": 0.48862635527970627,
+      "retained_features_over_act": 17,
+      "alerts": 112,
+      "alerts_per_1k": 0.19276179461230783,
+      "alert_reasons": [
+        "score_psi 0.489 > 0.25",
+        "17 features with PSI > 0.25"
+      ]
+    },
+    {
+      "day": "2022-09-01",
+      "bank": "B",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 529374,
+      "score_psi": 0.4963377831759078,
+      "retained_features_over_act": 19,
+      "alerts": 97,
+      "alerts_per_1k": 0.1832352930064567,
+      "alert_reasons": [
+        "score_psi 0.496 > 0.25",
+        "19 features with PSI > 0.25"
+      ]
+    },
+    {
+      "day": "2022-09-02",
+      "bank": "A",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 383565,
+      "score_psi": 0.14662824830536741,
+      "retained_features_over_act": 0,
+      "alerts": 118,
+      "alerts_per_1k": 0.30764016529141086,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-02",
+      "bank": "B",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 325976,
+      "score_psi": 0.1919894461159475,
+      "retained_features_over_act": 0,
+      "alerts": 96,
+      "alerts_per_1k": 0.2945002086043144,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-03",
+      "bank": "A",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 102137,
+      "score_psi": 0.08738671274962342,
+      "retained_features_over_act": 1,
+      "alerts": 126,
+      "alerts_per_1k": 1.2336371736001646,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-03",
+      "bank": "B",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 86763,
+      "score_psi": 0.07129818891810963,
+      "retained_features_over_act": 0,
+      "alerts": 114,
+      "alerts_per_1k": 1.3139241381694962,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-04",
+      "bank": "A",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 112447,
+      "score_psi": 0.07260862516997628,
+      "retained_features_over_act": 5,
+      "alerts": 157,
+      "alerts_per_1k": 1.3962133271674655,
+      "alert_reasons": [
+        "5 features with PSI > 0.25"
+      ]
+    },
+    {
+      "day": "2022-09-04",
+      "bank": "B",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 94983,
+      "score_psi": 0.049072639648903835,
+      "retained_features_over_act": 5,
+      "alerts": 121,
+      "alerts_per_1k": 1.2739121737574093,
+      "alert_reasons": [
+        "5 features with PSI > 0.25"
+      ]
+    },
+    {
+      "day": "2022-09-05",
+      "bank": "A",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 260159,
+      "score_psi": 0.10732166233516169,
+      "retained_features_over_act": 0,
+      "alerts": 137,
+      "alerts_per_1k": 0.5266010401331493,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-05",
+      "bank": "B",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 216351,
+      "score_psi": 0.08341407514408927,
+      "retained_features_over_act": 0,
+      "alerts": 159,
+      "alerts_per_1k": 0.7349168711954186,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-06",
+      "bank": "A",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 260453,
+      "score_psi": 0.040864432171373956,
+      "retained_features_over_act": 0,
+      "alerts": 176,
+      "alerts_per_1k": 0.6757457199571516,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-06",
+      "bank": "B",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 216285,
+      "score_psi": 0.10176775053016396,
+      "retained_features_over_act": 1,
+      "alerts": 161,
+      "alerts_per_1k": 0.744388191506577,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-07",
+      "bank": "A",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 263765,
+      "score_psi": 0.034079464007028895,
+      "retained_features_over_act": 0,
+      "alerts": 168,
+      "alerts_per_1k": 0.6369306011032548,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-07",
+      "bank": "B",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 218986,
+      "score_psi": 0.09819077924529747,
+      "retained_features_over_act": 1,
+      "alerts": 149,
+      "alerts_per_1k": 0.6804087932561899,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-08",
+      "bank": "A",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 257622,
+      "score_psi": 0.03221297223655324,
+      "retained_features_over_act": 0,
+      "alerts": 165,
+      "alerts_per_1k": 0.6404732515080234,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-08",
+      "bank": "B",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 214252,
+      "score_psi": 0.09792789302284267,
+      "retained_features_over_act": 1,
+      "alerts": 161,
+      "alerts_per_1k": 0.751451561712376,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-09",
+      "bank": "A",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 338220,
+      "score_psi": 0.16513197224061799,
+      "retained_features_over_act": 0,
+      "alerts": 375,
+      "alerts_per_1k": 1.1087457867660102,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-09",
+      "bank": "B",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 287578,
+      "score_psi": 0.09718082846578716,
+      "retained_features_over_act": 1,
+      "alerts": 466,
+      "alerts_per_1k": 1.6204299355305343,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-10",
+      "bank": "A",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 96780,
+      "score_psi": 0.096443361396223,
+      "retained_features_over_act": 0,
+      "alerts": 183,
+      "alerts_per_1k": 1.8908865468071916,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-10",
+      "bank": "B",
+      "complete": true,
+      "judged": true,
+      "rows_scores": 82250,
+      "score_psi": 0.12591348230086843,
+      "retained_features_over_act": 0,
+      "alerts": 331,
+      "alerts_per_1k": 4.024316109422492,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-11",
+      "bank": "A",
+      "complete": false,
+      "judged": false,
+      "rows_scores": 182,
+      "score_psi": null,
+      "retained_features_over_act": null,
+      "alerts": 91,
+      "alerts_per_1k": 500.0,
+      "alert_reasons": []
+    },
+    {
+      "day": "2022-09-11",
+      "bank": "B",
+      "complete": false,
+      "judged": false,
+      "rows_scores": 214,
+      "score_psi": null,
+      "retained_features_over_act": null,
+      "alerts": 106,
+      "alerts_per_1k": 495.32710280373834,
+      "alert_reasons": []
+    }
+  ]
+}
