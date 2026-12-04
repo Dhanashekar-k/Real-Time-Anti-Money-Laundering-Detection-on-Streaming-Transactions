@@ -59,6 +59,10 @@ def main(argv: list[str] | None = None) -> int:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 
     created = Counter("alerts_created_total", "alerts inserted")
+    by_bank = Counter("alerts_by_bank_total", "alerts inserted, per bank", ["bank"])
+    recs_in = Counter("records_in_total", "tx.scores records consumed and processed")
+    errors = Counter("errors_total", "errors that stopped a batch, by exception class", ["code"])
+    batch_s = Histogram("batch_seconds", "seconds per batch: the DB transaction and its COMMIT")
     dups = Counter("duplicates_suppressed_total", "deliveries absorbed by the unique key")
     lat = Histogram(
         "alert_latency_ms",
@@ -92,13 +96,21 @@ def main(argv: list[str] | None = None) -> int:
     try:
         while True:
             state.thresholds = provider.get()  # at most one DB read per 30 s
-            res = loop.run_once(consumer, pool, state, decode=decoder.decode)
+            try:
+                res = loop.run_once(consumer, pool, state, decode=decoder.decode)
+            except Exception as exc:
+                errors.labels(code=type(exc).__name__).inc()  # then the process stops
+                raise
             if res is None:
                 if args.idle_exit and time.monotonic() - last_data >= args.idle_exit:
                     break
                 continue
             last_data = time.monotonic()
             created.inc(res.alerts_created)
+            recs_in.inc(res.records_in)
+            batch_s.observe(res.db_seconds)
+            for bank, n in res.alerts_by_bank.items():
+                by_bank.labels(bank=bank).inc(n)
             dups.inc(res.duplicates_suppressed)
             for v in res.latencies_ms:
                 lat.observe(v)

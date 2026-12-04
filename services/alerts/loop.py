@@ -53,6 +53,7 @@ def run_once(
             allow_model_mismatch=state.allow_model_mismatch,
         )  # fmt: skip
     result.db_seconds = time.perf_counter() - started  # includes the COMMIT
+    result.records_in = len(scores)
     # the transaction has committed here. A crash from now until the offsets are committed replays
     # the batch, and the unique key on alerts.tx_id turns the replay into duplicates_suppressed.
     if after_db_commit is not None:

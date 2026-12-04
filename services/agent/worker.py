@@ -202,6 +202,25 @@ def _process(deps: WorkerDeps, job_id: int, case_id: int, claim: int) -> None:
         )
 
 
+# Prometheus metrics, created by `serve_metrics` (the `--metrics-port` option); None = not served.
+_METRICS: dict[str, Any] | None = None
+
+
+def serve_metrics(port: int) -> None:
+    from prometheus_client import Counter, Histogram, start_http_server
+
+    global _METRICS
+    _METRICS = {
+        "in": Counter("records_in_total", "case jobs claimed"),
+        "out": Counter("records_out_total", "case jobs finished (drafted)"),
+        # unlabelled: the leakage scan (tests/leakage) bans the word "labels" in services/agent. The
+        # exception class of a failure is in case_jobs.last_error and the worker_error log line.
+        "errors": Counter("errors_total", "job failures (the class is in case_jobs.last_error)"),
+        "seconds": Histogram("batch_seconds", "seconds per job, claim to done"),
+    }
+    start_http_server(port)
+
+
 def work_once(deps: WorkerDeps, worker_id: str) -> bool:
     """Claim and handle one job. False when there was nothing to claim."""
     with deps.pool.connection() as conn, conn.transaction():
@@ -216,13 +235,21 @@ def work_once(deps: WorkerDeps, worker_id: str) -> bool:
                 (job_id,),
             )
             return True
+    t0 = time.monotonic()
+    if _METRICS:
+        _METRICS["in"].inc()
     try:
         with _lock_kept_fresh(deps, job_id, claim):
             _process(deps, job_id, case_id, claim)
+        if _METRICS:
+            _METRICS["out"].inc()
+            _METRICS["seconds"].observe(time.monotonic() - t0)
     except LeaseLost as exc:
         _log("lease_lost", job_id=job_id, case_id=case_id, error=str(exc))
     except Exception as exc:  # noqa: BLE001 - any failure backs the job off, none is swallowed
         error = f"{type(exc).__name__}: {exc}"
+        if _METRICS:
+            _METRICS["errors"].inc()
         with deps.pool.connection() as conn, conn.transaction():
             if holds_job(conn, job_id, claim):
                 fail_job(conn, job_id, case_id, error, deps.cfg)
@@ -311,7 +338,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--workers", type=int, default=None)
     p.add_argument("--follow", action="store_true", help="keep polling instead of draining")
     p.add_argument("--spend", action="store_true", help="allow calls to the real, paid API")
+    p.add_argument("--metrics-port", type=int, default=0, help="serve Prometheus /metrics")
     args = p.parse_args(argv)
+    if args.metrics_port:
+        serve_metrics(args.metrics_port)
     cfg = client.AgentConfig.default()
     if not cfg.enabled:
         print("agent disabled (config/agent.yaml: enabled: false): no job claimed, no API call")

@@ -61,6 +61,17 @@ def matrix(rows: Sequence[Mapping[str, Any]], n_features: int) -> np.ndarray:
     return x
 
 
+def pin_inference_threads(booster: Any, threads: int) -> None:
+    """Make the booster predict with exactly `threads` threads (XGBoost's `nthread` parameter).
+
+    The chaos runs compare scores EXACTLY with the golden run's (`ops/reconcile.py:compare`), which
+    is only a fair test if the same rows give the same bits however the work is split. One thread
+    removes the question; the default (all cores) is left alone everywhere else."""
+    if threads < 1:
+        raise ValueError(f"inference threads must be at least 1, got {threads}")
+    booster.set_param({"nthread": threads})
+
+
 def partition_by_spec(
     bundle: ModelBundle, rows: Sequence[dict[str, Any]]
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:

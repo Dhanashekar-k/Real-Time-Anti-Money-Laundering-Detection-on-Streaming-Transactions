@@ -27,8 +27,20 @@ SCORE_SCHEMA = json.loads((ROOT / "contracts" / "score.avsc").read_text())
 FEATURE_SCHEMA = json.loads((ROOT / "contracts" / "feature_vector.avsc").read_text())
 
 
-def mlflow_registry(alias: str, tracking_uri: str, feature_names_for, verify=None):
-    """`resolve` and `load` callables over MLflow for `ModelWatcher`."""
+def mlflow_registry(
+    alias: str,
+    tracking_uri: str,
+    feature_names_for,
+    verify=None,
+    pin_version: str | None = None,
+    inference_threads: int | None = None,
+):
+    """`resolve` and `load` callables over MLflow for `ModelWatcher`.
+
+    `pin_version` fixes the served version by NUMBER: `resolve` then ignores the alias, so a
+    `champion` move cannot swap the model (the M08 chaos runs: a swap would show as `extra` and
+    `score_mismatches`). `inference_threads` pins the booster to that many prediction threads (the
+    chaos runs use 1: exact score comparison); None leaves XGBoost's default."""
     import mlflow
     import mlflow.xgboost
 
@@ -38,6 +50,8 @@ def mlflow_registry(alias: str, tracking_uri: str, feature_names_for, verify=Non
     client = mlflow.MlflowClient()
 
     def resolve() -> str:
+        if pin_version is not None:
+            return pin_version
         return str(client.get_model_version_by_alias(registry.MODEL_NAME, alias).version)
 
     def load(version: str) -> core.ModelBundle:
@@ -50,6 +64,8 @@ def mlflow_registry(alias: str, tracking_uri: str, feature_names_for, verify=Non
         if names != feature_names_for(spec):
             raise RuntimeError(f"model v{version}: feature names differ from spec v{spec}")
         best = int(booster.best_iteration)  # AttributeError if the model has none: refused
+        if inference_threads is not None:
+            core.pin_inference_threads(booster, inference_threads)
         return core.ModelBundle(booster, registry.MODEL_NAME, version, spec, names, best)
 
     return resolve, load
@@ -100,6 +116,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--group", default="scorer")
     p.add_argument("--alias", default=registry.SCORER_ALIAS)
     p.add_argument(
+        "--model-version",
+        default=None,
+        help="serve exactly this registry version and never follow the alias (hot swap off)",
+    )
+    p.add_argument(
         "--attestation",
         type=Path,
         default=ROOT / "results" / "M05" / "hi_small" / "attestation.json",
@@ -113,6 +134,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--metrics-port", type=int, default=0)
     p.add_argument("--poll-model-s", type=float, default=60.0)
     p.add_argument("--idle-exit", type=float, default=0.0, help="seconds quiet before exiting")
+    p.add_argument(
+        "--inference-threads",
+        type=int,
+        default=None,
+        help="predict with this many threads (the chaos runs: 1, exact score comparison)",
+    )
     p.add_argument("--summary", type=Path)
     return p
 
@@ -131,6 +158,15 @@ def main(argv: list[str] | None = None) -> int:
     cands = Counter("candidates_total", "scores at or above the lowest bank threshold")
     mism = Counter("spec_mismatch_total", "rows sent to the DLQ as SPEC_MISMATCH")
     batch_s = Histogram("batch_seconds", "seconds per batch")
+    recs_in = Counter("records_in_total", "tx.features records consumed")
+    recs_out = Counter("records_out_total", "tx.scores records produced")
+    dlq = Counter("dlq_total", "records sent to tx.dlq", ["error_code"])
+    errors = Counter("errors_total", "errors that stopped a batch, by exception class", ["code"])
+    e2e = Histogram(
+        "e2e_latency_ms",
+        "replay emit to scored, ms",
+        buckets=(50, 100, 250, 500, 1000, 2000, 5000, 10000, 30000, 60000, 300000),
+    )
     gauge = Gauge("model_version", "the loaded model version (numeric)")
     if args.metrics_port:
         start_http_server(args.metrics_port, addr=settings.METRICS_ADDR)
@@ -148,7 +184,10 @@ def main(argv: list[str] | None = None) -> int:
         if version not in unattested:
             provenance.check_run(args.attestation, version, run_id)
 
-    resolve, load = mlflow_registry(args.alias, settings.MLFLOW_URI, feature_names_for, verify)
+    resolve, load = mlflow_registry(
+        args.alias, settings.MLFLOW_URI, feature_names_for, verify,
+        pin_version=args.model_version, inference_threads=args.inference_threads,
+    )  # fmt: skip
     watcher = service.ModelWatcher(
         resolve,
         load,
@@ -174,13 +213,17 @@ def main(argv: list[str] | None = None) -> int:
     try:
         while True:
             t0 = time.perf_counter()
-            stats = service.run_once(
-                consumer,
-                producer,
-                watcher,
-                provider.get,
-                decode=lambda m: decoder.decode(m.value()),
-            )
+            try:
+                stats = service.run_once(
+                    consumer,
+                    producer,
+                    watcher,
+                    provider.get,
+                    decode=lambda m: decoder.decode(m.value()),
+                )
+            except Exception as exc:
+                errors.labels(code=type(exc).__name__).inc()  # then the process stops
+                raise
             if stats is None:
                 if args.idle_exit and time.monotonic() - last_data >= args.idle_exit:
                     break
@@ -188,6 +231,12 @@ def main(argv: list[str] | None = None) -> int:
             last_data = time.monotonic()
             batch_s.observe(time.perf_counter() - t0)
             rows.inc(stats.scored)
+            recs_in.inc(stats.records_in)
+            recs_out.inc(stats.scored)
+            if stats.spec_mismatch:
+                dlq.labels(error_code="SPEC_MISMATCH").inc(stats.spec_mismatch)
+            for v in stats.latencies_ms:
+                e2e.observe(v)
             cands.inc(stats.candidates)
             mism.inc(stats.spec_mismatch)
             gauge.set(float(stats.model_version))

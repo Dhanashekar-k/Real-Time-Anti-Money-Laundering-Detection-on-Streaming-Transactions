@@ -17,4 +17,39 @@ scrape_configs:
     static_configs:
       - targets: ["connector-a:8000", "connector-b:8000"]
 
-  # Flink (metrics reporter, M4/M8), scorer, alerts and the agent worker are added when they exist.
+  # Flink: the Prometheus reporter of both containers (port 9249, see docker-compose.yml). The
+  # TaskManager's series disappear while it is down: that gap is the fault, not a scrape error.
+  - job_name: flink
+    static_configs:
+      - targets: ["flink-jobmanager:9249"]
+        labels: {role: jobmanager}
+      - targets: ["flink-taskmanager:9249"]
+        labels: {role: taskmanager}
+
+  # Consumer-group lag (ops/lag_exporter.py).
+  - job_name: lag
+    static_configs:
+      - targets: ["lag-exporter:9308"]
+
+  # The host processes: `make apps` (scorer 18201, alerts 18202) and the replayer (--metrics-port).
+  # They bind 127.0.0.1 unless AML_METRICS_ADDR says otherwise; Docker Desktop forwards
+  # host.docker.internal to the host's loopback (checked at M08 with `make up-all` and `make apps`).
+  # The chaos runs' connectors take 18111 (A) and 18112 (B): the compose connectors keep 18101/18102.
+  - job_name: scorer
+    static_configs:
+      - targets: ["host.docker.internal:18201"]
+  - job_name: alerts
+    static_configs:
+      - targets: ["host.docker.internal:18202"]
+  - job_name: replayer
+    static_configs:
+      - targets: ["host.docker.internal:18203"]
+  - job_name: agent
+    static_configs:
+      - targets: ["host.docker.internal:18204"]
+  - job_name: drift
+    static_configs:
+      - targets: ["host.docker.internal:18205"]
+  - job_name: connectors_local
+    static_configs:
+      - targets: ["host.docker.internal:18111", "host.docker.internal:18112"]

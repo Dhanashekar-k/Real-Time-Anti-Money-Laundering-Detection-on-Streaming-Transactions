@@ -191,3 +191,28 @@ def test_an_empty_batch_gives_no_scores(bundle):
 def test_a_model_without_a_best_iteration_is_refused_not_served_with_all_its_trees(bundle):
     with pytest.raises(ValueError, match="best_iteration"):
         core.ModelBundle(bundle.booster, "m", "1", 1, NAMES, best_iteration=None)
+
+
+# --- the inference-thread pin (D86 update 3) ---------------------------------------------------
+
+
+def test_pinning_inference_threads_sets_the_boosters_nthread_and_nothing_else():
+    import json
+
+    import numpy as np
+    import xgboost as xgb
+
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(500, 4)).astype(np.float32)
+    y = (x[:, 0] > 0).astype(int)
+    booster = xgb.train({"nthread": 8}, xgb.DMatrix(x, y), num_boost_round=5)
+    before = booster.inplace_predict(x)
+    core.pin_inference_threads(booster, 1)
+    config = json.loads(booster.save_config())
+    assert config["learner"]["generic_param"]["nthread"] == "1"
+    assert np.array_equal(booster.inplace_predict(x), before)  # same bits, 1 thread or 8
+
+
+def test_inference_threads_must_be_positive():
+    with pytest.raises(ValueError, match="at least 1"):
+        core.pin_inference_threads(object(), 0)

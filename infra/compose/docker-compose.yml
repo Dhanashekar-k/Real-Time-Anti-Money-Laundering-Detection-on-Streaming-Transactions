@@ -117,6 +117,12 @@ services:
         jobmanager.memory.process.size: 1600m
         state.checkpoints.dir: file:///flink-checkpoints
         state.savepoints.dir: file:///flink-checkpoints/savepoints
+        # M08: Prometheus reporter on 9249 (JobManager and TaskManager are different containers, so the
+        # same port). The jar is already in the image's plugins/ (flink-metrics-prometheus-1.20.5.jar,
+        # checked on flink:1.20.5-java17): no copy from opt/ is needed.
+        metrics.reporters: prom
+        metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
+        metrics.reporter.prom.port: 9249
     ports:
       - "127.0.0.1:8081:8081" # Flink UI
     healthcheck:
@@ -156,6 +162,12 @@ services:
         taskmanager.memory.managed.size: ${FLINK_TM_MANAGED_SIZE:-1g}
         state.checkpoints.dir: file:///flink-checkpoints
         state.savepoints.dir: file:///flink-checkpoints/savepoints
+        # M08: Prometheus reporter on 9249 (JobManager and TaskManager are different containers, so the
+        # same port). The jar is already in the image's plugins/ (flink-metrics-prometheus-1.20.5.jar,
+        # checked on flink:1.20.5-java17): no copy from opt/ is needed.
+        metrics.reporters: prom
+        metrics.reporter.prom.factory.class: org.apache.flink.metrics.prometheus.PrometheusReporterFactory
+        metrics.reporter.prom.port: 9249
     depends_on:
       flink-jobmanager:
         condition: service_healthy
@@ -298,6 +310,9 @@ services:
   prometheus:
     image: prom/prometheus:v3.16.0
     profiles: [obs]
+    extra_hosts:
+      # the scorer, alert service, replayer and the chaos runs' connectors are host processes
+      - "host.docker.internal:host-gateway"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports:
@@ -307,6 +322,32 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
+  # Consumer-group lag (ops/lag_exporter.py). The connector image already has confluent-kafka and
+  # prometheus-client; the script is mounted, so editing it needs no image rebuild.
+  lag-exporter:
+    build:
+      context: ../..
+      dockerfile: infra/docker/connector/Dockerfile
+    image: stream-aml/apps:local
+    profiles: [obs]
+    command: ["python", "/app/lag_exporter.py", "--brokers", "redpanda:9092", "--port", "9308"]
+    volumes:
+      - ../../ops/lag_exporter.py:/app/lag_exporter.py:ro
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen('http://localhost:9308/metrics', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
 
   grafana:
     image: grafana/grafana:13.3.1

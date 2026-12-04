@@ -33,12 +33,18 @@ class BatchResult:
     no_threshold: int = 0
     threshold_model_mismatch: int = 0  # score of another model than the threshold was tuned for
     db_seconds: float = 0.0  # the batch's database work, set by the loop
+    records_in: int = 0  # scores in the batch, set by the loop
     candidate_gap: int = 0  # alerts whose score was not a candidate: no features were attached
     latencies_ms: list[int] = field(default_factory=list)  # of the alerts created in this batch
+    alerts_by_bank: dict[str, int] = field(default_factory=dict)  # alerts_created, per bank_id
 
     def add(self, other: BatchResult) -> None:
         for f in self.__dataclass_fields__:
-            setattr(self, f, getattr(self, f) + getattr(other, f))
+            if f == "alerts_by_bank":
+                for bank, n in other.alerts_by_bank.items():
+                    self.alerts_by_bank[bank] = self.alerts_by_bank.get(bank, 0) + n
+            else:
+                setattr(self, f, getattr(self, f) + getattr(other, f))
 
 
 def case_day(event_ts_ms: int):
@@ -133,6 +139,7 @@ def process_batch(
             res.duplicates_suppressed += 1
             continue
         res.alerts_created += 1
+        res.alerts_by_bank[s["bank_id"]] = res.alerts_by_bank.get(s["bank_id"], 0) + 1
         if row["latency_ms"] is not None:
             res.latencies_ms.append(row["latency_ms"])
         case_id, created = conn.execute(

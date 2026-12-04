@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from services.common.thresholds import Threshold
@@ -33,6 +33,8 @@ class BatchStats:
     scored: int
     candidates: int
     spec_mismatch: int
+    records_in: int = 0  # feature rows consumed (scored + sent to the DLQ)
+    latencies_ms: list[int] = field(default_factory=list)  # replay emit -> scored, per score
 
 
 class ModelWatcher:
@@ -127,5 +129,11 @@ def run_once(
         raise DeliveryFailed(f"{failed} output record(s) were not delivered")
     consumer.commit(asynchronous=False)
     return BatchStats(
-        bundle.version, len(scores), sum(s["is_candidate"] for s in scores), mismatches
-    )
+        bundle.version, len(scores), sum(s["is_candidate"] for s in scores), mismatches,
+        records_in=len(msgs),
+        latencies_ms=[
+            s["scored_ts_ms"] - s["replay_emit_ts_ms"]
+            for s in scores
+            if s.get("replay_emit_ts_ms") is not None
+        ],
+    )  # fmt: skip

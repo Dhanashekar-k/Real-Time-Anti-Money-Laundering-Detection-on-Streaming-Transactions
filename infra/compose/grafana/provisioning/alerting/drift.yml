@@ -1,0 +1,73 @@
+# Grafana alert rules for the drift monitor (M08 v2). Two conditions: score PSI > 0.25, and 3 or
+# more RETAINED features with PSI > 0.25 (config/drift_rule_exclusions.yaml lists what is left out).
+# The alert rate per 1,000 transactions is a dashboard gauge only, NOT a rule (D86 update 2).
+# The gauges are set by services/drift when an event-time day closes, so each rule evaluates the
+# last closed day. A firing rule is a PAGE FOR A HUMAN, not an action: nothing here
+# (or in the monitor) retrains a model; retraining needs labels and passes the promotion gate.
+# The monitor also writes an audit_log row (system:drift) for the same conditions.
+apiVersion: 1
+
+# The alert-rate rule was provisioned once and then demoted (D86 update 2): delete it on load.
+deleteRules:
+  - orgId: 1
+    uid: drift-alert-rate
+  - orgId: 1
+    uid: drift-alerts-per-day  # the first version's per-day rule, also not a drift rule
+
+groups:
+  - orgId: 1
+    name: drift
+    folder: stream-aml
+    interval: 1m
+    rules:
+      - uid: drift-score-psi
+        title: Score PSI above 0.25
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: OK
+        labels: {source: drift-monitor, rule: score_psi}
+        annotations:
+          summary: "Score distribution drifted (PSI > 0.25) for bank {{ $labels.bank }}"
+          description: "Review; do not retrain automatically. See results/M08/drift/<day>.json."
+        data:
+          - refId: A
+            relativeTimeRange: {from: 900, to: 0}
+            datasourceUid: prometheus
+            model: {refId: A, expr: "max by (bank)(score_psi)", instant: true}
+          - refId: B
+            datasourceUid: __expr__
+            model: {refId: B, type: reduce, expression: A, reducer: last}
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions: [{evaluator: {type: gt, params: [0.25]}}]
+
+      - uid: drift-features-over-act
+        title: Three or more features with PSI above 0.25
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: OK
+        labels: {source: drift-monitor, rule: features_over_act}
+        annotations:
+          summary: "{{ $values.B }} features drifted (PSI > 0.25) for bank {{ $labels.bank }}"
+          description: "Review; do not retrain automatically. See results/M08/drift/<day>.json."
+        data:
+          - refId: A
+            relativeTimeRange: {from: 900, to: 0}
+            datasourceUid: prometheus
+            model: {refId: A, expr: "count by (bank)(feature_psi > 0.25)", instant: true}
+          - refId: B
+            datasourceUid: __expr__
+            model: {refId: B, type: reduce, expression: A, reducer: last}
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions: [{evaluator: {type: gt, params: [2.5]}}]
