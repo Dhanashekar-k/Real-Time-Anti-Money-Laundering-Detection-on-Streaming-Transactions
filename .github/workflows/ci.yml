@@ -68,3 +68,23 @@ jobs:
         run: make tf-check
 
   # Added when it exists: `web` (npm ci && npm run build, M7).
+
+  web:
+    # The review UI (M10 B2): strict typecheck, build, unit tests. Node comes from the runner image.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install (lockfile must be up to date)
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+      - name: Tests
+        run: npm test
