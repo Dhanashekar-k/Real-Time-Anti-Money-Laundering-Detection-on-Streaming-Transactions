@@ -209,6 +209,8 @@ def _run(rows: list[dict[str, Any]], **kwargs: Any) -> tuple[ListSink, dict[str,
         banks=kwargs.pop("banks", ("A", "B")),
         now_ms=lambda: 1_700_000_000_123,
         max_messages=kwargs.pop("max_messages", None),
+        on_emit=kwargs.pop("on_emit", None),
+        shift=kwargs.pop("shift", None),
     )
     return sink, summary, table
 
@@ -328,3 +330,34 @@ def test_no_limit_replays_everything_and_a_non_positive_limit_is_refused():
     assert _run(rows)[1]["total_messages"] == 5
     with pytest.raises(ValueError, match="max_messages"):
         _run(rows, max_messages=0)
+
+
+def test_on_emit_is_called_once_per_message_with_bank_and_event_time() -> None:
+    """The M08 metrics hook: the replayer's counters and `replayer_event_time_ms` hang on it."""
+    seen: list[tuple[str, int]] = []
+    rows = [_row(1, D1, "A"), _row(2, D1 + 60_000, "B"), _row(3, D1 + 120_000, "A")]
+    sink, summary, _ = _run(rows, on_emit=lambda bank, ts: seen.append((bank, ts)))
+    assert seen == [("A", D1), ("B", D1 + 60_000), ("A", D1 + 120_000)]
+    assert len(seen) == summary["total_messages"] == len(sink.messages)
+
+
+def test_a_shift_changes_what_one_bank_sends_from_its_day_and_nothing_else() -> None:
+    """`--shift`: the replay loop applies it to the rendered row; tx_ids and order are unchanged."""
+    import json
+
+    from stream.replayer.replayer import parse_shift
+
+    shift = parse_shift("bank=B,from_day=2022-09-02,kind=amount_scale,factor=2")
+    rows = [
+        _row(1, D1, "B"),  # 2022-09-01: before the shift
+        _row(2, D1 + DAY, "B"),  # 2022-09-02: shifted
+        _row(3, D1 + DAY, "A"),  # the other bank
+    ]
+    plain, _, _ = _run(rows)
+    shifted, _, _ = _run(rows, shift=shift)
+    assert [m.topic for m in plain.messages] == [m.topic for m in shifted.messages]
+    assert [m.key for m in plain.messages] == [m.key for m in shifted.messages]
+    assert plain.messages[0].value == shifted.messages[0].value  # day before: identical
+    assert plain.messages[2].value == shifted.messages[2].value  # bank A: identical
+    assert plain.messages[1].value != shifted.messages[1].value  # bank B from the day on
+    assert json.loads(plain.messages[1].value) != json.loads(shifted.messages[1].value)

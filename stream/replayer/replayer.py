@@ -24,6 +24,7 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any, Protocol
 
 import pyarrow as pa
@@ -41,6 +42,64 @@ HEADER = "replay_emit_ts_ms"
 
 class OrderError(RuntimeError):
     """A bank's stream would not be in strictly increasing `tx_id` order."""
+
+
+# --- an induced shift (M08 drift experiment) --------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Shift:
+    """Change what ONE bank emits from a UTC day on. The lake and its labels are untouched.
+
+    `amount_scale`: both amounts (minor units) times `factor`, rounded half-even (Decimal: money is
+    never a float). `currency_mix`: a fixed share `factor` (0..1) of the bank's rows, picked by a
+    hash of tx_id so a repeat run shifts the same rows, is sent with `to` (default EUR) as the
+    PAYMENT currency, the amounts unchanged. Spec (`bank` is `A`, `B`, `bank_a` or `bank_b`):
+    `bank=bank_b,from_day=2022-09-09,kind=amount_scale,factor=3`.
+    """
+
+    bank: str
+    from_ms: int
+    kind: str
+    factor: Decimal
+    to: str = "EUR"
+
+    KINDS = ("amount_scale", "currency_mix")
+
+    def applies(self, bank: str, event_ts_ms: int) -> bool:
+        return bank == self.bank and event_ts_ms >= self.from_ms
+
+    def apply(self, bank: str, row: Mapping[str, Any]) -> Mapping[str, Any]:
+        if not self.applies(bank, row["event_ts_ms"]):
+            return row
+        out = dict(row)
+        if self.kind == "amount_scale":
+            for key in ("amount_paid_minor", "amount_received_minor"):
+                scaled = (Decimal(out[key]) * self.factor).to_integral_value(ROUND_HALF_EVEN)
+                out[key] = int(scaled)
+        else:  # currency_mix
+            if (row["tx_id"] * 2_654_435_761) % 10_000 < int(self.factor * 10_000):
+                out["payment_currency"] = self.to
+        return out
+
+
+def parse_shift(text: str) -> Shift:
+    """`bank=bank_b,from_day=2022-09-09,kind=amount_scale,factor=3[,to=EUR]` -> Shift."""
+    fields = dict(part.split("=", 1) for part in text.split(","))
+    missing = {"bank", "from_day", "kind", "factor"} - fields.keys()
+    extra = fields.keys() - {"bank", "from_day", "kind", "factor", "to"}
+    if missing or extra:
+        raise ValueError(f"--shift: missing {sorted(missing)}, unknown {sorted(extra)}")
+    bank = fields["bank"].removeprefix("bank_").upper()
+    if bank not in TOPICS:
+        raise ValueError(f"--shift bank must be A or B (bank_a, bank_b), got {fields['bank']!r}")
+    if fields["kind"] not in Shift.KINDS:
+        raise ValueError(f"--shift kind must be one of {Shift.KINDS}, got {fields['kind']!r}")
+    factor = Decimal(fields["factor"])
+    if factor <= 0 or (fields["kind"] == "currency_mix" and factor > 1):
+        raise ValueError("--shift factor: > 0 (amount_scale) or in (0, 1] (currency_mix)")
+    lo, _ = parse_range(fields["from_day"], None)
+    return Shift(bank, lo, fields["kind"], factor, fields.get("to", "EUR"))
 
 
 # --- pacing ---------------------------------------------------------------------------------------
@@ -248,11 +307,14 @@ def replay(
     now_ms: Callable[[], int] = _wall_ms,
     topics: Mapping[str, str] = TOPICS,
     max_messages: int | None = None,
+    on_emit: Callable[[str, int], None] | None = None,
+    shift: Shift | None = None,
 ) -> dict[str, Any]:
     """Emit [lo, hi) from `table` (a PyIceberg table or anything with its `scan` call).
 
     `max_messages` stops after exactly that many messages in total order (a deterministic slice for
-    benchmarks and repeat-replay tests); later days are then not scanned.
+    benchmarks and repeat-replay tests); later days are then not scanned. `on_emit(bank,
+    event_ts_ms)` is called after each message is handed to the sink (metrics).
     """
     if max_messages is not None and max_messages <= 0:
         raise ValueError("max_messages must be positive")
@@ -307,6 +369,8 @@ def replay(
                 )
             last[bank] = tx_id
             first.setdefault(bank, tx_id)
+            if shift is not None:
+                row = dict(shift.apply(bank, row))
             pacer.wait(row["event_ts_ms"])
             sink.produce(
                 topics[bank],
@@ -315,6 +379,8 @@ def replay(
                 [(HEADER, str(now_ms()).encode())],
             )
             messages[bank] += 1
+            if on_emit is not None:
+                on_emit(bank, row["event_ts_ms"])
             if max_messages is not None and sum(messages.values()) >= max_messages:
                 done = True
                 break
@@ -340,6 +406,32 @@ def _table_bounds(table: Any) -> tuple[int, int]:
     return int(pc.min(column).as_py()), int(pc.max(column).as_py())
 
 
+_ERRORS: Any = None
+
+
+def _count_error(code: str) -> None:
+    if _ERRORS is not None:
+        _ERRORS.labels(code=code).inc()
+
+
+def _serve_metrics(port: int) -> Callable[[str, int], None]:
+    """Start /metrics; returns the `on_emit` hook. `replayer_event_time_ms` is the event time of the
+    last message sent: the dashboard's watermark lag is that minus Flink's watermark."""
+    from prometheus_client import Counter, Gauge, start_http_server
+
+    global _ERRORS
+    out = Counter("records_out_total", "messages handed to the producer", ["bank"])
+    _ERRORS = Counter("errors_total", "errors that ended the replay, by exception class", ["code"])
+    event_time = Gauge("replayer_event_time_ms", "event time of the last message emitted")
+    start_http_server(port)
+
+    def on_emit(bank: str, event_ts_ms: int) -> None:
+        out.labels(bank=bank).inc()
+        event_time.set(event_ts_ms)
+
+    return on_emit
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     from batch.spark import common
 
@@ -360,6 +452,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--max-messages", type=int, help="stop after this many messages (a deterministic slice)"
     )
     parser.add_argument("--out-dir", help="a directory, or s3://bucket/prefix")
+    parser.add_argument(
+        "--metrics-port", type=int, default=0, help="serve Prometheus /metrics on this port"
+    )
+    parser.add_argument(
+        "--shift",
+        help="induce a shift: bank=bank_b,from_day=2022-09-09,kind=amount_scale|currency_mix,"
+        "factor=3[,to=EUR]. Changes what the bank sends from that day on; labels are untouched",
+    )
     parser.add_argument(
         "--catalog",
         choices=catalog_mod.CATALOG_KINDS,
@@ -388,10 +488,16 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     started = time.perf_counter()
     topics = {b: args.topic_prefix + t for b, t in TOPICS.items()}
-    summary = replay(
-        table, sink, pacer, lo_ms=lo, hi_ms=hi, banks=banks, topics=topics,
-        max_messages=args.max_messages,
-    )  # fmt: skip
+    on_emit = _serve_metrics(args.metrics_port) if args.metrics_port else None
+    shift = parse_shift(args.shift) if args.shift else None
+    try:
+        summary = replay(
+            table, sink, pacer, lo_ms=lo, hi_ms=hi, banks=banks, topics=topics,
+            max_messages=args.max_messages, on_emit=on_emit, shift=shift,
+        )  # fmt: skip
+    except Exception as exc:
+        _count_error(type(exc).__name__)
+        raise
     seconds = time.perf_counter() - started
     doc = {
         "dataset": args.ds,
@@ -403,6 +509,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "banks": list(banks),
             "topics": {b: topics[b] for b in banks},
             "dry_run": args.dry_run,
+            "shift": args.shift,
             "brokers": None if args.dry_run else args.brokers,
             "producer": PRODUCER_CONFIG,
             "selected_fields": list(SELECTED_FIELDS),
