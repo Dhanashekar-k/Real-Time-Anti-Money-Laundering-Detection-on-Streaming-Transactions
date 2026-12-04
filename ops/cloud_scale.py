@@ -2,7 +2,8 @@
 
     python -m ops.cloud_scale preflight [--profile q16]          # read-only: quota vs running vCPUs
     python -m ops.cloud_scale banner up|images|deploy|replay|down --profile q16   # then asks `yes`
-    python -m ops.cloud_scale images [--push]                    # buildx linux/amd64, tag = HEAD
+    python -m ops.cloud_scale images-build              # local, free: buildx amd64, tag = HEAD
+    python -m ops.cloud_scale images-push               # push those to ECR (builds nothing)
     python -m ops.cloud_scale check-images                       # ECR tags must equal HEAD (deploy)
     python -m ops.cloud_scale deploy | uninstall | wait-volumes  # helm, order of releases.yaml
     python -m ops.cloud_scale teardown-check [--stack scale|glue|bootstrap|all]  # read-only
@@ -680,60 +681,134 @@ def check_images() -> int:
             f"NOT DEPLOYING: ECR does not hold HEAD ({head[:12]}) for every image:", file=sys.stderr
         )
         print("\n".join(f"  - {p}" for p in problems), file=sys.stderr)
-        print("run `make cloud-images` after committing, then this again", file=sys.stderr)
+        print(
+            "after committing: `make cloud-images-build`, `make cloud-images`, then this again",
+            file=sys.stderr,
+        )
         return 1
     print(f"all {len(repos)} images are tagged {head[:12]} in ECR")
     return 0
 
 
-def build_images(push: bool) -> int:
-    sha = _git_head()
-    dirty = subprocess.run(
+LOCAL_IMAGE_PREFIX = "stream-aml-amd64"  # not stream-aml/: the kind rehearsal builds arm64 there
+REVISION_LABEL = "org.opencontainers.image.revision"
+
+
+def local_tag(name: str, sha: str) -> str:
+    """Where `make cloud-images-build` leaves a linux/amd64 image until `make cloud-images`
+    pushes it."""
+    return f"{LOCAL_IMAGE_PREFIX}/{name}:{sha}"
+
+
+def _dirty_tracked() -> str:
+    return subprocess.run(
         ["git", "status", "--porcelain", "--untracked-files=no"],
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout.strip()  # fmt: skip
+
+
+def _clean_tree_or_say() -> bool:
+    dirty = _dirty_tracked()
     if dirty:
         print(
             "NOT BUILDING: tracked files have uncommitted changes (the tag is the commit):",
             file=sys.stderr,
         )
         print(dirty, file=sys.stderr)
+    return not dirty
+
+
+def local_image_problem(inspect_output: str | None, sha: str) -> str | None:
+    """Why a local image cannot be pushed as HEAD's, from `docker image inspect --format
+    '{{.Architecture}} {{index .Config.Labels "<revision label>"}}'`; None when it can."""
+    if inspect_output is None:
+        return "not built"
+    parts = inspect_output.split()
+    arch = parts[0] if parts else ""
+    revision = parts[1] if len(parts) > 1 else ""
+    if arch != "amd64":
+        return f"architecture {arch or 'unknown'}, not amd64"
+    if revision != sha:
+        return f"built from {revision[:12] or 'an unknown commit'}, not {sha[:12]}"
+    return None
+
+
+def _inspect_local(name: str, sha: str) -> str | None:
+    done = subprocess.run(
+        ["docker", "image", "inspect", local_tag(name, sha), "--format",
+         "{{.Architecture}} {{index .Config.Labels \"" + REVISION_LABEL + "\"}}"],
+        cwd=ROOT, capture_output=True, text=True,
+    )  # fmt: skip
+    return done.stdout.strip() if done.returncode == 0 else None
+
+
+def build_local() -> int:
+    """`make cloud-images-build`: build every image of images.yaml for linux/amd64 on this machine,
+    tagged with HEAD's SHA. No AWS call, no cluster needed, free. An image already built at HEAD
+    is kept (same commit, same build)."""
+    if not _clean_tree_or_say():
         return 1
-    urls = _tf_outputs()["ecr_repositories"] if push else {}
-    images = load_images()
-    if push:
-        todo, skipped = images_to_build(
-            images,
-            {f"stream-aml/{i['name']}": ecr_tags(f"stream-aml/{i['name']}") for i in images},
-            sha,
-        )
-        for name in skipped:
-            print(f"{name}: {sha[:12]} is already in ECR (tags are immutable): skipped")
-    else:
-        todo = images
-    if not todo:
-        print(f"every image is already in ECR at {sha[:12]}: nothing to build")
-        return 0
-    if push:
-        password = subprocess.run(
-            ["aws", "--profile", PROFILE, "--region", REGION, "ecr", "get-login-password"],
-            capture_output=True, text=True, check=True,
-        ).stdout  # fmt: skip
-        _sh(
-            ["docker", "login", "--username", "AWS", "--password-stdin", _registry(urls)],
-            input=password,
-            text=True,
-        )
-    for image in todo:
+    sha = _git_head()
+    for image in load_images():
         name = image["name"]
-        tag = f"{urls[name]}:{sha}" if push else f"stream-aml/{name}:{sha}"
+        if local_image_problem(_inspect_local(name, sha), sha) is None:
+            print(f"{name}: {sha[:12]} is already built here (linux/amd64): kept")
+            continue
         cmd = [
             "docker", "buildx", "build", "--platform", "linux/amd64",
-            "--build-arg", f"GIT_SHA={sha}", "-f", image["dockerfile"], "-t", tag,
-            "--push" if push else "--load", image.get("context", "."),
+            "--build-arg", f"GIT_SHA={sha}", "-f", image["dockerfile"],
+            "-t", local_tag(name, sha), "--load", image.get("context", "."),
         ]  # fmt: skip
-        print(f"{name}: building {tag.rsplit('/', 1)[-1][:40]}")
+        print(f"{name}: building {local_tag(name, sha).rsplit('/', 1)[-1][:40]}")
         _sh(cmd)
+    print(f"built for linux/amd64 at {sha[:12]}: `make cloud-images` pushes them after cloud-up")
+    return 0
+
+
+def push_images() -> int:
+    """`make cloud-images`: push the images `cloud-images-build` made at HEAD to ECR. Builds
+    nothing: an image that is missing locally, or was built from another commit or another
+    architecture, stops the push before anything is sent."""
+    if not _clean_tree_or_say():
+        return 1
+    sha = _git_head()
+    urls = _tf_outputs()["ecr_repositories"]
+    images = load_images()
+    todo, skipped = images_to_build(
+        images,
+        {f"stream-aml/{i['name']}": ecr_tags(f"stream-aml/{i['name']}") for i in images},
+        sha,
+    )
+    for name in skipped:
+        print(f"{name}: {sha[:12]} is already in ECR (tags are immutable): skipped")
+    if not todo:
+        print(f"every image is already in ECR at {sha[:12]}: nothing to push")
+        return 0
+    problems = []
+    for image in todo:
+        why = local_image_problem(_inspect_local(image["name"], sha), sha)
+        if why:
+            problems.append(f"{image['name']}: {why}")
+    if problems:
+        print(f"NOT PUSHING: HEAD is {sha[:12]} and these are not ready here:", file=sys.stderr)
+        print("\n".join(f"  - {p}" for p in problems), file=sys.stderr)
+        print("run `make cloud-images-build` (free, local) first, then this again", file=sys.stderr)
+        return 1
+    password = subprocess.run(
+        ["aws", "--profile", PROFILE, "--region", REGION, "ecr", "get-login-password"],
+        capture_output=True, text=True, check=True,
+    ).stdout  # fmt: skip
+    _sh(
+        ["docker", "login", "--username", "AWS", "--password-stdin", _registry(urls)],
+        input=password,
+        text=True,
+    )
+    for image in todo:
+        name = image["name"]
+        remote = f"{urls[name]}:{sha}"
+        print(f"{name}: pushing {remote.rsplit('/', 1)[-1][:40]}")
+        _sh(["docker", "tag", local_tag(name, sha), remote])
+        _sh(["docker", "push", remote])
     return 0
 
 
@@ -870,11 +945,10 @@ def replay_offsets_doc(
     }
 
 
-def record_replay_offsets(
-    run_id: str, profile: str, kubeconfig: Path, *, job_completed: bool, run: Any = None
-) -> int:
-    """Read every topic's start and end offsets in the cluster, write
-    results/M09/eks_replay_<run_id>.json and print the verdict; 1 when INVALID."""
+def read_replay_offsets(
+    kubeconfig: Path, run: Any = None
+) -> tuple[dict[str, dict[int, int]], dict[str, dict[int, int]]]:
+    """(start, end) offsets per partition of every REPLAY_TOPICS topic, read on the broker."""
     run = run or _sh
 
     def offsets(topic: str, time_arg: str) -> dict[int, int]:
@@ -888,6 +962,15 @@ def record_replay_offsets(
 
     start = {t: offsets(t, "-2") for t in REPLAY_TOPICS}  # earliest
     end = {t: offsets(t, "-1") for t in REPLAY_TOPICS}  # latest
+    return start, end
+
+
+def record_replay_offsets(
+    run_id: str, profile: str, kubeconfig: Path, *, job_completed: bool, run: Any = None
+) -> int:
+    """Read every topic's start and end offsets in the cluster, write
+    results/M09/eks_replay_<run_id>.json and print the verdict; 1 when INVALID."""
+    start, end = read_replay_offsets(kubeconfig, run)
     doc = replay_offsets_doc(run_id, profile, start, end, job_completed=job_completed)
     doc.update(_provenance())
     out = ROOT / "results" / "M09" / f"eks_replay_{run_id}.json"
@@ -912,6 +995,34 @@ def _provenance() -> dict[str, Any]:
     return common.provenance()
 
 
+APPS_READY_TIMEOUT = "10m"
+
+
+def apps_ready_args(kubeconfig: Path) -> list[str]:
+    return [
+        "kubectl", "--kubeconfig", str(kubeconfig), "wait", "--for=condition=available",
+        "deployment", "--all", "--namespace", "aml", "--timeout", APPS_READY_TIMEOUT,
+    ]  # fmt: skip
+
+
+def wait_apps_ready(kubeconfig: Path, run: Any = None) -> int:
+    """Before the replayer starts: every Deployment in `aml` is Available. The apps release does
+    not wait (the scorer Pod cannot start until `cloud-model-publish` has made its attestation
+    ConfigMap), so this is where an unpublished model is caught, before the replay is spent on a
+    scorer that is not there. The kind rehearsal has no such wait; it only makes this stricter."""
+    run = run or subprocess.run
+    done = run(apps_ready_args(kubeconfig), cwd=ROOT, capture_output=True, text=True)
+    if done.returncode != 0:
+        print(
+            "NOT STARTING THE REPLAY: a Deployment in aml is not Available within "
+            f"{APPS_READY_TIMEOUT}. Is the model published (`make cloud-model-publish`)? "
+            f"kubectl said: {(done.stderr or '').strip()}",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
+
+
 def replay(extra_set: Sequence[str] = ()) -> int:
     """Start the replayer Jobs: the `replay`-stage release of releases.yaml. `extra_set` are
     `key=value` overrides of the chart (pacing, slice, dataset). Waits for the Job to finish, then
@@ -926,6 +1037,8 @@ def replay(extra_set: Sequence[str] = ()) -> int:
         print("NOT STARTING: infra/helm/releases.yaml has no replay-stage release", file=sys.stderr)
         return 1
     kubeconfig = _kubeconfig(out["cluster_name"])
+    if wait_apps_ready(kubeconfig) != 0:
+        return 1
     run_id = new_run_id()
     install_releases(
         releases, sha=_git_head(), registry=_registry(out["ecr_repositories"]),
@@ -1178,7 +1291,12 @@ def banner_lines(action: str, profile: str) -> list[str]:
             "the infrastructure tool shows its plan next and asks for `yes` again",
         ],
         "images": [
-            "build the images of infra/docker/images.yaml for linux/amd64, push them to ECR"
+            "push the linux/amd64 images that `make cloud-images-build` made at HEAD to ECR",
+            "(nothing is built here: a missing or stale local image stops the push)",
+        ],
+        "report": [
+            "read-only: kubectl against the cluster (counts, Postgres rows, offsets); waits",
+            "for the pipeline to drain first; the nodes keep billing for as long as it waits",
         ],
         "deploy": ["helm install of every release in infra/helm/releases.yaml; nodes keep billing"],
         "replay": ["start the replayer Jobs; nodes keep billing for as long as the replay runs"],
@@ -1267,14 +1385,28 @@ def main(argv: list[str] | None = None) -> int:
     bn = sub.add_parser("banner")
     bn.add_argument(
         "action",
-        choices=["up", "images", "deploy", "replay", "down", "readcheck", "model-publish"],
+        choices=[
+            "up",
+            "images",
+            "deploy",
+            "replay",
+            "report",
+            "down",
+            "readcheck",
+            "model-publish",
+        ],
     )
     bn.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(NODE_PROFILES))
     td = sub.add_parser("teardown-check")
     td.add_argument("--stack", default=DEFAULT_STACK, choices=[*STACKS, "all"])
-    img = sub.add_parser("images")
-    img.add_argument("--push", action="store_true")
-    for name in ("check-images", "deploy", "uninstall", "wait-volumes"):
+    for name in (
+        "images-build",
+        "images-push",
+        "check-images",
+        "deploy",
+        "uninstall",
+        "wait-volumes",
+    ):
         sub.add_parser(name)
     gu = sub.add_parser("guard-up")
     gu.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(NODE_PROFILES))
@@ -1292,7 +1424,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "banner":
         profile = (
             state_profile(args.profile)
-            if args.action in ("down", "deploy", "replay")
+            if args.action in ("down", "deploy", "replay", "report")
             else args.profile
         )
         confirm_action(args.action, profile)
@@ -1300,6 +1432,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "teardown-check":
         return teardown_check(args.stack)
     handlers = {
+        "images-build": build_local,
+        "images-push": push_images,
         "check-images": check_images,
         "deploy": deploy,
         "uninstall": uninstall,
@@ -1317,8 +1451,6 @@ def main(argv: list[str] | None = None) -> int:
         return guard_admin(args.profile)
     if args.cmd == "replay":
         return replay(args.sets)
-    if args.cmd == "images":
-        return build_images(args.push)
     if args.cmd == "cost-table":
         print(json.dumps(cost_table(), indent=2))
         return 0

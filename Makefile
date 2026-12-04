@@ -27,7 +27,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
 	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos reconcile drift-experiment results demo \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
-	guard-crt cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down
+	guard-crt cloud-images-build cloud-report cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down
 
 help: ## list targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -372,10 +372,13 @@ cloud-model-publish: ## [AWS, BILLS] register champion v3 and its attestation in
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner model-publish
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.model_publish --target eks
 
-cloud-images: ## [AWS] build the images of infra/docker/images.yaml for linux/amd64 (buildx), tag = HEAD's full SHA, push to ECR (needs a clean tree and make cloud-up)
+cloud-images-build: ## LOCAL, free, no AWS call: build the images of infra/docker/images.yaml for linux/amd64 (buildx), tag = HEAD's full SHA; run it BEFORE cloud-up (needs a clean tree)
+	uv run python -m ops.cloud_scale images-build
+
+cloud-images: ## [AWS] push the images cloud-images-build made at HEAD to ECR (builds nothing; needs a clean tree, make cloud-up and make cloud-images-build at this HEAD)
 	$(cloud_scale_guard)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner images --profile $(NODE_PROFILE)
-	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale images --push
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale images-push
 
 cloud-deploy: ## [AWS, BILLS] helm-install every release of infra/helm/releases.yaml; refuses unless ECR holds HEAD's SHA for every image
 	$(cloud_scale_guard)
@@ -387,6 +390,11 @@ cloud-replay: ## [AWS, BILLS] start the replayer Jobs on the running cluster: ma
 	$(cloud_scale_guard)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner replay --profile $(NODE_PROFILE)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale replay $(foreach s,$(SETS),--set $(s))
+
+cloud-report: ## [AWS, read-only] wait until the pipeline has drained, then compare the cluster with the local run and write results/M09/eks_session_a.json (PASS/FAIL): make cloud-report [RUN=<replay run id>] [TIMEOUT=3600]
+	$(cloud_scale_guard)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner report --profile $(NODE_PROFILE)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_report $(if $(RUN),--run $(RUN)) $(if $(TIMEOUT),--timeout $(TIMEOUT))
 
 # ---- the free rehearsal: a kind cluster on this machine, no AWS call (ops/kind_rehearsal.py)
 kind-rehearsal: ## free: the whole chain on a local kind cluster, hi_small slice vs the local run: make kind-rehearsal [STEP=all|up|images|deploy|publish|replay|report|down] (needs make up, the SSD; stops the local Flink and Redpanda meanwhile)

@@ -63,7 +63,7 @@ make retrain AS_OF= [DB= TEST_ACCESS=1 DRY=1] | api | ui | airflow   # M7 (retra
 make chaos RUNS=20 | reconcile RUN= | drift-experiment   # M8
 make results | demo                                  # M11
 make teardown-check [STACK=scale|glue|bootstrap|all]   # read-only AWS leftovers check: CLEAN = nothing of the stack is left (default scale); other stacks are listed as kept with their cost
-make cloud-bootstrap | cloud-preflight | cloud-up [PROFILE=none|min12|q16] | cloud-images | cloud-deploy | cloud-model-publish | cloud-replayer-readcheck | cloud-glue-run JOB= DS= | cloud-glue-spotcheck DS= | cloud-replay | cloud-down   # user-approved (AWS)
+make cloud-bootstrap | cloud-preflight | cloud-up [PROFILE=none|min12|q16] | cloud-images-build (local, free) | cloud-images | cloud-deploy | cloud-model-publish | cloud-replayer-readcheck | cloud-glue-run JOB= DS= | cloud-glue-spotcheck DS= | cloud-replay | cloud-report | cloud-down   # user-approved (AWS); the order is docs/runbook_session_a.md
 make kind-rehearsal [STEP=all|up|images|deploy|publish|replay|report|down]   # free: the same charts on a local kind cluster, no AWS call
 ```
 

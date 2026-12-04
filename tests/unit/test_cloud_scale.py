@@ -2,6 +2,7 @@
 the cost arithmetic. AWS is never called."""
 
 import json
+import re
 from decimal import Decimal
 from pathlib import Path
 
@@ -300,10 +301,15 @@ def test_images_to_build_skips_a_tag_that_is_already_in_ecr() -> None:
     assert skip == ["scorer"]
 
 
-def _build_env(monkeypatch, tags: dict[str, list[str]]) -> tuple[list[list[str]], list[str]]:
-    sha = "a" * 40
+SHA = "a" * 40
+
+
+def _images_env(monkeypatch, tags: dict[str, list[str]], local: dict[str, str | None]):
+    """AWS, Docker and git faked. `local` maps image name -> `docker image inspect` output (None =
+    no such image). Returns the list of commands run through `_sh`."""
     ran: list[list[str]] = []
-    monkeypatch.setattr(cs, "_git_head", lambda: sha)
+    monkeypatch.setattr(cs, "_git_head", lambda: SHA)
+    monkeypatch.setattr(cs, "_dirty_tracked", lambda: "")
     monkeypatch.setattr(
         cs,
         "load_images",
@@ -317,32 +323,96 @@ def _build_env(monkeypatch, tags: dict[str, list[str]]) -> tuple[list[list[str]]
         },
     )
     monkeypatch.setattr(cs, "ecr_tags", lambda repo: tags.get(repo, []))
+    monkeypatch.setattr(cs, "_inspect_local", lambda name, sha: local.get(name))
     monkeypatch.setattr(cs, "_sh", lambda cmd, **kw: ran.append(list(cmd)))
 
     class Done:
         stdout = ""
 
     monkeypatch.setattr(cs.subprocess, "run", lambda *a, **kw: Done())
-    return ran, [sha]
+    return ran
 
 
-def test_build_images_pushes_only_what_is_missing(monkeypatch, capsys) -> None:
-    ran, (sha,) = _build_env(monkeypatch, {"stream-aml/scorer": ["a" * 40]})
-    assert cs.build_images(push=True) == 0
+AMD64_AT_HEAD = f"amd64 {SHA}"
+
+
+def test_cloud_images_build_builds_amd64_locally_tagged_with_head_and_calls_no_aws(
+    monkeypatch, capsys
+) -> None:
+    ran = _images_env(monkeypatch, {}, {"scorer": AMD64_AT_HEAD, "alerts": None})
+    monkeypatch.setattr(cs, "_tf_outputs", lambda: pytest.fail("terraform/AWS was touched"))
+    monkeypatch.setattr(cs, "ecr_tags", lambda r: pytest.fail("ECR was touched"))
+    assert cs.build_local() == 0
     builds = [c for c in ran if c[:3] == ["docker", "buildx", "build"]]
-    assert len(builds) == 1 and builds[0][builds[0].index("-t") + 1] == f"h/stream-aml/alerts:{sha}"
+    assert len(builds) == 1  # scorer is already built at HEAD
+    b = builds[0]
+    assert b[b.index("--platform") + 1] == "linux/amd64" and "--load" in b and "--push" not in b
+    assert b[b.index("-t") + 1] == f"stream-aml-amd64/alerts:{SHA}"
+    assert f"GIT_SHA={SHA}" in b
+    assert "scorer: aaaaaaaaaaaa is already built here" in capsys.readouterr().out
+
+
+def test_cloud_images_build_keeps_the_clean_tree_check(monkeypatch, capsys) -> None:
+    ran = _images_env(monkeypatch, {}, {})
+    monkeypatch.setattr(cs, "_dirty_tracked", lambda: " M ops/cloud_scale.py")
+    assert cs.build_local() == 1 and ran == []
+    assert "uncommitted changes" in capsys.readouterr().err
+
+
+def test_cloud_images_only_pushes_what_ecr_lacks_and_builds_nothing(monkeypatch, capsys) -> None:
+    ran = _images_env(
+        monkeypatch,
+        {"stream-aml/scorer": [SHA]},
+        {"scorer": None, "alerts": AMD64_AT_HEAD},  # scorer needs no local image: it is in ECR
+    )
+    assert cs.push_images() == 0
+    assert not [c for c in ran if "build" in c or "buildx" in c]
+    assert ["docker", "tag", f"stream-aml-amd64/alerts:{SHA}", f"h/stream-aml/alerts:{SHA}"] in ran
+    assert ["docker", "push", f"h/stream-aml/alerts:{SHA}"] in ran
+    assert not [c for c in ran if c[:2] == ["docker", "push"] and "scorer" in c[2]]
     assert "scorer: aaaaaaaaaaaa is already in ECR" in capsys.readouterr().out
 
 
-def test_build_images_does_nothing_and_does_not_log_in_when_all_are_there(
+def test_cloud_images_does_nothing_and_does_not_log_in_when_all_are_in_ecr(
     monkeypatch, capsys
 ) -> None:
-    ran, _ = _build_env(
-        monkeypatch, {"stream-aml/scorer": ["a" * 40], "stream-aml/alerts": ["a" * 40]}
-    )
-    assert cs.build_images(push=True) == 0
+    ran = _images_env(monkeypatch, {"stream-aml/scorer": [SHA], "stream-aml/alerts": [SHA]}, {})
+    assert cs.push_images() == 0
     assert ran == []
-    assert "nothing to build" in capsys.readouterr().out
+    assert "nothing to push" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("local", "why"),
+    [
+        (None, "not built"),
+        (f"arm64 {SHA}", "architecture arm64, not amd64"),
+        (f"amd64 {'b' * 40}", "built from bbbbbbbbbbbb, not aaaaaaaaaaaa"),
+        ("", "architecture unknown"),
+    ],
+)
+def test_cloud_images_refuses_to_push_a_missing_stale_or_wrong_arch_image(
+    monkeypatch, capsys, local, why
+) -> None:
+    ran = _images_env(monkeypatch, {}, {"scorer": AMD64_AT_HEAD, "alerts": local})
+    assert cs.push_images() == 1
+    assert ran == []  # no login, no tag, no push
+    err = capsys.readouterr().err
+    assert f"alerts: {why}" in err and "make cloud-images-build" in err
+
+
+def test_cloud_images_push_keeps_the_clean_tree_check(monkeypatch, capsys) -> None:
+    ran = _images_env(monkeypatch, {}, {})
+    monkeypatch.setattr(cs, "_dirty_tracked", lambda: " M x")
+    assert cs.push_images() == 1 and ran == []
+
+
+def test_the_local_amd64_images_never_share_a_name_with_the_kind_rehearsals() -> None:
+    from ops import kind_rehearsal as kr
+
+    assert cs.local_tag("scorer", SHA).startswith("stream-aml-amd64/")
+    assert not cs.local_tag("scorer", SHA).startswith("stream-aml/")  # kind builds stream-aml/<n>
+    assert kr.cs is cs and "stream-aml/" in (Path(kr.__file__).read_text())
 
 
 def test_ecr_tags_reads_a_missing_repository_as_empty_but_not_other_failures(monkeypatch) -> None:
@@ -464,6 +534,7 @@ def test_replay_waits_for_the_job_then_records_offsets(monkeypatch) -> None:
         stderr = ""
 
     monkeypatch.setattr(cs.subprocess, "run", lambda cmd, **k: calls.append(cmd[3]) or Waited())
+    # (the apps wait runs first: `kubectl --kubeconfig <k> wait`, then the Job's wait)
     monkeypatch.setattr(
         cs, "record_replay_offsets",
         lambda run_id, profile, kc, job_completed, run=None: (
@@ -471,7 +542,7 @@ def test_replay_waits_for_the_job_then_records_offsets(monkeypatch) -> None:
         ),
     )  # fmt: skip
     assert cs.replay() == 1  # the verdict of the record is the verdict of the run
-    assert calls == ["install", "wait", "record:True"]
+    assert calls == ["wait", "install", "wait", "record:True"]
 
 
 # --- cloud-down destroys with the profile it was given, as cloud-up applies ------------------
@@ -675,3 +746,93 @@ def test_the_replay_overrides_name_the_local_catalog_and_the_exact_slice(tmp_pat
     assert "combined=true" in sets and "maxMessages=120000" in sets and "from=2022-09-05" in sets
     assert f"warehouse=file://{tmp_path}" in sets
     assert any(s.startswith("icebergUri=") and "host.docker.internal" in s for s in sets)
+
+
+# --- Session A runs deploy -> model-publish -> replay, in the order the kind rehearsal used ---
+
+
+def test_session_a_and_the_kind_rehearsal_install_the_same_releases_in_the_same_order() -> None:
+    kind_only_skips = {"storage", "monitoring"}  # skip_profiles: [kind]: no EBS, no Prometheus
+    for stage in ("deploy", "replay"):
+        eks = [r["name"] for r in cs.load_releases(profile="min12", stage=stage)]
+        kind = [r["name"] for r in cs.load_releases(profile="kind", stage=stage)]
+        assert [n for n in eks if n not in kind_only_skips] == kind
+    assert [r["name"] for r in cs.load_releases(profile="min12", stage="replay")] == ["replayer"]
+
+
+def test_no_helm_wait_can_depend_on_the_model_being_published() -> None:
+    """The scorer Pod cannot start until `cloud-model-publish` has made its attestation
+    ConfigMap, so the release that holds it must not use `helm --wait`, and nothing installed
+    after it may wait on a Deployment that needs the scorer."""
+    releases = cs.load_releases(profile="min12", stage="deploy")
+    by_name = {r["name"]: r for r in releases}
+    assert by_name["apps"].get("wait", True) is False  # the scorer lives in `apps`
+    args = cs.helm_install_args(
+        by_name["apps"], sha="a" * 40, registry="h", kubeconfig=Path("/k"), profile="min12",
+        outputs={"bucket": "b"}, run_id="r1",
+    )  # fmt: skip
+    assert "--wait" not in args
+    names = [r["name"] for r in releases]
+    assert names.index("mlflow") < names.index("apps")  # publish needs MLflow, not the scorer
+    assert names[-1] == "apps"  # nothing is installed after it that could wait for the scorer
+    for r in releases[: names.index("apps")]:
+        assert "scorer" not in json.dumps(r)
+    assert cs.load_releases(profile="min12", stage="replay")[0].get("wait", True) is False
+
+
+def test_the_make_targets_run_deploy_then_model_publish_then_replay_like_kind() -> None:
+    text = (Path(__file__).resolve().parents[2] / "ops" / "kind_rehearsal.py").read_text()
+    order = [text.index(f"step_{s}(") for s in ("deploy", "publish", "replay", "report")]
+    assert order == sorted(order)  # main() runs them in this order for `all`
+    runbook = (Path(__file__).resolve().parents[2] / "docs" / "runbook_session_a.md").read_text()
+    steps = [
+        "make cloud-images-build",
+        "make cloud-preflight",
+        "make cloud-up",
+        "make cloud-images",
+        "make cloud-deploy",
+        "make cloud-model-publish",
+        "make cloud-replay",
+        "make cloud-report",
+        "make cloud-down",
+        "make teardown-check",
+    ]
+    runbook = runbook[runbook.index("## 1. The steps") :]
+    where = [re.search(re.escape(s) + r"(?![-\w])", runbook).start() for s in steps]
+    assert where == sorted(where), "the runbook lists the commands out of order"
+
+
+def _apps_run(returncode: int, stderr: str = ""):
+    calls: list[list[str]] = []
+
+    def run(cmd, **kw):
+        calls.append(list(cmd))
+        return type("P", (), {"returncode": returncode, "stderr": stderr, "stdout": ""})()
+
+    return run, calls
+
+
+def test_wait_apps_ready_waits_for_every_deployment_in_aml() -> None:
+    run, calls = _apps_run(0)
+    assert cs.wait_apps_ready(Path("/k"), run) == 0
+    cmd = calls[0]
+    assert cmd[:2] == ["kubectl", "--kubeconfig"] and "--for=condition=available" in cmd
+    assert "--all" in cmd and cmd[cmd.index("--namespace") + 1] == "aml"
+
+
+def test_replay_does_not_start_when_the_scorer_is_not_available(monkeypatch, capsys) -> None:
+    run, _ = _apps_run(1, "timed out waiting for the condition on deployments/scorer")
+    monkeypatch.setattr(cs.subprocess, "run", run)
+    assert cs.wait_apps_ready(Path("/k")) == 1
+    err = capsys.readouterr().err
+    assert "NOT STARTING THE REPLAY" in err and "make cloud-model-publish" in err
+    monkeypatch.setattr(
+        cs, "_tf_outputs",
+        lambda: {"node_profile": "min12", "cluster_name": "c", "ecr_repositories": {"a": "h/a"}},
+    )  # fmt: skip
+    monkeypatch.setattr(cs, "load_releases", lambda **k: [{"name": "replayer"}])
+    monkeypatch.setattr(cs, "_kubeconfig", lambda c: Path("/k"))
+    monkeypatch.setattr(
+        cs, "install_releases", lambda *a, **k: pytest.fail("the replayer was installed")
+    )
+    assert cs.replay() == 1

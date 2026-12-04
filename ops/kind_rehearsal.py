@@ -31,6 +31,8 @@ from typing import Any
 import yaml
 
 from ops import cloud_scale as cs
+from ops import pipeline_report as pr
+from ops.pipeline_report import compare, expected_counts, sum_offsets  # noqa: F401
 
 ROOT = cs.ROOT
 CLUSTER = "stream-aml"
@@ -40,7 +42,7 @@ CONTEXT = f"kind-{CLUSTER}"
 KIND_NODE_IMAGE = "kindest/node:v1.36.4"
 PROFILE = "kind"
 ATTESTATION = ROOT / "results" / "M05" / "hi_small" / "attestation.json"
-REFERENCE = ROOT / "results" / "M05" / "hi_small" / "idempotency.json"
+REFERENCE = pr.REFERENCE
 RESULT = ROOT / "results" / "M09" / "kind_rehearsal.json"
 DATA_ROOT = Path(os.environ.get("AML_DATA_ROOT") or "/Volumes/Shekar_ssd/project_2")
 # the local stack's containers that are not needed here and hold ~5.5 GiB of Docker's 12 GiB
@@ -51,7 +53,7 @@ LOCAL_CONTAINERS_TO_PAUSE = [
     "stream-aml-redpanda-1",
 ]
 WAREHOUSE_COPY = ROOT / "var" / "kind-warehouse"
-SLICE = {"from": "2022-09-05", "max_messages": 120000, "rate": 3000, "dataset": "hi_small"}
+SLICE = pr.SLICE  # shared with the EKS report (ops/cloud_report.py)
 # a scratch cluster: a field changed by hand (kubectl set) must not stop the next install
 HELM_FLAGS = ["--force-conflicts"]
 LOCAL_ONLY_HOSTS = {"127.0.0.1", "localhost", "[::1]"}
@@ -98,56 +100,15 @@ def kind_config(host_dir: Path, container_dir: Path | None = None) -> dict[str, 
     }
 
 
-def sum_offsets(output: str) -> int:
-    """`kafka-get-offsets.sh` prints `topic:partition:offset` per partition."""
-    total = 0
-    for line in output.splitlines():
-        parts = line.strip().split(":")
-        if len(parts) == 3 and parts[2].isdigit():
-            total += int(parts[2])
-    return total
-
-
-def expected_counts(reference: Mapping[str, Any]) -> dict[str, int | None]:
-    """The local run's record: `pipeline.after_1` (rows in Postgres) and `pipeline.drain_1`."""
-    after, drain = reference["pipeline"]["after_1"], reference["pipeline"]["drain_1"]
-    return {
-        "canonical": int(drain["canonical"]),
-        # the record has no count of tx.features: None means "no local figure", never "equal"
-        "features": int(drain["features"]) if "features" in drain else None,
-        "scores": int(drain["scores"]),
-        "alerts": int(after["alerts"]),
-        "cases": int(after["cases"]),
-        "case_jobs": int(after["case_jobs"]),
-        "audit_log": int(after["audit_log"]),
-    }
-
-
 def replay_sets(*, warehouse: Path, pg_password: str) -> list[str]:
     """`--set` overrides of the replayer chart for the rehearsal's slice and the local catalog."""
     return [
-        f"dataset={SLICE['dataset']}",
-        "combined=true",
-        f"maxMessages={SLICE['max_messages']}",
-        f"from={SLICE['from']}",
-        "pacing.mode=rate",
-        f"pacing.value={SLICE['rate']}",
+        *pr.session_a_sets(),
         f"icebergUri=postgresql+psycopg2://postgres:{pg_password}@host.docker.internal:5432/iceberg_catalog",
         f"warehouse=file://{warehouse}",
         "hostPaths[0].name=warehouse",
         f"hostPaths[0].path={warehouse}",
     ]
-
-
-def compare(expected: Mapping[str, int | None], got: Mapping[str, int | None]) -> dict[str, Any]:
-    """Row by row. A count without a local figure is listed (`equal` null) and cannot pass or fail
-    the run; every other count that differs, or is missing, fails it."""
-    rows = {}
-    for key, want in expected.items():
-        have = got.get(key)
-        rows[key] = {"expected": want, "got": have, "equal": None if want is None else have == want}
-    judged = [r["equal"] for r in rows.values() if r["equal"] is not None]
-    return {"rows": rows, "all_equal": bool(judged) and all(judged)}
 
 
 # --- thin IO ------------------------------------------------------------------------------------
@@ -295,78 +256,27 @@ def step_replay() -> None:
 
 
 def topic_total(topic: str) -> int:
-    out = kubectl("exec", "-n", "kafka", "aml-dual-0", "-c", "kafka", "--",
-                  "/opt/kafka/bin/kafka-get-offsets.sh", "--bootstrap-server", "localhost:9092",
-                  "--topic", topic, capture_output=True, text=True)  # fmt: skip
-    return sum_offsets(_text(out))
-
-
-COUNT_SCRIPT = """
-import os, time, uuid
-from confluent_kafka import Consumer, TopicPartition
-topic = os.environ["COUNT_TOPIC"]
-cfg = {"bootstrap.servers": os.environ["AML_KAFKA_BROKERS"]}
-cfg["group.id"] = "count-" + uuid.uuid4().hex
-cfg.update({"isolation.level": "read_committed", "enable.auto.commit": False})
-cfg.update({"enable.partition.eof": True, "auto.offset.reset": "earliest"})
-c = Consumer(cfg)
-parts = sorted(c.list_topics(topic, timeout=20).topics[topic].partitions)
-wm = {p: c.get_watermark_offsets(TopicPartition(topic, p), timeout=20) for p in parts}
-c.assign([TopicPartition(topic, p, wm[p][0]) for p in parts])
-n, keys, done, t0 = 0, set(), set(), time.time()
-while len(done) < len(parts) and time.time() - t0 < 180:
-    m = c.poll(2)
-    if m is None:
-        continue
-    if m.error():
-        if m.error().code() == -191:
-            done.add(m.partition())
-        continue
-    n += 1
-    keys.add(m.key())
-print(n, len(keys), sum(hi for lo, hi in wm.values()), sum(lo for lo, hi in wm.values()))
-"""
+    return pr.topic_total(kubectl, topic)
 
 
 def committed_counts(topic: str) -> dict[str, int]:
-    """Committed data records of a topic, read inside the cluster (the broker's DNS is internal),
-    next to its end and start offsets: end - start - records = control records of transactions."""
-    out = _text(
-        kubectl("exec", "-n", "aml", "deploy/scorer", "--", "env", f"COUNT_TOPIC={topic}",
-                "python", "-c", COUNT_SCRIPT, capture_output=True, text=True)
-    )  # fmt: skip
-    records, keys, end, start = (int(x) for x in out.strip().splitlines()[-1].split())
-    return {
-        "records": records, "distinct_keys": keys, "end_offsets": end, "start_offsets": start,
-        "control_records": end - start - records,
-    }  # fmt: skip
+    return pr.committed_counts(kubectl, topic)
 
 
 def pg_counts() -> dict[str, int]:
-    out = kubectl("exec", "-n", "aml", "postgres-0", "--", "psql", "-U", "postgres", "-d", "aml",
-                  "-At", "-F", ",",
-                  "-c", "SELECT (SELECT count(*) FROM alerts), (SELECT count(*) FROM cases), "
-                        "(SELECT count(*) FROM case_jobs), (SELECT count(*) FROM audit_log)",
-                  capture_output=True, text=True)  # fmt: skip
-    a, c, j, log = (int(x) for x in _text(out).strip().split(","))
-    return {"alerts": a, "cases": c, "case_jobs": j, "audit_log": log}
+    return pr.pg_counts(kubectl)
 
 
 def wait_drained(
     watch: Sequence[str], *, quiet_s: int = 60, timeout_s: int = 1200
 ) -> dict[str, int]:
     """Until the topics' totals have not moved for `quiet_s` seconds."""
-    deadline, last, since = time.time() + timeout_s, None, time.time()
-    while True:
-        now = {t: topic_total(t) for t in watch}
-        if now != last:
-            last, since = now, time.time()
-        elif time.time() - since >= quiet_s:
-            return now
-        if time.time() > deadline:
-            raise RehearsalError(f"topics still moving after {timeout_s}s: {now}")
-        print("offsets", now, flush=True)
-        time.sleep(10)
+    try:
+        return pr.wait_drained(
+            lambda: {t: topic_total(t) for t in watch}, quiet_s=quiet_s, timeout_s=timeout_s
+        )["state"]
+    except pr.NotDrained as exc:
+        raise RehearsalError(str(exc)) from exc
 
 
 def kube_version() -> str:
