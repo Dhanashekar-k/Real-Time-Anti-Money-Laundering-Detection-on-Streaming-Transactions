@@ -1,0 +1,677 @@
+about: Features left out of the drift RULES (their PSI is still written to the day files). Written by
+  ops/drift_stationarity.py; see its docstring and D86.
+dataset: hi_small
+baseline_model_version: '3'
+baseline_window:
+  from: '2022-09-02'
+  to: '2022-09-06'
+screen:
+  rule: PSI > 0.25 (either bank) on at least half of the training-window days
+  training_window_days_used:
+  - '2022-09-02'
+  - '2022-09-03'
+  - '2022-09-04'
+  - '2022-09-05'
+  source_day_files: results/M08/drift_before_fix
+categories:
+  account_age:
+    pattern: _account_age_minutes$
+    why: 'monotonic in time: an account''s age grows with the history it has in the job'
+  cumulative_72h:
+    pattern: _(in|out)_(count|sum_usd_cents)_72h$|_distinct_(in|out)_cp_72h$
+    why: '72 h cumulative counts, sums and distinct counts: ramp with the population and history'
+  format_share:
+    pattern: _format_share_
+    why: 'shares of a payment format: depend on how much history the account has'
+excluded:
+  s_out_count_1h: 'screen: PSI > 0.25 on 4 of 4 training-window days'
+  s_out_count_24h: 'screen: PSI > 0.25 on 4 of 4 training-window days'
+  s_out_count_72h: 'category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with
+    the population and history'
+  s_in_count_24h: 'screen: PSI > 0.25 on 3 of 4 training-window days'
+  s_in_count_72h: 'category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with
+    the population and history'
+  s_out_sum_usd_cents_24h: 'screen: PSI > 0.25 on 4 of 4 training-window days'
+  s_out_sum_usd_cents_72h: 'category cumulative_72h: 72 h cumulative counts, sums and distinct counts:
+    ramp with the population and history'
+  s_in_sum_usd_cents_72h: 'category cumulative_72h: 72 h cumulative counts, sums and distinct counts:
+    ramp with the population and history'
+  s_distinct_out_cp_1h: 'screen: PSI > 0.25 on 4 of 4 training-window days'
+  s_distinct_out_cp_24h: 'screen: PSI > 0.25 on 4 of 4 training-window days'
+  s_distinct_out_cp_72h: 'category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp
+    with the population and history'
+  s_distinct_in_cp_24h: 'screen: PSI > 0.25 on 2 of 4 training-window days'
+  s_distinct_in_cp_72h: 'category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp
+    with the population and history'
+  s_pass_through_ratio_24h: 'screen: PSI > 0.25 on 2 of 4 training-window days'
+  s_pass_through_ratio_72h: 'screen: PSI > 0.25 on 3 of 4 training-window days'
+  s_avg_hold_minutes_1h: 'screen: PSI > 0.25 on 4 of 4 training-window days'
+  s_avg_hold_minutes_24h: 'screen: PSI > 0.25 on 4 of 4 training-window days'
+  s_avg_hold_minutes_72h: 'screen: PSI > 0.25 on 4 of 4 training-window days'
+  s_format_share_ACH_72h: 'category format_share: shares of a payment format: depend on how much history
+    the account has'
+  s_format_share_BITCOIN_72h: 'category format_share: shares of a payment format: depend on how much history
+    the account has'
+  s_format_share_CASH_72h: 'category format_share: shares of a payment format: depend on how much history
+    the account has'
+  s_format_share_CHEQUE_72h: 'category format_share: shares of a payment format: depend on how much history
+    the account has'
+  s_format_share_CREDIT_CARD_72h: 'category format_share: shares of a payment format: depend on how much
+    history the account has'
+  s_format_share_REINVESTMENT_72h: 'category format_share: shares of a payment format: depend on how much
+    history the account has'
+  s_format_share_WIRE_72h: 'category format_share: shares of a payment format: depend on how much history
+    the account has'
+  s_account_age_minutes: 'category account_age: monotonic in time: an account''s age grows with the history
+    it has in the job'
+  r_out_count_72h: 'category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with
+    the population and history'
+  r_in_count_72h: 'category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp with
+    the population and history'
+  r_out_sum_usd_cents_72h: 'category cumulative_72h: 72 h cumulative counts, sums and distinct counts:
+    ramp with the population and history'
+  r_in_sum_usd_cents_72h: 'category cumulative_72h: 72 h cumulative counts, sums and distinct counts:
+    ramp with the population and history'
+  r_distinct_out_cp_72h: 'category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp
+    with the population and history'
+  r_distinct_in_cp_72h: 'category cumulative_72h: 72 h cumulative counts, sums and distinct counts: ramp
+    with the population and history'
+  r_pass_through_ratio_72h: 'screen: PSI > 0.25 on 3 of 4 training-window days'
+  r_avg_hold_minutes_24h: 'screen: PSI > 0.25 on 3 of 4 training-window days'
+  r_avg_hold_minutes_72h: 'screen: PSI > 0.25 on 2 of 4 training-window days'
+  r_format_share_ACH_72h: 'category format_share: shares of a payment format: depend on how much history
+    the account has'
+  r_format_share_BITCOIN_72h: 'category format_share: shares of a payment format: depend on how much history
+    the account has'
+  r_format_share_CASH_72h: 'category format_share: shares of a payment format: depend on how much history
+    the account has'
+  r_format_share_CHEQUE_72h: 'category format_share: shares of a payment format: depend on how much history
+    the account has'
+  r_format_share_CREDIT_CARD_72h: 'category format_share: shares of a payment format: depend on how much
+    history the account has'
+  r_format_share_REINVESTMENT_72h: 'category format_share: shares of a payment format: depend on how much
+    history the account has'
+  r_format_share_WIRE_72h: 'category format_share: shares of a payment format: depend on how much history
+    the account has'
+  r_account_age_minutes: 'category account_age: monotonic in time: an account''s age grows with the history
+    it has in the job'
+retained:
+- log10_amount_paid_usd
+- is_cross_currency
+- payment_format_code
+- payment_currency_code
+- receiving_currency_code
+- hour_of_day
+- same_bank
+- self_transfer
+- s_in_count_1h
+- s_out_sum_usd_cents_1h
+- s_in_sum_usd_cents_1h
+- s_in_sum_usd_cents_24h
+- s_distinct_in_cp_1h
+- s_pass_through_ratio_1h
+- s_cross_currency_share_1h
+- s_cross_currency_share_24h
+- s_cross_currency_share_72h
+- s_log_empty
+- r_out_count_1h
+- r_out_count_24h
+- r_in_count_1h
+- r_in_count_24h
+- r_out_sum_usd_cents_1h
+- r_out_sum_usd_cents_24h
+- r_in_sum_usd_cents_1h
+- r_in_sum_usd_cents_24h
+- r_distinct_out_cp_1h
+- r_distinct_out_cp_24h
+- r_distinct_in_cp_1h
+- r_distinct_in_cp_24h
+- r_pass_through_ratio_1h
+- r_pass_through_ratio_24h
+- r_avg_hold_minutes_1h
+- r_cross_currency_share_1h
+- r_cross_currency_share_24h
+- r_cross_currency_share_72h
+- r_log_empty
+- s_new_counterparty_72h
+- r_new_counterparty_72h
+- r_returned_funds_24h
+- s_amount_vs_out_avg_72h
+evidence:
+  log10_amount_paid_usd:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  is_cross_currency:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  payment_format_code:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  payment_currency_code:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  receiving_currency_code:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  hour_of_day:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  same_bank:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  self_transfer:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_out_count_1h:
+    days_over_act: 4
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  s_out_count_24h:
+    days_over_act: 4
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  s_out_count_72h:
+    days_over_act: 4
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  s_in_count_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_in_count_24h:
+    days_over_act: 3
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  s_in_count_72h:
+    days_over_act: 1
+    of: 4
+    days:
+    - '2022-09-03'
+    ramping: false
+  s_out_sum_usd_cents_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_out_sum_usd_cents_24h:
+    days_over_act: 4
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  s_out_sum_usd_cents_72h:
+    days_over_act: 4
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  s_in_sum_usd_cents_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_in_sum_usd_cents_24h:
+    days_over_act: 1
+    of: 4
+    days:
+    - '2022-09-04'
+    ramping: false
+  s_in_sum_usd_cents_72h:
+    days_over_act: 2
+    of: 4
+    days:
+    - '2022-09-03'
+    - '2022-09-05'
+    ramping: true
+  s_distinct_out_cp_1h:
+    days_over_act: 4
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  s_distinct_out_cp_24h:
+    days_over_act: 4
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  s_distinct_out_cp_72h:
+    days_over_act: 4
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  s_distinct_in_cp_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_distinct_in_cp_24h:
+    days_over_act: 2
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-04'
+    ramping: true
+  s_distinct_in_cp_72h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_pass_through_ratio_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_pass_through_ratio_24h:
+    days_over_act: 2
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-04'
+    ramping: true
+  s_pass_through_ratio_72h:
+    days_over_act: 3
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-05'
+    ramping: true
+  s_avg_hold_minutes_1h:
+    days_over_act: 4
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  s_avg_hold_minutes_24h:
+    days_over_act: 4
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  s_avg_hold_minutes_72h:
+    days_over_act: 4
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  s_cross_currency_share_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_cross_currency_share_24h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_cross_currency_share_72h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_format_share_ACH_72h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_format_share_BITCOIN_72h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_format_share_CASH_72h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_format_share_CHEQUE_72h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_format_share_CREDIT_CARD_72h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_format_share_REINVESTMENT_72h:
+    days_over_act: 3
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-05'
+    ramping: true
+  s_format_share_WIRE_72h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_account_age_minutes:
+    days_over_act: 4
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  s_log_empty:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_out_count_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_out_count_24h:
+    days_over_act: 1
+    of: 4
+    days:
+    - '2022-09-04'
+    ramping: false
+  r_out_count_72h:
+    days_over_act: 3
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-05'
+    ramping: true
+  r_in_count_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_in_count_24h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_in_count_72h:
+    days_over_act: 2
+    of: 4
+    days:
+    - '2022-09-03'
+    - '2022-09-04'
+    ramping: true
+  r_out_sum_usd_cents_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_out_sum_usd_cents_24h:
+    days_over_act: 1
+    of: 4
+    days:
+    - '2022-09-04'
+    ramping: false
+  r_out_sum_usd_cents_72h:
+    days_over_act: 3
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-05'
+    ramping: true
+  r_in_sum_usd_cents_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_in_sum_usd_cents_24h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_in_sum_usd_cents_72h:
+    days_over_act: 1
+    of: 4
+    days:
+    - '2022-09-03'
+    ramping: false
+  r_distinct_out_cp_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_distinct_out_cp_24h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_distinct_out_cp_72h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_distinct_in_cp_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_distinct_in_cp_24h:
+    days_over_act: 1
+    of: 4
+    days:
+    - '2022-09-04'
+    ramping: false
+  r_distinct_in_cp_72h:
+    days_over_act: 1
+    of: 4
+    days:
+    - '2022-09-03'
+    ramping: false
+  r_pass_through_ratio_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_pass_through_ratio_24h:
+    days_over_act: 1
+    of: 4
+    days:
+    - '2022-09-04'
+    ramping: false
+  r_pass_through_ratio_72h:
+    days_over_act: 3
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-05'
+    ramping: true
+  r_avg_hold_minutes_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_avg_hold_minutes_24h:
+    days_over_act: 3
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  r_avg_hold_minutes_72h:
+    days_over_act: 2
+    of: 4
+    days:
+    - '2022-09-03'
+    - '2022-09-05'
+    ramping: true
+  r_cross_currency_share_1h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_cross_currency_share_24h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_cross_currency_share_72h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_format_share_ACH_72h:
+    days_over_act: 3
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-05'
+    ramping: true
+  r_format_share_BITCOIN_72h:
+    days_over_act: 3
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-05'
+    ramping: true
+  r_format_share_CASH_72h:
+    days_over_act: 3
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-05'
+    ramping: true
+  r_format_share_CHEQUE_72h:
+    days_over_act: 3
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-05'
+    ramping: true
+  r_format_share_CREDIT_CARD_72h:
+    days_over_act: 3
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-05'
+    ramping: true
+  r_format_share_REINVESTMENT_72h:
+    days_over_act: 3
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-05'
+    ramping: true
+  r_format_share_WIRE_72h:
+    days_over_act: 3
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-05'
+    ramping: true
+  r_account_age_minutes:
+    days_over_act: 4
+    of: 4
+    days:
+    - '2022-09-02'
+    - '2022-09-03'
+    - '2022-09-04'
+    - '2022-09-05'
+    ramping: true
+  r_log_empty:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_new_counterparty_72h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_new_counterparty_72h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  r_returned_funds_24h:
+    days_over_act: 0
+    of: 4
+    days: []
+    ramping: false
+  s_amount_vs_out_avg_72h:
+    days_over_act: 1
+    of: 4
+    days:
+    - '2022-09-03'
+    ramping: false
+provenance:
+  git_sha: c15fde4c3b9924addae172e54d33bb89532ac8e0
+  git_dirty: true
+  timestamp: '2026-12-04T07:15:07+00:00'
