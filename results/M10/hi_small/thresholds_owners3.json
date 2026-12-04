@@ -1,0 +1,72 @@
+{
+  "banks": {
+    "A": {
+      "budget": {
+        "alerts": 600,
+        "alerts_per_day": 200.0,
+        "n_days": 3,
+        "note": "",
+        "target_alerts": 600,
+        "threshold": 0.06986644119024277,
+        "val_rows": 332868,
+        "val_share": 0.3277543762221815
+      }
+    },
+    "B": {
+      "budget": {
+        "alerts": 600,
+        "alerts_per_day": 200.0,
+        "n_days": 3,
+        "note": "",
+        "target_alerts": 600,
+        "threshold": 0.05472131818532944,
+        "val_rows": 246523,
+        "val_share": 0.24273583549461306
+      }
+    },
+    "C": {
+      "budget": {
+        "alerts": 600,
+        "alerts_per_day": 200.0,
+        "n_days": 3,
+        "note": "",
+        "target_alerts": 600,
+        "threshold": 0.05677502602338791,
+        "val_rows": 436211,
+        "val_share": 0.4295097882832054
+      }
+    }
+  },
+  "control_owners2_reproduces_config": {
+    "banks": {
+      "A": {
+        "abs_diff": 0.0,
+        "config": 0.09848427027463913,
+        "recomputed": 0.09848427027463913
+      },
+      "B": {
+        "abs_diff": 0.0,
+        "config": 0.09479870647192001,
+        "recomputed": 0.09479870647192001
+      }
+    },
+    "matches": true,
+    "max_abs_diff": 0.0
+  },
+  "git_dirty": true,
+  "git_sha": "770319137a92d117e10a3c7c8c005f964e4f5b77",
+  "meta": {
+    "dataset": "hi_small",
+    "k_alerts_per_day": 200,
+    "model": "aml-xgb",
+    "model_version": "3",
+    "owner_rule": "last hex digit of md5(sender_bank) modulo owners (0 A, 1 B, 2 C)",
+    "owners": 3,
+    "rule": "alert when score >= threshold",
+    "scores": "the registered champion re-scoring the validation split; nothing retrained",
+    "tuned_on": "val",
+    "variant": "owners3"
+  },
+  "timestamp": "2026-12-04T21:42:12+00:00",
+  "validation_rows": 1015602
+}

@@ -23,7 +23,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 .DEFAULT_GOAL := help
 
 .PHONY: help up up-all rebuild down ps logs nuke-local dirs bootstrap fmt lint tf-check test itest test-rls topics \
-	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench bank-c-sample \
+	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench bank-c-sample budget-threshold \
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
 	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos golden-run reconcile drift-experiment results demo \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
@@ -207,6 +207,10 @@ onboard-check: ## dry-run a bank's mapping on a sample file, no Kafka: make onbo
 bank-c-sample: ## M10: 1,000 rows of one test day as Bank C writes them -> data/samples/bank_c_sample.csv (needs make up, SSD; prints quirk counts only)
 	$(ssd_check)
 	uv run python -m ops.bank_c_sample --ds $(or $(DS),hi_small)
+
+budget-threshold: ## M10: budget-rule thresholds under the OWNERS=3 split from the champion's validation scores, no retrain: make budget-threshold [BANK=C] OWNERS=3 DS=hi_small (needs make up, SSD)
+	$(ssd_check)
+	uv run python -m ops.budget_threshold --ds $(or $(DS),hi_small) --owners $(or $(OWNERS),3) $(if $(BANK),--bank $(BANK))
 
 parity: ## Spark vs Flink parity of the feature vectors -> results/M04/<ds>/parity.json (needs up, SSD, flink-build; stop the compose connectors)
 	$(require_ds)
