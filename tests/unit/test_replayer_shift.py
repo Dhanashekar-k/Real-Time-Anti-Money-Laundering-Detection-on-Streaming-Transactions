@@ -30,7 +30,7 @@ def test_parse_accepts_both_bank_spellings_and_reads_the_day():
     "text",
     [
         "bank=bank_b,from_day=2022-09-09,kind=amount_scale",  # no factor
-        "bank=bank_c,from_day=2022-09-09,kind=amount_scale,factor=3",
+        "bank=bank_d,from_day=2022-09-09,kind=amount_scale,factor=3",
         "bank=bank_b,from_day=2022-09-09,kind=nonsense,factor=3",
         "bank=bank_b,from_day=2022-09-09,kind=amount_scale,factor=0",
         "bank=bank_b,from_day=2022-09-09,kind=currency_mix,factor=1.5",
