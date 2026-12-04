@@ -199,10 +199,10 @@ ingest-bench: ## stage costs and msgs/s per connector process -> results/M03/<ds
 	uv run python -m eval.run_measured --label ingest_bench --out results/M03/$(DS)/run_ingest_bench.json -- \
 		uv run python -m stream.connectors.bench --ds $(DS)
 
-onboard-check: ## dry-run a bank's mapping on a sample file, no Kafka: make onboard-check BANK=b SAMPLE=<file>
+onboard-check: ## dry-run a bank's mapping on a sample file, no Kafka: make onboard-check BANK=b SAMPLE=<file> [HEADER=1 if its first line is a header row]
 	$(if $(BANK),,$(error BANK is required, e.g. make $@ BANK=b SAMPLE=tests/fixtures/bank_b_sample.jsonl))
 	$(if $(SAMPLE),,$(error SAMPLE is required, e.g. make $@ BANK=b SAMPLE=tests/fixtures/bank_b_sample.jsonl))
-	uv run python -m stream.connectors.onboard_check --bank $(BANK) --sample $(SAMPLE) $(if $(JSON),--json $(JSON))
+	uv run python -m stream.connectors.onboard_check --bank $(BANK) --sample $(SAMPLE) $(if $(HEADER),--skip-header) $(if $(JSON),--json $(JSON))
 
 bank-c-sample: ## M10: 1,000 rows of one test day as Bank C writes them -> data/samples/bank_c_sample.csv (needs make up, SSD; prints quirk counts only)
 	$(ssd_check)

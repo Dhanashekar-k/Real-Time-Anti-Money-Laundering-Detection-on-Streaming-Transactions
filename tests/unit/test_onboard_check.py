@@ -232,3 +232,20 @@ def test_main_exits_zero_for_a_clean_sample(tmp_path: Path) -> None:
 def test_main_accepts_either_case_for_the_bank() -> None:
     for bank in ("a", "A"):
         main(["--bank", bank, "--sample", str(FIXTURES / "bank_a_sample.csv")])
+
+
+def test_a_header_row_is_skipped_on_request_and_line_numbers_still_count_it(tmp_path) -> None:  # noqa: ANN001
+    """M10 (D88): a customer's sample file has a header; the stream never does."""
+    sample = tmp_path / "with_header.csv"
+    body = (FIXTURES / "bank_a_sample.csv").read_bytes()
+    sample.write_bytes(
+        b"txn_ref,timestamp,from_bank,from_account,to_bank,to_account,x,y,z,w,v\n" + body
+    )
+    cfg = load_config(BANKS / "bank_a.yaml")
+    with_header = check_sample(cfg, read_sample(sample))
+    skipped = check_sample(cfg, read_sample(sample, skip_header=True), first_line=2)
+    clean = check_sample(cfg, read_sample(FIXTURES / "bank_a_sample.csv"))
+    assert with_header["records"] == clean["records"] + 1
+    assert with_header["examples"]["failed"][0]["line"] == 1  # the header is a bad record
+    assert skipped["records"] == clean["records"] and skipped["mapped"] == clean["mapped"]
+    assert skipped["dlq"] == clean["dlq"]

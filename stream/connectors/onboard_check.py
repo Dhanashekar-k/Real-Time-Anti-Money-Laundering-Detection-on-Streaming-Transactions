@@ -36,15 +36,20 @@ ROOT = Path(__file__).resolve().parents[2]
 EXAMPLES = 3
 
 
-def read_sample(path: Path) -> list[bytes]:
-    """The sample's records as bytes, one per line. No decoding, so bad bytes stay bad bytes."""
+def read_sample(path: Path, skip_header: bool = False) -> list[bytes]:
+    """The sample's records as bytes, one per line. No decoding, so bad bytes stay bad bytes.
+
+    `skip_header`: the file's first line is a header row (a customer's file has one; the stream
+    never does), so it is not a record. Line numbers in the report then still count it.
+    """
     data = Path(path).read_bytes()
     if data.startswith(codecs.BOM_UTF8):
         data = data[len(codecs.BOM_UTF8) :]
-    return data.splitlines()
+    lines = data.splitlines()
+    return lines[1:] if skip_header else lines
 
 
-def check_sample(cfg: BankConfig, lines: Sequence[bytes]) -> dict[str, Any]:
+def check_sample(cfg: BankConfig, lines: Sequence[bytes], first_line: int = 1) -> dict[str, Any]:
     total = len(lines)
     mapped = 0
     by_code: Counter[str] = Counter()
@@ -52,7 +57,7 @@ def check_sample(cfg: BankConfig, lines: Sequence[bytes]) -> dict[str, Any]:
     ok: Counter[str] = Counter()
     canonical: list[dict[str, Any]] = []
     failed: list[dict[str, Any]] = []
-    for number, line in enumerate(lines, start=1):
+    for number, line in enumerate(lines, start=first_line):
         result = map_record(line, cfg)
         if isinstance(result, MappingError):
             by_code[result.code] += 1
@@ -145,11 +150,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--bank", required=True, help="a, b, ... (reads connectors/banks/bank_<x>.yaml)"
     )
     parser.add_argument("--sample", required=True, type=Path)
+    parser.add_argument(
+        "--skip-header",
+        action="store_true",
+        help="the sample's first line is a header row, not a record (a customer file has one)",
+    )
     parser.add_argument("--config", type=Path)
     parser.add_argument("--json", type=Path, help="also write the report here")
     args = parser.parse_args(argv)
     path = args.config or ROOT / "connectors" / "banks" / f"bank_{args.bank.lower()}.yaml"
-    report = check_sample(load_config(path), read_sample(args.sample))
+    lines = read_sample(args.sample, skip_header=args.skip_header)
+    report = check_sample(load_config(path), lines, first_line=2 if args.skip_header else 1)
     print(format_report(report))
     if args.json:
         from batch.spark import common
@@ -159,6 +170,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             **report,
             "check": "onboard-check (M03): a bank mapping run on a sample file, no Kafka",
             "sample": {
+                "skipped_header_line": args.skip_header,
                 "path": str(args.sample),
                 "sha256": hashlib.sha256(sample_bytes).hexdigest(),
                 "bytes": len(sample_bytes),
