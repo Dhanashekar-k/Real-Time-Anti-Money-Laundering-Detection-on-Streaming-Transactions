@@ -79,19 +79,29 @@ class ThresholdProvider:
 
 
 def default_version(doc: Mapping[str, Any], mode: str) -> str:
+    """`<dataset>-v<model>-<mode>`, plus `-<variant>` when the file says which variant it is (a
+    file made for another bank split must not reuse the version of the one already seeded: the
+    insert ignores a repeated (bank, version))."""
     meta = doc["meta"]
-    return f"{meta['dataset']}-v{meta['model_version']}-{mode}"
+    variant = f"-{meta['variant']}" if meta.get("variant") else ""
+    return f"{meta['dataset']}-v{meta['model_version']}-{mode}{variant}"
 
 
-def seed_from_yaml(pool: Any, ds: str, *, mode: str, version: str | None = None) -> int:
-    """Insert the M02 thresholds of `mode` ('f1_optimal' | 'budget') for each bank. Idempotent.
+def seed_from_yaml(
+    pool: Any, ds: str, *, mode: str, version: str | None = None, path: Path | None = None
+) -> int:
+    """Insert the thresholds of `mode` ('f1_optimal' | 'budget') for each bank. Idempotent.
 
-    Returns the number of rows inserted (0 on a repeat). `approval_id` stays NULL: these are the
-    initial values, and the table says so.
+    Reads `config/thresholds_<ds>.yaml`, or `path` (YAML or JSON in the same shape: `meta` and
+    `banks.<id>.<mode>.threshold`; a bank in the file that the platform does not serve yet is
+    simply seeded, which is how a new bank gets its first threshold). Returns the number of rows
+    inserted (0 on a repeat). `approval_id` stays NULL: these are the initial values, and the
+    table says so.
     """
     if mode not in ("f1_optimal", "budget"):
         raise ValueError("mode must be f1_optimal or budget")
-    doc = yaml.safe_load((ROOT / "config" / f"thresholds_{ds}.yaml").read_text())
+    source = path or ROOT / "config" / f"thresholds_{ds}.yaml"
+    doc = yaml.safe_load(Path(source).read_text())
     version = version or default_version(doc, mode)
     inserted = 0
     with pool.connection() as conn, conn.transaction():
@@ -117,11 +127,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ds", default="hi_small")
     p.add_argument("--mode", default="f1_optimal", choices=["f1_optimal", "budget"])
     p.add_argument("--dbname", default=None)
+    p.add_argument("--file", type=Path, help="thresholds in the same shape (default: config/)")
+    p.add_argument("--version", help="threshold_version to write (default: from the file's meta)")
     args = p.parse_args(argv)
     pool = db.service_pool(dbname=args.dbname)
     try:
-        n = seed_from_yaml(pool, args.ds, mode=args.mode)
-        print(f"seeded {n} threshold row(s) from config/thresholds_{args.ds}.yaml ({args.mode})")
+        n = seed_from_yaml(pool, args.ds, mode=args.mode, version=args.version, path=args.file)
+        where = args.file or f"config/thresholds_{args.ds}.yaml"
+        print(f"seeded {n} threshold row(s) from {where} ({args.mode})")
         for bank, t in sorted(load(pool).items()):
             print(f"  bank {bank}: {t.value:.6f} ({t.version})")
     finally:

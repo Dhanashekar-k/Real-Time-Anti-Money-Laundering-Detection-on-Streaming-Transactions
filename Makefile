@@ -239,8 +239,8 @@ apps: ## scorer + alert service as host processes (provenance gate first; needs 
 apps-stop: ## stop the scorer and the alert service
 	uv run python -m ops.apps stop
 
-seed-thresholds: ## copy config/thresholds_hi_small.yaml into bank_thresholds once (MODE=f1_optimal|budget; as aml_service)
-	uv run python -m services.common.thresholds seed --ds hi_small --mode $(or $(MODE),f1_optimal)
+seed-thresholds: ## copy config/thresholds_hi_small.yaml into bank_thresholds once (MODE=f1_optimal|budget; FILE=<same shape> VERSION=<label>; as aml_service)
+	uv run python -m services.common.thresholds seed --ds hi_small --mode $(or $(MODE),f1_optimal) $(if $(FILE),--file $(FILE)) $(if $(VERSION),--version $(VERSION))
 
 latency-matrix: ## M5 T5: latency per Flink mode, checkpoint and offered rate -> results/M05/<ds>/latency_matrix.json (needs make up, SSD, flink-build, local_bench.json)
 	$(require_ds)
