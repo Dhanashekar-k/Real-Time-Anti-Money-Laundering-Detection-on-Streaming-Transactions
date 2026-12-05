@@ -29,7 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CLONE = Path("/tmp/aml_demo_check")
 DATA = Path("/tmp/aml_demo_data")
-PROJECT = "aml-demo-check"
+PROJECT = "aml-demo-check"  # `--project` picks another (new volumes) for the next run
 RAW = ("HI-Small_Trans.csv", "HI-Small_Patterns.txt")
 
 
@@ -43,6 +43,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--down-main", action="store_true", help="`make down` the working stack first")
     p.add_argument("--model", choices=["train", "artifact"], default="train")
     p.add_argument("--keep", action="store_true", help="leave the stack and the clone up")
+    p.add_argument("--project", default=PROJECT, help="compose project name = new, empty volumes")
     p.add_argument("--reuse", action="store_true", help="re-use the existing clone (git pull)")
     args = p.parse_args(argv)
 
@@ -50,6 +51,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         run(["make", "apps-stop"], cwd=ROOT)
         if run(["make", "down"], cwd=ROOT):
             return 1
+    project = args.project
     sha = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True
     ).stdout.strip()
@@ -83,11 +85,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     env = {
         **os.environ,
-        "COMPOSE_PROJECT_NAME": PROJECT,
+        "COMPOSE_PROJECT_NAME": project,
         "AML_DATA_ROOT": str(DATA),
     }
     note = (
-        f"clean clone of {sha[:10]} in {CLONE}; compose project {PROJECT} (new volumes); data root "
+        f"clean clone of {sha[:10]} in {CLONE}; compose project {project} (new volumes); data root "
         f"{DATA} (raw linked, warehouse built from scratch); docker images and the uv, maven and "
         "npm caches were WARM, so a first run on a new machine downloads more and is slower"
     )
@@ -105,7 +107,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not args.keep:
         run(["make", "demo-stop"], cwd=CLONE, env=env)
         run(
-            ["docker", "compose", "-p", PROJECT, "-f", "infra/compose/docker-compose.yml",
+            ["docker", "compose", "-p", project, "-f", "infra/compose/docker-compose.yml",
              "--profile", "core", "--profile", "stream", "--profile", "ml", "down"],
             cwd=CLONE, env={**env, "AML_ROOT": str(CLONE)},
         )  # fmt: skip
