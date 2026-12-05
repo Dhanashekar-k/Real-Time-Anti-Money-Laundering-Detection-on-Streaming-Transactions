@@ -8,11 +8,12 @@
 Stages (each one is a `make` target or a few lines here; its log is `var/demo/<stage>.log`):
   preflight   tools, ports and the HI-Small raw files are there
   bootstrap   uv sync
+  flink_build make flink-build (before the stack: mvn replaces target/)
   stack       make up (Redpanda, Postgres, MLflow, Flink)
   topics      make topics, make register-schemas
   lake        make iceberg DS=hi_small (CSV -> Iceberg, patterns)
   model       train locally (features + train) or fetch the champion artifact (see --model)
-  flink       make flink-build, make flink-deploy (live job)
+  flink       make flink-deploy (the live job)
   thresholds  make seed-thresholds, make apps (scorer + alert service)
   replay      two connectors + the replayer: one warm-up day and one test day, ASAP, then wait
   verify      alerts and cases are in Postgres
@@ -171,8 +172,14 @@ def model(ctx: dict[str, Any]) -> dict[str, Any]:
     return {"source": "champion artifact (ops.demo_model install)"}
 
 
+def flink_build(ctx: dict[str, Any]) -> dict[str, Any]:
+    # BEFORE `make up`: mvn replaces target/, and a JobManager started earlier keeps a stale
+    # bind mount of the old directory (the jar is on the host but invisible in the container)
+    sh(["make", "flink-build"], VAR / "flink_build.log")
+    return {}
+
+
 def flink(ctx: dict[str, Any]) -> dict[str, Any]:
-    sh(["make", "flink-build"], VAR / "flink.log")
     sh(["make", "flink-deploy", "MODE=eos", "CKPT=5s"], VAR / "flink.log")
     return {}
 
@@ -301,6 +308,7 @@ def ui(ctx: dict[str, Any]) -> dict[str, Any]:
 STAGES: list[tuple[str, Callable[[dict[str, Any]], dict[str, Any]]]] = [
     ("preflight", preflight),
     ("bootstrap", bootstrap),
+    ("flink_build", flink_build),
     ("stack", stack),
     ("topics", topics),
     ("lake", lake),
