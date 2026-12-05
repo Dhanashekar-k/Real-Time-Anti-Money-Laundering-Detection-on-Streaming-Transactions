@@ -1,0 +1,86 @@
+{
+  "baseline": {
+    "mean": 0.6045094324346361,
+    "source": "results/M02/hi_medium/train.json, variant unweighted, seeds 0-4",
+    "std_sample": 0.015303074444070952,
+    "val_pr_auc_by_seed": [
+      0.5798826553196446,
+      0.6021250939278068,
+      0.6131263161953379,
+      0.6073367540219402,
+      0.6200763427084511
+    ]
+  },
+  "best_trial": 24,
+  "check": "M13 confirmation: the best trial's settings x seeds 0-4 against the baseline (D95)",
+  "dataset": "hi_medium",
+  "descriptive_not_part_of_the_rule": {
+    "mean_of_seeds_1_to_4": 0.6478576386209715,
+    "why": "seed 0 is the seed the search selected on"
+  },
+  "git_dirty": false,
+  "git_sha": "67edec71b4f10e9d0d24e0ce91bc2ed994d5d0dd",
+  "median_seed_would_be_T": 4,
+  "seeds": [
+    {
+      "best_iteration": 403,
+      "rounds_trained": 454,
+      "seconds": 535.2,
+      "seed": 0,
+      "val_pr_auc": 0.6504631261585702
+    },
+    {
+      "best_iteration": 496,
+      "rounds_trained": 547,
+      "seconds": 641.4,
+      "seed": 1,
+      "val_pr_auc": 0.6496237531348874
+    },
+    {
+      "best_iteration": 556,
+      "rounds_trained": 607,
+      "seconds": 737.3,
+      "seed": 2,
+      "val_pr_auc": 0.6457035118431534
+    },
+    {
+      "best_iteration": 463,
+      "rounds_trained": 514,
+      "seconds": 742.8,
+      "seed": 3,
+      "val_pr_auc": 0.6474386602388609
+    },
+    {
+      "best_iteration": 506,
+      "rounds_trained": 557,
+      "seconds": 777.0,
+      "seed": 4,
+      "val_pr_auc": 0.648664629266984
+    }
+  ],
+  "settings": {
+    "colsample_bytree": 0.6521438630603467,
+    "eta": 0.023868062007777514,
+    "eval_metric": "aucpr",
+    "gamma": 2.4443913279352376,
+    "max_depth": 9,
+    "min_child_weight": 1.5924060926049193,
+    "objective": "binary:logistic",
+    "reg_alpha": 0.48416006700254455,
+    "reg_lambda": 3.4415988916148117,
+    "scale_pos_weight": 1.0,
+    "seed": 0,
+    "subsample": 0.6876907463117994,
+    "tree_method": "hist"
+  },
+  "timestamp": "2026-12-05T21:43:25+00:00",
+  "tuned": {
+    "baseline_mean": 0.6045094324346361,
+    "gain": 0.04386930369385511,
+    "mean": 0.6483787361284912,
+    "passed": true,
+    "required_mean": 0.6195094324346361,
+    "std_sample": 0.0018719676603423697
+  },
+  "verdict": "PASS: stop and ask the owner before the test read"
+}
