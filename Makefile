@@ -28,7 +28,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 	agent agent-cases agent-truth agent-eval api ui retrain chaos golden-run reconcile drift-experiment results demo demo-stop demo-full \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
 	guard-crt cloud-images-build cloud-report cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down \
-	sagemaker-export sagemaker-plan sagemaker-match m13-search m13-confirm sagemaker-export-champion sagemaker-diagnose sagemaker-s-thresholds sagemaker-s-final cloud-sagemaker-up cloud-sagemaker-upload cloud-sagemaker-train cloud-sagemaker-score-large cloud-sagemaker-eval cloud-sagemaker-down
+	sagemaker-export sagemaker-plan sagemaker-match m13-search m13-confirm m13-t-thresholds m13-t-final sagemaker-export-champion sagemaker-diagnose sagemaker-s-thresholds sagemaker-s-final cloud-sagemaker-up cloud-sagemaker-upload cloud-sagemaker-train cloud-sagemaker-score-large cloud-sagemaker-eval cloud-sagemaker-down
 
 help: ## list targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -431,6 +431,14 @@ m13-search: ## M13 (D95), local, $0: 40 Optuna trials on HI-Medium validation PR
 m13-confirm: ## M13 (D95), local, $0: the best trial's settings x seeds 0-4 against the M02 unweighted baseline -> confirm.json
 	$(ssd_check)
 	uv run python -m eval.m13_tuning confirm
+
+m13-t-thresholds: ## M13 (D96), local: T's own per-bank thresholds on its HI-Medium validation scores (no test row)
+	$(ssd_check)
+	uv run python -m eval.m13_t_eval thresholds
+
+m13-t-final: ## M13 (D96), local: T's ONE HI-Medium test read, through the eval/model_eval.py gate (clean tree required)
+	$(ssd_check)
+	uv run python -m eval.m13_t_eval final
 
 sagemaker-export-champion: ## M12 (D93), local: save the HI-Medium champion L as a model file for the scoring job (needs make up)
 	uv run python -m ops.sagemaker_job export-champion

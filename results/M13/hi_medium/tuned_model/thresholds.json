@@ -1,0 +1,53 @@
+{
+  "banks": {
+    "A": {
+      "budget": {
+        "alerts": 1200,
+        "alerts_per_day": 200.0,
+        "n_days": 6,
+        "note": "",
+        "target_alerts": 1200,
+        "threshold": 0.9430510401725769
+      },
+      "f1_optimal": {
+        "alerts": 2906,
+        "f1": 0.6446641838962374,
+        "precision": 0.8637302133516862,
+        "recall": 0.5142388854742881,
+        "threshold": 0.19705180823802948,
+        "val_alerts_per_day": 484.3333333333333
+      }
+    },
+    "B": {
+      "budget": {
+        "alerts": 1200,
+        "alerts_per_day": 200.0,
+        "n_days": 6,
+        "note": "",
+        "target_alerts": 1200,
+        "threshold": 0.9509850740432739
+      },
+      "f1_optimal": {
+        "alerts": 2933,
+        "f1": 0.7336711711711712,
+        "precision": 0.8885100579611319,
+        "recall": 0.6247902181731,
+        "threshold": 0.21382275223731995,
+        "val_alerts_per_day": 488.8333333333333
+      }
+    }
+  },
+  "best_iteration": 506,
+  "dataset": "hi_medium",
+  "git_dirty": true,
+  "git_sha": "9de6ec5dea88e24f0bf39a3f0c17c2d9b93d81cc",
+  "k_alerts_per_day": 200,
+  "model": "M13 tuned HI-Medium model T (best trial 24 settings, seed 4 = the median seed, D95)",
+  "model_sha256": "c987a72735614b195950a385aeaa0a24f42348425a14328767ed61e43462e702",
+  "seed": 4,
+  "timestamp": "2026-12-05T21:46:38+00:00",
+  "tuned_on": "val (HI-Medium validation rows, this model's own scores)",
+  "val_pr_auc_in_confirm_json": 0.648664629266984,
+  "val_pr_auc_recomputed": 0.648664629266984,
+  "val_rows": 6380410
+}
