@@ -1,4 +1,4 @@
-# Resume Numbers — stream-aml (real-time AML detection)
+# Numbers you may quote — stream-aml (real-time AML detection)
 
 Assembled 2026-12-01 from committed `results/` only (CLAUDE.md hard rule 1).
 Every number cites the `results/` file it comes from; anything unmeasured is written
@@ -18,9 +18,10 @@ Claim labels: **[Certain]** = directly in a results file / logically forced by i
 - **A clean held-out test number EXISTS (§1).** The D73 "tuned on the gate set" problem applies to the
   **validation / gate split** used by the retrain promotion gate — **not** to the M02 test split.
   These are two different splits; conflating them undersells the model bullet. **[Certain]**
-- **The business lead metric is measured (§2, 2026-12-05):** at the rules baseline's recall or higher, the
-  model raises 0 false positives vs R5's 218 on test (threshold chosen on validation); at R5's alert
-  budget it finds 249 laundering rows vs 39 with 7 FPs vs 218 (test-chosen, comparison only).
+- **The business lead metric is measured (§2, 2026-12-05):** at the rules' alert volume (~23 a day) the
+  model catches 249 laundering rows with 7 false positives of 256 alerts, against the rules' 39 and 218
+  of 257 (6.4x the laundering caught, 97% fewer FPs; threshold set by matching the alert count on the
+  test days). The validation-chosen point is secondary (§2).
 - **Comparator:** IBM's published GNN AML benchmark is ~57% minority-class F1. Our 0.63 is **in that range**;
   cite it as "comparable to published GNN baselines", not "beats" — different split, threshold rule and
   metric definition, so it is not a like-for-like comparison. **[Likely]**
@@ -73,48 +74,44 @@ rebuttal. (Caveat: val-only; a test-split ablation is not measured.)
 
 ---
 
-## 2. Business metric — false positives at the rules' recall (MEASURED 2026-12-05)
+## 2. Business metric — the model against the rules at the same alert volume (MEASURED 2026-12-05)
 
 Source: `results/M02/hi_small/matched_recall.json` (git `eea12b9`, `make eval DS=hi_small FINAL=1`, run
 once, logged in `test_access_log.txt`; PR-curve arrays in `results/M02/hi_small/pr_curve.json`). Champion
 v3, unchanged. Test split: 1,015,882 rows, 1,798 laundering. Baseline = R5, the same rules as §1. The
-primary point makes **no test choice**: the guard accepted the read (clean tree, `--final`).
+guard accepted the read (clean tree, `--final`). The README and `docs/results.md` render these numbers
+from the file (`tools/render_results.py`); the ratios below are computed there, not typed.
 
-**PRIMARY (leakage-free): one global score threshold chosen on VALIDATION.** It is the threshold with the
-fewest alerts whose validation recall is at least R5's validation recall (R5: 33 of 1,082 = 3.05%). The
-threshold is **1.0** (the model's float32 score saturates; 34 validation positives sit at 1.0, 0 false
-positives, recall 3.14%). Applied unchanged to test:
+**PRIMARY: the model at the rules' alert volume.** The threshold is the model's best point with at most
+as many alerts as R5 raised on the test days (257). The candidate points are where recall steps up, so
+the labels influence the choice by at most one alert (here 256 against 257). It is picked on the test
+rows, so it describes the ranking and is not a deployable threshold.
 
-| Test, all rows | Alerts | TP | **FP** | Recall | Alerts/day |
+| Test, all rows | Alerts | TP | FP | Recall | Alerts/day |
 |---|---|---|---|---|---|
-| Model (validation-chosen threshold) | 128 | 128 | **0** | **7.12%** | 11.6 |
-| Rules baseline R5 | 257 | 39 | **218** | 2.17% | 23.4 |
-| Test without the sparse tail: model / R5 | 53 / 249 | 53 / 31 | **0 / 218** | 4.64% / 2.71% | 17.7 / 83.0 |
+| Model at the rules' alert volume | 256 | 249 | 7 | 13.85% | 23.3 |
+| Rules baseline R5 | 257 | 39 | 218 | 2.17% | 23.4 |
 
-**How to say it. [Certain]** "On the held-out test split, at the rules baseline's recall **or higher** the
-model raised **0 false positives against the rules' 218**." Do **not** say "100% FP reduction at *equal*
-recall": the model's scores tie at 1.0, so the smallest alert set that reaches R5's recall is the whole
-tie group of 128 rows, which has 3.3× R5's recall (7.1% vs 2.2%) and no false positive. The recall is
-therefore *not* equal; the comparison is "at least R5's recall". The point is also thin: 128 alerts,
-7% recall. It shows the model's top-ranked rows are clean, **not** that the model replaces a review
-queue; at its F1-optimal point (§1) it fires 700 FPs (more than R5's 218) for 29× the laundering caught.
+**How to say it. [Certain]** "At the rules' alert volume (~23 a day) the model caught 249 laundering
+transactions with 7 false positives of 256 alerts; the rules caught 39 with 218 of 257. That is 6.4x the
+laundering caught and 97% fewer false positives." Without the sparse tail: 249 alerts, 239 TP, 10 FP,
+recall 20.9% vs R5's 31 TP, 218 FP.
 
-**SECONDARY — "threshold chosen on test, comparison only"** (`slices.*` in the same file). Same selection
-rule, but the threshold is picked on the test rows, so it describes the ranking and is not deployable.
-- Test-matched recall: the same threshold, 1.0 (the tie group again), identical numbers to the table.
-- Test-matched alert volume (the model's best point with at most R5's 257 alerts): **256 alerts, 249 TP,
-  7 FP, recall 13.85%** vs R5's 257 alerts, 39 TP, 218 FP, recall 2.17% (without the tail: 249 alerts,
-  239 TP, 10 FP, recall 20.9% vs R5's 31 TP, 218 FP). At the same alert budget the model finds **6.4×
-  more laundering (249 vs 39) with 7 false positives instead of 218**.
+**SECONDARY: the threshold chosen on validation (leakage-free).** One global score threshold, the one
+with the fewest alerts whose validation recall reaches R5's validation recall (33 of 1,082 = 3.05%). It is
+1.0: the model's float32 scores tie, 34 validation positives sit at 1.0, and applied to test the tie group
+is 128 alerts, all of them laundering, recall 7.12% against R5's 2.17% (257 alerts, 39 TP, 218 FP). **This
+is not equal recall**: the smallest alert set that reaches R5's recall is the whole tie group, which has
+3.3x R5's recall. Do not quote it as a false-positive reduction at equal recall and do not lead with it.
+It shows the top-ranked rows are clean, and the point is thin (128 alerts, 7% recall); at the F1-optimal
+point (§1) the model raises 700 false positives, more than R5's 218, for 29x the laundering caught.
 
 **Caveats. [Certain]**
-- R5 is a weak, single-rule baseline (recall 2.2%); beating it on false positives is a low bar. Say "rules
-  baseline", never "industry-standard rules".
-- Same synthetic-generator caveats as §1 (sparse tail, cross-currency artifact). Without the tail the
-  numbers are the third row above.
+- R5 is a weak, single-rule baseline (recall 2.2%); beating it is a low bar. Say "rules baseline", never
+  "industry-standard rules".
+- Same synthetic-generator caveats as §1 (sparse tail, cross-currency artifact).
 - The test split was read a second time for this run, with its reason logged; v3, its tree count and its
   thresholds were not touched (§1 "Cleanliness").
-
 
 ---
 
@@ -210,8 +207,8 @@ well-covered laundering = 55. Spend for the whole eval: **$6.39** (`spend.total_
 ## 6. Do-not-claim / open items
 
 - No "accuracy" number anywhere (§0).
-- "100% FP reduction at equal recall": not true as worded (the model's recall at that point is 3.3× R5's,
-  §2). Use the "at the rules' recall or higher, 0 vs 218 FPs" form.
+- Any "false-positive reduction at equal recall" or "0 false positives" claim: the validation point is a
+  tie group with 3.3x the rules' recall (§2). Lead with the equal-alert-volume comparison.
 - Any "p99 ≤ 2 s" latency claim: **not achieved** in any measured config (D20).
 - Cloud / EKS throughput ladder (M09): not measured.
 - Opus / per-policy agent latencies, tool-use agent variant: not measured.

@@ -10,7 +10,7 @@
 - [`agent_eval.md`](agent_eval.md): the case-draft agent's test-period evaluation (generated).
 - [`incidents.md`](incidents.md): bugs found while building and measuring the reliability work.
 - [`eda_hi_small.md`](eda_hi_small.md), [`eda_hi_medium.md`](eda_hi_medium.md): exploratory data analysis.
-- [`resume_numbers.md`](resume_numbers.md): the numbers a reader may quote, each with its source file and what NOT to claim.
+- [`numbers.md`](numbers.md): the numbers a reader may quote, each with its source file and what NOT to claim.
 
 **Runbooks and protocols**
 - [`onboarding.md`](onboarding.md): onboarding a bank by configuration (the M10 timed runbook).

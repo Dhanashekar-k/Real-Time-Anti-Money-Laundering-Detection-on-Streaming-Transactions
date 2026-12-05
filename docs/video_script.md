@@ -15,7 +15,7 @@ the measurement. Two takes at most. Nothing here claims what was not measured.
 | 2:05 | Terminal: `ops.fault_injection` run and the reconcile summary | "Twenty fault runs killing the Flink task manager, the scorer, the alert service and the connectors: zero lost alerts, zero extra." |
 | 2:30 | **TBD:** `connectors/banks/bank_c.yaml` and `make onboard-check` (timed Bank C onboarding) | "A third bank onboarded by configuration in TBD minutes with TBD code changes." Film after `results/M10/onboarding.json` exists. |
 | 2:40 | **TBD:** the triage study table from `docs/results.md` | "Descriptive only: n of TBD reviewers; median time per case baseline vs assisted. It cannot show an effect." Film after `results/M10/triage_summary.json` exists. |
-| 2:50 | The README results table | "Features are bit-identical across Spark and Flink; on the held-out test split the model raised zero false positives at the rules' recall or higher, against the rules' 218. The limitations are in the README too." |
+| 2:50 | The README results table | "Features are bit-identical across Spark and Flink; on the held-out test split, at the rules' alert volume the model caught 6.4 times the laundering with 97 percent fewer false positives. The limitations are in the README too." |
 
 **Shots to prepare:** `make demo` (or the saved run) for the UI; one saved terminal capture for the fault
 runs (`results/M08/summary.json`); the dashboard screenshot above.

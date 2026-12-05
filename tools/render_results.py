@@ -143,38 +143,48 @@ def _f1(r: Results) -> tuple[str, str]:
     )
 
 
-def _matched_primary(r: Results) -> tuple[str, str]:
-    f = f"{M02}/matched_recall.json"
-    g = r.bind(f)
-    p = "primary_validation_matched.all_test"
-    return (
-        f"threshold chosen on validation: model {num(g(f'{p}.model.fp'))} FP "
-        f"({num(g(f'{p}.model.alerts'))} alerts, recall "
-        f"{pct(g(f'{p}.model.recall'), 2)}) vs R5 {num(g(f'{p}.baseline.fp'))} FP "
-        f"({num(g(f'{p}.baseline.alerts'))} alerts, recall "
-        f"{pct(g(f'{p}.baseline.recall'), 2)}). The model's recall is higher, not equal",
-        "The model's scores tie at 1.0, so the smallest alert set that reaches R5's recall is the "
-        "whole tie group, which has a higher recall than R5. Read it as 'at R5's recall or "
-        f"higher, {num(g(f'{p}.model.fp'))} false positives', not as a reduction at equal "
-        "recall. The threshold is one global score threshold chosen on the validation rows "
-        f"(value {g('primary_validation_matched.threshold')}); no test row picked it.",
-    )
-
-
-def _matched_secondary(r: Results) -> tuple[str, str]:
+def _matched_alerts(r: Results) -> tuple[str, str]:
+    """PRIMARY business row: the model at the rules' alert volume. The ratios are computed here."""
     f = f"{M02}/matched_recall.json"
     g = r.bind(f)
     s = "slices.all_test"
-    m = f"{s}.at_matched_alerts"
+    m, b = f"{s}.at_matched_alerts", f"{s}.baseline"
+    m_tp, m_fp, m_alerts = g(f"{m}.tp"), g(f"{m}.fp"), g(f"{m}.alerts")
+    b_tp, b_fp, b_alerts = g(f"{b}.tp"), g(f"{b}.fp"), g(f"{b}.alerts")
+    per_day = g(f"{b}.alerts_per_day")
+    gap = b_alerts - m_alerts
     return (
-        f"threshold chosen on test, comparison only: at R5's alert volume the model finds "
-        f"{num(g(f'{m}.tp'))} laundering rows with {num(g(f'{m}.fp'))} FP "
-        f"({num(g(f'{m}.alerts'))} alerts, recall {pct(g(f'{m}.recall'))}) vs R5 "
-        f"{num(g(f'{s}.baseline.tp'))} with {num(g(f'{s}.baseline.fp'))} FP "
-        f"({num(g(f'{s}.baseline.alerts'))} alerts, recall "
-        f"{pct(g(f'{s}.baseline.recall'))})",
-        "SECONDARY. The threshold is picked on the test rows themselves, so this describes the "
-        "ranking and is not a deployable operating point.",
+        f"at the rules' alert volume (~{per_day:.0f}/day): model {num(m_tp)} TP / {num(m_fp)} FP "
+        f"of {num(m_alerts)} alerts vs rules {num(b_tp)} TP / {num(b_fp)} FP of "
+        f"{num(b_alerts)}; {m_tp / b_tp:.1f}x the laundering caught, "
+        f"{100 * (1 - m_fp / b_fp):.0f}% fewer FPs",
+        "Threshold set by matching the rules' alert count on the test days: the model's best "
+        f"point with at most {num(b_alerts)} alerts, so labels influence it by at most {gap} "
+        f"alert{'s' if gap != 1 else ''} (candidate points are where recall steps). It is picked "
+        "on the test rows, so it describes the ranking and is not a deployable threshold. "
+        f"Model recall {pct(g(f'{m}.recall'))} vs rules {pct(g(f'{b}.recall'))}.",
+    )
+
+
+def _matched_validation(r: Results) -> tuple[str, str]:
+    """SECONDARY: the threshold chosen on validation, with the tied-scores caveat."""
+    f = f"{M02}/matched_recall.json"
+    g = r.bind(f)
+    p = "primary_validation_matched.all_test"
+    thr = g("primary_validation_matched.threshold")
+    alerts = g(f"{p}.model.alerts")
+    tie = f"{num(alerts)} scores exactly {thr:g}, " if thr in (0.0, 1.0) else ""
+    return (
+        f"threshold chosen on validation: {num(g(f'{p}.model.tp'))} of {num(alerts)} model alerts "
+        f"are laundering, recall {pct(g(f'{p}.model.recall'), 2)} vs rules "
+        f"{pct(g(f'{p}.baseline.recall'), 2)} (rules: {num(g(f'{p}.baseline.tp'))} TP / "
+        f"{num(g(f'{p}.baseline.fp'))} FP of {num(g(f'{p}.baseline.alerts'))} alerts). "
+        "Not equal recall",
+        f"SECONDARY, leakage-free. The model's scores tie ({tie}one tie group), so the smallest "
+        "alert set that reaches the rules' validation recall is the whole group, and its recall "
+        "is higher than the rules', not equal. It shows the model's top-ranked rows are "
+        "clean, not a false-positive reduction at equal recall. One global threshold "
+        f"(value {thr}) chosen on the validation rows; no test row picked it.",
     )
 
 
@@ -494,14 +504,14 @@ SPECS: tuple[Spec, ...] = (
         f"{EVAL} (`make eval FINAL=1`), paired bootstrap", (f"{M02}/metrics.json",), _f1,
     ),
     Spec(
-        "matched_primary", "Model", "False positives at the rules' recall (primary)",
-        f"{EVAL}: threshold chosen on validation, applied to test",
-        (f"{M02}/matched_recall.json",), _matched_primary,
+        "matched_alerts", "Model", "At the rules' alert volume: laundering caught, false positives",
+        f"{EVAL}: threshold set by matching the rules' alert count on the test days",
+        (f"{M02}/matched_recall.json", f"{M02}/pr_curve.json"), _matched_alerts,
     ),
     Spec(
-        "matched_secondary", "Model", "False positives at the rules' alert volume (secondary)",
-        f"{EVAL}: threshold chosen on test, comparison only",
-        (f"{M02}/matched_recall.json", f"{M02}/pr_curve.json"), _matched_secondary,
+        "matched_validation", "Model", "At the rules' validation recall (secondary)",
+        f"{EVAL}: threshold chosen on validation, applied to test",
+        (f"{M02}/matched_recall.json",), _matched_validation,
     ),
     Spec(
         "parity", "Streaming", "Feature parity Spark <-> Flink",

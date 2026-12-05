@@ -13,19 +13,19 @@ Every number on this page is read from a JSON file under `results/` by `tools/re
 - **Source:** [`metrics.json`](../results/M02/hi_small/metrics.json) (git `eea12b97d6`)
 - **Note:** Laundering class, held-out test split, thresholds chosen on validation. IBM's published GNN benchmark is not a like-for-like comparison (different split, threshold rule and metric definition): see docs/published_baselines.md. There is no accuracy figure on purpose.
 
-### False positives at the rules' recall (primary)
+### At the rules' alert volume: laundering caught, false positives
 
-- **Result:** threshold chosen on validation: model 0 FP (128 alerts, recall 7.12%) vs R5 218 FP (257 alerts, recall 2.17%). The model's recall is higher, not equal
+- **Result:** at the rules' alert volume (~23/day): model 249 TP / 7 FP of 256 alerts vs rules 39 TP / 218 FP of 257; 6.4x the laundering caught, 97% fewer FPs
+- **Measured by:** eval/model_eval.py: threshold set by matching the rules' alert count on the test days
+- **Source:** [`matched_recall.json`](../results/M02/hi_small/matched_recall.json), [`pr_curve.json`](../results/M02/hi_small/pr_curve.json) (git `eea12b97d6`)
+- **Note:** Threshold set by matching the rules' alert count on the test days: the model's best point with at most 257 alerts, so labels influence it by at most 1 alert (candidate points are where recall steps). It is picked on the test rows, so it describes the ranking and is not a deployable threshold. Model recall 13.8% vs rules 2.2%.
+
+### At the rules' validation recall (secondary)
+
+- **Result:** threshold chosen on validation: 128 of 128 model alerts are laundering, recall 7.12% vs rules 2.17% (rules: 39 TP / 218 FP of 257 alerts). Not equal recall
 - **Measured by:** eval/model_eval.py: threshold chosen on validation, applied to test
 - **Source:** [`matched_recall.json`](../results/M02/hi_small/matched_recall.json) (git `eea12b97d6`)
-- **Note:** The model's scores tie at 1.0, so the smallest alert set that reaches R5's recall is the whole tie group, which has a higher recall than R5. Read it as 'at R5's recall or higher, 0 false positives', not as a reduction at equal recall. The threshold is one global score threshold chosen on the validation rows (value 1.0); no test row picked it.
-
-### False positives at the rules' alert volume (secondary)
-
-- **Result:** threshold chosen on test, comparison only: at R5's alert volume the model finds 249 laundering rows with 7 FP (256 alerts, recall 13.8%) vs R5 39 with 218 FP (257 alerts, recall 2.2%)
-- **Measured by:** eval/model_eval.py: threshold chosen on test, comparison only
-- **Source:** [`matched_recall.json`](../results/M02/hi_small/matched_recall.json), [`pr_curve.json`](../results/M02/hi_small/pr_curve.json) (git `eea12b97d6`)
-- **Note:** SECONDARY. The threshold is picked on the test rows themselves, so this describes the ranking and is not a deployable operating point.
+- **Note:** SECONDARY, leakage-free. The model's scores tie (128 scores exactly 1, one tie group), so the smallest alert set that reaches the rules' validation recall is the whole group, and its recall is higher than the rules', not equal. It shows the model's top-ranked rows are clean, not a false-positive reduction at equal recall. One global threshold (value 1.0) chosen on the validation rows; no test row picked it.
 
 ## Streaming
 

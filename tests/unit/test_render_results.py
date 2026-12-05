@@ -184,3 +184,35 @@ def test_the_demo_row_reports_the_total_and_the_slowest_stage_and_is_tbd_until_i
     assert "14.1 min of a 30 min budget" in got and "slowest stage `model` 10.9 min" in got
     write(tree, "results/M11/demo_timing.json", {"status": "failed", "stages": []})
     assert rows_by_key(tree)["demo"].result == rr.TBD  # a failed run is not a timing
+
+
+def matched_doc(m_tp: int, m_fp: int, b_tp: int, b_fp: int) -> dict:
+    base = {"tp": b_tp, "fp": b_fp, "alerts": b_tp + b_fp, "alerts_per_day": 23.4, "recall": 0.0217}
+    return {
+        "slices": {"all_test": {
+            "baseline": base,
+            "at_matched_alerts": {"tp": m_tp, "fp": m_fp, "alerts": m_tp + m_fp, "recall": 0.138},
+        }},
+        "primary_validation_matched": {"threshold": 1.0, "all_test": {
+            "baseline": base,
+            "model": {"tp": 128, "fp": 0, "alerts": 128, "recall": 0.0712},
+        }},
+    }  # fmt: skip
+
+
+def test_the_headline_ratios_are_computed_from_the_file_not_typed(tree: Path) -> None:
+    write(tree, "results/M02/hi_small/matched_recall.json", matched_doc(249, 7, 39, 218))
+    row = rows_by_key(tree)["matched_alerts"]
+    assert "model 249 TP / 7 FP of 256 alerts vs rules 39 TP / 218 FP of 257" in row.result
+    assert "6.4x the laundering caught, 97% fewer FPs" in row.result and "~23/day" in row.result
+    assert "by at most 1 alert " in row.note
+    write(tree, "results/M02/hi_small/matched_recall.json", matched_doc(100, 50, 40, 100))
+    again = rows_by_key(tree)["matched_alerts"].result
+    assert "2.5x the laundering caught, 50% fewer FPs" in again  # not the same text: it is computed
+
+
+def test_the_validation_point_never_says_zero_false_positives(tree: Path) -> None:
+    write(tree, "results/M02/hi_small/matched_recall.json", matched_doc(249, 7, 39, 218))
+    row = rows_by_key(tree)["matched_validation"]
+    assert "0 false positives" not in row.result + row.note and "Not equal recall" in row.result
+    assert "128 scores exactly 1" in row.note

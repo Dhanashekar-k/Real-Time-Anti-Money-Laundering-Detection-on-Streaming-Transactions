@@ -30,5 +30,5 @@ only tests call, or that a human runs from a shell, is not dead.
      (profile `orchestration`) and the `make airflow` stub (exits 1). Loops 2-4 and the nightly
      schedule were cut. Decide: delete all three, or keep them as "not built" with the README saying so.
    - `Makefile` stubs: `airflow`, `demo-full` is added by M11; no other stubs remain after M11.
-5. **Not code, but check before going public:** `manual/` (the build manual), `docs/resume_numbers.md`
+5. **Not code, but check before going public:** `manual/` (the build manual), `docs/numbers.md`
    and `docs/incidents.md`; see the owner-decision list in the final report.
