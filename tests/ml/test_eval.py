@@ -393,3 +393,39 @@ def test_matched_recall_slices_use_each_slices_own_baseline_recall() -> None:
     assert out["all_test"]["target_recall"] == pytest.approx(1 / 3)
     assert out["without_tail"]["target_recall"] == pytest.approx(1 / 2)
     assert out["without_tail"]["n_positive"] == 2
+
+
+def test_the_validation_matched_threshold_is_chosen_on_validation_and_applied_to_test() -> None:
+    # validation: 4 positives, baseline catches 2 (recall 0.5) -> the threshold must reach 2 tps
+    val_y = np.array([1, 1, 1, 1, 0, 0, 0, 0])
+    val_s = np.array([0.95, 0.90, 0.40, 0.30, 0.50, 0.20, 0.10, 0.05])
+    val_base = np.array([1, 1, 0, 0, 0, 0, 0, 0], dtype=bool)
+    # test scores are arranged so that choosing the threshold ON TEST would give another number
+    test = pd.DataFrame(
+        {
+            "ts": [0, 0, 0, DAY, DAY, DAY],
+            "y": [1, 1, 0, 1, 0, 0],
+            "score": [0.99, 0.60, 0.70, 0.80, 0.10, 0.05],
+        }
+    )
+    base = np.array([1, 0, 1, 0, 0, 0], dtype=bool)
+    out = ev.validation_matched_point(val_y, val_s, val_base, test, base, tail_days=set())
+    assert out["threshold"] == 0.90  # 2 alerts, 2 tps on validation, 0 fp
+    assert out["validation"]["model"]["tp"] == 2 and out["validation"]["model"]["fp"] == 0
+    assert out["validation"]["baseline"]["recall"] == pytest.approx(0.5)
+    m, b = out["all_test"]["model"], out["all_test"]["baseline"]
+    assert (m["alerts"], m["tp"], m["fp"]) == (1, 1, 0)  # only 0.99 clears 0.90
+    assert m["recall"] == pytest.approx(1 / 3) and b["recall"] == pytest.approx(1 / 3)
+    assert (b["alerts"], b["tp"], b["fp"]) == (2, 1, 1)
+    assert out["all_test"]["false_positive_reduction_pct"] == pytest.approx(100.0)
+    assert out["all_test"]["recall_gap_model_minus_baseline"] == pytest.approx(0.0)
+    assert "without_tail" in out
+
+
+def test_the_validation_matched_threshold_refuses_a_validation_set_without_positives() -> None:
+    test = pd.DataFrame({"ts": [0], "y": [0], "score": [0.1]})
+    with pytest.raises(RuntimeError):
+        ev.validation_matched_point(
+            np.array([0, 0]), np.array([0.2, 0.1]), np.array([0, 0], dtype=bool), test,
+            np.array([0], dtype=bool), set(),
+        )  # fmt: skip

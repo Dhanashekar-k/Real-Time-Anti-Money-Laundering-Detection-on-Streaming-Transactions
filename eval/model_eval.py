@@ -350,6 +350,88 @@ def matched_recall_slice(
     return out
 
 
+def validation_matched_point(
+    val_y: np.ndarray,
+    val_score: np.ndarray,
+    val_baseline: np.ndarray,
+    test: pd.DataFrame,
+    test_baseline: np.ndarray,
+    tail_days: set[int],
+) -> dict[str, Any]:
+    """The leakage-free matched-recall comparison (the PRIMARY one).
+
+    The global score threshold is chosen on the VALIDATION rows only: the one with the fewest
+    alerts whose validation recall is >= the baseline's validation recall. That single number is
+    then applied to the test rows (both slices), and the model's FP count, alerts per day and
+    recall are reported next to the baseline's on the same rows. Nothing on test picks anything.
+    """
+    y = np.asarray(val_y).astype(bool)
+    vb = np.asarray(val_baseline).astype(bool)
+    b_tp, b_fp, b_fn, _ = metrics.confusion(y, vb)
+    _, b_recall, _ = metrics.prf1(b_tp, b_fp, b_fn)
+    curve = pr_curve_points(y, val_score)
+    reach = np.flatnonzero(curve["tp"] >= b_tp)
+    if not reach.size:
+        raise RuntimeError("the model never reaches the baseline's validation recall")
+    i = int(reach[0])
+    threshold = float(curve["threshold"][i])
+    val_alert = np.asarray(val_score, dtype=float) >= threshold
+    v_tp, v_fp, v_fn, _ = metrics.confusion(y, val_alert)
+    v_p, v_r, _ = metrics.prf1(v_tp, v_fp, v_fn)
+    out: dict[str, Any] = {
+        "threshold": threshold,
+        "chosen_on": "validation rows only: fewest alerts with validation recall >= the "
+        "baseline's validation recall (one global score threshold, not per bank)",
+        "validation": {
+            "n_positive": int(y.sum()),
+            "baseline": {
+                "tp": b_tp,
+                "fp": b_fp,
+                "alerts": int(vb.sum()),
+                "recall": b_recall,
+            },
+            "model": {
+                "tp": v_tp,
+                "fp": v_fp,
+                "alerts": int(val_alert.sum()),
+                "precision": v_p,
+                "recall": v_r,
+            },
+        },  # fmt: skip
+    }
+    masks = {
+        "all_test": np.ones(len(test), dtype=bool),
+        "without_tail": metrics.without_days(test["ts"].to_numpy(), tail_days),
+    }
+    tb = np.asarray(test_baseline, dtype=bool)
+    for name, keep in masks.items():
+        f = test[keep]
+        ty, ts = f["y"].to_numpy().astype(bool), f["ts"].to_numpy()
+        m_alert = f["score"].to_numpy(dtype=float) >= threshold
+        m_tp, m_fp, m_fn, _ = metrics.confusion(ty, m_alert)
+        m_p, m_r, m_f1 = metrics.prf1(m_tp, m_fp, m_fn)
+        t_tp, t_fp, t_fn, _ = metrics.confusion(ty, tb[keep])
+        t_p, t_r, t_f1 = metrics.prf1(t_tp, t_fp, t_fn)
+        out[name] = {
+            "n_positive": int(ty.sum()),
+            "model": {
+                "tp": m_tp, "fp": m_fp, "alerts": int(m_alert.sum()),
+                "alerts_per_day": metrics.alerts_per_day(ts, m_alert),
+                "precision": m_p, "recall": m_r, "f1": m_f1,
+            },
+            "baseline": {
+                "tp": t_tp, "fp": t_fp, "alerts": int(tb[keep].sum()),
+                "alerts_per_day": metrics.alerts_per_day(ts, tb[keep]),
+                "precision": t_p, "recall": t_r, "f1": t_f1,
+            },
+            "false_positive_reduction_pct": (
+                100.0 * (t_fp - m_fp) / t_fp if t_fp else None
+            ),
+            "recall_gap_model_minus_baseline": m_r - t_r,
+        }  # fmt: skip
+    return out
+
+
 def matched_recall(
     frame: pd.DataFrame, baseline_alert: np.ndarray, tail_days: set[int]
 ) -> dict[str, Any]:
@@ -489,6 +571,21 @@ def run(ds: str, final: bool, results_root: Path | None = None) -> dict[str, Any
     tail_days = metrics.tail_day_numbers(eda)
     booster, version, best, names = load_verified_champion(ds, out_dir, thr_file)
 
+    # 1b. the validation rows: the model's scores and the baseline's alerts there choose the
+    #     leakage-free matched-recall threshold (read_matrix refuses a test read without the gate)
+    val = data.read_matrix(
+        ds,
+        "val",
+        extra_raw_columns=("amount_paid_usd_cents",),
+        exact_columns=rules_baseline.RULE_FEATURES,
+    )
+    val_score = booster.predict(
+        xgb.DMatrix(val.x, feature_names=names), iteration_range=(0, best + 1)
+    )
+    val_rule_frame = val.exact.assign(amount_paid_usd_cents=val.meta["amount_paid_usd_cents"])
+    val_baseline = rules_baseline.baseline_alert(fits, rules["baseline"], val_rule_frame)
+    val_y = val.meta["y"].to_numpy()
+
     # 2. the gate, immediately before the one read of the test split
     open_test_gate(
         final,
@@ -556,24 +653,52 @@ def run(ds: str, final: bool, results_root: Path | None = None) -> dict[str, Any
     common.write_json(out_dir / "metrics.json", doc)
     # same single read, same frame: the model at the rules' recall + the arrays to re-derive more
     matched = matched_recall(frame, baseline, tail_days)
+    primary_point = validation_matched_point(
+        val_y, val_score, val_baseline, frame, baseline, tail_days
+    )
+    curves = {
+        "check": "PR-curve arrays (M11 step 2): re-derive any recall target without a data read",
+        "dataset": ds,
+        **common.provenance(),
+        "definition": "points where recall steps up; alert iff score >= threshold gives tp true "
+        "positives in `alerts` alerts; precision = tp / alerts; recall = tp / n_positive",
+        "validation": {
+            "n_positive": int(val_y.sum()),
+            "curve": {k: v.tolist() for k, v in pr_curve_points(val_y, val_score).items()},
+        },
+        "test": {
+            name: {"n_positive": s["n_positive"], "curve": s["pr_curve"]}
+            for name, s in matched.items()
+        },
+    }
+    common.write_json(out_dir / "pr_curve.json", curves)
     common.write_json(
         out_dir / "matched_recall.json",
         {
             "dataset": ds,
             **common.provenance(),
+            "primary_validation_matched": {
+                "label": "PRIMARY, leakage-free: the threshold is chosen on validation",
+                **primary_point,
+            },
             "config": {
                 "model": doc["config"]["model"],
                 "baseline": baseline_name,
                 "test_rows": int(len(frame)),
                 "tail_days": sorted(tail_days),
-                "selection": "global score threshold with the fewest alerts whose recall >= the "
-                "baseline's recall on the same slice; chosen on the test rows themselves, so it "
-                "is a ranking comparison, not a deployable threshold",
+                "selection": "SECONDARY (`slices`): global score threshold with the fewest alerts "
+                "whose recall >= the baseline's recall on the same test slice; chosen on the test "
+                "rows themselves, so it is a ranking comparison, labeled 'threshold chosen on "
+                "test, comparison only', not a deployable threshold. The PRIMARY point is "
+                "`primary_validation_matched`",
                 "false_positive_reduction_pct": "100 * (baseline_fp - model_fp) / baseline_fp",
                 "pr_curve": "points where recall steps up; alert iff score >= threshold gives "
                 "tp true positives in `alerts` alerts",
             },
-            "slices": matched,
+            "slices": {
+                name: {"label": "SECONDARY: threshold chosen on test, comparison only", **s}
+                for name, s in matched.items()
+            },
         },
     )
     _pr_figure(frame, baseline, out_dir / "pr_curve_test.png", tail_days)
