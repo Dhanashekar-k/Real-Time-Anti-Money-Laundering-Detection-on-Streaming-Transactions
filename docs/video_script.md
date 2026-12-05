@@ -20,3 +20,10 @@ the measurement. Two takes at most. Nothing here claims what was not measured.
 **Shots to prepare:** `make demo` (or the saved run) for the UI; one saved terminal capture for the fault
 runs (`results/M08/summary.json`); the dashboard screenshot above.
 **Do not say:** "accuracy", "beats the published GNN", "scales to X on AWS", "nightly retraining".
+
+## AWS shots (record before teardown)
+Record these before anyone runs `make cloud-glue-down`; the teardown deletes the warehouse and the Glue job history.
+1. **Athena:** the row-count query over the HI-Large tables (`aml_hi_large.raw_transactions` and `aml_hi_large.features_tx`, workgroup `stream-aml`): 179,702,229 rows each, 225,546 laundering in the raw table (`results/M09/hi_large/glue_validate.json` has the queries).
+2. **Glue:** the job run history of the `features` job with its runtime (the write stage was 2,445 s, `results/M09/hi_large/glue_features_result.json`).
+3. **S3:** the warehouse size in the Glue bucket (`stream-aml-glue-<account>`, about 233 GiB at the last check, `results/M09/aws_cost.json` and `make teardown-check`).
+

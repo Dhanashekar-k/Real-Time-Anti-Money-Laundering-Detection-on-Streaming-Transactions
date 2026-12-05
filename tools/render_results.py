@@ -249,8 +249,8 @@ def _local_throughput(r: Results) -> tuple[str, str]:
 
 def _eks_throughput(r: Results) -> tuple[str, str]:
     return (
-        "not run (Session B, the rate ladder on EKS, was not run; the only EKS run is Session A on "
-        "the min12 profile, D81, D84)",
+        "not run (owner's decision, D89: Session B, the rate ladder on EKS, is not run; the cloud "
+        "claims rest on the Glue feature job and the EKS Session A parity replay)",
         "Sustained throughput on EKS was not measured. The laptop number above is the only "
         "throughput measured. What did run on EKS is Session A, below: parity, not throughput.",
     )
