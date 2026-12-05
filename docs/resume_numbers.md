@@ -18,8 +18,9 @@ Claim labels: **[Certain]** = directly in a results file / logically forced by i
 - **A clean held-out test number EXISTS (§1).** The D73 "tuned on the gate set" problem applies to the
   **validation / gate split** used by the retrain promotion gate — **not** to the M02 test split.
   These are two different splits; conflating them undersells the model bullet. **[Certain]**
-- **The business lead metric (FP reduction at matched recall) is not in the repo yet (§2).** It needs one
-  re-score of the frozen champion on the test split. Spec + Claude Code task included.
+- **The business lead metric is measured (§2, 2026-12-05):** at the rules baseline's recall or higher, the
+  model raises 0 false positives vs R5's 218 on test (threshold chosen on validation); at R5's alert
+  budget it finds 249 laundering rows vs 39 with 7 FPs vs 218 (test-chosen, comparison only).
 - **Comparator:** IBM's published GNN AML benchmark is ~57% minority-class F1. Our 0.63 is **in that range**;
   cite it as "comparable to published GNN baselines", not "beats" — different split, threshold rule and
   metric definition, so it is not a like-for-like comparison. **[Likely]**
@@ -72,31 +73,48 @@ rebuttal. (Caveat: val-only; a test-split ablation is not measured.)
 
 ---
 
-## 2. Business metric — false-positive reduction at matched recall
+## 2. Business metric — false positives at the rules' recall (MEASURED 2026-12-05)
 
-**Status: TBD (not measured). Code is committed (`af25de8`, `eval/model_eval.py` writes
-`results/M02/hi_small/matched_recall.json`); the run itself is blocked on the repo owner's provenance
-attestation of commit `fddc83a` (D68), because `make eval` refuses an unattested model. **[Certain]**
+Source: `results/M02/hi_small/matched_recall.json` (git `eea12b9`, `make eval DS=hi_small FINAL=1`, run
+once, logged in `test_access_log.txt`; PR-curve arrays in `results/M02/hi_small/pr_curve.json`). Champion
+v3, unchanged. Test split: 1,015,882 rows, 1,798 laundering. Baseline = R5, the same rules as §1. The
+primary point makes **no test choice**: the guard accepted the read (clean tree, `--final`).
 
-Why it was not computable from the results stored before that code:
+**PRIMARY (leakage-free): one global score threshold chosen on VALIDATION.** It is the threshold with the
+fewest alerts whose validation recall is at least R5's validation recall (R5: 33 of 1,082 = 3.05%). The
+threshold is **1.0** (the model's float32 score saturates; 34 validation positives sit at 1.0, 0 false
+positives, recall 3.14%). Applied unchanged to test:
 
-- The metric needs the model's FP count at the **rules' recall (2.2%)**, compared to R5's 218 FPs on test.
-- Stored results give the model at only **two** operating points (recall 0.640 and 0.708); the test PR
-  curve exists only as an **image** (`results/M02/hi_small/pr_curve_test.png`). No per-row test scores and
-  no PR-curve JSON are stored (`grep` of `results/M02` → none). You cannot read a 2.2%-recall point off two
-  high-recall points.
-- **Honest framing note:** at the stored operating points the model fires **more** alerts than R5 (700 FP
-  vs 218 at the F1-optimal point) while catching ~29× the laundering. So "false-positive reduction" is only
-  a valid claim **at matched recall** — which is exactly the number that is missing. Leading with it as
-  written, unmeasured, would be unsupported. **[Certain]**
+| Test, all rows | Alerts | TP | **FP** | Recall | Alerts/day |
+|---|---|---|---|---|---|
+| Model (validation-chosen threshold) | 128 | 128 | **0** | **7.12%** | 11.6 |
+| Rules baseline R5 | 257 | 39 | **218** | 2.17% | 23.4 |
+| Test without the sparse tail: model / R5 | 53 / 249 | 53 / 31 | **0 / 218** | 4.64% / 2.71% | 17.7 / 83.0 |
 
-**Minimal fix (one re-score, no training):** extend `eval/model_eval.py --final` to also emit, in its single
-gated test read, (a) the global score threshold where model recall = R5's test recall, with the model's
-alert/FP counts and FP-reduction %, and (b) the PR-curve arrays (recall, precision, threshold, alert count)
-so any recall is re-derivable without touching test again. Run `make eval DS=hi_small FINAL=1` on the Mac
-(needs MLflow + SSD — see the Claude Code task). Writes `results/M02/hi_small/matched_recall.json`.
-**Likely yields a strong (>90%) FP reduction** because precision rises sharply at low recall — but that is
-**[Guessing]** until measured; do not put a number on a resume before this runs.
+**How to say it. [Certain]** "On the held-out test split, at the rules baseline's recall **or higher** the
+model raised **0 false positives against the rules' 218**." Do **not** say "100% FP reduction at *equal*
+recall": the model's scores tie at 1.0, so the smallest alert set that reaches R5's recall is the whole
+tie group of 128 rows, which has 3.3× R5's recall (7.1% vs 2.2%) and no false positive. The recall is
+therefore *not* equal; the comparison is "at least R5's recall". The point is also thin: 128 alerts,
+7% recall. It shows the model's top-ranked rows are clean, **not** that the model replaces a review
+queue; at its F1-optimal point (§1) it fires 700 FPs (more than R5's 218) for 29× the laundering caught.
+
+**SECONDARY — "threshold chosen on test, comparison only"** (`slices.*` in the same file). Same selection
+rule, but the threshold is picked on the test rows, so it describes the ranking and is not deployable.
+- Test-matched recall: the same threshold, 1.0 (the tie group again), identical numbers to the table.
+- Test-matched alert volume (the model's best point with at most R5's 257 alerts): **256 alerts, 249 TP,
+  7 FP, recall 13.85%** vs R5's 257 alerts, 39 TP, 218 FP, recall 2.17% (without the tail: 249 alerts,
+  239 TP, 10 FP, recall 20.9% vs R5's 31 TP, 218 FP). At the same alert budget the model finds **6.4×
+  more laundering (249 vs 39) with 7 false positives instead of 218**.
+
+**Caveats. [Certain]**
+- R5 is a weak, single-rule baseline (recall 2.2%); beating it on false positives is a low bar. Say "rules
+  baseline", never "industry-standard rules".
+- Same synthetic-generator caveats as §1 (sparse tail, cross-currency artifact). Without the tail the
+  numbers are the third row above.
+- The test split was read a second time for this run, with its reason logged; v3, its tree count and its
+  thresholds were not touched (§1 "Cleanliness").
+
 
 ---
 
@@ -192,7 +210,8 @@ well-covered laundering = 55. Spend for the whole eval: **$6.39** (`spend.total_
 ## 6. Do-not-claim / open items
 
 - No "accuracy" number anywhere (§0).
-- Business FP-reduction-at-matched-recall: pending the §2 re-score (`matched_recall.json`).
+- "100% FP reduction at equal recall": not true as worded (the model's recall at that point is 3.3× R5's,
+  §2). Use the "at the rules' recall or higher, 0 vs 218 FPs" form.
 - Any "p99 ≤ 2 s" latency claim: **not achieved** in any measured config (D20).
 - Cloud / EKS throughput ladder (M09): not measured.
 - Opus / per-policy agent latencies, tool-use agent variant: not measured.
