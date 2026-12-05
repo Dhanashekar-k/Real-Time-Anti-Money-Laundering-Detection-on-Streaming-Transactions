@@ -2,6 +2,7 @@
 
 import csv
 from collections import Counter
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -133,7 +134,9 @@ def row(
 ):
     return {
         "reviewer": who, "case": "S01", "practice": practice, "mode": mode, "order": 1,
-        "seconds": seconds, "decision": "escalate", "correct": correct,
+        "seconds": seconds, "n_view_starts": kw.get("n", 1),
+        "seconds_from_first_view": kw.get("first", seconds), "decision": "escalate",
+        "correct": correct,
         "edit_distance_ratio": ratio, "likert_trusted_summary": kw.get("t"),
         "likert_graph_helped": kw.get("g"), "likert_would_use": kw.get("u"),
     }  # fmt: skip
@@ -181,3 +184,33 @@ def test_the_csv_round_trips_and_has_no_name_or_truth_column(tmp_path: Path) -> 
     )
     assert back[1]["edit_distance_ratio"] is None and back[1]["likert_would_use"] is None
     assert s.summarize(back) == s.summarize(rows)
+
+
+def test_a_case_opened_twice_counts_two_view_starts_and_a_longer_time_from_the_first() -> None:
+    t0 = datetime(2026, 12, 4, 12, 0, tzinfo=UTC)
+    decided = t0 + timedelta(seconds=100)
+    once = s.view_timing([t0], decided)
+    assert once == (1, 100.0)  # one open: both rules give the same time
+    twice = s.view_timing([t0, t0 + timedelta(seconds=70)], decided)
+    assert twice[0] == 2
+    latest = (decided - (t0 + timedelta(seconds=70))).total_seconds()  # the primary `seconds`
+    assert twice[1] == 100.0 and twice[1] > latest == 30.0
+    assert s.view_timing([], decided) == (0, None)
+
+
+def test_the_summary_counts_reopened_decisions_and_gives_both_medians_per_mode() -> None:
+    rows = [
+        row("R1", "baseline", 30, True, None, n=2, first=100),
+        row("R1", "baseline", 50, True, None),
+        row("R1", "assisted", 20, True, 0.0, n=3, first=90),
+        row("R1", "assisted", 40, True, 0.0),
+        row("R1", "assisted", 999, True, 0.0, practice=True, n=5, first=999),
+    ]
+    t = s.summarize(rows)["timing"]["pooled"]
+    assert t["baseline"] == {
+        "n": 2, "decisions_with_n_view_starts_gt_1": 1,
+        "median_seconds_latest_view": 40.0, "median_seconds_first_view": 75.0,
+    }  # fmt: skip
+    assert t["assisted"]["decisions_with_n_view_starts_gt_1"] == 1  # practice left out
+    assert t["assisted"]["median_seconds_first_view"] == 65.0
+    assert s.summarize(rows)["pooled"]["baseline"]["median_seconds"] == 40.0  # primary unchanged

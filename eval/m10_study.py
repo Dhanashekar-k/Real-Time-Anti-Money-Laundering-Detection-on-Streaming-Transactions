@@ -62,6 +62,8 @@ N_PER_KIND = 20
 QUARTERS = 4
 DRAFT_KEPT_RATIO = 0.10
 PROTOCOL = "docs/triage_study.md"
+ORIGINAL_PROTOCOL = "4c45bce"  # the commit the protocol was first complete in
+AMENDMENTS = {"amendment_1_timing": "## 8. Amendment 1 (2026-12-04)"}  # id -> its heading
 DRYRUN_PREFIX = "R0-"
 
 
@@ -542,13 +544,17 @@ def reset(db_name: str, reviewer: str) -> dict[str, int]:
 # --- export and summary ---------------------------------------------------------------------------
 
 CSV_COLUMNS = (
-    "reviewer", "case", "practice", "mode", "order", "seconds", "decision", "correct",
+    "reviewer", "case", "practice", "mode", "order", "seconds", "n_view_starts",
+    "seconds_from_first_view", "decision", "correct",
     "edit_distance_ratio", "likert_trusted_summary", "likert_graph_helped", "likert_would_use",
 )  # fmt: skip
 
 _EXPORT_SQL = """
 SELECT a.bank_id AS reviewer, a.source_case_id, a.practice, a.mode, a.position,
        EXTRACT(EPOCH FROM (d.decided_at - d.view_started_at)) AS seconds,
+       d.decided_at,
+       (SELECT array_agg(e.at ORDER BY e.at) FROM study_events e
+         WHERE e.case_id = d.case_id AND e.event = 'view_start') AS view_starts,
        d.decision, d.edit_distance_ratio, t.is_laundering,
        l.trusted_summary, l.graph_helped, l.would_use
 FROM decisions d
@@ -569,6 +575,16 @@ def case_codes(db_name: str) -> dict[int, str]:
     return codes
 
 
+def view_timing(view_starts: Sequence[datetime], decided_at: datetime) -> tuple[int, float | None]:
+    """(`n_view_starts`, `seconds_from_first_view`): how often the case page was opened before the
+    decision, and the time from the FIRST open to the decision (Amendment 1). The primary `seconds`
+    is from the latest open (the database computes it); a reload or a return from the queue makes
+    that one shorter, this one longer. No `view_start` at all gives (0, None)."""
+    if not view_starts:
+        return 0, None
+    return len(view_starts), round((decided_at - min(view_starts)).total_seconds(), 3)
+
+
 def export_rows(db_name: str, codes: Mapping[int, str]) -> list[dict[str, Any]]:
     from services.common import db
 
@@ -579,8 +595,9 @@ def export_rows(db_name: str, codes: Mapping[int, str]) -> list[dict[str, Any]]:
     finally:
         pool.close()
     out = []
-    for (reviewer, source, practice, mode, position, seconds, decision, ratio, laundering,
-         trusted, graph, use) in raw:  # fmt: skip
+    for (reviewer, source, practice, mode, position, seconds, decided_at, view_starts, decision,
+         ratio, laundering, trusted, graph, use) in raw:  # fmt: skip
+        n_views, from_first = view_timing(view_starts or [], decided_at)
         correct = (decision == "escalate") == bool(laundering)
         out.append(
             {
@@ -590,6 +607,8 @@ def export_rows(db_name: str, codes: Mapping[int, str]) -> list[dict[str, Any]]:
                 "mode": mode,
                 "order": position - 2 if not practice else position,  # study cases are 1..20
                 "seconds": None if seconds is None else round(float(seconds), 3),
+                "n_view_starts": n_views,
+                "seconds_from_first_view": from_first,
                 "decision": decision,
                 "correct": bool(correct),
                 "edit_distance_ratio": None if ratio is None else round(float(ratio), 6),
@@ -624,6 +643,8 @@ def read_csv(path: Path) -> list[dict[str, Any]]:
                     "correct": r["correct"] == "True",
                     "order": int(r["order"]),
                     "seconds": num(r["seconds"]),
+                    "n_view_starts": int(r["n_view_starts"]),
+                    "seconds_from_first_view": num(r["seconds_from_first_view"]),
                     "edit_distance_ratio": num(r["edit_distance_ratio"]),
                     "likert_trusted_summary": int(r["likert_trusted_summary"] or 0) or None,
                     "likert_graph_helped": int(r["likert_graph_helped"] or 0) or None,
@@ -674,6 +695,25 @@ def summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         answers = {r["reviewer"]: r[key] for r in study if r[key] is not None}
         likert[key] = {"n": len(answers), "answers_by_reviewer": dict(sorted(answers.items())),
                        "counts": dict(sorted(Counter(answers.values()).items()))}  # fmt: skip
+    timing = {
+        m: {
+            "n": sum(1 for r in study if r["mode"] == m),
+            "decisions_with_n_view_starts_gt_1": sum(
+                1 for r in study if r["mode"] == m and r["n_view_starts"] > 1
+            ),
+            "median_seconds_latest_view": _median(
+                [r["seconds"] for r in study if r["mode"] == m and r["seconds"] is not None]
+            ),
+            "median_seconds_first_view": _median(
+                [
+                    r["seconds_from_first_view"]
+                    for r in study
+                    if r["mode"] == m and r["seconds_from_first_view"] is not None
+                ]
+            ),
+        }
+        for m in modes
+    }
     return {
         "n_reviewers": len(reviewers),
         "reviewers": reviewers,
@@ -687,19 +727,37 @@ def summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             "of": len(assisted),
         },
         "likert": likert,
+        "timing": {
+            "primary_rule": "decided_at minus the LATEST view_start (the `pooled` figures above)",
+            "secondary_rule": "decided_at minus the FIRST view_start (Amendment 1)",
+            "note": "a reload or a return to the queue shortens the primary time and lengthens "
+            "the secondary one; the more re-opened decisions, the less either is the true time",
+            "pooled": timing,
+        },
         "analysis": "descriptive only: medians and counts with their n; no test statistic",
     }
 
 
-def protocol_commit() -> dict[str, str]:
+def protocol_commit() -> dict[str, Any]:
     def git(*args: str) -> str:
         return subprocess.run(
             ["git", *args], cwd=ROOT, capture_output=True, text=True, check=True
         ).stdout.strip()
 
+    amendments = {}
+    for key, heading in AMENDMENTS.items():
+        # the commit that first added the heading
+        shas = git("log", "--format=%H", "-S" + heading, "--", PROTOCOL).split()
+        if shas:
+            amendments[key] = {
+                "sha": shas[-1],
+                "committed_at": git("log", "-1", "--format=%cI", shas[-1]),
+            }
     return {
         "sha": git("log", "-1", "--format=%H", "--", PROTOCOL),
         "committed_at": git("log", "-1", "--format=%cI", "--", PROTOCOL),
+        "original_sha": git("rev-parse", ORIGINAL_PROTOCOL),
+        "amendments": amendments,
     }
 
 
@@ -779,6 +837,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "file": PROTOCOL,
                 "commit_sha": proto["sha"],
                 "committed_at": proto["committed_at"],
+                "original_commit_sha": proto["original_sha"],
+                "amendments": proto["amendments"],
                 "first_real_event_at": None if first is None else first.isoformat(),
                 "committed_before_first_real_event": (
                     None if first is None

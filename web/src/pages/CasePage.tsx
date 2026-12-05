@@ -93,6 +93,11 @@ function CaseView({ caseId }: { caseId: number }) {
         </div>
       </div>
       {startError && <p className="notice error">view_start: {startError}</p>}
+      {d.position !== null && (
+        <p className="muted study-hint">
+          Please use Next case; don&apos;t reload or go back to the queue mid-case.
+        </p>
+      )}
 
       {tab === "audit" ? (
         <AuditTab audit={d.audit} />
