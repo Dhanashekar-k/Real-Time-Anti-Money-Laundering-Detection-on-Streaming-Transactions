@@ -1,0 +1,62 @@
+{
+  "check": "make demo timing (M11 step 5)",
+  "dataset": "hi_small",
+  "budget_s": 1800,
+  "model_path": "train",
+  "stages": [
+    {
+      "stage": "preflight",
+      "seconds": 1.1,
+      "status": "ok",
+      "tools": {
+        "docker": "29.4.1",
+        "uv": "uv 0.10.8 (c021be36a 2026-03-03)",
+        "mvn": "Apache Maven 3.10.1 (3afd8084b5629f80b97750906a719879ed4cd283)",
+        "node": "v26.0.0",
+        "npm": "11.12.1",
+        "java": "openjdk version \"17.0.21.0.3\" 2026-10-24"
+      },
+      "data_root": "/tmp/aml_demo_data",
+      "compose_project": "aml-demo-check"
+    },
+    {
+      "stage": "bootstrap",
+      "seconds": 0.1,
+      "status": "ok"
+    },
+    {
+      "stage": "stack",
+      "seconds": 14.3,
+      "status": "ok"
+    },
+    {
+      "stage": "topics",
+      "seconds": 6.6,
+      "status": "ok"
+    },
+    {
+      "stage": "lake",
+      "seconds": 54.3,
+      "status": "ok"
+    },
+    {
+      "stage": "model",
+      "seconds": 653.5,
+      "status": "ok",
+      "source": "trained locally (make features, make train)"
+    },
+    {
+      "stage": "flink",
+      "seconds": 6.5,
+      "status": "failed",
+      "error": "`make flink-deploy MODE=eos CKPT=5s` exited 2; see /private/tmp/aml_demo_check/var/demo/flink.log\n\t\t  \\\n\t\t \nTraceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/private/tmp/aml_demo_check/ops/flink_job.py\", line 394, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/private/tmp/aml_demo_check/ops/flink_job.py\", line 375, in main\n    print(deploy(job_args))\n          ^^^^^^^^^^^^^^^^\n  File \"/private/tmp/aml_demo_check/ops/flink_job.py\", line 161, in deploy\n    raise RuntimeError(\nRuntimeError: the jar exists on the host but /jobs/flink-features-0.1.0.jar is not visible in the JobManager container (a `mvn clean` can leave the bind mount of target/ stale): recreate it with `docker compose -f infra/compose/docker-compose.yml --profile stream up -d --force-recreate flink-jobmanager`\nmake[1]: *** [flink-deploy] Error 1"
+    }
+  ],
+  "git_sha": "4e509594f6aaed35098aaf3301a9e4c9dd2e338a",
+  "note": "clean clone of 4e509594f6 in /tmp/aml_demo_check; compose project aml-demo-check (new volumes); data root /tmp/aml_demo_data (raw linked, warehouse built from scratch); docker images and the uv, maven and npm caches were WARM, so a first run on a new machine downloads more and is slower",
+  "total_seconds": 736.3,
+  "within_budget": false,
+  "first_stage_past_budget": null,
+  "status": "failed",
+  "finished_at": "2026-12-05T00:38:26-0500"
+}
