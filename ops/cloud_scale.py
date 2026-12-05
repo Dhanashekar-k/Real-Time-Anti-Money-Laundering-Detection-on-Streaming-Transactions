@@ -276,9 +276,13 @@ def arn_kind(arn: str) -> tuple[str, str]:
 # tag of every root's provider. A resource made BEFORE its root applied the tag has none: the two
 # kept-by-design buckets are recognised by their name prefix (and listed as kept); anything else
 # without a stack counts as a leftover of the stack being judged (the safe side).
-STACKS = ("scale", "glue", "bootstrap")
+STACKS = ("scale", "glue", "bootstrap", "sagemaker")
 DEFAULT_STACK = "scale"
-STACK_BY_NAME_PREFIX = {"stream-aml-glue-": "glue", "stream-aml-tfstate-": "bootstrap"}
+STACK_BY_NAME_PREFIX = {
+    "stream-aml-glue-": "glue",
+    "stream-aml-tfstate-": "bootstrap",
+    "stream-aml-sagemaker-": "sagemaker",
+}
 
 # S3 Standard, us-east-2, first 50 TB, USD per GiB-month: 0.023 (AWS Price List AmazonS3 us-east-2,
 # published 2026-11-29T21:33:00Z, read 2026-12-03). CloudWatch Logs storage, USD per GB-month: 0.03

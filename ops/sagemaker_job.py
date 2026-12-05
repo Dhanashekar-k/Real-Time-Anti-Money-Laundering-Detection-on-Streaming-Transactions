@@ -1,0 +1,514 @@
+"""M12: launch and read the SageMaker jobs (train the HI-Medium champion, score HI-Large).
+
+    uv run python -m ops.sagemaker_job export            # local, free: HI-Medium -> Parquet parts
+    uv run python -m ops.sagemaker_job upload            # [AWS] parts and job code -> the bucket
+    uv run python -m ops.sagemaker_job train [--instance T] [--nthread N]   # [AWS, BILLS]
+    uv run python -m ops.sagemaker_job score [--trial]   # [AWS, BILLS]: score all of HI-Large
+    uv run python -m ops.sagemaker_job plan-train|plan-score   # print the request, create nothing
+
+The `cloud-sagemaker-*` make targets call this; each AWS-creating one waits for the owner's yes.
+Every request is built by a pure function (`training_request`, `processing_request`) so the safety
+properties are tested without AWS: a max-runtime cap, one attempt (no retries), on-demand (no
+spot), no VPC, no `test` channel, no label channel for scoring. Costs are READ from the job
+descriptions (billable seconds) times the on-demand price in `results/M12/preflight.json`; nothing
+is estimated after the fact.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import tarfile
+import time
+from collections.abc import Mapping, Sequence
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+PROFILE = os.environ.get("AML_AWS_PROFILE", "stream-aml")
+REGION = "us-east-2"
+# AWS-owned framework image (sagemaker.image_uris.retrieve, sagemaker<3): python and pip, no GPU use
+IMAGE = f"257758044811.dkr.ecr.{REGION}.amazonaws.com/sagemaker-xgboost:3.0-5"
+XGBOOST = "3.2.0"  # the local version (uv.lock); pinned in the job, not the image's own
+PYICEBERG = "0.12.0"
+DS = "hi_medium"
+EXPORT_DIR = Path(os.environ.get("AML_DATA_ROOT", "/Volumes/Shekar_ssd/project_2")) / "tmp" / "m12"
+OUT = ROOT / "results" / "M12" / "hi_large"
+MODEL_DIR = ROOT / "var" / "m12" / "model"
+PREFLIGHT = ROOT / "results" / "M12" / "preflight.json"
+
+# big -> medium (D90): CPU XGBoost on the CPU of a GPU instance, the only training quota there is.
+TRAIN_PREFERENCE = ("ml.g6.12xlarge", "ml.g5.12xlarge", "ml.g5.8xlarge", "ml.g6.8xlarge",
+                    "ml.g5.4xlarge", "ml.g6.4xlarge")  # fmt: skip
+SCORE_INSTANCE, SCORE_COUNT = "ml.t3.xlarge", 2  # quotas: t3.xlarge 2, t3.large 4 (4 in total)
+TRAIN_MAX_SECONDS = 4500  # the cap: 75 minutes
+SCORE_MAX_SECONDS = 10800  # the cap: 3 hours
+PART_ROWS = 2_000_000  # a multiple of the 500,000-row batch of ml/train.py (D47)
+BATCH_ROWS = 500_000
+TEST_WORDS = ("test",)
+
+CODE_DIR = ROOT / "infra" / "sagemaker"
+
+
+def session() -> Any:
+    import boto3
+
+    return boto3.Session(profile_name=PROFILE, region_name=REGION)
+
+
+# --- pure request builders (tested) -----------------------------------------------------------
+
+
+def account_id() -> str:
+    """The signed-in account (never written into the repo)."""
+    return str(session().client("sts").get_caller_identity()["Account"])
+
+
+def bucket(account: str) -> str:
+    return f"stream-aml-sagemaker-{account}"
+
+
+def role_arn(account: str) -> str:
+    return f"arn:aws:iam::{account}:role/stream-aml-sagemaker-job"
+
+
+def s3(account: str, *parts: str) -> str:
+    return "s3://" + "/".join([bucket(account), *parts])
+
+
+def channel(name: str, uri: str) -> dict[str, Any]:
+    return {
+        "ChannelName": name,
+        "DataSource": {
+            "S3DataSource": {
+                "S3DataType": "S3Prefix",
+                "S3Uri": uri,
+                "S3DataDistributionType": "FullyReplicated",
+            }
+        },
+        "InputMode": "File",
+    }
+
+
+def training_request(
+    account: str, job: str, instance: str, nthread: int, seed: int = 3
+) -> dict[str, Any]:
+    """CreateTrainingJob. On-demand, one attempt, capped, no VPC; channels: train, val, code."""
+    install = f"pip install --quiet xgboost=={XGBOOST} pyarrow scikit-learn"
+    return {
+        "TrainingJobName": job,
+        "RoleArn": role_arn(account),
+        "AlgorithmSpecification": {
+            "TrainingImage": IMAGE,
+            "TrainingInputMode": "File",
+            "ContainerEntrypoint": ["/bin/bash", "-c"],
+            "ContainerArguments": [f"{install} && python /opt/ml/input/data/code/train.py"],
+        },
+        "HyperParameters": {"seed": str(seed), "nthread": str(nthread)},
+        "InputDataConfig": [
+            channel("train", s3(account, "input", DS, "train") + "/"),
+            channel("val", s3(account, "input", DS, "val") + "/"),
+            channel("code", s3(account, "code", "train") + "/"),
+        ],
+        "OutputDataConfig": {"S3OutputPath": s3(account, "output", "train")},
+        "ResourceConfig": {"InstanceType": instance, "InstanceCount": 1, "VolumeSizeInGB": 60},
+        "StoppingCondition": {"MaxRuntimeInSeconds": TRAIN_MAX_SECONDS},
+        "RetryStrategy": {"MaximumRetryAttempts": 1},  # one attempt: no retries
+        "EnableManagedSpotTraining": False,
+        "EnableNetworkIsolation": False,  # pip needs the network; no VPC is configured either
+        "Tags": [{"Key": "project", "Value": "stream-aml"}, {"Key": "stack", "Value": "sagemaker"}],
+    }
+
+
+def processing_request(account: str, job: str, trial: bool = False) -> dict[str, Any]:
+    """CreateProcessingJob: scores `aml_hi_large.features_tx`; inputs: code and the model only."""
+    install = f"pip install --quiet xgboost=={XGBOOST} 'pyiceberg[glue,pyarrow]=={PYICEBERG}'"
+    score = (
+        "python /opt/ml/processing/input/code/score.py --model /opt/ml/processing/input/model/"
+        "aml-xgb.ubj --report /opt/ml/processing/input/model/report.json "
+        "--out /opt/ml/processing/output/score --table aml_hi_large.features_tx"
+        + (" --max-files 1" if trial else "")
+    )
+    return {
+        "ProcessingJobName": job,
+        "RoleArn": role_arn(account),
+        "AppSpecification": {
+            "ImageUri": IMAGE,
+            "ContainerEntrypoint": ["/bin/bash", "-c"],
+            "ContainerArguments": [f"{install} && {score}"],
+        },
+        "ProcessingResources": {
+            "ClusterConfig": {
+                "InstanceCount": SCORE_COUNT,
+                "InstanceType": SCORE_INSTANCE,
+                "VolumeSizeInGB": 30,
+            }
+        },
+        "ProcessingInputs": [
+            {
+                "InputName": "code",
+                "S3Input": {
+                    "S3Uri": s3(account, "code", "score") + "/",
+                    "LocalPath": "/opt/ml/processing/input/code",
+                    "S3DataType": "S3Prefix",
+                    "S3InputMode": "File",
+                    "S3DataDistributionType": "FullyReplicated",
+                },
+            },
+            {
+                "InputName": "model",
+                "S3Input": {
+                    "S3Uri": s3(account, "output", "model") + "/",
+                    "LocalPath": "/opt/ml/processing/input/model",
+                    "S3DataType": "S3Prefix",
+                    "S3InputMode": "File",
+                    "S3DataDistributionType": "FullyReplicated",
+                },
+            },
+        ],
+        "ProcessingOutputConfig": {
+            "Outputs": [
+                {
+                    "OutputName": "score",
+                    "S3Output": {
+                        "S3Uri": s3(account, "output", "score", "trial" if trial else "all") + "/",
+                        "LocalPath": "/opt/ml/processing/output",
+                        "S3UploadMode": "Continuous",
+                    },
+                }
+            ]
+        },
+        "StoppingCondition": {"MaxRuntimeInSeconds": 1800 if trial else SCORE_MAX_SECONDS},
+        "Environment": {"AWS_REGION": REGION},
+        "Tags": [{"Key": "project", "Value": "stream-aml"}, {"Key": "stack", "Value": "sagemaker"}],
+    }
+
+
+def check_no_test_channel(request: Mapping[str, Any]) -> None:
+    """The HI-Medium test split is never an input (D90). Raises if a channel or URI hints at it."""
+    for ch in request.get("InputDataConfig", []):
+        words = (ch["ChannelName"] + ch["DataSource"]["S3DataSource"]["S3Uri"]).lower()
+        if any(w in words.replace("latest", "") for w in TEST_WORDS):
+            raise ValueError(f"channel {ch['ChannelName']!r} looks like a test split: {words}")
+
+
+def price_per_hour(instance: str, kind: str) -> float:
+    doc = json.loads(PREFLIGHT.read_text())
+    return float(doc[f"{kind}_candidates"][instance]["usd_per_hour"])
+
+
+def training_cost(desc: Mapping[str, Any]) -> dict[str, Any]:
+    secs = int(desc.get("BillableTimeInSeconds", 0))
+    inst = desc["ResourceConfig"]["InstanceType"]
+    rate = price_per_hour(inst, "training")
+    return {"billable_seconds": secs, "usd_per_hour": rate, "usd": round(secs / 3600 * rate, 4)}
+
+
+def processing_cost(desc: Mapping[str, Any]) -> dict[str, Any]:
+    start, end = desc.get("ProcessingStartTime"), desc.get("ProcessingEndTime")
+    secs = int((end - start).total_seconds()) if start and end else 0
+    cfg = desc["ProcessingResources"]["ClusterConfig"]
+    rate = price_per_hour(cfg["InstanceType"], "processing")
+    return {
+        "billable_seconds_per_instance": secs,
+        "instances": cfg["InstanceCount"],
+        "usd_per_hour_per_instance": rate,
+        "usd": round(secs / 3600 * rate * cfg["InstanceCount"], 4),
+    }
+
+
+# --- local export (no AWS) -----------------------------------------------------------------
+
+
+def export() -> int:
+    """HI-Medium train (burn-in applied) and val -> Parquet parts of PART_ROWS rows, tx_id order."""
+    import shutil
+
+    import numpy as np
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    from batch.spark import common
+    from ml import data
+
+    common.require_data_root()
+    names = data.feature_names()
+    spill = EXPORT_DIR / "spill"
+    shutil.rmtree(EXPORT_DIR, ignore_errors=True)
+    manifest: dict[str, Any] = {"features": names, "part_rows": PART_ROWS}
+    for split, burn in (("train", True), ("val", False)):
+        sm = data.read_matrix(DS, split, burn_in=burn, spill_to=spill / f"{split}.npy")
+        try:
+            n = len(sm.x)
+            ids = sm.meta["tx_id"].to_numpy()
+            y = sm.meta["y"].to_numpy().astype(np.int8)
+            if not np.all(np.diff(ids) > 0):
+                raise RuntimeError(f"{split}: rows are not in strictly increasing tx_id order")
+            out = EXPORT_DIR / split
+            out.mkdir(parents=True, exist_ok=True)
+            parts = 0
+            for lo in range(0, n, PART_ROWS):
+                hi = min(lo + PART_ROWS, n)
+                block = np.array(sm.x[lo:hi])
+                cols: dict[str, Any] = {"tx_id": pa.array(ids[lo:hi]), "y": pa.array(y[lo:hi])}
+                for j, name in enumerate(names):
+                    cols[name] = pa.array(block[:, j], type=pa.float32())
+                pq.write_table(
+                    pa.table(cols), out / f"part-{parts:05d}.parquet", compression="zstd"
+                )
+                parts += 1
+            manifest[split] = {"rows": n, "positives": int(y.sum()), "parts": parts,
+                               "tx_id_first": int(ids[0]), "tx_id_last": int(ids[-1])}  # fmt: skip
+        finally:
+            sm.close()
+        print(f"{split}: {manifest[split]}")
+    shutil.rmtree(spill, ignore_errors=True)
+    assert PART_ROWS % BATCH_ROWS == 0
+    (EXPORT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    print(f"-> {EXPORT_DIR}")
+    return 0
+
+
+# --- AWS actions ---------------------------------------------------------------------------
+
+
+def aws_cli(*args: str) -> None:
+    subprocess.run(["aws", "--profile", PROFILE, "--region", REGION, *args], check=True)
+
+
+def upload() -> int:
+    account = account_id()
+    if not (EXPORT_DIR / "manifest.json").is_file():
+        raise SystemExit(f"nothing exported: run `make sagemaker-export` first ({EXPORT_DIR})")
+    present = {p.name for p in EXPORT_DIR.iterdir() if p.is_dir()}
+    if present - {"train", "val"}:
+        raise SystemExit(f"unexpected export directories {present}: only train and val go up")
+    for split in ("train", "val"):
+        aws_cli(
+            "s3",
+            "sync",
+            str(EXPORT_DIR / split),
+            s3(account, "input", DS, split) + "/",
+            "--only-show-errors",
+        )
+    for kind in ("train", "score"):
+        aws_cli("s3", "cp", str(CODE_DIR / f"{kind}.py"), s3(account, "code", kind, f"{kind}.py"),
+                "--only-show-errors")  # fmt: skip
+    print(f"uploaded to {s3(account)}")
+    return 0
+
+
+def wait_training(sm: Any, job: str, poll: int = 30) -> dict[str, Any]:
+    while True:
+        d = sm.describe_training_job(TrainingJobName=job)
+        print(f"[{time.strftime('%H:%M:%S')}] {job}: {d['TrainingJobStatus']} / "
+              f"{d.get('SecondaryStatus')}", flush=True)  # fmt: skip
+        if d["TrainingJobStatus"] in ("Completed", "Failed", "Stopped"):
+            return d
+        time.sleep(poll)
+
+
+def train(instance: str | None, nthread: int) -> int:
+    import botocore.exceptions
+
+    from batch.spark import common
+
+    account = account_id()
+    sm = session().client("sagemaker")
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    order = [instance] if instance else list(TRAIN_PREFERENCE)
+    job = None
+    for inst in order:
+        name = f"aml-xgb-hi-medium-{stamp}"
+        req = training_request(account, name, inst, nthread)
+        check_no_test_channel(req)
+        try:
+            sm.create_training_job(**req)
+            job = name
+            break
+        except botocore.exceptions.ClientError as e:
+            code = e.response["Error"]["Code"]
+            if code == "ResourceLimitExceeded":
+                print(f"{inst}: {e.response['Error']['Message'][:160]}")
+                continue
+            raise
+    if job is None:
+        raise SystemExit("no instance type in the preference list could be started (quota)")
+    d = wait_training(sm, job)
+    if d["TrainingJobStatus"] != "Completed":
+        print(d.get("FailureReason"))
+        return 1
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    artifact = d["ModelArtifacts"]["S3ModelArtifacts"]
+    tar = MODEL_DIR / "model.tar.gz"
+    aws_cli("s3", "cp", artifact, str(tar), "--only-show-errors")
+    with tarfile.open(tar) as t:
+        t.extractall(MODEL_DIR, filter="data")
+    # the scoring job reads the model from its own prefix, not from the tarball
+    for f in ("aml-xgb.ubj", "report.json"):
+        aws_cli(
+            "s3", "cp", str(MODEL_DIR / f), s3(account, "output", "model", f), "--only-show-errors"
+        )
+    cost = training_cost(d)
+    OUT.mkdir(parents=True, exist_ok=True)
+    common.write_json(
+        OUT / "sagemaker_train.json",
+        {
+            "check": "SageMaker training of the HI-Medium champion recipe (M12 step 4, D90)",
+            "job": job,
+            "instance_type": d["ResourceConfig"]["InstanceType"],
+            "nthread": nthread,
+            "image": IMAGE,
+            "xgboost_pinned": XGBOOST,
+            "status": d["TrainingJobStatus"],
+            "training_seconds": d.get("TrainingTimeInSeconds"),
+            **cost,
+            "report": json.loads((MODEL_DIR / "report.json").read_text())
+            | {"features": "85 names"},
+            "model_artifact": artifact,
+            "match_check": "pending: python -m eval.m12_match",
+            **common.provenance(),
+        },
+    )
+    print(f"{job}: {cost}")
+    return 0
+
+
+def score(trial: bool) -> int:
+    from batch.spark import common
+
+    account = account_id()
+    sm = session().client("sagemaker")
+    name = f"aml-score-hi-large-{'trial-' if trial else ''}{time.strftime('%Y%m%d-%H%M%S')}"
+    sm.create_processing_job(**processing_request(account, name, trial))
+    while True:
+        d = sm.describe_processing_job(ProcessingJobName=name)
+        print(f"[{time.strftime('%H:%M:%S')}] {name}: {d['ProcessingJobStatus']}", flush=True)
+        if d["ProcessingJobStatus"] in ("Completed", "Failed", "Stopped"):
+            break
+        time.sleep(30)
+    cost = processing_cost(d)
+    doc = {
+        "job": name,
+        "trial": trial,
+        "status": d["ProcessingJobStatus"],
+        "failure": d.get("FailureReason"),
+        "instance_type": SCORE_INSTANCE,
+        **cost,
+    }
+    OUT.mkdir(parents=True, exist_ok=True)
+    common.write_json(OUT / ("sagemaker_score_trial.json" if trial else "sagemaker_score.json"),
+                      {**doc, **common.provenance()})  # fmt: skip
+    print(doc)
+    return 0 if d["ProcessingJobStatus"] == "Completed" else 1
+
+
+ATHENA_PRICE_PER_TB = 5.0  # USD, on-demand (AWS Athena pricing page)
+LABEL_QUERY = (
+    "UNLOAD (SELECT tx_id, is_laundering AS y, split, owner_bank_id AS bank, event_ts_ms "
+    "FROM aml_hi_large.raw_transactions) TO '{uri}' WITH (format = 'PARQUET', compression = 'ZSTD')"
+)
+SCORES_DIR = ROOT / "var" / "m12" / "scores"
+LABELS_DIR = ROOT / "var" / "m12" / "labels"
+
+
+def fetch_scores() -> int:
+    """Download the scoring job's output and check its row count against the table's."""
+    account = account_id()
+    aws_cli("s3", "sync", s3(account, "output", "score", "all") + "/", str(SCORES_DIR),
+            "--only-show-errors")  # fmt: skip
+    done = [json.loads(p.read_text()) for p in sorted(SCORES_DIR.glob("done-*.json"))]
+    rows = sum(d["rows_scored"] for d in done)
+    expected = json.loads(
+        (ROOT / "results" / "M09" / "hi_large" / "source_counts.json").read_text()
+    )["rows"]
+    recorded = {d["table_rows_recorded"] for d in done}
+    print(f"{len(done)} instance reports, {rows:,} rows scored; the lake has {expected:,}; "
+          f"the table's snapshot says {recorded}")  # fmt: skip
+    if rows != expected:
+        print("ROW COUNT MISMATCH: do not evaluate")
+        return 1
+    return 0
+
+
+def labels() -> int:
+    """The evaluation's ONE read of the HI-Large labels: an Athena UNLOAD, then a download."""
+    from batch.spark import common
+
+    account = account_id()
+    athena = session().client("athena")
+    uri = s3(account, "output", "labels") + "/"
+    qid = athena.start_query_execution(
+        QueryString=LABEL_QUERY.format(uri=uri),
+        QueryExecutionContext={"Database": "aml_hi_large"},
+        WorkGroup="stream-aml",
+    )["QueryExecutionId"]
+    while True:
+        q = athena.get_query_execution(QueryExecutionId=qid)["QueryExecution"]
+        if q["Status"]["State"] in ("SUCCEEDED", "FAILED", "CANCELLED"):
+            break
+        time.sleep(5)
+    if q["Status"]["State"] != "SUCCEEDED":
+        print(q["Status"].get("StateChangeReason"))
+        return 1
+    scanned = int(q["Statistics"]["DataScannedInBytes"])
+    aws_cli("s3", "sync", uri, str(LABELS_DIR), "--only-show-errors")
+    OUT.mkdir(parents=True, exist_ok=True)
+    common.write_json(
+        OUT / "labels_read.json",
+        {
+            "check": "the evaluation's read of the HI-Large labels (D90): Athena UNLOAD",
+            "query_execution_id": qid,
+            "query": LABEL_QUERY.format(uri="<bucket>/output/labels/"),
+            "data_scanned_bytes": scanned,
+            "usd": round(max(scanned, 10 * 1024 * 1024) / 1e12 * ATHENA_PRICE_PER_TB, 4),
+            **common.provenance(),
+        },
+    )
+    print(f"{scanned:,} bytes scanned -> {LABELS_DIR}")
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("export")
+    sub.add_parser("upload")
+    sub.add_parser("fetch-scores")
+    sub.add_parser("labels")
+    t = sub.add_parser("train")
+    t.add_argument("--instance")
+    t.add_argument("--nthread", type=int, default=12, help="the local fit used 12 cores")
+    s = sub.add_parser("score")
+    s.add_argument("--trial", action="store_true", help="one file per instance; a throughput probe")
+    pt = sub.add_parser("plan-train")
+    pt.add_argument("--instance", default=TRAIN_PREFERENCE[0])
+    pt.add_argument("--nthread", type=int, default=12)
+    ps = sub.add_parser("plan-score")
+    ps.add_argument("--trial", action="store_true")
+    args = p.parse_args(argv)
+    if args.cmd == "export":
+        return export()
+    if args.cmd == "upload":
+        return upload()
+    if args.cmd == "fetch-scores":
+        return fetch_scores()
+    if args.cmd == "labels":
+        return labels()
+    if args.cmd == "train":
+        return train(args.instance, args.nthread)
+    if args.cmd == "score":
+        return score(args.trial)
+    if args.cmd == "plan-train":
+        print(
+            json.dumps(training_request("<account>", "PLAN", args.instance, args.nthread), indent=2)
+        )
+    else:
+        print(json.dumps(processing_request("<account>", "PLAN", args.trial), indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

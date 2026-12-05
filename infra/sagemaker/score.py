@@ -1,0 +1,170 @@
+"""Score every row of a features table with one booster, as a SageMaker Processing entry point.
+
+M12 step 5 (D90). Runs INSIDE the container, started by `ops/sagemaker_job.py score`:
+
+    python score.py --model aml-xgb.ubj --report report.json --out DIR \
+        [--table aml_hi_large.features_tx | --local-glob 'x/*.parquet'] [--shard I/N]
+
+It reads `tx_id` and the model's feature columns of `features_tx` (the table the Glue job wrote:
+85 features and ids, no label, no split, no bank) and writes one Parquet file per input file with
+`(tx_id, score float32, r5_alert bool)`. R5 is the rules baseline's fifth rule,
+`r_returned_funds_24h == 1`, a column of the same table (`ml/rules_baseline.py` `_r5`).
+Nothing else is read: not `raw_transactions`, no label, no split. Labels are joined only in the
+evaluation step, on the laptop (`eval/m12_cross_eval.py`).
+
+The input files come from the Iceberg table's current snapshot through the Glue catalog
+(`pyiceberg`), or from `--local-glob` for a local dry run. With several instances, file i goes to
+instance `i mod N` (sorted by path); `resourceconfig.json` says which instance this is.
+"""
+
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import time
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
+import xgboost as xgb
+
+BATCH_ROWS = 250_000
+RESOURCE_CONFIG = Path("/opt/ml/config/resourceconfig.json")
+ID = "tx_id"
+R5_COLUMN = "r_returned_funds_24h"
+
+
+def shard_of(host_config: dict[str, Any]) -> tuple[int, int]:
+    hosts = sorted(host_config["hosts"])
+    return hosts.index(host_config["current_host"]), len(hosts)
+
+
+def my_files(files: list[str], index: int, count: int) -> list[str]:
+    """File i of the path-sorted list goes to instance i mod count."""
+    return [f for i, f in enumerate(sorted(files)) if i % count == index]
+
+
+def iceberg_files(table_name: str, region: str) -> tuple[list[str], int | None]:
+    """The data files of the table's current snapshot, and its recorded row count."""
+    from pyiceberg.catalog import load_catalog
+
+    catalog = load_catalog("glue", **{"type": "glue", "glue.region": region})
+    table = catalog.load_table(table_name)
+    files = [task.file.file_path for task in table.scan().plan_files()]
+    snap = table.current_snapshot()
+    total = None
+    if snap is not None and snap.summary is not None:
+        raw = snap.summary.additional_properties.get("total-records")
+        total = int(raw) if raw is not None else None
+    return files, total
+
+
+def matrix(batch: pa.RecordBatch, names: list[str]) -> np.ndarray:
+    """float32 features, NaN for null, columns in the model's order."""
+    x = np.empty((batch.num_rows, len(names)), dtype=np.float32)
+    for j, name in enumerate(names):
+        x[:, j] = batch.column(batch.schema.get_field_index(name)).to_numpy(zero_copy_only=False)
+    return x
+
+
+def score_batch(
+    booster: xgb.Booster, batch: pa.RecordBatch, names: list[str], best: int
+) -> pa.Table:
+    scores = booster.predict(
+        xgb.DMatrix(matrix(batch, names), feature_names=names), iteration_range=(0, best + 1)
+    ).astype(np.float32)
+    r5 = batch.column(batch.schema.get_field_index(R5_COLUMN)).to_numpy(zero_copy_only=False)
+    return pa.table(
+        {
+            ID: batch.column(batch.schema.get_field_index(ID)),
+            "score": pa.array(scores, type=pa.float32()),
+            "r5_alert": pa.array(np.asarray(r5, dtype=np.float64) == 1.0, type=pa.bool_()),
+        }
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--model", type=Path, required=True)
+    p.add_argument("--report", type=Path, required=True, help="the training report.json")
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--table", default="aml_hi_large.features_tx")
+    p.add_argument("--region", default=os.environ.get("AWS_REGION", "us-east-2"))
+    p.add_argument("--local-glob", help="score local Parquet files instead of an Iceberg table")
+    p.add_argument("--shard", help="I/N for a local run; on SageMaker resourceconfig.json decides")
+    p.add_argument("--max-files", type=int, help="only the first N files of this shard (a trial)")
+    args = p.parse_args(argv)
+
+    report = json.loads(args.report.read_text())
+    names: list[str] = report["features"]
+    best = int(report["best_iteration"])
+    booster = xgb.Booster()
+    booster.load_model(args.model)
+    if args.shard:
+        index, count = (int(v) for v in args.shard.split("/"))
+        host = f"local-{index}"
+    elif RESOURCE_CONFIG.is_file():
+        index, count = shard_of(json.loads(RESOURCE_CONFIG.read_text()))
+        host = json.loads(RESOURCE_CONFIG.read_text())["current_host"]
+    else:
+        index, count, host = 0, 1, "local"
+
+    expected_rows: int | None = None
+    if args.local_glob:
+        files = sorted(glob.glob(args.local_glob))
+    else:
+        files, expected_rows = iceberg_files(args.table, args.region)
+    mine = my_files(files, index, count)
+    if args.max_files:
+        mine = mine[: args.max_files]
+    print(f"{host}: xgboost {xgb.__version__}; {len(files)} input files, {len(mine)} are mine")
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    columns = [ID, *names]
+    t0, rows = time.perf_counter(), 0
+    for n, path in enumerate(mine):
+        if path.startswith("s3://"):
+            from pyarrow import fs
+
+            filesystem, key = fs.FileSystem.from_uri(path)
+            source = filesystem.open_input_file(key)
+        else:
+            source = path
+        pf = pq.ParquetFile(source)
+        parts = [
+            score_batch(booster, b, names, best)
+            for b in pf.iter_batches(
+                batch_size=BATCH_ROWS, columns=list(dict.fromkeys([*columns, R5_COLUMN]))
+            )  # fmt: skip
+        ]
+        table = pa.concat_tables(parts)
+        rows += table.num_rows
+        pq.write_table(table, args.out / f"scores-{host}-{n:05d}.parquet", compression="zstd")
+        if n % 10 == 0:
+            rate = rows / max(time.perf_counter() - t0, 1e-9)
+            print(
+                f"{host}: file {n + 1}/{len(mine)}, {rows:,} rows, {rate:,.0f} rows/s", flush=True
+            )
+    seconds = time.perf_counter() - t0
+    summary = {
+        "host": host,
+        "shard": f"{index}/{count}",
+        "files_total": len(files),
+        "files_scored": len(mine),
+        "rows_scored": rows,
+        "table_rows_recorded": expected_rows,
+        "seconds": round(seconds, 1),
+        "xgboost": xgb.__version__,
+        "best_iteration": best,
+    }
+    (args.out / f"done-{host}.json").write_text(json.dumps(summary, indent=2))
+    print(json.dumps(summary))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

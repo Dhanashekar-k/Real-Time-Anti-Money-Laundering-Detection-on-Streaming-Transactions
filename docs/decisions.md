@@ -1050,3 +1050,11 @@ Owner's decision, 2026-12-04: EKS Session B (the rate ladder) is not run. The cl
 
 **Nothing in this entry is a result.**
 
+## D91 — M12 build notes and one correction to D90 (written before any AWS resource exists and before any HI-Large label is read)
+
+- **Correction to D90's "Labels" paragraph.** The scoring job reads NO `raw_transactions` column at all. R5 is the fifth rule of the rules baseline, `r_returned_funds_24h == 1` (`ml/rules_baseline.py`, `_r5`), a column of `features_tx`, so the job writes `(tx_id, score, r5_alert)` from `features_tx` alone. (D90 said it also read `amount_paid_usd_cents` for R5; R1 uses it, R5 does not.) Nothing else in D90 changes.
+- **Where the code lives (D68).** `infra/sagemaker/{train,score}.py` (the container scripts), `ops/sagemaker_job.py` (launcher, export, upload, labels read), `ops/sagemaker_preflight.py`, `eval/m12_match.py`, `eval/m12_cross_eval.py`, `infra/terraform/sagemaker/`. No file under `features/ batch/ ml/` is added or changed, so there is nothing to attest.
+- **Recipe fidelity.** The training script is the one fit of `ml/train.py` (unweighted, seed 3, BASE_PARAMS, early stopping 50, 500,000-row iterator batches; parts of 2,000,000 rows keep the batch boundaries). The local fit ran with XGBoost's default thread count, 12 cores on the author's machine, so `nthread` defaults to 12 in the job: thread count can change floating-point summation order, and the match check is a 4-decimal criterion. A larger thread count is possible (a launcher flag) at the risk of failing the check; it is the owner's choice at the approval step.
+- **Execution.** Training job: AWS's `sagemaker-xgboost:3.0-5` image with `xgboost==3.2.0` pip-installed in the job (the local version), CPU `hist` on a GPU instance (the only training quota there is). Scoring: two `ml.t3.xlarge` Processing instances (the quota), each scoring half of the Iceberg data files of `aml_hi_large.features_tx` found through the Glue catalog with `pyiceberg` (no Athena UNLOAD needed for the features; Athena is used once, for the labels, in the evaluation). The model never leaves the job's bucket; the scores are downloaded to `var/m12/`.
+- **Caps.** Training max runtime 75 min, scoring 3 h, one attempt each (`MaximumRetryAttempts` 1), on-demand, no spot, no VPC.
+

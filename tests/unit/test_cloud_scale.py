@@ -836,3 +836,13 @@ def test_replay_does_not_start_when_the_scorer_is_not_available(monkeypatch, cap
         cs, "install_releases", lambda *a, **k: pytest.fail("the replayer was installed")
     )
     assert cs.replay() == 1
+
+
+def test_the_sagemaker_stack_is_known_and_its_bucket_is_recognised_without_a_tag() -> None:
+    assert "sagemaker" in cs.STACKS
+    assert cs.stack_of("stream-aml-sagemaker-111122223333", {}) == "sagemaker"
+    left = [(cs.Leftover("s3", "stream-aml-sagemaker-111122223333", stack="sagemaker"), "session")]
+    clean, _, kept = cs.verdict(left, stack="scale")
+    assert clean and [k.stack for k in kept] == ["sagemaker"]  # kept, not a scale leftover
+    clean, _, _ = cs.verdict(left, stack="sagemaker")
+    assert not clean  # judged under its own stack, the bucket is a leftover

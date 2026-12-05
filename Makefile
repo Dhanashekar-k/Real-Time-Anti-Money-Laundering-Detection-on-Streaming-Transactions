@@ -27,7 +27,8 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
 	agent agent-cases agent-truth agent-eval api ui retrain chaos golden-run reconcile drift-experiment results demo demo-stop demo-full \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
-	guard-crt cloud-images-build cloud-report cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down
+	guard-crt cloud-images-build cloud-report cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down \
+	sagemaker-export sagemaker-plan sagemaker-match cloud-sagemaker-up cloud-sagemaker-upload cloud-sagemaker-train cloud-sagemaker-score-large cloud-sagemaker-eval cloud-sagemaker-down
 
 help: ## list targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -403,6 +404,49 @@ no_lb_guard = @! grep -rIEn "type: *(LoadBalancer|NodePort)" infra/helm 2>/dev/n
 # cloud-down or teardown-check: a teardown must never be blocked by a dependency check.
 guard-crt: ## fail now, not halfway, if this machine's Python cannot use an `aws login` profile (needs the `cloud` group: uv sync)
 	@uv run python -m ops.aws_crt
+
+# ------------------------------------------------- M12: SageMaker (D90). stack=sagemaker; cloud-* need your approval
+TF_SM := infra/terraform/sagemaker
+tf_sm_guard = @test -f $(TF_SM)/terraform.tfvars || { echo "create $(TF_SM)/terraform.tfvars with expected_account_id first" >&2; exit 2; } ; \
+	[ -t 0 ] || { echo "needs an interactive terminal to type 'yes' (stdin is not a TTY): run it in your own terminal" >&2; exit 2; } ; \
+	test -n "$(TF_STATE_BUCKET)" || { echo "state bucket unknown: run make cloud-bootstrap first, or set TF_STATE_BUCKET=" >&2; exit 2; }
+tf_sm_init = env -u TF_CLI_ARGS -u TF_CLI_ARGS_init AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SM) init -input=false -backend-config="bucket=$(TF_STATE_BUCKET)"
+
+sagemaker-export: ## M12, local and free: HI-Medium train (burn-in applied) and val -> Parquet parts under $(AML_DATA_ROOT)/tmp/m12 (the TEST split is never exported; needs the SSD and make up)
+	$(ssd_check)
+	uv run python -m ops.sagemaker_job export
+
+sagemaker-plan: ## M12, free: print the training and scoring job requests (create nothing)
+	uv run python -m ops.sagemaker_job plan-train $(if $(INSTANCE),--instance $(INSTANCE)) $(if $(NTHREAD),--nthread $(NTHREAD))
+	uv run python -m ops.sagemaker_job plan-score $(if $(TRIAL),--trial)
+
+sagemaker-match: ## M12 step 4, local: SageMaker model vs the local HI-Medium champion on the 6,380,410 validation rows (needs make up, the SSD, make cloud-sagemaker-train first)
+	$(ssd_check)
+	uv run python -m eval.m12_match
+
+cloud-sagemaker-up: ## [AWS] apply infra/terraform/sagemaker (bucket with a 7-day lifecycle, execution role, two log groups); asks you to type yes
+	$(tf_sm_guard)
+	$(tf_sm_init)
+	env -u TF_CLI_ARGS -u TF_CLI_ARGS_apply AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SM) apply
+
+cloud-sagemaker-upload: ## [AWS] HI-Medium train + val Parquet and the job scripts -> the bucket (run make sagemaker-export first; TEST is never uploaded)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.sagemaker_job upload
+
+cloud-sagemaker-train: ## [AWS, BILLS] train the HI-Medium champion recipe on SageMaker, download the model: make cloud-sagemaker-train [INSTANCE=ml.g6.12xlarge NTHREAD=12]
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.sagemaker_job train $(if $(INSTANCE),--instance $(INSTANCE)) $(if $(NTHREAD),--nthread $(NTHREAD))
+
+cloud-sagemaker-score-large: ## [AWS, BILLS] score ALL of HI-Large (features from the Glue warehouse) with the model; TRIAL=1 scores one file per instance first
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.sagemaker_job score $(if $(TRIAL),--trial)
+
+cloud-sagemaker-eval: ## [AWS, cents] download the scores, read the HI-Large labels once (Athena UNLOAD), evaluate (T1, T2, tail-free, R5) -> results/M12/hi_large/cross_eval.json
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.sagemaker_job fetch-scores
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.sagemaker_job labels
+	uv run python -m eval.m12_cross_eval
+
+cloud-sagemaker-down: ## [AWS] tear down infra/terraform/sagemaker INCLUDING the bucket's contents; asks you to type yes (results are in results/M12 by then)
+	$(tf_sm_guard)
+	$(tf_sm_init)
+	env -u TF_CLI_ARGS -u TF_CLI_ARGS_destroy AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SM) destroy
 
 cloud-preflight: guard-crt ## [AWS, read-only] does the node profile fit the vCPU quota next to what is running? make cloud-preflight [PROFILE=none|min12|q16|full24]
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale preflight --profile $(NODE_PROFILE)

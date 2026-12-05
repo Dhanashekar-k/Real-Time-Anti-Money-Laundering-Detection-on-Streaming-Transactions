@@ -1,0 +1,210 @@
+"""M12: the job requests are safe by construction, and the two container scripts do what D90 says.
+
+No AWS call is made. The container scripts live in `infra/sagemaker/` (not a package), so they are
+loaded by path.
+"""
+
+import importlib.util
+import json
+from datetime import datetime, timedelta
+from pathlib import Path
+from types import ModuleType
+
+import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
+import pytest
+import xgboost as xgb
+
+from ops import sagemaker_job as sj
+
+pytestmark = pytest.mark.unit
+ROOT = Path(__file__).resolve().parents[2]
+ACCOUNT = "123456789012"
+
+
+def load(name: str) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(
+        f"m12_{name}", ROOT / "infra" / "sagemaker" / f"{name}.py"
+    )
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# --- requests -------------------------------------------------------------------------------
+
+
+def test_the_training_request_is_capped_single_attempt_on_demand_and_has_no_test_channel() -> None:
+    req = sj.training_request(ACCOUNT, "job", "ml.g6.12xlarge", 12)
+    assert req["StoppingCondition"]["MaxRuntimeInSeconds"] <= 7200
+    assert req["RetryStrategy"]["MaximumRetryAttempts"] == 1  # one attempt: no retries
+    assert req["EnableManagedSpotTraining"] is False and "VpcConfig" not in req
+    assert [c["ChannelName"] for c in req["InputDataConfig"]] == ["train", "val", "code"]
+    sj.check_no_test_channel(req)
+    assert req["RoleArn"].endswith(":role/stream-aml-sagemaker-job")
+    assert ACCOUNT in req["OutputDataConfig"]["S3OutputPath"]
+    assert f"xgboost=={sj.XGBOOST}" in req["AlgorithmSpecification"]["ContainerArguments"][0]
+    assert req["HyperParameters"] == {"seed": "3", "nthread": "12"}
+
+
+def test_a_test_channel_is_refused() -> None:
+    req = sj.training_request(ACCOUNT, "job", "ml.g5.4xlarge", 12)
+    req["InputDataConfig"].append(
+        sj.channel("test", sj.s3(ACCOUNT, "input", "hi_medium", "test") + "/")
+    )
+    with pytest.raises(ValueError):
+        sj.check_no_test_channel(req)
+
+
+def test_the_processing_request_reads_only_features_and_the_model() -> None:
+    req = sj.processing_request(ACCOUNT, "score")
+    assert [i["InputName"] for i in req["ProcessingInputs"]] == ["code", "model"]
+    args = req["AppSpecification"]["ContainerArguments"][0]
+    assert "aml_hi_large.features_tx" in args
+    for forbidden in ("raw_transactions", "is_laundering", "split", "label", "patterns"):
+        assert forbidden not in args
+    assert req["StoppingCondition"]["MaxRuntimeInSeconds"] <= 14400
+    cfg = req["ProcessingResources"]["ClusterConfig"]
+    assert cfg["InstanceType"] == "ml.t3.xlarge" and cfg["InstanceCount"] <= 2  # the quota
+    assert "--max-files 1" not in args
+    trial = sj.processing_request(ACCOUNT, "t", trial=True)
+    assert "--max-files 1" in trial["AppSpecification"]["ContainerArguments"][0]
+    assert (
+        trial["StoppingCondition"]["MaxRuntimeInSeconds"]
+        < req["StoppingCondition"]["MaxRuntimeInSeconds"]
+    )
+
+
+def test_costs_are_billable_seconds_times_the_listed_price() -> None:
+    cost = sj.training_cost(
+        {"BillableTimeInSeconds": 1800, "ResourceConfig": {"InstanceType": "ml.g5.8xlarge"}}
+    )
+    assert cost["usd"] == pytest.approx(1800 / 3600 * 3.06)
+    t0 = datetime(2026, 12, 6, 12, 0)
+    pc = sj.processing_cost({
+        "ProcessingStartTime": t0, "ProcessingEndTime": t0 + timedelta(seconds=3600),
+        "ProcessingResources": {"ClusterConfig": {"InstanceType": "ml.t3.xlarge",
+                                                  "InstanceCount": 2}},
+    })  # fmt: skip
+    assert pc["usd"] == pytest.approx(0.4)
+
+
+def test_the_export_part_size_keeps_the_local_batch_boundaries() -> None:
+    assert sj.PART_ROWS % sj.BATCH_ROWS == 0 and sj.BATCH_ROWS == 500_000
+
+
+# --- the training script --------------------------------------------------------------------
+
+
+def write_part(path: Path, x: np.ndarray, y: np.ndarray, names: list[str]) -> None:
+    cols = {"tx_id": pa.array(np.arange(len(x))), "y": pa.array(y.astype(np.int8))}
+    cols |= {n: pa.array(x[:, j].astype(np.float32)) for j, n in enumerate(names)}
+    pq.write_table(pa.table(cols), path)
+
+
+def test_the_part_iterator_serves_fixed_batches_in_file_order_and_keeps_nan(tmp_path: Path) -> None:
+    train = load("train")
+    train.BATCH_ROWS = 3
+    names = ["a", "b"]
+    x = np.arange(24, dtype=np.float32).reshape(12, 2)
+    x[4, 1] = np.nan
+    y = (np.arange(12) % 2).astype(np.int8)
+    write_part(tmp_path / "part-00000.parquet", x[:6], y[:6], names)
+    write_part(tmp_path / "part-00001.parquet", x[6:], y[6:], names)
+    files = sorted(tmp_path.glob("part-*.parquet"))
+    seen: list[tuple[np.ndarray, np.ndarray]] = []
+
+    def feed(data: np.ndarray, label: np.ndarray, feature_names: list[str]) -> None:
+        seen.append((data.copy(), label.copy()))
+        assert feature_names == names
+
+    it = train.PartIter(files, names)
+    while it.next(feed):
+        pass
+    assert [len(d) for d, _ in seen] == [3, 3, 3, 3]
+    assert np.array_equal(np.vstack([d for d, _ in seen]), x, equal_nan=True)
+    assert np.array_equal(np.concatenate([lab for _, lab in seen]), y)
+    seen.clear()
+    it.reset()
+    assert it.next(feed) and np.array_equal(seen[0][0], x[:3], equal_nan=True)  # starts over
+
+
+def test_the_script_trains_and_reports_on_a_toy_split(tmp_path: Path, monkeypatch) -> None:
+    train = load("train")
+    rng = np.random.default_rng(0)
+    names = [f"f{i}" for i in range(4)]
+    x = rng.normal(size=(2000, 4)).astype(np.float32)
+    y = (x[:, 0] + 0.3 * rng.normal(size=2000) > 1.0).astype(np.int8)
+    for ch, sl in (("train", slice(0, 1500)), ("val", slice(1500, 2000))):
+        (tmp_path / "in" / "data" / ch).mkdir(parents=True)
+        write_part(tmp_path / "in" / "data" / ch / "part-00000.parquet", x[sl], y[sl], names)
+    hp = tmp_path / "hp.json"
+    hp.write_text(json.dumps({"seed": "3", "nthread": "2", "max_rounds": "30"}))
+    monkeypatch.setattr(train, "CHANNELS", tmp_path / "in" / "data")
+    monkeypatch.setattr(train, "MODEL_DIR", tmp_path / "model")
+    monkeypatch.setattr(train, "HYPERPARAMETERS", hp)
+    assert train.main() == 0
+    report = json.loads((tmp_path / "model" / "report.json").read_text())
+    assert report["seed"] == 3 and report["variant"] == "unweighted" and report["nthread"] == 2
+    assert (
+        report["train_rows"] == 1500 and report["val_rows"] == 500 and report["features"] == names
+    )
+    assert 0.0 < report["val_pr_auc"] <= 1.0
+    booster = xgb.Booster()
+    booster.load_model(tmp_path / "model" / "aml-xgb.ubj")
+    assert booster.num_features() == 4
+
+
+# --- the scoring script ---------------------------------------------------------------------
+
+
+def test_files_are_split_round_robin_over_the_sorted_paths() -> None:
+    score = load("score")
+    files = [f"s3://b/data/{c}.parquet" for c in "edcba"]
+    a, b = score.my_files(files, 0, 2), score.my_files(files, 1, 2)
+    assert sorted(a + b) == sorted(files) and not set(a) & set(b)
+    assert a == ["s3://b/data/a.parquet", "s3://b/data/c.parquet", "s3://b/data/e.parquet"]
+    assert score.shard_of({"hosts": ["algo-2", "algo-1"], "current_host": "algo-2"}) == (1, 2)
+
+
+def test_the_scores_equal_a_local_predict_and_r5_is_the_returned_funds_column(
+    tmp_path: Path,
+) -> None:
+    score = load("score")
+    rng = np.random.default_rng(1)
+    names = ["f0", "f1", "r_returned_funds_24h"]
+    x = rng.normal(size=(600, 3)).astype(np.float32)
+    x[:, 2] = (rng.random(600) > 0.9).astype(np.float32)
+    x[5, 0] = np.nan
+    y = (x[:, 0] > 0.8).astype(int)
+    booster = xgb.train(
+        {"objective": "binary:logistic", "seed": 3}, xgb.DMatrix(x, y, feature_names=names), 10
+    )
+    model = tmp_path / "m.ubj"
+    booster.save_model(model)
+    report = tmp_path / "report.json"
+    report.write_text(json.dumps({"features": names, "best_iteration": 7}))
+    data_dir = tmp_path / "feat"
+    data_dir.mkdir()
+    write_part(data_dir / "a.parquet", x[:400], y[:400], names)
+    write_part(data_dir / "b.parquet", x[400:], y[400:], names)
+    out = tmp_path / "out"
+    rc = score.main(["--model", str(model), "--report", str(report), "--out", str(out),
+                     "--local-glob", str(data_dir / "*.parquet")])  # fmt: skip
+    assert rc == 0
+    got = pa.concat_tables([pq.read_table(f) for f in sorted(out.glob("scores-*.parquet"))])
+    assert got.column_names == ["tx_id", "score", "r5_alert"]  # no label, no split, no bank
+    want = booster.predict(xgb.DMatrix(x, feature_names=names), iteration_range=(0, 8))
+    assert np.array_equal(got.column("score").to_numpy(), want.astype(np.float32))
+    assert np.array_equal(got.column("r5_alert").to_numpy(), x[:, 2] == 1.0)
+    done = json.loads(next(out.glob("done-*.json")).read_text())
+    assert done["rows_scored"] == 600 and done["files_scored"] == 2
+
+
+def test_the_scoring_script_never_names_a_label_or_the_raw_table() -> None:
+    text = (ROOT / "infra" / "sagemaker" / "score.py").read_text()
+    body = text.split('"""', 2)[2]  # everything after the module docstring
+    for word in ("is_laundering", "raw_transactions", "pattern_type", "owner_bank"):
+        assert word not in body

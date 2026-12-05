@@ -45,11 +45,15 @@ LABEL = {
     "eval/m10_study.py": "M10 study truth table; service role only, aml_api has no grant",
     "stream/replayer/columns.py": "docstring: never selected",
     "ops/cloud_glue.py": OPS_ATHENA,
+    "ops/sagemaker_job.py": "M12: the ONE Athena read of the HI-Large labels, after scoring",
+    "eval/m12_cross_eval.py": "M12: joins HI-Large labels to scores; no feature path",
 }
 
 # may name the raw table (SELECT * on it returns the label)
 RAW_TABLE = {
     "ops/cloud_glue.py",  # OPS_ATHENA
+    "ops/sagemaker_job.py",  # M12: the one Athena read of the HI-Large labels, after scoring
+    "eval/m12_cross_eval.py",  # M12: the evaluation says where its labels come from
     "batch/spark/csv_to_iceberg.py",
     "batch/spark/eda.py",
     "batch/spark/features.py",
