@@ -1,0 +1,163 @@
+{
+  "check": "SageMaker preflight (M12 step 1): quotas, plan and on-demand prices; read-only",
+  "cpu_training_types_with_quota_above_zero": [],
+  "free_plan": {
+    "accountPlanExpirationDate": "2027-05-17T04:05:24.439000+00:00",
+    "accountPlanRemainingCredits": {
+      "amount": 144.095527,
+      "unit": "USD"
+    },
+    "accountPlanStatus": "ACTIVE",
+    "accountPlanType": "FREE"
+  },
+  "git_dirty": true,
+  "git_sha": "ab8aacf4ee38523eaa3b9d1cf0c51ed210024776",
+  "instance_totals": "Number of instances across all training jobs: 4; across all processing jobs: 4",
+  "note": "Quota 0 for every CPU instance type in both job kinds. Training quota exists only for GPU types (1 instance each); processing only for ml.t3.medium/large/xlarge. XGBoost hist runs on the CPU of a GPU instance. No quota increase was requested.",
+  "processing_candidates": {
+    "ml.c5.9xlarge": {
+      "memory": "72 GiB",
+      "quota": 0.0,
+      "usagetype": "USE2-Processing:ml.c5.9xlarge",
+      "usd_per_hour": 1.836,
+      "vcpus": 36
+    },
+    "ml.m5.12xlarge": {
+      "memory": "192 GiB",
+      "quota": 0.0,
+      "usagetype": "USE2-Processing:ml.m5.12xlarge",
+      "usd_per_hour": 2.765,
+      "vcpus": 48
+    },
+    "ml.m5.4xlarge": {
+      "memory": "64 GiB",
+      "quota": 0.0,
+      "usagetype": "USE2-Processing:ml.m5.4xlarge",
+      "usd_per_hour": 0.922,
+      "vcpus": 16
+    },
+    "ml.m5.8xlarge": {
+      "quota": null,
+      "vcpus": 32
+    },
+    "ml.t3.large": {
+      "memory": "8 GiB",
+      "quota": 4.0,
+      "usagetype": "USE2-Processing:ml.t3.large",
+      "usd_per_hour": 0.1,
+      "vcpus": 2
+    },
+    "ml.t3.xlarge": {
+      "memory": "16 GiB",
+      "quota": 2.0,
+      "usagetype": "USE2-Processing:ml.t3.xlarge",
+      "usd_per_hour": 0.2,
+      "vcpus": 4
+    }
+  },
+  "processing_types_with_quota_above_zero": [
+    "ml.t3.large",
+    "ml.t3.medium",
+    "ml.t3.xlarge"
+  ],
+  "profile": "stream-aml",
+  "region": "us-east-2",
+  "requested_cpu_types": {
+    "ml.c5.9xlarge": {
+      "processing_quota": 0.0,
+      "training_quota": 0.0
+    },
+    "ml.m5.12xlarge": {
+      "processing_quota": 0.0,
+      "training_quota": 0.0
+    },
+    "ml.m5.4xlarge": {
+      "processing_quota": 0.0,
+      "training_quota": 0.0
+    },
+    "ml.m5.8xlarge": {
+      "processing_quota": null,
+      "training_quota": null
+    }
+  },
+  "timestamp": "2026-12-05T06:54:02+00:00",
+  "training_candidates": {
+    "ml.g5.12xlarge": {
+      "memory": "192 GiB",
+      "quota": 1.0,
+      "usagetype": "USE2-Train:ml.g5.12xlarge",
+      "usd_per_hour": 7.09,
+      "vcpus": 48
+    },
+    "ml.g5.4xlarge": {
+      "memory": "64 GiB",
+      "quota": 1.0,
+      "usagetype": "USE2-Train:ml.g5.4xlarge",
+      "usd_per_hour": 2.03,
+      "vcpus": 16
+    },
+    "ml.g5.8xlarge": {
+      "memory": "128 GiB",
+      "quota": 1.0,
+      "usagetype": "USE2-Train:ml.g5.8xlarge",
+      "usd_per_hour": 3.06,
+      "vcpus": 32
+    },
+    "ml.g6.12xlarge": {
+      "memory": "192 GiB",
+      "quota": 1.0,
+      "usagetype": "USE2-Train:ml.g6.12xlarge",
+      "usd_per_hour": 5.752,
+      "vcpus": 48
+    },
+    "ml.g6.4xlarge": {
+      "memory": "64 GiB",
+      "quota": 1.0,
+      "usagetype": "USE2-Train:ml.g6.4xlarge",
+      "usd_per_hour": 1.654,
+      "vcpus": 16
+    },
+    "ml.g6.8xlarge": {
+      "memory": "128 GiB",
+      "quota": 1.0,
+      "usagetype": "USE2-Train:ml.g6.8xlarge",
+      "usd_per_hour": 2.518,
+      "vcpus": 32
+    },
+    "ml.g6e.12xlarge": {
+      "memory": "384 GiB",
+      "quota": 1.0,
+      "usagetype": "USE2-Train:ml.g6e.12xlarge",
+      "usd_per_hour": 13.12,
+      "vcpus": 48
+    }
+  },
+  "training_types_with_quota_above_zero": [
+    "ml.g5.12xlarge",
+    "ml.g5.16xlarge",
+    "ml.g5.2xlarge",
+    "ml.g5.4xlarge",
+    "ml.g5.8xlarge",
+    "ml.g5.xlarge",
+    "ml.g6.12xlarge",
+    "ml.g6.16xlarge",
+    "ml.g6.2xlarge",
+    "ml.g6.4xlarge",
+    "ml.g6.8xlarge",
+    "ml.g6.xlarge",
+    "ml.g6e.12xlarge",
+    "ml.g6e.16xlarge",
+    "ml.g6e.2xlarge",
+    "ml.g6e.4xlarge",
+    "ml.g6e.8xlarge",
+    "ml.g6e.xlarge",
+    "ml.g7.12xlarge",
+    "ml.g7.2xlarge",
+    "ml.g7.4xlarge",
+    "ml.g7.8xlarge",
+    "ml.g7e.12xlarge",
+    "ml.g7e.2xlarge",
+    "ml.g7e.4xlarge",
+    "ml.g7e.8xlarge"
+  ]
+}
