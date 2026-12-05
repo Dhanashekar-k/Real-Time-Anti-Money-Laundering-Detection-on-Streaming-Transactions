@@ -142,12 +142,41 @@ or a restart is clean). Start `make api DB=aml_m10_study` and `make ui`. Browser
 3. They type their code (`Rn`) once on the start screen. The bank field can stay as it is.
 4. Say: "22 cases, two practice first. Work at your own pace." Sit out of view of the screen.
 5. Do not help with a case, do not react to decisions, do not say how they are doing.
+   Tell them once (Amendment 1): "Use **Next case** when you are done; please don't reload the page
+   or go back to the queue in the middle of a case." The case page repeats it in one line.
 6. At the end the three Likert questions appear; wait until the thank-you screen.
 7. Say nothing about correctness. If asked: "After all sessions."
-**After each person:** `make triage-export` (writes `results/M10/triage_raw.csv`, anonymized).
+**After each person:** `make triage-export` (writes `results/M10/triage_raw.csv`, anonymized; since
+Amendment 1 it also has `n_view_starts` and `seconds_from_first_view`). If you saw someone reload or
+go back to the queue mid-case, note which case and when; the export counts those re-opens anyway.
 **After the last:** `make triage-summary`, commit `results/M10/` (raw CSV and summary), then and
 only then may you look at who got what right.
 **If something breaks mid-session:** note the time, `make study-reset R=Rn`, start that person over
 (fresh cases are not an option: they have seen them) or drop the session, and say so in the report.
 **Never:** edit `aml_m10_study` by hand, run a rehearsal under a real code without resetting, or
 put dry-run numbers in `results/M10/` (the dry run uses `R0-dryrun` in a throwaway copy).
+
+## 8. Amendment 1 (2026-12-04): timing rule caveat, written before any real session
+Found in the UI pilot, before any real session. The rule in section 5 (time per case = `decided_at`
+minus the reviewer's **latest** `view_start` on that case) is kept as the **primary** rule, unchanged.
+Its weakness: every time a case page is opened, a `view_start` is stored, so a page reload or a
+return from the queue to the case restarts that case's clock and makes its time **shorter** than the
+time the person spent on the case. Before this amendment nothing recorded how often that happened.
+
+- **Primary rule (unchanged):** `seconds` = `decided_at` minus the latest `view_start`.
+- **Secondary rule (added):** `seconds_from_first_view` = `decided_at` minus the **first**
+  `view_start` on that case. It includes any time the person spent away from the case page between
+  two opens, so it can be too long. Neither rule is the "true" time; they bracket it.
+- **Added to the export** (`triage_raw.csv`): `n_view_starts` (how many times the case page was
+  opened before the decision) and `seconds_from_first_view`.
+- **Added to the summary** (`triage_summary.json`, key `timing`): per mode, how many study decisions
+  had `n_view_starts` above 1 (k of n), and the pooled median seconds under both rules. Nothing else
+  in the analysis changes; it stays descriptive, no test statistic. A reader should treat a median
+  difference as less trustworthy the more decisions were re-opened.
+- **Reviewer instruction (added to the training and to the case page, study mode only):** "Please use
+  *Next case*; don't reload or go back to the queue mid-case." The case page shows this as one line
+  and the operator says it once at the start of the session (checklist step 5). Practice cases are
+  not exempt from the instruction but stay out of every figure.
+- **Records:** `make triage-summary` records the SHA of this amendment next to the original protocol
+  commit (`4c45bce`), under `protocol` in `triage_summary.json`.
+- Nothing about the cases, the design, the consent text or the other measures changes.
