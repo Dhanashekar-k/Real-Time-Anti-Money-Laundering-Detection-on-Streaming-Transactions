@@ -48,3 +48,6 @@ results/M09/smoke/
 
 # customer sample files (M10): synthetic, derived from the licensed dataset
 data/samples/
+
+# private notes (resume bullets, drafts); never published
+private/
