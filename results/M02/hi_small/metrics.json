@@ -662,7 +662,7 @@
       "n_resamples": 1000,
       "seed": 0
     },
-    "model": "aml-xgb v3 (alias champion)",
+    "model": "aml-xgb v3 (alias champion_hi_small)",
     "primary_operating_point": "per-bank F1-optimal threshold chosen on val",
     "tail_days": [
       19246,
@@ -679,7 +679,7 @@
   },
   "dataset": "hi_small",
   "git_dirty": false,
-  "git_sha": "e4f43d552aa41fefae77d69b2742d0117bd26f72",
+  "git_sha": "eea12b97d6cae1bc2b74adeb1884bcee9fe51af9",
   "golden_status": {
     "provisional": false,
     "scenarios": 11,
@@ -743,5 +743,5 @@
       "B": 0.2724377512931824
     }
   },
-  "timestamp": "2026-11-22T23:12:26+00:00"
+  "timestamp": "2026-12-05T05:19:41+00:00"
 }
