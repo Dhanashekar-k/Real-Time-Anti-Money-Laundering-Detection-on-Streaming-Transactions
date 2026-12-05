@@ -25,7 +25,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 .PHONY: help up up-all rebuild down ps logs nuke-local dirs bootstrap fmt lint tf-check test itest test-rls topics \
 	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench bank-c-sample budget-threshold study-seed study-reset triage-export triage-summary \
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
-	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos golden-run reconcile drift-experiment results demo \
+	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos golden-run reconcile drift-experiment results demo demo-stop demo-full \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
 	guard-crt cloud-images-build cloud-report cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down
 
@@ -314,7 +314,13 @@ reconcile: ## M8: re-summarize results/M08/run_*/reconcile.json into results/M08
 drift-experiment: ## M8 v2: PHASE=false-alarm (default; unshifted replay -> results/M08/drift/<day>.json + drift_false_alarm.json) | PHASE=shift SHIFT="bank=bank_b,from_day=2022-09-09,kind=amount_scale,factor=3" (-> drift_shift_run_f<factor>.json) | PHASE=report (false-alarm check + the factor sweep drift_shift_run_f*.json -> drift_experiment.json)
 	$(ssd_check)
 	uv run python -m ops.drift_experiment $(or $(PHASE),false-alarm) $(if $(SHIFT),--shift "$(SHIFT)") $(if $(SPEEDUP),--speedup $(SPEEDUP))
-results demo: ; $(call stub,M11)
+results: ; $(call stub,M11)
+demo: ## M11: HI-Small from a clean clone to alerts + the review UI, timed per stage (DEMO_LLM=1 adds capped live drafting; MODEL=artifact skips local training; results/M11/demo_timing.json)
+	uv run python -m ops.demo run $(if $(MODEL),--model $(MODEL)) $(if $(NO_SERVE),--no-serve)
+demo-stop: ## M11: stop what `make demo` started (API, UI, scorer, alert service, Flink job); the docker stack stays up
+	uv run python -m ops.demo stop
+demo-full: ## M11: the demo plus every HI-Small evaluation from scratch (eval, parity, restart, latency, chaos); hours, see docs/demo.md
+	uv run python -m ops.demo full
 teardown-check: ## [AWS, read-only] nothing of the scale stack (tag stack=scale) is left, and what blocks deleting the VPC; must say CLEAN. Other stacks are listed as kept with their monthly cost. STACK=glue|bootstrap|all judges those instead
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale teardown-check --stack $(or $(STACK),scale)
 
