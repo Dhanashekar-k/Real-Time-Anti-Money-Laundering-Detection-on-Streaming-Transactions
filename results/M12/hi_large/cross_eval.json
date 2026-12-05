@@ -1,0 +1,627 @@
+{
+  "check": "L and S on HI-Large, a dataset neither model ever saw (D90, D93); no preference",
+  "dataset": "hi_large",
+  "gap_S_minus_L": {
+    "all_scored_rows_pr_auc": 0.013986169764389378,
+    "test_all": {
+      "f1_T1_hi_medium_frozen": 0.00910409094068787,
+      "f1_T2_hi_large_val_recalibrated": 0.011217662629434577,
+      "pr_auc": 0.009942911969582524
+    },
+    "test_without_tail": {
+      "f1_T1_hi_medium_frozen": 0.008312518129903523,
+      "f1_T2_hi_large_val_recalibrated": 0.008781134040828142,
+      "pr_auc": 0.00837169520435238
+    }
+  },
+  "git_dirty": false,
+  "git_sha": "67ca84e25b2de259dbcc0d7b6b8fb1312eaa656a",
+  "jobs": {
+    "scoring": {
+      "billable_seconds_per_instance": 1706,
+      "instance_type": "ml.t3.xlarge",
+      "instances": 2,
+      "job": "aml-score-hi-large-20261205-100944",
+      "usd": 0.1896
+    },
+    "scoring_instances": [
+      {
+        "files_scored": 256,
+        "host": "algo-1",
+        "rows_per_second": 57004,
+        "rows_scored": 89849246,
+        "seconds": 1576.2,
+        "shard": "0/2"
+      },
+      {
+        "files_scored": 256,
+        "host": "algo-2",
+        "rows_per_second": 56665,
+        "rows_scored": 89852983,
+        "seconds": 1585.7,
+        "shard": "1/2"
+      }
+    ],
+    "training_S": {
+      "billable_seconds": 525,
+      "instance_type": "ml.g6.4xlarge",
+      "job": "aml-xgb-hi-medium-20261205-091549",
+      "usd": 0.2412
+    }
+  },
+  "models": {
+    "L": "aml-xgb v5, the local champion (the shipped model)",
+    "S": "SageMaker-trained, same recipe: job aml-xgb-hi-medium-20261205-091549",
+    "match_check": "results/M12/hi_large/match_check.json (failed; D92, D93)"
+  },
+  "per_model": {
+    "L": {
+      "all_scored_rows": {
+        "label": "includes HI-Large train/val rows; the model never saw any HI-Large row",
+        "positives": 225546,
+        "pr_auc": 0.5170651094815749,
+        "pr_auc_by_split": {
+          "test": 0.6352755807739924,
+          "train": 0.4481812940941844,
+          "val": 0.5026813267653464
+        },
+        "rows": 179702229
+      },
+      "sparse_days": {
+        "fraction": 0.1,
+        "leading": [],
+        "n_days": 165,
+        "reference_rows_per_day": 1929742,
+        "threshold_rows": 192974.2,
+        "trailing": [
+          "2022-11-06",
+          "2022-11-07",
+          "2022-11-08",
+          "2022-11-09",
+          "2022-11-10",
+          "2022-11-11",
+          "2022-11-12",
+          "2022-11-13",
+          "2022-11-14",
+          "2022-11-15",
+          "2022-11-16",
+          "2022-11-17",
+          "2022-11-18",
+          "2022-11-19",
+          "2022-11-20",
+          "2022-11-21",
+          "2022-11-22",
+          "2022-11-23",
+          "2022-11-24",
+          "2022-11-25",
+          "2022-11-26",
+          "2022-11-27",
+          "2022-11-28",
+          "2022-11-29",
+          "2022-11-30",
+          "2022-12-01",
+          "2022-12-02",
+          "2022-12-03",
+          "2022-12-04",
+          "2022-12-05",
+          "2022-12-06",
+          "2022-12-07",
+          "2022-12-08",
+          "2022-12-09",
+          "2022-12-10",
+          "2022-12-11",
+          "2022-12-12",
+          "2022-12-13",
+          "2022-12-14",
+          "2022-12-15",
+          "2022-12-16",
+          "2022-12-17",
+          "2022-12-18",
+          "2022-12-19",
+          "2022-12-20",
+          "2022-12-21",
+          "2022-12-22",
+          "2022-12-23",
+          "2022-12-24",
+          "2022-12-25",
+          "2022-12-26",
+          "2022-12-27",
+          "2022-12-28",
+          "2022-12-29",
+          "2022-12-30",
+          "2022-12-31",
+          "2023-01-01",
+          "2023-01-02",
+          "2023-01-03",
+          "2023-01-04",
+          "2023-01-05",
+          "2023-01-06",
+          "2023-01-07",
+          "2023-01-08",
+          "2023-01-09",
+          "2023-01-10",
+          "2023-01-11",
+          "2023-01-12"
+        ]
+      },
+      "split_positives": {
+        "test": 71304,
+        "train": 108030,
+        "val": 46212
+      },
+      "split_rows": {
+        "test": 35940972,
+        "train": 107820123,
+        "val": 35941134
+      },
+      "test_all": {
+        "at_rules_alert_volume": {
+          "at_matched_alerts": null,
+          "at_matched_recall": {
+            "alerts": 20068,
+            "alerts_per_day": 230.66666666666666,
+            "f1": 0.4192969399816136,
+            "fp": 912,
+            "precision": 0.9545545146501894,
+            "recall": 0.2686525300123415,
+            "threshold": 1.0,
+            "tp": 19156
+          },
+          "fp_reduction": null,
+          "label": "threshold set on these rows by matching R5's alert count (comparison only)",
+          "tp_ratio": null
+        },
+        "model": {
+          "T1_hi_medium_frozen": {
+            "alerts": 47979,
+            "alerts_per_day": 551.4827586206897,
+            "f1": 0.6453224684154489,
+            "fn": 32816,
+            "fp": 9491,
+            "precision": 0.8021842889597532,
+            "recall": 0.5397733647481208,
+            "tp": 38488
+          },
+          "T2_hi_large_val_recalibrated": {
+            "alerts": 48439,
+            "alerts_per_day": 556.7701149425287,
+            "f1": 0.6450147399012885,
+            "fn": 32686,
+            "fp": 9821,
+            "precision": 0.7972501496727843,
+            "recall": 0.5415965443733872,
+            "tp": 38618
+          }
+        },
+        "positives": 71304,
+        "pr_auc": 0.6352755807739924,
+        "roc_auc": 0.9755060379875631,
+        "rows": 35940972,
+        "rules_baseline_R5": {
+          "alerts": 8863,
+          "alerts_per_day": 101.8735632183908,
+          "f1": 0.036498808736762006,
+          "fn": 69841,
+          "fp": 7400,
+          "precision": 0.1650682613110685,
+          "recall": 0.020517783013575677,
+          "tp": 1463
+        }
+      },
+      "test_without_tail": {
+        "at_rules_alert_volume": {
+          "at_matched_alerts": null,
+          "at_matched_recall": {
+            "alerts": 10344,
+            "alerts_per_day": 544.421052631579,
+            "f1": 0.3376732026143791,
+            "fp": 657,
+            "precision": 0.9364849187935035,
+            "recall": 0.20597053007590738,
+            "threshold": 1.0,
+            "tp": 9687
+          },
+          "fp_reduction": null,
+          "label": "threshold set on these rows by matching R5's alert count (comparison only)",
+          "tp_ratio": null
+        },
+        "model": {
+          "T1_hi_medium_frozen": {
+            "alerts": 30167,
+            "alerts_per_day": 1587.7368421052631,
+            "f1": 0.550532397212363,
+            "fn": 25781,
+            "fp": 8917,
+            "precision": 0.7044121059435807,
+            "recall": 0.45182964427717887,
+            "tp": 21250
+          },
+          "T2_hi_large_val_recalibrated": {
+            "alerts": 30558,
+            "alerts_per_day": 1608.3157894736842,
+            "f1": 0.5494077768755881,
+            "fn": 25717,
+            "fp": 9244,
+            "precision": 0.6974932914457752,
+            "recall": 0.4531904488528843,
+            "tp": 21314
+          }
+        },
+        "positives": 47031,
+        "pr_auc": 0.4993759051328939,
+        "roc_auc": 0.9710449812821994,
+        "rows": 35900253,
+        "rules_baseline_R5": {
+          "alerts": 8579,
+          "alerts_per_day": 451.5263157894737,
+          "f1": 0.042582269376011506,
+          "fn": 45847,
+          "fp": 7395,
+          "precision": 0.1380114232428022,
+          "recall": 0.025174884650549637,
+          "tp": 1184
+        }
+      },
+      "thresholds": {
+        "T1_hi_medium_frozen": {
+          "A": 0.2957690954208374,
+          "B": 0.2989257276058197
+        },
+        "T2_details": {
+          "A": {
+            "budget": {
+              "alerts": 0,
+              "alerts_per_day": 0.0,
+              "n_days": 21,
+              "note": "the top group of tied scores exceeds the budget, so nothing alerts",
+              "target_alerts": 4200,
+              "threshold": 1.0000000000000002
+            },
+            "f1_optimal": {
+              "alerts": 14430,
+              "f1": 0.5170092223266686,
+              "precision": 0.7051282051282052,
+              "recall": 0.4081264289438851,
+              "threshold": 0.3041893541812897,
+              "val_alerts_per_day": 687.1428571428571
+            }
+          },
+          "B": {
+            "budget": {
+              "alerts": 0,
+              "alerts_per_day": 0.0,
+              "n_days": 21,
+              "note": "the top group of tied scores exceeds the budget, so nothing alerts",
+              "target_alerts": 4200,
+              "threshold": 1.0000000000000002
+            },
+            "f1_optimal": {
+              "alerts": 15618,
+              "f1": 0.5913439388601317,
+              "precision": 0.6985529517223716,
+              "recall": 0.5126638785771346,
+              "threshold": 0.27970385551452637,
+              "val_alerts_per_day": 743.7142857142857
+            }
+          }
+        },
+        "T2_hi_large_val_recalibrated": {
+          "A": 0.3041893541812897,
+          "B": 0.27970385551452637
+        },
+        "budget_k200_under_T2": {
+          "A": {
+            "alerts": 0,
+            "alerts_per_day": 0.0,
+            "n_days": 21,
+            "note": "the top group of tied scores exceeds the budget, so nothing alerts",
+            "target_alerts": 4200,
+            "threshold": 1.0000000000000002
+          },
+          "B": {
+            "alerts": 0,
+            "alerts_per_day": 0.0,
+            "n_days": 21,
+            "note": "the top group of tied scores exceeds the budget, so nothing alerts",
+            "target_alerts": 4200,
+            "threshold": 1.0000000000000002
+          }
+        }
+      }
+    },
+    "S": {
+      "all_scored_rows": {
+        "label": "includes HI-Large train/val rows; the model never saw any HI-Large row",
+        "positives": 225546,
+        "pr_auc": 0.5310512792459643,
+        "pr_auc_by_split": {
+          "test": 0.6452184927435749,
+          "train": 0.4649291413053203,
+          "val": 0.5160174079341574
+        },
+        "rows": 179702229
+      },
+      "sparse_days": {
+        "fraction": 0.1,
+        "leading": [],
+        "n_days": 165,
+        "reference_rows_per_day": 1929742,
+        "threshold_rows": 192974.2,
+        "trailing": [
+          "2022-11-06",
+          "2022-11-07",
+          "2022-11-08",
+          "2022-11-09",
+          "2022-11-10",
+          "2022-11-11",
+          "2022-11-12",
+          "2022-11-13",
+          "2022-11-14",
+          "2022-11-15",
+          "2022-11-16",
+          "2022-11-17",
+          "2022-11-18",
+          "2022-11-19",
+          "2022-11-20",
+          "2022-11-21",
+          "2022-11-22",
+          "2022-11-23",
+          "2022-11-24",
+          "2022-11-25",
+          "2022-11-26",
+          "2022-11-27",
+          "2022-11-28",
+          "2022-11-29",
+          "2022-11-30",
+          "2022-12-01",
+          "2022-12-02",
+          "2022-12-03",
+          "2022-12-04",
+          "2022-12-05",
+          "2022-12-06",
+          "2022-12-07",
+          "2022-12-08",
+          "2022-12-09",
+          "2022-12-10",
+          "2022-12-11",
+          "2022-12-12",
+          "2022-12-13",
+          "2022-12-14",
+          "2022-12-15",
+          "2022-12-16",
+          "2022-12-17",
+          "2022-12-18",
+          "2022-12-19",
+          "2022-12-20",
+          "2022-12-21",
+          "2022-12-22",
+          "2022-12-23",
+          "2022-12-24",
+          "2022-12-25",
+          "2022-12-26",
+          "2022-12-27",
+          "2022-12-28",
+          "2022-12-29",
+          "2022-12-30",
+          "2022-12-31",
+          "2023-01-01",
+          "2023-01-02",
+          "2023-01-03",
+          "2023-01-04",
+          "2023-01-05",
+          "2023-01-06",
+          "2023-01-07",
+          "2023-01-08",
+          "2023-01-09",
+          "2023-01-10",
+          "2023-01-11",
+          "2023-01-12"
+        ]
+      },
+      "split_positives": {
+        "test": 71304,
+        "train": 108030,
+        "val": 46212
+      },
+      "split_rows": {
+        "test": 35940972,
+        "train": 107820123,
+        "val": 35941134
+      },
+      "test_all": {
+        "at_rules_alert_volume": {
+          "at_matched_alerts": {
+            "alerts": 8863,
+            "alerts_per_day": 101.8735632183908,
+            "f1": 0.20816545461349434,
+            "fp": 519,
+            "precision": 0.9414419496784384,
+            "recall": 0.11702008302479525,
+            "threshold": 0.9987688660621643,
+            "tp": 8344
+          },
+          "at_matched_recall": {
+            "alerts": 1636,
+            "alerts_per_day": 18.804597701149426,
+            "f1": 0.04019742253907321,
+            "fp": 170,
+            "precision": 0.8960880195599022,
+            "recall": 0.020559856389543364,
+            "threshold": 0.99998939037323,
+            "tp": 1466
+          },
+          "fp_reduction": 0.9298648648648649,
+          "label": "threshold set on these rows by matching R5's alert count (comparison only)",
+          "tp_ratio": 5.70334928229665
+        },
+        "model": {
+          "T1_hi_medium_frozen": {
+            "alerts": 47976,
+            "alerts_per_day": 551.448275862069,
+            "f1": 0.6544265593561368,
+            "fn": 32274,
+            "fp": 8946,
+            "precision": 0.8135317658829415,
+            "recall": 0.5473746213396163,
+            "tp": 39030
+          },
+          "T2_hi_large_val_recalibrated": {
+            "alerts": 49452,
+            "alerts_per_day": 568.4137931034483,
+            "f1": 0.6562324025307231,
+            "fn": 31682,
+            "fp": 9830,
+            "precision": 0.8012213863948879,
+            "recall": 0.5556771008639066,
+            "tp": 39622
+          }
+        },
+        "positives": 71304,
+        "pr_auc": 0.6452184927435749,
+        "roc_auc": 0.988299944697393,
+        "rows": 35940972,
+        "rules_baseline_R5": {
+          "alerts": 8863,
+          "alerts_per_day": 101.8735632183908,
+          "f1": 0.036498808736762006,
+          "fn": 69841,
+          "fp": 7400,
+          "precision": 0.1650682613110685,
+          "recall": 0.020517783013575677,
+          "tp": 1463
+        }
+      },
+      "test_without_tail": {
+        "at_rules_alert_volume": {
+          "at_matched_alerts": {
+            "alerts": 8579,
+            "alerts_per_day": 451.5263157894737,
+            "f1": 0.28462506743391475,
+            "fp": 665,
+            "precision": 0.9224851381279869,
+            "recall": 0.16827199081456912,
+            "threshold": 0.9911927580833435,
+            "tp": 7914
+          },
+          "at_matched_recall": {
+            "alerts": 1355,
+            "alerts_per_day": 71.3157894736842,
+            "f1": 0.048981110238498736,
+            "fp": 170,
+            "precision": 0.8745387453874539,
+            "recall": 0.025196147222045034,
+            "threshold": 0.9999862909317017,
+            "tp": 1185
+          },
+          "fp_reduction": 0.9100743745774171,
+          "label": "threshold set on these rows by matching R5's alert count (comparison only)",
+          "tp_ratio": 6.684121621621622
+        },
+        "model": {
+          "T1_hi_medium_frozen": {
+            "alerts": 29985,
+            "alerts_per_day": 1578.157894736842,
+            "f1": 0.5588449153422665,
+            "fn": 25511,
+            "fp": 8465,
+            "precision": 0.7176921794230449,
+            "recall": 0.457570538580936,
+            "tp": 21520
+          },
+          "T2_hi_large_val_recalibrated": {
+            "alerts": 31154,
+            "alerts_per_day": 1639.6842105263158,
+            "f1": 0.5581889109164162,
+            "fn": 25210,
+            "fp": 9333,
+            "precision": 0.70042370161135,
+            "recall": 0.46397057260105035,
+            "tp": 21821
+          }
+        },
+        "positives": 47031,
+        "pr_auc": 0.5077476003372463,
+        "roc_auc": 0.9831689226088928,
+        "rows": 35900253,
+        "rules_baseline_R5": {
+          "alerts": 8579,
+          "alerts_per_day": 451.5263157894737,
+          "f1": 0.042582269376011506,
+          "fn": 45847,
+          "fp": 7395,
+          "precision": 0.1380114232428022,
+          "recall": 0.025174884650549637,
+          "tp": 1184
+        }
+      },
+      "thresholds": {
+        "T1_hi_medium_frozen": {
+          "A": 0.23081690073013306,
+          "B": 0.24370715022087097
+        },
+        "T2_details": {
+          "A": {
+            "budget": {
+              "alerts": 4200,
+              "alerts_per_day": 200.0,
+              "n_days": 21,
+              "note": "",
+              "target_alerts": 4200,
+              "threshold": 0.9912334084510803
+            },
+            "f1_optimal": {
+              "alerts": 14350,
+              "f1": 0.5409740077900257,
+              "precision": 0.740418118466899,
+              "recall": 0.4261762464401749,
+              "threshold": 0.2140425443649292,
+              "val_alerts_per_day": 683.3333333333334
+            }
+          },
+          "B": {
+            "budget": {
+              "alerts": 4200,
+              "alerts_per_day": 200.0,
+              "n_days": 21,
+              "note": "",
+              "target_alerts": 4200,
+              "threshold": 0.9921352863311768
+            },
+            "f1_optimal": {
+              "alerts": 14617,
+              "f1": 0.6189202741099783,
+              "precision": 0.7600054730792912,
+              "recall": 0.5220149429068183,
+              "threshold": 0.22962909936904907,
+              "val_alerts_per_day": 696.047619047619
+            }
+          }
+        },
+        "T2_hi_large_val_recalibrated": {
+          "A": 0.2140425443649292,
+          "B": 0.22962909936904907
+        },
+        "budget_k200_under_T2": {
+          "A": {
+            "alerts": 4200,
+            "alerts_per_day": 200.0,
+            "n_days": 21,
+            "note": "",
+            "target_alerts": 4200,
+            "threshold": 0.9912334084510803
+          },
+          "B": {
+            "alerts": 4200,
+            "alerts_per_day": 200.0,
+            "n_days": 21,
+            "note": "",
+            "target_alerts": 4200,
+            "threshold": 0.9921352863311768
+          }
+        }
+      }
+    }
+  },
+  "rows": 179702229,
+  "timestamp": "2026-12-05T17:08:32+00:00"
+}

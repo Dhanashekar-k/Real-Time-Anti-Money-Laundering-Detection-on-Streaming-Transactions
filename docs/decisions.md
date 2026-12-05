@@ -1091,3 +1091,32 @@ Owner's instruction after D92 (2026-12-05): diagnose at $0; if only the platform
 **A full fit of S's script in a Linux arm64 container was tried locally and was killed twice by the out-of-memory killer (Docker's 12 GB); it gave no result and nothing above relies on it.**
 
 **Spend so far (billable seconds x listed price, `sagemaker_train.json` and the first failed job's 60 s):** $0.2412 + about $0.0276 = about $0.27 of SageMaker; nothing on Athena or the scoring job yet.
+
+## D94 — M12 results: L and S on HI-Large, and the missing job logs (2026-12-05)
+
+One scoring pass and one evaluation run, as D90 and D93 fixed them; nothing was re-run to change a number. Source: `results/M12/hi_large/cross_eval.json` (the HI-Large rows, both models, every metric), `scoring_instances.json`, `sagemaker_score.json`, `labels_read.json`, `match_check.json`; S's HI-Medium test read in `results/M12/hi_medium/sagemaker_model/`. L = `aml-xgb` v5 (the shipped model), S = the SageMaker-trained model; neither is preferred (D93). T1 = each model's own HI-Medium validation-chosen per-bank thresholds, frozen (L: A 0.2958, B 0.2989; S: A 0.2308, B 0.2437). T2 = re-picked on HI-Large validation (L: A 0.3042, B 0.2797; S: A 0.2140, B 0.2296). Rules baseline R5 is the same for both models.
+
+**HI-Large TEST split** (35,940,972 rows, 71,304 laundering; tail-free: 35,900,253 rows, 47,031 laundering; sparse days = the 68 trailing days 2022-11-06 to 2023-01-12, by the D36 rule on per-day row counts; they hold 40,719 rows and 24,273 of the 71,304 laundering rows):
+
+| rows | model | PR-AUC | rule | F1 | precision | recall | alerts/day |
+|---|---|---|---|---|---|---|---|
+| all test | L | 0.6353 | T1 | 0.6453 | 0.8022 | 0.5398 | 551.5 |
+| | | | T2 | 0.6450 | 0.7973 | 0.5416 | 556.8 |
+| | S | 0.6452 | T1 | 0.6544 | 0.8135 | 0.5474 | 551.4 |
+| | | | T2 | 0.6562 | 0.8012 | 0.5557 | 568.4 |
+| | R5 | | | 0.0365 | 0.1651 | 0.0205 | 101.9 |
+| tail-free | L | 0.4994 | T1 | 0.5505 | 0.7044 | 0.4518 | 1587.7 |
+| | | | T2 | 0.5494 | 0.6975 | 0.4532 | 1608.3 |
+| | S | 0.5077 | T1 | 0.5588 | 0.7177 | 0.4576 | 1578.2 |
+| | | | T2 | 0.5582 | 0.7004 | 0.4640 | 1639.7 |
+| | R5 | | | 0.0426 | 0.1380 | 0.0252 | 451.5 |
+
+**PR-AUC over all 179,702,229 rows** (225,546 laundering; "includes HI-Large train/val rows; the model never saw any HI-Large row"): L 0.5171, S 0.5311 (by split, L: train 0.4482, val 0.5027, test 0.6353; S: 0.4649, 0.5160, 0.6452).
+
+**The L-vs-S gap (S - L), next to seed noise** (D93 item 4: M02's five seeds of this recipe, validation PR-AUC std 0.0153 on HI-Medium; D73's ten seeds on HI-Small, 0.0119): HI-Medium validation +0.0176 (1.15 std); HI-Medium test, all rows +0.0051 (PR-AUC 0.7118 vs 0.7067), tail-free -0.0011; HI-Large test +0.0099 all rows, +0.0084 tail-free; all 179.7M rows +0.0140. F1 gaps on HI-Large test are +0.008 to +0.011. S is higher in every HI-Large row of the table, and the gaps are of the size of the seed noise measured for this recipe; this entry does not call either model better. The same recipe trained and scored on two platforms (macOS arm64 against Linux, D93) therefore differs by about as much as one seed does. Measured only for this one pair of fits.
+
+**What else the numbers show.** T1 (frozen on HI-Medium) and T2 (re-picked on HI-Large validation) give F1 within 0.002 of each other for both models (L 0.6453/0.6450, S 0.6544/0.6562): HI-Medium's thresholds transferred to HI-Large without recalibration. Both models are above R5 by a wide margin (F1 0.65 against 0.037 on the same test rows). Excluding the sparse trailing days lowers PR-AUC for both (L 0.6353 to 0.4994, S 0.6452 to 0.5077): the 40,719 rows of the sparse tail carry 24,273 of the 71,304 test laundering rows, so the all-test number leans on a tail of 0.1% of the rows.
+
+**Run record.** Scoring job `aml-score-hi-large-20261205-100944`: 2 x `ml.t3.xlarge`, 512 files, 179,702,229 rows (equals the lake's count), 1,706 billable seconds per instance, $0.1896. Per-instance throughput over the whole run: 57,004 rows/s (89,849,246 rows in 1,576.2 s) and 56,665 rows/s (89,852,983 rows in 1,585.7 s), against 44-52k in the 7-second trial: no slowdown over 26 minutes, so t3 CPU-credit throttling did not show up. The labels were read once by one Athena UNLOAD (209,931,948 bytes scanned, $0.001). The first `cloud-sagemaker-eval` stopped at `fetch-scores` (the done reports sit one directory below the sync root) before any Athena query; fixed in the launcher and rerun, so the label read happened once. Spend: training $0.2412, the first (failed) training job about $0.0276, scoring trial $0.0188, full scoring $0.1896, Athena $0.001 = about **$0.48**; no Cost Explorer query was made, and S3 storage and CloudWatch are not included. The GPU side run was not launched. Nothing in the repository's `features/`, `batch/` or `ml/` was changed.
+
+**Why there are no CloudWatch job logs, and what to do.** No log stream was written by any training job or processing job, which is why the first failure had to be diagnosed in the image. CloudTrail shows the cause: the job role was denied `logs:CreateLogGroup` (39 `AccessDenied` events on `/aws/sagemaker/TrainingJobs` in the training window 14:05-14:26 UTC, and a run of them on `/aws/sagemaker/ProcessingJobs` during the trial and the full pass;). SageMaker calls `CreateLogGroup` before writing a stream even though Terraform had created the group, and `infra/terraform/sagemaker/iam.tf` grants only `CreateLogStream`, `PutLogEvents` and `DescribeLogStreams`. Fix, **only if another SageMaker job is run**: add `logs:CreateLogGroup` on the two group ARNs to the role's policy and apply it through `make cloud-sagemaker-up` (owner-approved). It is not changed now, so the applied infrastructure equals the committed code.

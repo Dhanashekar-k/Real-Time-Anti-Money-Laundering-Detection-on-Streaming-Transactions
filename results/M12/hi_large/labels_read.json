@@ -1,0 +1,10 @@
+{
+  "check": "the evaluation's read of the HI-Large labels (D90): Athena UNLOAD",
+  "data_scanned_bytes": 209931948,
+  "git_dirty": false,
+  "git_sha": "67ca84e25b2de259dbcc0d7b6b8fb1312eaa656a",
+  "query": "UNLOAD (SELECT tx_id, is_laundering AS y, split, owner_bank_id AS bank, event_ts_ms FROM aml_hi_large.raw_transactions) TO '<bucket>/output/labels/' WITH (format = 'PARQUET', compression = 'ZSTD')",
+  "query_execution_id": "b90b8148-8c8c-4991-96cf-7e7ab60bada1",
+  "timestamp": "2026-12-05T17:03:59+00:00",
+  "usd": 0.001
+}
