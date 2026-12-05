@@ -1,0 +1,597 @@
+{
+  "blobs_scanned": 1820,
+  "check": "pre-publication scan of the full git history (M11 step 1)",
+  "commits_scanned": 420,
+  "data_like_files": [
+    {
+      "bytes": 680,
+      "path": "data/checksums.txt"
+    },
+    {
+      "bytes": 444,
+      "path": "data/checksums.txt"
+    },
+    {
+      "bytes": 226,
+      "path": "infra/helm/postgres/files/bank_thresholds.csv"
+    },
+    {
+      "bytes": 1365,
+      "path": "tests/fixtures/aml/mini_trans.csv"
+    },
+    {
+      "bytes": 19307,
+      "path": "tests/fixtures/bank_a_sample.csv"
+    }
+  ],
+  "git_dirty": true,
+  "git_identities_in_history": [
+    "Dhanashekar-k <kandaswamym1@gmail.com>"
+  ],
+  "git_sha": "9fb753887af6a474fd9caa57eb5c04b5fb0c0bf1",
+  "large_files_over_5mb": [],
+  "personal_info_findings": {
+    "email_address": {
+      "count": 1,
+      "hits": [
+        {
+          "commit": "dc112a093a",
+          "context": "",
+          "match": "x@host\u2026(22 chars)",
+          "path": "tests/unit/test_replayer_catalog.py",
+          "placeholder_like": false
+        }
+      ],
+      "not_placeholder_like": 1
+    },
+    "home_directory_path": {
+      "count": 11,
+      "hits": [
+        {
+          "commit": "18a918e166",
+          "context": "",
+          "match": "/Users\u2026(14 chars)",
+          "path": "results/M10/mapping_assistant_B.json",
+          "placeholder_like": false
+        },
+        {
+          "commit": "50c3967cac",
+          "context": "",
+          "match": "/Users\u2026(14 chars)",
+          "path": "results/M04/hi_small/restart_alo_rerun.json",
+          "placeholder_like": false
+        },
+        {
+          "commit": "2ba498fe4c",
+          "context": "",
+          "match": "/Users\u2026(14 chars)",
+          "path": "results/M04/hi_small/d58_probe.json",
+          "placeholder_like": false
+        },
+        {
+          "commit": "b0b4435f34",
+          "context": "",
+          "match": "/Users\u2026(14 chars)",
+          "path": "results/M04/hi_small/restart.json",
+          "placeholder_like": false
+        },
+        {
+          "commit": "b6bb566982",
+          "context": "",
+          "match": "/Users\u2026(14 chars)",
+          "path": "results/M04/hi_small/parity.json",
+          "placeholder_like": false
+        },
+        {
+          "commit": "75e9df0b49",
+          "context": "",
+          "match": "/Users\u2026(14 chars)",
+          "path": "results/M02/hi_medium/run_eval.json",
+          "placeholder_like": false
+        },
+        {
+          "commit": "dc3a016a7e",
+          "context": "",
+          "match": "/Users\u2026(14 chars)",
+          "path": "results/M02/hi_medium/run_train.json",
+          "placeholder_like": false
+        },
+        {
+          "commit": "dbf25b49ef",
+          "context": "",
+          "match": "/Users\u2026(14 chars)",
+          "path": "results/M02/hi_medium/run_rules.json",
+          "placeholder_like": false
+        },
+        {
+          "commit": "89c4ff2df5",
+          "context": "",
+          "match": "/Users\u2026(14 chars)",
+          "path": "results/M02/hi_medium/run_features.json",
+          "placeholder_like": false
+        },
+        {
+          "commit": "fae290ef6a",
+          "context": "",
+          "match": "/Users\u2026(14 chars)",
+          "path": "manual/04_claude_code_playbook.md",
+          "placeholder_like": false
+        },
+        {
+          "commit": "fae290ef6a",
+          "context": "",
+          "match": "/Users\u2026(14 chars)",
+          "path": "manual/milestones/M00_foundation.md",
+          "placeholder_like": true
+        }
+      ],
+      "not_placeholder_like": 10
+    }
+  },
+  "refs_scanned": [
+    "m01-lakehouse",
+    "m03-ingestion",
+    "m04-flink-features",
+    "m05-scoring-alerting",
+    "m07-review-ui",
+    "m08-reliability",
+    "m09-cloud-scale",
+    "m10-fde-validation",
+    "m11-packaging",
+    "main",
+    "origin/m01-lakehouse",
+    "origin/m03-ingestion",
+    "origin/m07-review-ui",
+    "origin/main"
+  ],
+  "secret_findings": {
+    "password_assignment": {
+      "count": 11,
+      "hits": [
+        {
+          "commit": "3fdbf37afb",
+          "context": "",
+          "match": "passwo\u2026(26 chars)",
+          "path": "ops/cloud_scale.py",
+          "placeholder_like": false
+        },
+        {
+          "commit": "d549d15b95",
+          "context": "",
+          "match": "PASSWO\u2026(17 chars)",
+          "path": "infra/helm/postgres/templates/configmap.yaml",
+          "placeholder_like": false
+        },
+        {
+          "commit": "d549d15b95",
+          "context": "",
+          "match": "PASSWO\u2026(17 chars)",
+          "path": "infra/helm/postgres/templates/configmap.yaml",
+          "placeholder_like": false
+        },
+        {
+          "commit": "2d3e062af5",
+          "context": "",
+          "match": "passwo\u2026(17 chars)",
+          "path": "tests/integration/test_agent_store.py",
+          "placeholder_like": false
+        },
+        {
+          "commit": "5a09638a39",
+          "context": "",
+          "match": "passwo\u2026(26 chars)",
+          "path": "services/agent/evidence.py",
+          "placeholder_like": false
+        },
+        {
+          "commit": "5a09638a39",
+          "context": "",
+          "match": "passwo\u2026(17 chars)",
+          "path": "tests/integration/test_evidence_store.py",
+          "placeholder_like": false
+        },
+        {
+          "commit": "2b7007a291",
+          "context": "",
+          "match": "passwo\u2026(17 chars)",
+          "path": "ops/pipeline.py",
+          "placeholder_like": false
+        },
+        {
+          "commit": "0e453ea5be",
+          "context": "",
+          "match": "passwo\u2026(17 chars)",
+          "path": "tests/integration/conftest.py",
+          "placeholder_like": false
+        },
+        {
+          "commit": "8f97d55a25",
+          "context": "",
+          "match": "PASSWO\u2026(17 chars)",
+          "path": "infra/compose/postgres-init/20_roles.sql",
+          "placeholder_like": false
+        },
+        {
+          "commit": "8f97d55a25",
+          "context": "",
+          "match": "PASSWO\u2026(17 chars)",
+          "path": "infra/compose/postgres-init/20_roles.sql",
+          "placeholder_like": false
+        },
+        {
+          "commit": "8f97d55a25",
+          "context": "",
+          "match": "passwo\u2026(17 chars)",
+          "path": "tests/integration/test_contracts_db.py",
+          "placeholder_like": false
+        }
+      ],
+      "not_placeholder_like": 11
+    }
+  },
+  "timestamp": "2026-12-05T05:18:36+00:00",
+  "tools": {
+    "detect_secrets_working_tree": {
+      "findings": [
+        {
+          "line": 13,
+          "path": "config/agent.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 675,
+          "path": "config/drift_rule_exclusions.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 6,
+          "path": "config/provenance_accepted.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 11,
+          "path": "config/provenance_accepted.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 17,
+          "path": "config/provenance_accepted.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 22,
+          "path": "config/provenance_accepted.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 30,
+          "path": "config/provenance_accepted.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 37,
+          "path": "config/provenance_accepted.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 44,
+          "path": "config/provenance_accepted.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 52,
+          "path": "config/provenance_accepted.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 61,
+          "path": "config/provenance_accepted.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 68,
+          "path": "config/provenance_accepted.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 77,
+          "path": "config/provenance_accepted.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 84,
+          "path": "config/provenance_accepted.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 92,
+          "path": "config/provenance_accepted.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 28,
+          "path": "eval/injection_attacks.jsonl",
+          "type": "Base64 High Entropy String"
+        },
+        {
+          "line": 12,
+          "path": "features/fx_rates.yaml",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 11,
+          "path": "infra/helm/apps/values.yaml",
+          "type": "Secret Keyword"
+        },
+        {
+          "line": 13,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 13,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 39,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 60,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 61,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 93,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 97,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 110,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 117,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 133,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 134,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 139,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 146,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 151,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 155,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 156,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 158,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 160,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 161,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 166,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 167,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 168,
+          "path": "tests/fixtures/bank_b_sample.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 13,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 13,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 39,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 60,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 61,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 93,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 97,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 110,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 117,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 133,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 134,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 139,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 146,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 151,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 155,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 156,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 158,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 160,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 161,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 166,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 167,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 168,
+          "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 120,
+          "path": "tests/unit/test_client.py",
+          "type": "Secret Keyword"
+        },
+        {
+          "line": 122,
+          "path": "tests/unit/test_client.py",
+          "type": "Secret Keyword"
+        },
+        {
+          "line": 135,
+          "path": "tests/unit/test_client.py",
+          "type": "Secret Keyword"
+        },
+        {
+          "line": 43,
+          "path": "tests/unit/test_data_root.py",
+          "type": "Base64 High Entropy String"
+        },
+        {
+          "line": 15,
+          "path": "tests/unit/test_m06_close.py",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 12,
+          "path": "tests/unit/test_model_publish.py",
+          "type": "Hex High Entropy String"
+        },
+        {
+          "line": 21,
+          "path": "tests/unit/test_replayer_owners.py",
+          "type": "Hex High Entropy String"
+        }
+      ],
+      "ran": true,
+      "scope": "git-tracked files only (never untracked/ignored ones such as .env), excludes node_modules/.venv/data/results/lockfiles",
+      "version": "1.5.0"
+    },
+    "gitleaks": "not installed (needs brew/go; not installable without sudo here)",
+    "own_regex": "tools/prepublication_scan.py (patterns in SECRET_PATTERNS, PII_PATTERNS)"
+  },
+  "triage": {
+    "big_or_data_files": "none over 5 MB; the 5 data-like blobs are small test fixtures and data/checksums.txt (checksums only). No IBM CSV rows, no parquet, nothing under data/ but that.",
+    "detect_secrets": "69 findings on tracked files: 63 hex-string (SHAs, hashes), 3 test fixture api-key strings (`k1`, `explicit`, a sentence), 1 helm `secret:` NAME reference, a base64 attack string in the injection test set (decodes to prose), a test path. No secret.",
+    "env_file": ".env is gitignored and was never committed (git log --all -- .env is empty).",
+    "password_assignment": "11 hits, all false positives: a SQL `PASSWORD :'svc_pw'` psql variable, `password = subprocess.run(...)`, `ADMIN_PW` / `AML_PG_PASSWORD` read from the environment with the compose file's local-dev default `postgres`. No credential beyond that local default.",
+    "personal_info": "an OWNER DECISION, not a leak: (1) every commit carries one author identity, name + a personal gmail address (see git_identities_in_history), public once pushed; (2) the home directory path (/Users/<account>/) appears in 11 files (results JSON from M02/M04/M10 and two manual/ pages); (3) one e-mail-shaped string in a unit-test fixture (`x@host`), not an address.",
+    "real_secrets_found": false
+  }
+}
