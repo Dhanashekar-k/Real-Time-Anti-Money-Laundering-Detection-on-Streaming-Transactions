@@ -1,13 +1,17 @@
-"""Score every row of a features table with one booster, as a SageMaker Processing entry point.
+"""Score every row of a features table with one or two boosters, as a Processing entry point.
 
-M12 step 5 (D90). Runs INSIDE the container, started by `ops/sagemaker_job.py score`:
+M12 step 5 (D90, D93). Runs INSIDE the container, started by `ops/sagemaker_job.py score`:
 
-    python score.py --model aml-xgb.ubj --report report.json --out DIR \
+    python score.py --models-dir DIR --out DIR \
         [--table aml_hi_large.features_tx | --local-glob 'x/*.parquet'] [--shard I/N]
+
+`--models-dir` holds one sub-directory per model (D93: `L`, the local champion, and `S`, the
+SageMaker-trained model), each with `aml-xgb.ubj` and the training `report.json`. Every row is
+scored by every model in ONE pass over the table: the columns are `score_<name>`.
 
 It reads `tx_id` and the model's feature columns of `features_tx` (the table the Glue job wrote:
 85 features and ids, no label, no split, no bank) and writes one Parquet file per input file with
-`(tx_id, score float32, r5_alert bool)`. R5 is the rules baseline's fifth rule,
+`(tx_id, score_<name> float32 ..., r5_alert bool)`. R5 is the rules baseline's fifth rule,
 `r_returned_funds_24h == 1`, a column of the same table (`ml/rules_baseline.py` `_r5`).
 Nothing else is read: not `raw_transactions`, no label, no split. Labels are joined only in the
 evaluation step, on the laptop (`eval/m12_cross_eval.py`).
@@ -71,26 +75,39 @@ def matrix(batch: pa.RecordBatch, names: list[str]) -> np.ndarray:
     return x
 
 
+def load_models(models_dir: Path) -> tuple[dict[str, tuple[xgb.Booster, int]], list[str]]:
+    """{name: (booster, best_iteration)} for every sub-directory, and the shared feature list."""
+    models: dict[str, tuple[xgb.Booster, int]] = {}
+    names: list[str] | None = None
+    for sub in sorted(p for p in models_dir.iterdir() if (p / "aml-xgb.ubj").is_file()):
+        report = json.loads((sub / "report.json").read_text())
+        if names is not None and report["features"] != names:
+            raise RuntimeError(f"model {sub.name} has a different feature list")
+        names = report["features"]
+        booster = xgb.Booster()
+        booster.load_model(sub / "aml-xgb.ubj")
+        models[sub.name] = (booster, int(report["best_iteration"]))
+    if not models or names is None:
+        raise FileNotFoundError(f"no model sub-directory in {models_dir}")
+    return models, names
+
+
 def score_batch(
-    booster: xgb.Booster, batch: pa.RecordBatch, names: list[str], best: int
+    models: dict[str, tuple[xgb.Booster, int]], batch: pa.RecordBatch, names: list[str]
 ) -> pa.Table:
-    scores = booster.predict(
-        xgb.DMatrix(matrix(batch, names), feature_names=names), iteration_range=(0, best + 1)
-    ).astype(np.float32)
+    dmatrix = xgb.DMatrix(matrix(batch, names), feature_names=names)
+    cols: dict[str, Any] = {ID: batch.column(batch.schema.get_field_index(ID))}
+    for name, (booster, best) in models.items():
+        scores = booster.predict(dmatrix, iteration_range=(0, best + 1)).astype(np.float32)
+        cols[f"score_{name}"] = pa.array(scores, type=pa.float32())
     r5 = batch.column(batch.schema.get_field_index(R5_COLUMN)).to_numpy(zero_copy_only=False)
-    return pa.table(
-        {
-            ID: batch.column(batch.schema.get_field_index(ID)),
-            "score": pa.array(scores, type=pa.float32()),
-            "r5_alert": pa.array(np.asarray(r5, dtype=np.float64) == 1.0, type=pa.bool_()),
-        }
-    )
+    cols["r5_alert"] = pa.array(np.asarray(r5, dtype=np.float64) == 1.0, type=pa.bool_())
+    return pa.table(cols)
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--model", type=Path, required=True)
-    p.add_argument("--report", type=Path, required=True, help="the training report.json")
+    p.add_argument("--models-dir", type=Path, required=True, help="one sub-directory per model")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--table", default="aml_hi_large.features_tx")
     p.add_argument("--region", default=os.environ.get("AWS_REGION", "us-east-2"))
@@ -99,11 +116,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--max-files", type=int, help="only the first N files of this shard (a trial)")
     args = p.parse_args(argv)
 
-    report = json.loads(args.report.read_text())
-    names: list[str] = report["features"]
-    best = int(report["best_iteration"])
-    booster = xgb.Booster()
-    booster.load_model(args.model)
+    models, names = load_models(args.models_dir)
     if args.shard:
         index, count = (int(v) for v in args.shard.split("/"))
         host = f"local-{index}"
@@ -136,7 +149,7 @@ def main(argv: list[str] | None = None) -> int:
             source = path
         pf = pq.ParquetFile(source)
         parts = [
-            score_batch(booster, b, names, best)
+            score_batch(models, b, names)
             for b in pf.iter_batches(
                 batch_size=BATCH_ROWS, columns=list(dict.fromkeys([*columns, R5_COLUMN]))
             )  # fmt: skip
@@ -159,7 +172,7 @@ def main(argv: list[str] | None = None) -> int:
         "table_rows_recorded": expected_rows,
         "seconds": round(seconds, 1),
         "xgboost": xgb.__version__,
-        "best_iteration": best,
+        "models": {name: {"best_iteration": best} for name, (_, best) in models.items()},
     }
     (args.out / f"done-{host}.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary))

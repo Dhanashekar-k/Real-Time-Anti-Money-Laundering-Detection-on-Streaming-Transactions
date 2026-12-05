@@ -1,12 +1,17 @@
-"""M12 step 5: the HI-Medium champion evaluated on HI-Large, a dataset it never saw (D90).
+"""M12 step 5: two HI-Medium models evaluated on HI-Large, a dataset neither ever saw (D90, D93).
 
     uv run python -m eval.m12_cross_eval --scores var/m12/scores --labels var/m12/labels
 
-Inputs: the scoring job's `(tx_id, score, r5_alert)` Parquet and the labels read from the Glue
-`raw_transactions` through Athena (`tx_id, y, split, bank, event_ts_ms`). Labels are joined only
-here. One run; whatever it gives is written to `results/M12/hi_large/cross_eval.json`.
+Two models (D93), neither preferred: L, the local champion (`aml-xgb` v5), and S, the model the
+same recipe produced on SageMaker. Every metric is reported for both, and the gap S - L next to it.
 
-  T1 = HI-Medium's validation-chosen per-bank F1-optimal thresholds, frozen.
+Inputs: the scoring job's `(tx_id, score_L, score_S, r5_alert)` Parquet and the labels read from
+the Glue `raw_transactions` through Athena (`tx_id, y, split, bank, event_ts_ms`). Labels are
+joined only here. One run; whatever it gives is written to `results/M12/hi_large/cross_eval.json`.
+
+  T1 = the model's own HI-Medium validation-chosen per-bank F1-optimal thresholds, frozen (L: the
+       champion's, `results/M02/hi_medium/thresholds.json`; S: `results/M12/hi_medium/
+       sagemaker_model/thresholds.json`, chosen the same way on S's validation scores).
   T2 = the same procedure (`ml.thresholds.per_bank`) re-run on HI-Large's VALIDATION rows.
 Evaluation rows: the HI-Large TEST split, all rows and without the sparse tail days (the rule of
 `batch/spark/eda.py` on per-day row counts). Also PR-AUC over ALL scored rows, labelled as such.
@@ -172,7 +177,7 @@ def load_parquet_dir(path: Path, columns: list[str]) -> dict[str, np.ndarray]:
 
 
 def join(scores: Path, labels: Path) -> dict[str, np.ndarray]:
-    s = load_parquet_dir(scores, ["tx_id", "score", "r5_alert"])
+    s = load_parquet_dir(scores, ["tx_id", "score_L", "score_S", "r5_alert"])
     lab = load_parquet_dir(labels, ["tx_id", "y", "split", "bank", "event_ts_ms"])
     o1, o2 = np.argsort(s["tx_id"], kind="stable"), np.argsort(lab["tx_id"], kind="stable")
     s = {k: v[o1] for k, v in s.items()}
@@ -183,7 +188,8 @@ def join(scores: Path, labels: Path) -> dict[str, np.ndarray]:
         raise SystemExit("duplicate tx_id in the scores")
     split_code = {"train": 0, "val": 1, "test": 2}
     return {
-        "score": s["score"],
+        "score_L": s["score_L"],
+        "score_S": s["score_S"],
         "r5": s["r5_alert"].astype(bool),
         "y": lab["y"].astype(np.int8),
         "split": np.array([split_code[v] for v in lab["split"]], dtype=np.int8)
@@ -194,32 +200,68 @@ def join(scores: Path, labels: Path) -> dict[str, np.ndarray]:
     }
 
 
+MODELS = ("L", "S")
+S_DIR = ROOT / "results" / "M12" / "hi_medium" / "sagemaker_model"
+GAP_KEYS = (
+    ("test_all", "pr_auc"),
+    ("test_without_tail", "pr_auc"),
+)
+
+
+def s_thresholds() -> dict[str, float]:
+    doc = json.loads((S_DIR / "thresholds.json").read_text())
+    return {b: float(v["f1_optimal"]["threshold"]) for b, v in doc["banks"].items()}
+
+
+def gaps(per_model: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    """S - L for the headline numbers; a reproducibility finding, not a ranking (D93)."""
+    out: dict[str, Any] = {}
+    for part in ("test_all", "test_without_tail"):
+        l_, s_ = per_model["L"][part], per_model["S"][part]
+        out[part] = {"pr_auc": s_["pr_auc"] - l_["pr_auc"]}
+        for rule in l_["model"]:
+            out[part][f"f1_{rule}"] = s_["model"][rule]["f1"] - l_["model"][rule]["f1"]
+    out["all_scored_rows_pr_auc"] = (
+        per_model["S"]["all_scored_rows"]["pr_auc"] - per_model["L"]["all_scored_rows"]["pr_auc"]
+    )
+    return out
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     from batch.spark import common
+    from eval.m12_match import frozen_thresholds
 
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--scores", type=Path, default=ROOT / "var" / "m12" / "scores")
     p.add_argument("--labels", type=Path, default=ROOT / "var" / "m12" / "labels")
     args = p.parse_args(argv)
     match = json.loads((OUT / "match_check.json").read_text())
-    if not match.get("passed"):
-        raise SystemExit("the match check did not pass: the model is not used (D90)")
-    from eval.m12_match import frozen_thresholds
-
+    if match.get("passed"):
+        raise SystemExit("match_check.json says PASSED: this is the D93 (two-model) evaluation")
+    if not (S_DIR / "metrics.json").is_file():
+        raise SystemExit(
+            "S has no HI-Medium test evaluation yet (D93 order): make sagemaker-s-final"
+        )
+    t1 = {"L": frozen_thresholds(), "S": s_thresholds()}
     cols = join(args.scores, args.labels)
-    result = evaluate(cols, frozen_thresholds())
+    per_model: dict[str, dict[str, Any]] = {}
+    for name in MODELS:
+        view = {**cols, "score": cols[f"score_{name}"]}
+        per_model[name] = evaluate(view, t1[name])
     train = json.loads((OUT / "sagemaker_train.json").read_text())
     score_job = json.loads((OUT / "sagemaker_score.json").read_text())
     doc = {
-        "check": "HI-Medium champion (SageMaker-trained) on HI-Large, a dataset it never saw (D90)",
+        "check": "L and S on HI-Large, a dataset neither model ever saw (D90, D93); no preference",
         "dataset": "hi_large",
-        "model": {
-            "trained_by": train["job"],
-            "recipe": "HI-Medium champion (D90)",
-            "match_check": "results/M12/hi_large/match_check.json (passed)",
-        },  # fmt: skip
+        "models": {
+            "L": "aml-xgb v5, the local champion (the shipped model)",
+            "S": f"SageMaker-trained, same recipe: job {train['job']}",
+            "match_check": "results/M12/hi_large/match_check.json (failed; D92, D93)",
+        },
         "jobs": {
-            "training": {k: train[k] for k in ("job", "instance_type", "billable_seconds", "usd")},
+            "training_S": {
+                k: train[k] for k in ("job", "instance_type", "billable_seconds", "usd")
+            },
             "scoring": {
                 k: score_job[k]
                 for k in (
@@ -232,15 +274,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             },  # fmt: skip
         },
         "rows": int(len(cols["y"])),
-        **result,
+        "per_model": per_model,
+        "gap_S_minus_L": gaps(per_model),
         **common.provenance(),
     }
     common.write_json(OUT / "cross_eval.json", doc)
-    t = doc["test_all"]
-    print(f"test PR-AUC {t['pr_auc']:.4f}; model under T1 F1 "
-          f"{t['model']['T1_hi_medium_frozen']['f1']:.4f}, under T2 "
-          f"{t['model']['T2_hi_large_val_recalibrated']['f1']:.4f}; R5 F1 "
-          f"{t['rules_baseline_R5']['f1']:.4f}")  # fmt: skip
+    for name in MODELS:
+        t = per_model[name]["test_all"]
+        print(f"{name}: test PR-AUC {t['pr_auc']:.4f}; F1 under T1 "
+              f"{t['model']['T1_hi_medium_frozen']['f1']:.4f}, under T2 "
+              f"{t['model']['T2_hi_large_val_recalibrated']['f1']:.4f}; R5 F1 "
+              f"{t['rules_baseline_R5']['f1']:.4f}")  # fmt: skip
     return 0
 
 

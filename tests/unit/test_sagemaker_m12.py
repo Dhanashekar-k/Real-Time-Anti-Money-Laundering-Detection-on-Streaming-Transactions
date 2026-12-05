@@ -179,28 +179,37 @@ def test_the_scores_equal_a_local_predict_and_r5_is_the_returned_funds_column(
     x[:, 2] = (rng.random(600) > 0.9).astype(np.float32)
     x[5, 0] = np.nan
     y = (x[:, 0] > 0.8).astype(int)
-    booster = xgb.train(
-        {"objective": "binary:logistic", "seed": 3}, xgb.DMatrix(x, y, feature_names=names), 10
-    )
-    model = tmp_path / "m.ubj"
-    booster.save_model(model)
-    report = tmp_path / "report.json"
-    report.write_text(json.dumps({"features": names, "best_iteration": 7}))
+    boosters = {}
+    for name, seed, best in (("L", 3, 7), ("S", 4, 5)):  # two different models, one pass
+        booster = xgb.train(
+            {"objective": "binary:logistic", "seed": seed, "subsample": 0.7},
+            xgb.DMatrix(x, y, feature_names=names),
+            10,
+        )
+        sub = tmp_path / "models" / name
+        sub.mkdir(parents=True)
+        booster.save_model(sub / "aml-xgb.ubj")
+        (sub / "report.json").write_text(json.dumps({"features": names, "best_iteration": best}))
+        boosters[name] = (booster, best)
     data_dir = tmp_path / "feat"
     data_dir.mkdir()
     write_part(data_dir / "a.parquet", x[:400], y[:400], names)
     write_part(data_dir / "b.parquet", x[400:], y[400:], names)
     out = tmp_path / "out"
-    rc = score.main(["--model", str(model), "--report", str(report), "--out", str(out),
+    rc = score.main(["--models-dir", str(tmp_path / "models"), "--out", str(out),
                      "--local-glob", str(data_dir / "*.parquet")])  # fmt: skip
     assert rc == 0
     got = pa.concat_tables([pq.read_table(f) for f in sorted(out.glob("scores-*.parquet"))])
-    assert got.column_names == ["tx_id", "score", "r5_alert"]  # no label, no split, no bank
-    want = booster.predict(xgb.DMatrix(x, feature_names=names), iteration_range=(0, 8))
-    assert np.array_equal(got.column("score").to_numpy(), want.astype(np.float32))
+    # no label, no split, no bank
+    assert got.column_names == ["tx_id", "score_L", "score_S", "r5_alert"]
+    for name, (booster, best) in boosters.items():
+        want = booster.predict(xgb.DMatrix(x, feature_names=names), iteration_range=(0, best + 1))
+        assert np.array_equal(got.column(f"score_{name}").to_numpy(), want.astype(np.float32))
+    assert not np.array_equal(got.column("score_L").to_numpy(), got.column("score_S").to_numpy())
     assert np.array_equal(got.column("r5_alert").to_numpy(), x[:, 2] == 1.0)
     done = json.loads(next(out.glob("done-*.json")).read_text())
     assert done["rows_scored"] == 600 and done["files_scored"] == 2
+    assert done["models"] == {"L": {"best_iteration": 7}, "S": {"best_iteration": 5}}
 
 
 def test_the_scoring_script_never_names_a_label_or_the_raw_table() -> None:

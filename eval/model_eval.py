@@ -705,6 +705,135 @@ def run(ds: str, final: bool, results_root: Path | None = None) -> dict[str, Any
     return doc
 
 
+def run_external(
+    ds: str,
+    final: bool,
+    booster: Any,
+    best_iteration: int,
+    thresholds_doc: Mapping[str, Any],
+    out_dir: Path,
+    label: str,
+    rules_dir: Path | None = None,
+) -> dict[str, Any]:
+    """The same final evaluation for a model that is not the registered champion (M12 D93).
+
+    `booster` is a model file's booster (the SageMaker-trained one), `thresholds_doc` its OWN
+    per-bank thresholds (`ml.thresholds.per_bank`, chosen on its validation scores, never the
+    champion's). The rows, the rules baseline (fitted on train, `rules_dir`/rules.json), the tail
+    rule, the bootstrap and every metric are the champion's: only the model and its thresholds
+    differ. The gate is the same: `final`, a clean tree, a line in `out_dir`/test_access_log.txt.
+    Writes `metrics.json` and `matched_recall.json` into `out_dir`. Provenance of a registered
+    model (`check_provenance`) does not apply: this model is not registered.
+    """
+    import json
+
+    import xgboost as xgb
+
+    from batch.spark import common
+    from ml import data, rules_baseline
+
+    if not final:
+        raise FinalRequired("the test split is read only with --final (see M02 §8)")
+    rules = json.loads(((rules_dir or RESULTS_ROOT / ds) / "rules.json").read_text())
+    fits = rules_baseline.fits_from_json(rules["fits"])
+    f1_thr = {b: float(c["f1_optimal"]["threshold"]) for b, c in thresholds_doc.items()}
+    budget_thr = {b: float(c["budget"]["threshold"]) for b, c in thresholds_doc.items()}
+    eda = json.loads((common.ROOT / "results" / "M01" / ds / "eda.json").read_text())
+    tail_days = metrics.tail_day_numbers(eda)
+    names = data.feature_names()
+
+    val = data.read_matrix(
+        ds,
+        "val",
+        extra_raw_columns=("amount_paid_usd_cents",),
+        exact_columns=rules_baseline.RULE_FEATURES,
+    )
+    val_score = booster.predict(
+        xgb.DMatrix(val.x, feature_names=names), iteration_range=(0, best_iteration + 1)
+    )
+    val_rule_frame = val.exact.assign(amount_paid_usd_cents=val.meta["amount_paid_usd_cents"])
+    val_baseline = rules_baseline.baseline_alert(fits, rules["baseline"], val_rule_frame)
+    val_y = val.meta["y"].to_numpy()
+
+    open_test_gate(
+        final,
+        ds,
+        out_dir,
+        reason=f"final evaluation of {label} (D93: one read of the test split for this model)",
+    )
+    test = data.read_matrix(
+        ds,
+        "test",
+        allow_test=True,
+        patterns=True,
+        extra_raw_columns=("amount_paid_usd_cents",),
+        exact_columns=rules_baseline.RULE_FEATURES,
+    )
+    score = booster.predict(
+        xgb.DMatrix(test.x, feature_names=names), iteration_range=(0, best_iteration + 1)
+    )
+    frame = pd.DataFrame(
+        {
+            "ts": test.meta["event_ts_ms"].to_numpy(),
+            "bank": test.meta["bank"].to_numpy(),
+            "y": test.meta["y"].to_numpy(),
+            "score": score,
+            "is_cross_currency": test.column("is_cross_currency"),
+            "pattern_type": test.meta["pattern_type"].to_numpy(),
+        }
+    )
+    rule_frame = test.exact.assign(amount_paid_usd_cents=test.meta["amount_paid_usd_cents"])
+    baseline_name = rules["baseline"]
+    baseline = rules_baseline.baseline_alert(fits, baseline_name, rule_frame)
+    kw = dict(
+        baseline_alert=baseline, baseline_name=baseline_name, tail_days=tail_days,
+        k_per_day=200, n_resamples=1000, seed=0,
+    )  # fmt: skip
+    primary = evaluate(frame, f1_thr, **kw)
+    at_budget = evaluate(frame, budget_thr, **kw)
+    doc = {
+        "dataset": ds,
+        **common.provenance(),
+        "model": label,
+        "config": {
+            "model": label,
+            "best_iteration": best_iteration,
+            "baseline": baseline_name,
+            "thresholds": "this model's own, chosen on its validation scores (D93)",
+            "bootstrap": primary["bootstrap"],
+            "tail_days": sorted(tail_days),
+            "test_rows": int(len(frame)),
+        },
+        "t2": primary["t2"],
+        "at_f1_optimal_threshold": primary["slices"],
+        "at_budget_threshold": at_budget["slices"],
+        "t2_at_budget_threshold": at_budget["t2"],
+        "thresholds": {"f1_optimal": f1_thr, "budget": budget_thr},
+    }
+    common.write_json(out_dir / "metrics.json", doc)
+    matched = matched_recall(frame, baseline, tail_days)
+    primary_point = validation_matched_point(
+        val_y, val_score, val_baseline, frame, baseline, tail_days
+    )
+    common.write_json(
+        out_dir / "matched_recall.json",
+        {
+            "dataset": ds,
+            **common.provenance(),
+            "model": label,
+            "primary_validation_matched": {
+                "label": "PRIMARY, leakage-free: the threshold is chosen on validation",
+                **primary_point,
+            },
+            "slices": {
+                name: {"label": "SECONDARY: threshold chosen on test, comparison only", **s}
+                for name, s in matched.items()
+            },
+        },
+    )
+    return doc
+
+
 def _pr_figure(frame: pd.DataFrame, baseline: np.ndarray, path: Path, tail_days: set[int]) -> None:
     import matplotlib
 

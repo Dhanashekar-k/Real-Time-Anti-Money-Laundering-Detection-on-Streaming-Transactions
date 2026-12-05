@@ -1,0 +1,214 @@
+{
+  "check": "why the SageMaker-trained model differs from the local champion (after D92)",
+  "config_diff_L_vs_L2": {},
+  "config_diff_L_vs_S": {
+    "learner.gradient_booster.gbtree_model_param.num_trees": [
+      "399",
+      "232"
+    ]
+  },
+  "data_path": {
+    "export_columns_equal_repository_feature_list": true,
+    "export_feature_types": [
+      "float"
+    ],
+    "export_label_type": "int8",
+    "n_features": 85
+  },
+  "fit_reports": {
+    "local_rerun_L2": {
+      "best_iteration": 348,
+      "nthread": 12,
+      "params": {
+        "colsample_bytree": 0.8,
+        "eta": 0.1,
+        "eval_metric": "aucpr",
+        "max_depth": 6,
+        "min_child_weight": 1,
+        "nthread": 12,
+        "objective": "binary:logistic",
+        "seed": 3,
+        "subsample": 0.8,
+        "tree_method": "hist"
+      },
+      "rounds_trained": 399,
+      "val_pr_auc": 0.6073367540219402,
+      "xgboost": "3.2.0"
+    },
+    "sagemaker_S": {
+      "best_iteration": 181,
+      "nthread": 12,
+      "params": {
+        "colsample_bytree": 0.8,
+        "eta": 0.1,
+        "eval_metric": "aucpr",
+        "max_depth": 6,
+        "min_child_weight": 1,
+        "nthread": 12,
+        "objective": "binary:logistic",
+        "seed": 3,
+        "subsample": 0.8,
+        "tree_method": "hist"
+      },
+      "rounds_trained": 232,
+      "val_pr_auc": 0.6249868986415366,
+      "xgboost": "3.2.0"
+    }
+  },
+  "git_dirty": true,
+  "git_sha": "78a56b62943590afdaca0a16acb198eaa2f0b058",
+  "job": "aml-xgb-hi-medium-20261205-091549",
+  "job_record": {
+    "AlgorithmSpecification": {
+      "ContainerArguments": [
+        "(python -m pip install -q xgboost==3.2.0 pyarrow scikit-learn&&python /opt/ml/input/data/code/train.py)2>&1|tee /tmp/j;r=${PIPESTATUS[0]};[ $r = 0 ]||{ tail -c900 /tmp/j>/opt/ml/output/failure;};exit $r"
+      ],
+      "ContainerEntrypoint": [
+        "/bin/bash",
+        "-c"
+      ],
+      "EnableSageMakerMetricsTimeSeries": false,
+      "TrainingImage": "257758044811.dkr.ecr.us-east-2.amazonaws.com/sagemaker-xgboost:3.0-5",
+      "TrainingInputMode": "File"
+    },
+    "BillableTimeInSeconds": 525,
+    "Environment": null,
+    "HyperParameters": {
+      "nthread": "12",
+      "seed": "3"
+    },
+    "ResourceConfig": {
+      "InstanceCount": 1,
+      "InstanceType": "ml.g6.4xlarge",
+      "VolumeSizeInGB": 60
+    },
+    "StoppingCondition": {
+      "MaxRuntimeInSeconds": 4500
+    },
+    "TrainingJobStatus": "Completed",
+    "TrainingTimeInSeconds": 525
+  },
+  "model_json_version_field": {
+    "champion_L": [
+      3,
+      2,
+      0
+    ],
+    "local_rerun_L2": [
+      3,
+      2,
+      0
+    ],
+    "sagemaker_S": [
+      3,
+      2,
+      0
+    ]
+  },
+  "timestamp": "2026-12-05T14:40:09+00:00",
+  "trees_L_vs_L2": {
+    "identical_leading_trees": 399,
+    "trees_a": 399,
+    "trees_b": 399
+  },
+  "trees_L_vs_S": {
+    "first_differing_tree": 0,
+    "identical_leading_trees": 0,
+    "node_a": {
+      "children": 2,
+      "missing": 1,
+      "no": 2,
+      "nodeid": 0,
+      "split": "s_format_share_ACH_72h",
+      "split_condition": 1,
+      "yes": 1
+    },
+    "node_b": {
+      "children": 2,
+      "missing": 1,
+      "no": 2,
+      "nodeid": 0,
+      "split": "s_cross_currency_share_1h",
+      "split_condition": 1,
+      "yes": 1
+    },
+    "trees_a": 399,
+    "trees_b": 232
+  },
+  "versions_in_aws_image_after_the_jobs_pip_install": {
+    "build_info": {
+      "BUILTIN_PREFETCH_PRESENT": true,
+      "CUDA_VERSION": [
+        12,
+        9
+      ],
+      "DEBUG": false,
+      "GCC_VERSION": [
+        10,
+        3,
+        1
+      ],
+      "GLIBC_VERSION": [
+        2,
+        28
+      ],
+      "MM_PREFETCH_PRESENT": true,
+      "NCCL_VERSION": [
+        2,
+        29,
+        2
+      ],
+      "THRUST_VERSION": [
+        2,
+        8,
+        2
+      ],
+      "USE_CUDA": true,
+      "USE_DLOPEN_NCCL": true,
+      "USE_FEDERATED": true,
+      "USE_NCCL": true,
+      "USE_NVCOMP": false,
+      "USE_OPENMP": true,
+      "USE_RMM": false,
+      "libxgboost": "/miniconda3/lib/python3.10/site-packages/xgboost/lib/libxgboost.so"
+    },
+    "machine": "x86_64",
+    "numpy": "2.1.0",
+    "pandas": "2.2.3",
+    "pyarrow": "22.0.0",
+    "python": "3.10.22",
+    "scipy": "1.15.0",
+    "sklearn": "1.5.2",
+    "xgboost": "3.2.0"
+  },
+  "versions_local": {
+    "build_info": {
+      "BUILTIN_PREFETCH_PRESENT": true,
+      "CLANG_VERSION": [
+        15,
+        0,
+        0
+      ],
+      "DEBUG": false,
+      "MM_PREFETCH_PRESENT": false,
+      "USE_CUDA": false,
+      "USE_DLOPEN_NCCL": false,
+      "USE_FEDERATED": false,
+      "USE_NCCL": false,
+      "USE_OPENMP": true,
+      "USE_RMM": false,
+      "libxgboost": "/Users/shekar/code/stream-aml/.venv/lib/python3.11/site-packages/xgboost/lib/libxgboost.dylib"
+    },
+    "machine": "arm64",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1",
+    "pyarrow": "26.0.1",
+    "python": "3.11.15",
+    "scipy": "1.17.1",
+    "sklearn": "1.9.1",
+    "xgboost": "3.2.0"
+  },
+  "versions_the_job_reported_itself": {
+    "xgboost": "3.2.0"
+  }
+}

@@ -1,5 +1,7 @@
 """M12 evaluation: the match check and the HI-Large cross-evaluation, on small synthetic arrays."""
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -78,10 +80,51 @@ def test_the_join_refuses_scores_and_labels_that_are_not_the_same_rows(tmp_path)
     (tmp_path / "s").mkdir()
     (tmp_path / "l").mkdir()
     ids = np.arange(10)
-    pq.write_table(pa.table({"tx_id": ids, "score": np.zeros(10, np.float32),
-                             "r5_alert": np.zeros(10, bool)}), tmp_path / "s" / "a.parquet")  # fmt: skip  # noqa: E501
+    scores = {"tx_id": ids, "score_L": np.zeros(10, np.float32),
+              "score_S": np.ones(10, np.float32), "r5_alert": np.zeros(10, bool)}  # fmt: skip
+    pq.write_table(pa.table(scores), tmp_path / "s" / "a.parquet")
     lab = {"tx_id": ids[:-1], "y": np.zeros(9, np.int8), "split": ["test"] * 9,
            "bank": ["A"] * 9, "event_ts_ms": np.arange(9)}  # fmt: skip
     pq.write_table(pa.table(lab), tmp_path / "l" / "a.parquet")
     with pytest.raises(SystemExit):
         ce.join(tmp_path / "s", tmp_path / "l")
+
+
+def test_external_final_evaluation_refuses_without_the_gate(tmp_path: Path) -> None:
+    """D93: S's test read goes through model_eval and is refused unless `final` is set."""
+    from eval import model_eval
+
+    with pytest.raises(model_eval.FinalRequired):
+        model_eval.run_external(
+            "hi_medium", final=False, booster=None, best_iteration=0, thresholds_doc={},
+            out_dir=tmp_path, label="x",
+        )  # fmt: skip
+    assert not (tmp_path / "test_access_log.txt").exists()
+
+
+def test_the_join_carries_both_models_scores_and_the_gap_is_s_minus_l(tmp_path: Path) -> None:
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    (tmp_path / "s").mkdir()
+    (tmp_path / "l").mkdir()
+    ids = np.arange(10)
+    scores = {"tx_id": ids[::-1], "score_L": np.arange(10, dtype=np.float32),
+              "score_S": np.arange(10, dtype=np.float32) * 2,
+              "r5_alert": np.zeros(10, bool)}  # fmt: skip
+    pq.write_table(pa.table(scores), tmp_path / "s" / "a.parquet")
+    lab = {"tx_id": ids, "y": np.zeros(10, np.int8), "split": ["test"] * 10,
+           "bank": ["A"] * 10, "event_ts_ms": np.arange(10)}  # fmt: skip
+    pq.write_table(pa.table(lab), tmp_path / "l" / "a.parquet")
+    cols = ce.join(tmp_path / "s", tmp_path / "l")
+    assert cols["score_L"].tolist() == list(range(9, -1, -1))  # re-ordered to tx_id order
+    assert cols["score_S"].tolist() == [2 * v for v in range(9, -1, -1)]
+
+    def side(pr: float, f1: float) -> dict:
+        part = {"pr_auc": pr, "model": {"T1_hi_medium_frozen": {"f1": f1}}}
+        return {"test_all": part, "test_without_tail": part, "all_scored_rows": {"pr_auc": pr}}
+
+    gap = ce.gaps({"L": side(0.5, 0.4), "S": side(0.6, 0.3)})
+    assert gap["test_all"]["pr_auc"] == pytest.approx(0.1)
+    assert gap["test_all"]["f1_T1_hi_medium_frozen"] == pytest.approx(-0.1)
+    assert gap["all_scored_rows_pr_auc"] == pytest.approx(0.1)

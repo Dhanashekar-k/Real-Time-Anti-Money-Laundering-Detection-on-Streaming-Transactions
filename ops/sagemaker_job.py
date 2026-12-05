@@ -36,7 +36,8 @@ PYICEBERG = "0.12.0"
 DS = "hi_medium"
 EXPORT_DIR = Path(os.environ.get("AML_DATA_ROOT", "/Volumes/Shekar_ssd/project_2")) / "tmp" / "m12"
 OUT = ROOT / "results" / "M12" / "hi_large"
-MODEL_DIR = ROOT / "var" / "m12" / "model"
+MODEL_DIR = ROOT / "var" / "m12" / "model"  # S: the SageMaker-trained model (D93)
+MODEL_DIR_L = ROOT / "var" / "m12" / "model_L"  # L: the local champion, saved from MLflow (D93)
 PREFLIGHT = ROOT / "results" / "M12" / "preflight.json"
 
 # big -> medium (D90): CPU XGBoost on the CPU of a GPU instance, the only training quota there is.
@@ -152,8 +153,7 @@ def processing_request(account: str, job: str, trial: bool = False) -> dict[str,
         f'{install}&&python input/code/score.py "$@"', PROCESSING_LOG
     )
     score_args = [
-        "--model", "/opt/ml/processing/input/model/aml-xgb.ubj",
-        "--report", "/opt/ml/processing/input/model/report.json",
+        "--models-dir", "/opt/ml/processing/input/model",
         "--out", "/opt/ml/processing/output/score",
         "--table", "aml_hi_large.features_tx",
         *(["--max-files", "1"] if trial else []),
@@ -405,10 +405,7 @@ def train(instance: str | None, nthread: int) -> int:
     with tarfile.open(tar) as t:
         t.extractall(MODEL_DIR, filter="data")
     # the scoring job reads the model from its own prefix, not from the tarball
-    for f in ("aml-xgb.ubj", "report.json"):
-        aws_cli(
-            "s3", "cp", str(MODEL_DIR / f), s3(account, "output", "model", f), "--only-show-errors"
-        )
+    upload_model(account, "S", MODEL_DIR)
     cost = training_cost(d)
     OUT.mkdir(parents=True, exist_ok=True)
     common.write_json(
@@ -434,6 +431,61 @@ def train(instance: str | None, nthread: int) -> int:
     return 0
 
 
+def upload_model(account: str, name: str, directory: Path) -> None:
+    """Put a model's two files under output/model/<name>/ (the scoring job reads that prefix)."""
+    for f in ("aml-xgb.ubj", "report.json"):
+        if not (directory / f).is_file():
+            raise SystemExit(f"{directory / f} is missing")
+        aws_cli("s3", "cp", str(directory / f), s3(account, "output", "model", name, f),
+                "--only-show-errors")  # fmt: skip
+
+
+def export_champion() -> int:
+    """Save the local champion (L) as a file the scoring job can load. Local, no AWS call."""
+    import hashlib
+
+    import mlflow
+    import numpy as np
+    import xgboost as xgb
+
+    from batch.spark import common
+    from ml import data, registry
+
+    mlflow.set_tracking_uri("http://localhost:5001")
+    version = registry.resolve_version(mlflow.MlflowClient(), DS)
+    booster = mlflow.xgboost.load_model(f"models:/{registry.MODEL_NAME}/{version}")
+    MODEL_DIR_L.mkdir(parents=True, exist_ok=True)
+    path = MODEL_DIR_L / "aml-xgb.ubj"
+    booster.save_model(path)
+    names = data.feature_names()
+    best = int(booster.best_iteration)
+    # the saved file must predict exactly what the registered model predicts
+    probe = np.random.default_rng(0).normal(size=(2000, len(names))).astype(np.float32)
+    saved = xgb.Booster()
+    saved.load_model(path)
+    same = np.array_equal(
+        booster.predict(xgb.DMatrix(probe, feature_names=names), iteration_range=(0, best + 1)),
+        saved.predict(xgb.DMatrix(probe, feature_names=names), iteration_range=(0, best + 1)),
+    )
+    if not same:
+        raise SystemExit("the saved champion predicts differently from the registered one")
+    (MODEL_DIR_L / "report.json").write_text(
+        json.dumps(
+            {
+                "model": f"{registry.MODEL_NAME} v{version} (alias {registry.champion_alias(DS)})",
+                "features": names,
+                "best_iteration": best,
+                "xgboost": xgb.__version__,
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                **common.provenance(),
+            },
+            indent=2,
+        )
+    )
+    print(f"saved champion v{version} (best iteration {best}) to {MODEL_DIR_L}")
+    return 0
+
+
 def score(trial: bool) -> int:
     from batch.spark import common
 
@@ -443,6 +495,14 @@ def score(trial: bool) -> int:
     running = active_jobs(sm)
     if running:
         raise SystemExit(f"jobs are still running (they bill): {running}; stop or wait first")
+    for directory in (MODEL_DIR, MODEL_DIR_L):  # both models, or no job (D93)
+        for f in ("aml-xgb.ubj", "report.json"):
+            if not (directory / f).is_file():
+                raise SystemExit(
+                    f"{directory / f} is missing: run `make sagemaker-export-champion`"
+                )
+    upload_model(account, "S", MODEL_DIR)
+    upload_model(account, "L", MODEL_DIR_L)
     rate = price_per_hour(SCORE_INSTANCE, "processing")
     cap = processing_request(account, name, trial)["StoppingCondition"]["MaxRuntimeInSeconds"]
     print(f"starting {name}: {SCORE_COUNT} x {SCORE_INSTANCE}, cap {cap} s = at most "
@@ -557,6 +617,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("export")
     sub.add_parser("upload")
+    sub.add_parser("export-champion")
     sub.add_parser("fetch-scores")
     sub.add_parser("labels")
     sub.add_parser("idle-check")
@@ -575,6 +636,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return export()
     if args.cmd == "upload":
         return upload()
+    if args.cmd == "export-champion":
+        return export_champion()
     if args.cmd == "fetch-scores":
         return fetch_scores()
     if args.cmd == "labels":

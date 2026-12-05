@@ -28,7 +28,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 	agent agent-cases agent-truth agent-eval api ui retrain chaos golden-run reconcile drift-experiment results demo demo-stop demo-full \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
 	guard-crt cloud-images-build cloud-report cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down \
-	sagemaker-export sagemaker-plan sagemaker-match cloud-sagemaker-up cloud-sagemaker-upload cloud-sagemaker-train cloud-sagemaker-score-large cloud-sagemaker-eval cloud-sagemaker-down
+	sagemaker-export sagemaker-plan sagemaker-match sagemaker-export-champion sagemaker-diagnose sagemaker-s-thresholds sagemaker-s-final cloud-sagemaker-up cloud-sagemaker-upload cloud-sagemaker-train cloud-sagemaker-score-large cloud-sagemaker-eval cloud-sagemaker-down
 
 help: ## list targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -423,6 +423,21 @@ sagemaker-plan: ## M12, free: print the training and scoring job requests (creat
 sagemaker-match: ## M12 step 4, local: SageMaker model vs the local HI-Medium champion on the 6,380,410 validation rows (needs make up, the SSD, make cloud-sagemaker-train first)
 	$(ssd_check)
 	uv run python -m eval.m12_match
+
+sagemaker-export-champion: ## M12 (D93), local: save the HI-Medium champion L as a model file for the scoring job (needs make up)
+	uv run python -m ops.sagemaker_job export-champion
+
+sagemaker-diagnose: ## M12 (after D92), local and read-only: why S differs from L -> results/M12/hi_medium/match_diagnosis.json (needs make up, docker, AWS read)
+	$(ssd_check)
+	AWS_PROFILE=stream-aml uv run python -m eval.m12_diagnose
+
+sagemaker-s-thresholds: ## M12 (D93), local: S's own per-bank thresholds on its HI-Medium validation scores (no test row)
+	$(ssd_check)
+	uv run python -m eval.m12_s_eval thresholds
+
+sagemaker-s-final: ## M12 (D93), local: S's ONE HI-Medium test read, through the eval/model_eval.py gate (clean tree required)
+	$(ssd_check)
+	uv run python -m eval.m12_s_eval final
 
 cloud-sagemaker-up: ## [AWS] apply infra/terraform/sagemaker (bucket with a 7-day lifecycle, execution role, two log groups); asks you to type yes
 	$(tf_sm_guard)
