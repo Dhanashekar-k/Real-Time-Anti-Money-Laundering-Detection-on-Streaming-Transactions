@@ -1,0 +1,298 @@
+{
+  "bank": "B",
+  "check": "M10 LLM mapping assistant: a proposed bank YAML, dry-run on the full sample file",
+  "config": {
+    "bank": "B",
+    "columns": null,
+    "delimiter": ",",
+    "drop_columns": [],
+    "fmt": "json",
+    "mask_columns": [],
+    "mask_paths": [
+      "originator.accountNo",
+      "beneficiary.accountNo"
+    ],
+    "max_rounds": 3,
+    "max_usd": "0.50",
+    "rows": 50,
+    "sample": "tests/fixtures/bank_b_sample_clean.jsonl",
+    "score_against": null,
+    "scratch_dir": "var/m10/proposals",
+    "seed": 7,
+    "skip_header": false,
+    "topic": null
+  },
+  "dataset": "none (a sample file)",
+  "dropped_columns": [],
+  "effort": "medium",
+  "examples_used": [
+    "bank_a.yaml"
+  ],
+  "final_yaml_scratch_path": "/Users/shekar/code/stream-aml/var/m10/proposals/B_round2.yaml",
+  "git_dirty": false,
+  "git_sha": "7910ce83a5dfb1bd486a5781d918f98e7dde52e6",
+  "masked_columns": [
+    "originator.accountNo",
+    "beneficiary.accountNo"
+  ],
+  "max_usd": 0.5,
+  "model": "claude-sonnet-5-5",
+  "passed": true,
+  "rounds": [
+    {
+      "cache_creation_tokens": 5296,
+      "cache_read_tokens": 0,
+      "config_error": "field payment_currency: needs `type`, `map` or `parse`",
+      "cost_usd": 0.037102,
+      "coverage": {
+        "amount_paid_minor": 0.0,
+        "amount_paid_usd_cents": 0.0,
+        "amount_received_minor": 0.0,
+        "amount_received_usd_cents": 0.0,
+        "event_ts_ms": 0.0,
+        "payment_currency": 0.0,
+        "payment_format": 0.0,
+        "receiver_account": 0.0,
+        "receiver_bank": 0.0,
+        "receiver_key": 0.0,
+        "receiving_currency": 0.0,
+        "sender_account": 0.0,
+        "sender_bank": 0.0,
+        "sender_key": 0.0,
+        "tx_id": 0.0
+      },
+      "dlq": {
+        "by_code": {},
+        "count": 200,
+        "rate": 1.0
+      },
+      "extra_fields": [],
+      "input_tokens": 7646,
+      "missing_fields": [
+        "tx_id",
+        "event_ts_ms",
+        "sender_bank",
+        "sender_account",
+        "sender_key",
+        "receiver_bank",
+        "receiver_account",
+        "receiver_key",
+        "payment_currency",
+        "amount_paid_minor",
+        "receiving_currency",
+        "amount_received_minor",
+        "amount_paid_usd_cents",
+        "amount_received_usd_cents",
+        "payment_format"
+      ],
+      "notes": "Currencies are already ISO codes, so no map; allowed_currencies validates them. Amounts are already minor units (type long). Timestamps are epoch ms. Bank codes like '020' and '00110' kept as strings to preserve leading zeros. Format map guessed from names: CRYPTO->BITCOIN, CARD->CREDIT_CARD, CHECK->CHEQUE. Other method values unseen in the sample will be rejected as UNKNOWN_VALUE. I left out event_ts_range and output as not specified.",
+      "output_tokens": 857,
+      "passed": false,
+      "round": 1,
+      "scratch_path": "/Users/shekar/code/stream-aml/var/m10/proposals/B_round1.yaml",
+      "stop_reason": "end_turn"
+    },
+    {
+      "cache_creation_tokens": 0,
+      "cache_read_tokens": 5296,
+      "config_error": null,
+      "cost_usd": 0.027212,
+      "coverage": {
+        "amount_paid_minor": 100.0,
+        "amount_paid_usd_cents": 100.0,
+        "amount_received_minor": 100.0,
+        "amount_received_usd_cents": 100.0,
+        "event_ts_ms": 100.0,
+        "payment_currency": 100.0,
+        "payment_format": 100.0,
+        "receiver_account": 100.0,
+        "receiver_bank": 100.0,
+        "receiver_key": 100.0,
+        "receiving_currency": 100.0,
+        "sender_account": 100.0,
+        "sender_bank": 100.0,
+        "sender_key": 100.0,
+        "tx_id": 100.0
+      },
+      "dlq": {
+        "by_code": {},
+        "count": 0,
+        "rate": 0.0
+      },
+      "extra_fields": [],
+      "input_tokens": 8576,
+      "missing_fields": [],
+      "notes": "Fix: payment_currency and receiving_currency now have type: string (the engine requires type, map or parse). Currencies are already ISO codes, so no map; allowed_currencies validates them. Amounts are already minor units. Timestamps are epoch ms. Bank codes are kept as strings to preserve leading zeros. Format map is inferred from names (CRYPTO->BITCOIN, CARD->CREDIT_CARD, CHECK->CHEQUE); method values not in the sample will fail as UNKNOWN_VALUE. event_ts_range and output left out.",
+      "output_tokens": 953,
+      "passed": true,
+      "round": 2,
+      "scratch_path": "/Users/shekar/code/stream-aml/var/m10/proposals/B_round2.yaml",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "rounds_used": 2,
+  "rows_in_sample_file": 200,
+  "rows_not_sent_unparseable": 0,
+  "rows_requested": 50,
+  "rows_sent": 50,
+  "sample": {
+    "bytes": 55749,
+    "path": "tests/fixtures/bank_b_sample_clean.jsonl",
+    "sha256": "b06e469864c918458b2fb2338be2875dd83d3e381b2ac7e44acbbda77136562a"
+  },
+  "seed": 7,
+  "stopped_because": "passed",
+  "timestamp": "2026-12-05T00:31:23+00:00",
+  "total_tokens": {
+    "cache_creation_tokens": 5296,
+    "cache_read_tokens": 5296,
+    "input_tokens": 16222,
+    "output_tokens": 1810
+  },
+  "total_usd": 0.064314,
+  "vs_real_yaml": {
+    "final_proposal": {
+      "behavioral": {
+        "fields_all_equal": 15,
+        "fields_right_on_every_record": [
+          "tx_id",
+          "event_ts_ms",
+          "sender_bank",
+          "sender_account",
+          "sender_key",
+          "receiver_bank",
+          "receiver_account",
+          "receiver_key",
+          "payment_currency",
+          "amount_paid_minor",
+          "receiving_currency",
+          "amount_received_minor",
+          "amount_paid_usd_cents",
+          "amount_received_usd_cents",
+          "payment_format"
+        ],
+        "per_field_equal_records": {
+          "amount_paid_minor": 200,
+          "amount_paid_usd_cents": 200,
+          "amount_received_minor": 200,
+          "amount_received_usd_cents": 200,
+          "event_ts_ms": 200,
+          "payment_currency": 200,
+          "payment_format": 200,
+          "receiver_account": 200,
+          "receiver_bank": 200,
+          "receiver_key": 200,
+          "receiving_currency": 200,
+          "sender_account": 200,
+          "sender_bank": 200,
+          "sender_key": 200,
+          "tx_id": 200
+        },
+        "records": 200,
+        "records_with_every_field_equal": 200
+      },
+      "canonical_fields": 15,
+      "proposal_config_error": null,
+      "proposal_loads": true,
+      "real_yaml": "/Users/shekar/code/stream-aml/connectors/banks/bank_b.yaml",
+      "structural": {
+        "fields_equal": 12,
+        "fields_right": [
+          "tx_id",
+          "event_ts_ms",
+          "sender_bank",
+          "sender_account",
+          "sender_key",
+          "receiver_bank",
+          "receiver_account",
+          "receiver_key",
+          "amount_paid_minor",
+          "amount_received_minor",
+          "amount_paid_usd_cents",
+          "amount_received_usd_cents"
+        ],
+        "per_field": {
+          "amount_paid_minor": true,
+          "amount_paid_usd_cents": true,
+          "amount_received_minor": true,
+          "amount_received_usd_cents": true,
+          "event_ts_ms": true,
+          "payment_currency": false,
+          "payment_format": false,
+          "receiver_account": true,
+          "receiver_bank": true,
+          "receiver_key": true,
+          "receiving_currency": false,
+          "sender_account": true,
+          "sender_bank": true,
+          "sender_key": true,
+          "tx_id": true
+        }
+      }
+    },
+    "first_proposal": {
+      "behavioral": {
+        "fields_all_equal": 0,
+        "fields_right_on_every_record": [],
+        "per_field_equal_records": {
+          "amount_paid_minor": 0,
+          "amount_paid_usd_cents": 0,
+          "amount_received_minor": 0,
+          "amount_received_usd_cents": 0,
+          "event_ts_ms": 0,
+          "payment_currency": 0,
+          "payment_format": 0,
+          "receiver_account": 0,
+          "receiver_bank": 0,
+          "receiver_key": 0,
+          "receiving_currency": 0,
+          "sender_account": 0,
+          "sender_bank": 0,
+          "sender_key": 0,
+          "tx_id": 0
+        },
+        "records": 200,
+        "records_with_every_field_equal": 0
+      },
+      "canonical_fields": 15,
+      "proposal_config_error": "field payment_currency: needs `type`, `map` or `parse`",
+      "proposal_loads": false,
+      "real_yaml": "/Users/shekar/code/stream-aml/connectors/banks/bank_b.yaml",
+      "structural": {
+        "fields_equal": 12,
+        "fields_right": [
+          "tx_id",
+          "event_ts_ms",
+          "sender_bank",
+          "sender_account",
+          "sender_key",
+          "receiver_bank",
+          "receiver_account",
+          "receiver_key",
+          "amount_paid_minor",
+          "amount_received_minor",
+          "amount_paid_usd_cents",
+          "amount_received_usd_cents"
+        ],
+        "per_field": {
+          "amount_paid_minor": true,
+          "amount_paid_usd_cents": true,
+          "amount_received_minor": true,
+          "amount_received_usd_cents": true,
+          "event_ts_ms": true,
+          "payment_currency": false,
+          "payment_format": false,
+          "receiver_account": true,
+          "receiver_bank": true,
+          "receiver_key": true,
+          "receiving_currency": false,
+          "sender_account": true,
+          "sender_bank": true,
+          "sender_key": true,
+          "tx_id": true
+        }
+      }
+    }
+  },
+  "wall_clock_minutes": 0.21202584096657423
+}
