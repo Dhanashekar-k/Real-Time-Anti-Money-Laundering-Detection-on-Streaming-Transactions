@@ -1,4 +1,7 @@
-{{- range $bank := list "A" "B" }}
+{{- /* one connector per bank of config/banks.yaml (releases.yaml `banks: true`, ops/helm_banks.py) */ -}}
+{{- if not .Values.banks }}{{ fail "banks is empty: it comes from config/banks.yaml, passed by releases.yaml (ops/helm_banks.py)" }}{{ end }}
+{{- range $b := .Values.banks }}
+{{- $bank := $b.id }}
 ---
 apiVersion: apps/v1
 kind: Deployment

@@ -27,6 +27,7 @@ retention:
   bytes:
     bankA: 1812987904
     bankB: 3753902080
+    bankDefault: 3753902080   # a bank registered later: the larger of the two figures (bank B)
     canonical: 717225984
     features: 5754585088
     scores: 835715072

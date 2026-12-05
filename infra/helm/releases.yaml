@@ -11,6 +11,8 @@
 #                            passed in, not copied into the chart)
 #   set_outputs              --set pairs whose value names Terraform outputs in {braces} (EKS only: ignored on kind)
 #   image_tag                pass image.registry and image.tag = HEAD's full SHA
+#   banks                    pass the banks of config/banks.yaml as `banks` (--set-json; ops/helm_banks.py), and
+#                            for a replay-stage release `replayOwners`. No chart names a bank (M14, P18)
 #   run_id                   pass runId = a new value per deploy (Kafka group / transactional ids, Job names)
 #   skip_profiles            profiles that do not install it (kind has no EBS, no Prometheus)
 #   stage                    deploy (default; cloud-deploy) | replay (cloud-replay)
@@ -61,6 +63,7 @@ releases:
   - name: kafka
     chart: kafka
     namespace: kafka
+    banks: true
     wait_for:
       - {resource: kafka/aml, namespace: kafka, condition: Ready, timeout: 20m}
       - {resource: kafkatopic, namespace: kafka, all: true, condition: Ready, timeout: 5m}
@@ -91,6 +94,7 @@ releases:
     chart: apps
     namespace: aml
     image_tag: true
+    banks: true
     wait: false
 
   # Started by `make cloud-replay`, never by cloud-deploy.
@@ -99,5 +103,6 @@ releases:
     namespace: aml
     stage: replay
     image_tag: true
+    banks: true
     run_id: true
     wait: false

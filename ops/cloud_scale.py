@@ -31,6 +31,8 @@ from typing import Any
 
 import yaml
 
+from ops import helm_banks
+
 ROOT = Path(__file__).resolve().parents[1]
 TF_SCALE = ROOT / "infra" / "terraform" / "envs" / "scale"
 HELM_DIR = ROOT / "infra" / "helm"
@@ -542,6 +544,7 @@ def helm_install_args(
     outputs: Mapping[str, Any] | None = None,
     run_id: str | None = None,
     extra_set: Sequence[str] = (),
+    bank_registry: Any = None,
 ) -> list[str]:
     """`helm upgrade --install` arguments for one release. Local charts are paths under
     infra/helm; images are `--set image.registry=... --set image.tag=<git sha>`; the values files
@@ -570,6 +573,10 @@ def helm_install_args(
         args += ["--set", f"{key}={value}"]
     for key, rel in (release.get("set_files") or {}).items():
         args += ["--set-file", f"{key}={ROOT / rel}"]
+    if release.get("banks"):  # the banks come from config/banks.yaml, never from a chart (M14, P18)
+        args += ["--set-json", helm_banks.set_json(bank_registry)]
+        if release.get("stage") == "replay":
+            args += ["--set", f"replayOwners={helm_banks.replay_owners(bank_registry)}"]
     if outputs:  # EKS only: a kind cluster has no Terraform outputs
         for key, template in (release.get("set_outputs") or {}).items():
             args += ["--set", f"{key}={str(template).format(**{k: v for k, v in outputs.items()})}"]
@@ -579,6 +586,34 @@ def helm_install_args(
         args += ["--set", pair]
     if release.get("wait", True):
         args += ["--wait", "--timeout", str(release.get("timeout", "15m"))]
+    return args
+
+
+def helm_template_args(
+    release: Mapping[str, Any],
+    *,
+    sha: str,
+    registry: str,
+    profile: str | None = None,
+    outputs: Mapping[str, Any] | None = None,
+    run_id: str | None = "r0101000000",
+    extra_set: Sequence[str] = (),
+    bank_registry: Any = None,
+) -> list[str]:
+    """`helm template` arguments equal to what `helm_install_args` installs (offline renders: the
+    tests and the node budget). Only the flags that change the rendered objects are kept."""
+    full = helm_install_args(
+        release, sha=sha, registry=registry, kubeconfig=Path("/nonexistent"), profile=profile,
+        outputs=outputs, run_id=run_id, extra_set=extra_set, bank_registry=bank_registry,
+    )  # fmt: skip
+    args = ["helm", "template", full[3], full[4], "--namespace", release["namespace"]]
+    i = 5
+    while i < len(full):
+        if full[i] in ("--values", "--set", "--set-json", "--set-file", "--version"):
+            args += [full[i], full[i + 1]]
+            i += 2
+        else:  # --namespace, --create-namespace, --kubeconfig, --wait, --timeout
+            i += 2 if full[i] in ("--namespace", "--kubeconfig", "--timeout") else 1
     return args
 
 
@@ -915,15 +950,6 @@ def deploy() -> int:
     return 0
 
 
-REPLAY_TOPICS = (
-    "bank_a.raw",
-    "bank_b.raw",
-    "tx.canonical",
-    "tx.features",
-    "tx.scores",
-    "tx.late",
-    "tx.dlq",
-)
 REPLAY_WAIT = "15000s"  # a little over the replayer Job's activeDeadlineSeconds (14400)
 
 
@@ -978,7 +1004,8 @@ def replay_offsets_doc(
 def read_replay_offsets(
     kubeconfig: Path, run: Any = None
 ) -> tuple[dict[str, dict[int, int]], dict[str, dict[int, int]]]:
-    """(start, end) offsets per partition of every REPLAY_TOPICS topic, read on the broker."""
+    """(start, end) offsets per partition of every topic of `helm_banks.replay_topics()` (the
+    registry's raw topics, then the pipeline's), read on the broker."""
     run = run or _sh
 
     def offsets(topic: str, time_arg: str) -> dict[int, int]:
@@ -990,8 +1017,9 @@ def read_replay_offsets(
         )  # fmt: skip
         return parse_offsets(done.stdout)
 
-    start = {t: offsets(t, "-2") for t in REPLAY_TOPICS}  # earliest
-    end = {t: offsets(t, "-1") for t in REPLAY_TOPICS}  # latest
+    topics = helm_banks.replay_topics()
+    start = {t: offsets(t, "-2") for t in topics}  # earliest
+    end = {t: offsets(t, "-1") for t in topics}  # latest
     return start, end
 
 

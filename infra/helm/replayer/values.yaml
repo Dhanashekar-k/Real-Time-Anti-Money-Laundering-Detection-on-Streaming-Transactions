@@ -7,7 +7,10 @@ runId: run1                       # part of the Job names (a Job cannot be edite
 dataset: hi_small
 bootstrap: aml-kafka-bootstrap.kafka.svc.cluster.local:9092
 registry: http://schema-registry.aml.svc.cluster.local:8081
-banks: [A, B]
+# The banks come from config/banks.yaml (`banks`, passed by releases.yaml) and `replayOwners` is their
+# number (--owners; ops/helm_banks.py refuses a registry the replayer cannot cut: it supports 2 and 3).
+banks: []
+replayOwners: 2
 combined: false                   # true = one Job for both banks (the rehearsal's exact slice)
 # Exactly one pacing mode: speedup (1440 = one day per minute) | rate (messages/s per bank) | asap
 pacing: {mode: speedup, value: 1440}

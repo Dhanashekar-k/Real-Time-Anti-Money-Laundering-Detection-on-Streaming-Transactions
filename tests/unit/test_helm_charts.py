@@ -8,12 +8,12 @@ import json
 import re
 import shutil
 import subprocess
-from pathlib import Path
 
 import pytest
 import yaml
 
 from ops import cloud_scale as cs
+from ops import helm_banks
 
 pytestmark = [
     pytest.mark.unit,
@@ -36,19 +36,10 @@ def _local(profile: str) -> list[dict]:
 
 def _template_args(release: dict, profile: str) -> list[str]:
     outputs = None if profile == "kind" else {"bucket": "scale-bucket"}
-    full = cs.helm_install_args(
+    args = cs.helm_template_args(
         release, sha=SHA, registry="" if profile == "kind" else "reg.example",
-        kubeconfig=Path("/nonexistent"), profile=profile, outputs=outputs, run_id="r0101000000",
+        profile=profile, outputs=outputs,
     )  # fmt: skip
-    args = ["helm", "template", full[3], full[4], "--namespace", release["namespace"]]
-    i = 5
-    while i < len(full):
-        a = full[i]
-        if a in ("--values", "--set", "--set-file", "--version"):
-            args += [a, full[i + 1]]
-            i += 2
-        else:  # --namespace, --create-namespace, --kubeconfig, --wait, --timeout
-            i += 2 if a in ("--namespace", "--kubeconfig", "--timeout") else 1
     if profile == "kind" and release["name"] == "replayer":
         args += ["--set", "icebergUri=postgresql+psycopg2://u@h/db", "--set", "warehouse=file:///w"]
     return args
@@ -70,7 +61,15 @@ def test_every_local_release_renders_for_the_profile(profile: str) -> None:
 @pytest.mark.parametrize("chart", sorted(p.parent.name for p in HELM.glob("*/Chart.yaml")))
 def test_helm_lint_is_clean(chart: str) -> None:
     done = subprocess.run(
-        ["helm", "lint", str(HELM / chart), "--set", "schemaSql=select 1;"],
+        [
+            "helm",
+            "lint",
+            str(HELM / chart),
+            "--set",
+            "schemaSql=select 1;",
+            "--set-json",
+            helm_banks.set_json(),
+        ],  # fmt: skip
         capture_output=True,
         text=True,
     )
@@ -359,4 +358,7 @@ def test_the_committed_caps_are_what_the_budget_computes(profile: str) -> None:
         "tx.features": "features", "tx.scores": "scores", "tx.late": "late", "tx.dlq": "dlq",
     }  # fmt: skip
     have = yaml.safe_load((HELM / "profiles" / profile / "kafka.yaml").read_text())["retention"]
-    assert {names[t]: c for t, c in want["retention_bytes_per_partition"].items()} == have["bytes"]
+    caps = dict(have["bytes"])
+    # a bank registered later gets the larger of the two raw figures (M14): never unlimited
+    assert caps.pop("bankDefault") == max(caps["bankA"], caps["bankB"]) > 0
+    assert {names[t]: c for t, c in want["retention_bytes_per_partition"].items()} == caps

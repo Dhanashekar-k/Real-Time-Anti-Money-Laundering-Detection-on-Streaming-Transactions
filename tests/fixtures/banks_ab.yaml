@@ -1,0 +1,16 @@
+# The registry of banks A and B as it stood before M14: config/banks.yaml of commit 7894096. The
+# banks-from-config test renders the charts with THIS file and compares them with the output of
+# the charts before the banks were read from the registry (tests/fixtures/helm_pre_m14/).
+canonical_topic:
+  min_partitions: 12
+banks:
+  A:
+    mapping: connectors/banks/bank_a.yaml
+    raw_partitions: 6
+    raw_retention_hours: 24
+    connector: {service: connector-a, metrics_port: 18101}
+  B:
+    mapping: connectors/banks/bank_b.yaml
+    raw_partitions: 6
+    raw_retention_hours: 24
+    connector: {service: connector-b, metrics_port: 18102}

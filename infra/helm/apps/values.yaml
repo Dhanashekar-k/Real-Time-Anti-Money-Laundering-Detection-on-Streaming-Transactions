@@ -2,6 +2,8 @@ image:
   registry: ""
   tag: dev
   pullPolicy: IfNotPresent
+# The banks come from config/banks.yaml, passed as `banks` by releases.yaml (ops/helm_banks.py).
+banks: []
 bootstrap: aml-kafka-bootstrap.kafka.svc.cluster.local:9092
 registry: http://schema-registry.aml.svc.cluster.local:8081
 db:

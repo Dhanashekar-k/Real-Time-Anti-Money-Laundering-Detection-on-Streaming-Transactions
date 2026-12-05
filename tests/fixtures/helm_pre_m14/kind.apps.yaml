@@ -1,0 +1,99 @@
+# helm template output of the banks-derived documents BEFORE M14 (commit 7894096), parsed and re-dumped
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: connector-a
+  spec:
+    replicas: 1
+    selector:
+      matchLabels:
+        app.kubernetes.io/name: connector-a
+    template:
+      metadata:
+        labels:
+          aml/metrics: apps
+          app.kubernetes.io/name: connector-a
+      spec:
+        containers:
+        - args:
+          - python
+          - -m
+          - stream.connectors.run
+          - --bank
+          - A
+          - --metrics-port
+          - '8000'
+          env:
+          - name: AML_KAFKA_BROKERS
+            value: aml-kafka-bootstrap.kafka.svc.cluster.local:9092
+          - name: AML_SCHEMA_REGISTRY
+            value: http://schema-registry.aml.svc.cluster.local:8081
+          - name: AML_METRICS_ADDR
+            value: 0.0.0.0
+          image: stream-aml/connector:cccccccccccccccccccccccccccccccccccccccc
+          imagePullPolicy: IfNotPresent
+          name: connector
+          ports:
+          - containerPort: 8000
+            name: metrics
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: metrics
+            periodSeconds: 10
+          resources:
+            limits:
+              memory: 192Mi
+            requests:
+              cpu: 50m
+              memory: 192Mi
+        enableServiceLinks: false
+- apiVersion: apps/v1
+  kind: Deployment
+  metadata:
+    name: connector-b
+  spec:
+    replicas: 1
+    selector:
+      matchLabels:
+        app.kubernetes.io/name: connector-b
+    template:
+      metadata:
+        labels:
+          aml/metrics: apps
+          app.kubernetes.io/name: connector-b
+      spec:
+        containers:
+        - args:
+          - python
+          - -m
+          - stream.connectors.run
+          - --bank
+          - B
+          - --metrics-port
+          - '8000'
+          env:
+          - name: AML_KAFKA_BROKERS
+            value: aml-kafka-bootstrap.kafka.svc.cluster.local:9092
+          - name: AML_SCHEMA_REGISTRY
+            value: http://schema-registry.aml.svc.cluster.local:8081
+          - name: AML_METRICS_ADDR
+            value: 0.0.0.0
+          image: stream-aml/connector:cccccccccccccccccccccccccccccccccccccccc
+          imagePullPolicy: IfNotPresent
+          name: connector
+          ports:
+          - containerPort: 8000
+            name: metrics
+          readinessProbe:
+            httpGet:
+              path: /metrics
+              port: metrics
+            periodSeconds: 10
+          resources:
+            limits:
+              memory: 192Mi
+            requests:
+              cpu: 50m
+              memory: 192Mi
+        enableServiceLinks: false

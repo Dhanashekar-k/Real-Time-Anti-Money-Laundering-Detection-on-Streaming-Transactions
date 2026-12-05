@@ -13,6 +13,9 @@ jvm: {xms: 3g, xmx: 3g}
 spreadAcrossNodes: false     # required pod anti-affinity on the node, for replicas > 1
 nodeAffinityGroup: ""        # node label group=<this>; "" = anywhere
 tolerations: []
+# The raw topics (one per bank) come from config/banks.yaml, passed as `banks` by releases.yaml
+# (ops/helm_banks.py); there is no default here on purpose: an empty list stops the render.
+banks: []
 # Partitions follow the real consumer parallelism, except tx.canonical: each connector writes only its
 # own bank's range (connectors/banks/*.yaml, D57: bank A 0-5, bank B 6-11) and refuses to start on
 # fewer than 12 partitions, so it is 12 whatever the Flink parallelism (4 source subtasks read 3 each).
@@ -28,8 +31,9 @@ retention:
   ms: -1
   segmentBytes: 268435456    # 256 MiB (Kafka's default 1 GiB would let each partition overshoot its cap by that much)
   bytes:                     # per partition, -1 = unlimited
-    bankA: -1
+    bankA: -1                # a raw topic uses `bank<ID>`, else `bankDefault` (a bank registered later)
     bankB: -1
+    bankDefault: -1
     canonical: -1
     features: -1
     scores: -1

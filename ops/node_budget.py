@@ -83,18 +83,9 @@ def _req(res: dict | None) -> tuple[float, float]:
 
 
 def _helm_template(release: dict, profile: str) -> list[dict]:
-    full = cs.helm_install_args(
-        release, sha="0" * 40, registry="", kubeconfig=Path("/x"), profile=profile,
-        outputs={"bucket": "b"}, run_id="r",
-    )  # fmt: skip
-    args = ["helm", "template", full[3], full[4]]
-    i = 5
-    while i < len(full):
-        if full[i] in ("--values", "--set", "--set-file"):
-            args += [full[i], full[i + 1]]
-            i += 2
-        else:
-            i += 2 if full[i] in ("--namespace", "--kubeconfig", "--timeout", "--version") else 1
+    args = cs.helm_template_args(
+        release, sha="0" * 40, registry="", profile=profile, outputs={"bucket": "b"}, run_id="r"
+    )
     done = subprocess.run(args, capture_output=True, text=True, check=True)
     return [d for d in yaml.safe_load_all(done.stdout) if d]
 

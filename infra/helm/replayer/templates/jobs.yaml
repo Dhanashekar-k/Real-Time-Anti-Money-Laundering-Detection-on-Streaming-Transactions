@@ -4,7 +4,9 @@ metadata:
   name: {{ .Values.serviceAccount }}
 {{- /* combined: ONE Job replays both banks in global order, as `make replay` does (the slice a
        local run used can then be reproduced exactly); otherwise one Job per bank. */ -}}
-{{- range $bank := (ternary (list "ALL") .Values.banks .Values.combined) }}
+{{- if not .Values.banks }}{{ fail "banks is empty: it comes from config/banks.yaml, passed by releases.yaml (ops/helm_banks.py)" }}{{ end }}
+{{- $ids := list }}{{- range .Values.banks }}{{- $ids = append $ids .id }}{{- end }}
+{{- range $bank := (ternary (list "ALL") $ids .Values.combined) }}
 ---
 apiVersion: batch/v1
 kind: Job
@@ -43,6 +45,10 @@ spec:
             {{- if ne $bank "ALL" }}
             - --bank
             - {{ $bank | quote }}
+            {{- end }}
+            {{- if ne (int $.Values.replayOwners) 2 }}
+            - --owners
+            - {{ $.Values.replayOwners | quote }}
             {{- end }}
             - --run
             - {{ printf "%s-%s" $.Values.runId (lower $bank) | quote }}

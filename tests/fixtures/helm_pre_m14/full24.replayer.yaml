@@ -1,0 +1,129 @@
+# helm template output of the banks-derived documents BEFORE M14 (commit 7894096), parsed and re-dumped
+- apiVersion: v1
+  kind: ServiceAccount
+  metadata:
+    name: replayer
+- apiVersion: batch/v1
+  kind: Job
+  metadata:
+    labels:
+      aml/bank: A
+      app.kubernetes.io/name: replayer
+    name: replay-r0101000000-a
+  spec:
+    activeDeadlineSeconds: 14400
+    backoffLimit: 0
+    template:
+      metadata:
+        labels:
+          app.kubernetes.io/name: replayer
+      spec:
+        containers:
+        - args:
+          - python
+          - -m
+          - stream.replayer.replayer
+          - --ds
+          - hi_small
+          - --catalog
+          - glue
+          - --bank
+          - A
+          - --run
+          - r0101000000-a
+          - --speedup
+          - '1440'
+          - --out-dir
+          - /tmp/replay
+          env:
+          - name: AML_KAFKA_BROKERS
+            value: aml-kafka-bootstrap.kafka.svc.cluster.local:9092
+          - name: AML_SCHEMA_REGISTRY
+            value: http://schema-registry.aml.svc.cluster.local:8081
+          - name: AWS_REGION
+            value: us-east-2
+          - name: AML_RUNTIME
+            value: glue
+          image: reg.example/stream-aml/replayer:cccccccccccccccccccccccccccccccccccccccc
+          imagePullPolicy: IfNotPresent
+          name: replayer
+          resources:
+            limits:
+              memory: 1536Mi
+            requests:
+              cpu: 500m
+              memory: 1Gi
+          volumeMounts:
+          - mountPath: /tmp/replay
+            name: out
+        enableServiceLinks: false
+        nodeSelector:
+          group: apps
+        restartPolicy: Never
+        serviceAccountName: replayer
+        volumes:
+        - emptyDir: {}
+          name: out
+    ttlSecondsAfterFinished: 86400
+- apiVersion: batch/v1
+  kind: Job
+  metadata:
+    labels:
+      aml/bank: B
+      app.kubernetes.io/name: replayer
+    name: replay-r0101000000-b
+  spec:
+    activeDeadlineSeconds: 14400
+    backoffLimit: 0
+    template:
+      metadata:
+        labels:
+          app.kubernetes.io/name: replayer
+      spec:
+        containers:
+        - args:
+          - python
+          - -m
+          - stream.replayer.replayer
+          - --ds
+          - hi_small
+          - --catalog
+          - glue
+          - --bank
+          - B
+          - --run
+          - r0101000000-b
+          - --speedup
+          - '1440'
+          - --out-dir
+          - /tmp/replay
+          env:
+          - name: AML_KAFKA_BROKERS
+            value: aml-kafka-bootstrap.kafka.svc.cluster.local:9092
+          - name: AML_SCHEMA_REGISTRY
+            value: http://schema-registry.aml.svc.cluster.local:8081
+          - name: AWS_REGION
+            value: us-east-2
+          - name: AML_RUNTIME
+            value: glue
+          image: reg.example/stream-aml/replayer:cccccccccccccccccccccccccccccccccccccccc
+          imagePullPolicy: IfNotPresent
+          name: replayer
+          resources:
+            limits:
+              memory: 1536Mi
+            requests:
+              cpu: 500m
+              memory: 1Gi
+          volumeMounts:
+          - mountPath: /tmp/replay
+            name: out
+        enableServiceLinks: false
+        nodeSelector:
+          group: apps
+        restartPolicy: Never
+        serviceAccountName: replayer
+        volumes:
+        - emptyDir: {}
+          name: out
+    ttlSecondsAfterFinished: 86400

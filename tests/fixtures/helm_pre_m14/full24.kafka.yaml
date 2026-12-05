@@ -1,0 +1,99 @@
+# helm template output of the banks-derived documents BEFORE M14 (commit 7894096), parsed and re-dumped
+- apiVersion: kafka.strimzi.io/v1
+  kind: KafkaTopic
+  metadata:
+    labels:
+      strimzi.io/cluster: aml
+    name: bank-a-raw
+  spec:
+    config:
+      retention.bytes: 1812987904
+      retention.ms: -1
+      segment.bytes: 268435456
+    partitions: 2
+    replicas: 3
+    topicName: bank_a.raw
+- apiVersion: kafka.strimzi.io/v1
+  kind: KafkaTopic
+  metadata:
+    labels:
+      strimzi.io/cluster: aml
+    name: bank-b-raw
+  spec:
+    config:
+      retention.bytes: 3753902080
+      retention.ms: -1
+      segment.bytes: 268435456
+    partitions: 2
+    replicas: 3
+    topicName: bank_b.raw
+- apiVersion: kafka.strimzi.io/v1
+  kind: KafkaTopic
+  metadata:
+    labels:
+      strimzi.io/cluster: aml
+    name: tx-canonical
+  spec:
+    config:
+      retention.bytes: 717225984
+      retention.ms: -1
+      segment.bytes: 268435456
+    partitions: 12
+    replicas: 3
+    topicName: tx.canonical
+- apiVersion: kafka.strimzi.io/v1
+  kind: KafkaTopic
+  metadata:
+    labels:
+      strimzi.io/cluster: aml
+    name: tx-features
+  spec:
+    config:
+      retention.bytes: 5754585088
+      retention.ms: -1
+      segment.bytes: 268435456
+    partitions: 8
+    replicas: 3
+    topicName: tx.features
+- apiVersion: kafka.strimzi.io/v1
+  kind: KafkaTopic
+  metadata:
+    labels:
+      strimzi.io/cluster: aml
+    name: tx-scores
+  spec:
+    config:
+      retention.bytes: 835715072
+      retention.ms: -1
+      segment.bytes: 268435456
+    partitions: 8
+    replicas: 3
+    topicName: tx.scores
+- apiVersion: kafka.strimzi.io/v1
+  kind: KafkaTopic
+  metadata:
+    labels:
+      strimzi.io/cluster: aml
+    name: tx-late
+  spec:
+    config:
+      retention.bytes: 1073741824
+      retention.ms: -1
+      segment.bytes: 268435456
+    partitions: 1
+    replicas: 3
+    topicName: tx.late
+- apiVersion: kafka.strimzi.io/v1
+  kind: KafkaTopic
+  metadata:
+    labels:
+      strimzi.io/cluster: aml
+    name: tx-dlq
+  spec:
+    config:
+      retention.bytes: 1073741824
+      retention.ms: -1
+      segment.bytes: 268435456
+    partitions: 1
+    replicas: 3
+    topicName: tx.dlq
