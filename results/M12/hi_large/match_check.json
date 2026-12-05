@@ -1,0 +1,40 @@
+{
+  "check": "SageMaker model vs the local HI-Medium champion on the validation rows (D90)",
+  "criterion": "validation PR-AUC and F1 equal to 4 decimals",
+  "dataset": "hi_medium",
+  "f1_equal_to_4_decimals": false,
+  "git_dirty": false,
+  "git_sha": "7d2ab04a53dd17f519a25db0d82835bd825d1064",
+  "local_best_iteration": 348,
+  "local_champion": {
+    "alerts": 5835,
+    "f1": 0.6617854503929602,
+    "fn": 4126,
+    "fp": 909,
+    "pr_auc": 0.6073367540219402,
+    "precision": 0.8442159383033419,
+    "recall": 0.5441891294741493,
+    "tp": 4926
+  },
+  "max_abs_score_diff": 1.0,
+  "passed": false,
+  "positives": 9052,
+  "pr_auc_equal_to_4_decimals": false,
+  "rows": 6380410,
+  "rows_with_any_difference": 6380337,
+  "sagemaker": {
+    "alerts": 5421,
+    "f1": 0.6673115456367028,
+    "fn": 4223,
+    "fp": 592,
+    "pr_auc": 0.6249868986415366,
+    "precision": 0.8907950562626822,
+    "recall": 0.5334732655766682,
+    "tp": 4829
+  },
+  "sagemaker_best_iteration": 181,
+  "split": "val",
+  "thresholds_frozen_from": "results/M02/hi_medium/thresholds.json (per-bank F1-optimal)",
+  "timestamp": "2026-12-05T14:27:20+00:00",
+  "train_json_val_pr_auc": 0.6073367540219402
+}

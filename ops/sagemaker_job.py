@@ -425,8 +425,8 @@ def train(instance: str | None, nthread: int) -> int:
             **cost,
             "report": json.loads((MODEL_DIR / "report.json").read_text())
             | {"features": "85 names"},
-            "model_artifact": artifact,
-            "match_check": "pending: python -m eval.m12_match",
+            "model_artifact": artifact.replace(account, "<account>"),  # no account ID in the repo
+            "match_check": "see match_check.json",
             **common.provenance(),
         },
     )
