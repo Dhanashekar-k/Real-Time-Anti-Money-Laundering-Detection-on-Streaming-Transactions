@@ -1,0 +1,14 @@
+{
+  "billable_seconds_per_instance": 169,
+  "failure": null,
+  "git_dirty": false,
+  "git_sha": "9dc61feb6961c4c011917effa20a99f13b679fb0",
+  "instance_type": "ml.t3.xlarge",
+  "instances": 2,
+  "job": "aml-score-hi-large-trial-20261205-095653",
+  "status": "Completed",
+  "timestamp": "2026-12-05T15:02:29+00:00",
+  "trial": true,
+  "usd": 0.0188,
+  "usd_per_hour_per_instance": 0.2
+}

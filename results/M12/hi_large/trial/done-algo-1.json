@@ -1,0 +1,18 @@
+{
+  "host": "algo-1",
+  "shard": "0/2",
+  "files_total": 512,
+  "files_scored": 1,
+  "rows_scored": 350870,
+  "table_rows_recorded": 179702229,
+  "seconds": 7.9,
+  "xgboost": "3.2.0",
+  "models": {
+    "L": {
+      "best_iteration": 348
+    },
+    "S": {
+      "best_iteration": 181
+    }
+  }
+}
