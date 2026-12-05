@@ -38,6 +38,10 @@ EXPORT_DIR = Path(os.environ.get("AML_DATA_ROOT", "/Volumes/Shekar_ssd/project_2
 OUT = ROOT / "results" / "M12" / "hi_large"
 MODEL_DIR = ROOT / "var" / "m12" / "model"  # S: the SageMaker-trained model (D93)
 MODEL_DIR_L = ROOT / "var" / "m12" / "model_L"  # L: the local champion, saved from MLflow (D93)
+MODEL_DIR_T = (
+    ROOT / "var" / "m13" / "model_T"
+)  # T: the tuned model (M13, D96), `eval.m13_t_eval export`
+OUT_T = ROOT / "results" / "M13" / "hi_large"
 PREFLIGHT = ROOT / "results" / "M12" / "preflight.json"
 
 # big -> medium (D90): CPU XGBoost on the CPU of a GPU instance, the only training quota there is.
@@ -146,8 +150,22 @@ def training_request(
     }
 
 
-def processing_request(account: str, job: str, trial: bool = False) -> dict[str, Any]:
-    """CreateProcessingJob: scores `aml_hi_large.features_tx`; inputs: code and the model only."""
+# The T-only scoring job (D96) reads the model from under `output/model/` (the role's read grant)
+# and writes under `output/score/` (its write grant), in prefixes of their own.
+T_MODEL_PREFIX = ("output", "model", "T-only")
+
+
+def score_prefix(trial: bool, only_t: bool) -> str:
+    return ("T-" if only_t else "") + ("trial" if trial else "all")
+
+
+def processing_request(
+    account: str, job: str, trial: bool = False, only_t: bool = False
+) -> dict[str, Any]:
+    """CreateProcessingJob: scores `aml_hi_large.features_tx`; inputs: code and the model only.
+
+    `only_t` = the M13 model T alone (D96); otherwise L and S together (D93).
+    """
     install = f'python -m pip install -q xgboost=={XGBOOST} "pyiceberg[glue,pyarrow]=={PYICEBERG}"'
     script = "cd /opt/ml/processing;" + logged(
         f'{install}&&python input/code/score.py "$@"', PROCESSING_LOG
@@ -187,7 +205,8 @@ def processing_request(account: str, job: str, trial: bool = False) -> dict[str,
             {
                 "InputName": "model",
                 "S3Input": {
-                    "S3Uri": s3(account, "output", "model") + "/",
+                    "S3Uri": s3(account, *(T_MODEL_PREFIX if only_t else ("output", "model")))
+                    + "/",
                     "LocalPath": "/opt/ml/processing/input/model",
                     "S3DataType": "S3Prefix",
                     "S3InputMode": "File",
@@ -200,7 +219,7 @@ def processing_request(account: str, job: str, trial: bool = False) -> dict[str,
                 {
                     "OutputName": "score",
                     "S3Output": {
-                        "S3Uri": s3(account, "output", "score", "trial" if trial else "all") + "/",
+                        "S3Uri": s3(account, "output", "score", score_prefix(trial, only_t)) + "/",
                         "LocalPath": "/opt/ml/processing/output",
                         "S3UploadMode": "Continuous",
                     },
@@ -486,30 +505,34 @@ def export_champion() -> int:
     return 0
 
 
-def score(trial: bool) -> int:
+def score(trial: bool, only_t: bool = False) -> int:
     from batch.spark import common
 
     account = account_id()
     sm = session().client("sagemaker")
-    name = f"aml-score-hi-large-{'trial-' if trial else ''}{time.strftime('%Y%m%d-%H%M%S')}"
+    tag = "-T" if only_t else ""
+    name = f"aml-score-hi-large{tag}-{'trial-' if trial else ''}{time.strftime('%Y%m%d-%H%M%S')}"
     running = active_jobs(sm)
     if running:
         raise SystemExit(f"jobs are still running (they bill): {running}; stop or wait first")
-    for directory in (MODEL_DIR, MODEL_DIR_L):  # both models, or no job (D93)
+    models = {"T": MODEL_DIR_T} if only_t else {"S": MODEL_DIR, "L": MODEL_DIR_L}
+    for directory in models.values():  # every model of the pass, or no job (D93, D96)
         for f in ("aml-xgb.ubj", "report.json"):
             if not (directory / f).is_file():
-                raise SystemExit(
-                    f"{directory / f} is missing: run `make sagemaker-export-champion`"
-                )
-    upload_model(account, "S", MODEL_DIR)
-    upload_model(account, "L", MODEL_DIR_L)
+                raise SystemExit(f"{directory / f} is missing: export the model first")
+    for model_name, directory in models.items():
+        if only_t:
+            upload_model(account, f"T-only/{model_name}", directory)
+        else:
+            upload_model(account, model_name, directory)
     aws_cli("s3", "cp", str(CODE_DIR / "score.py"), s3(account, "code", "score", "score.py"),
             "--only-show-errors")  # fmt: skip
     rate = price_per_hour(SCORE_INSTANCE, "processing")
-    cap = processing_request(account, name, trial)["StoppingCondition"]["MaxRuntimeInSeconds"]
+    request = processing_request(account, name, trial, only_t)
+    cap = request["StoppingCondition"]["MaxRuntimeInSeconds"]
     print(f"starting {name}: {SCORE_COUNT} x {SCORE_INSTANCE}, cap {cap} s = at most "
           f"${round(rate * SCORE_COUNT * cap / 3600, 2)}", flush=True)  # fmt: skip
-    sm.create_processing_job(**processing_request(account, name, trial))
+    sm.create_processing_job(**request)
     try:
         while True:
             d = sm.describe_processing_job(ProcessingJobName=name)
@@ -530,8 +553,9 @@ def score(trial: bool) -> int:
         "instance_type": SCORE_INSTANCE,
         **cost,
     }
-    OUT.mkdir(parents=True, exist_ok=True)
-    common.write_json(OUT / ("sagemaker_score_trial.json" if trial else "sagemaker_score.json"),
+    out = OUT_T if only_t else OUT
+    out.mkdir(parents=True, exist_ok=True)
+    common.write_json(out / ("sagemaker_score_trial.json" if trial else "sagemaker_score.json"),
                       {**doc, **common.provenance()})  # fmt: skip
     print(doc)
     return 0 if d["ProcessingJobStatus"] == "Completed" else 1
@@ -543,16 +567,21 @@ LABEL_QUERY = (
     "FROM aml_hi_large.raw_transactions) TO '{uri}' WITH (format = 'PARQUET', compression = 'ZSTD')"
 )
 SCORES_DIR = ROOT / "var" / "m12" / "scores"
+SCORES_DIR_T = (
+    ROOT / "var" / "m13" / "scores"
+)  # T alone (D96); the labels are the ones in LABELS_DIR
 LABELS_DIR = ROOT / "var" / "m12" / "labels"
 
 
-def fetch_scores() -> int:
+def fetch_scores(only_t: bool = False, trial: bool = False) -> int:
     """Download the scoring job's output and check its row count against the table's."""
     account = account_id()
-    aws_cli("s3", "sync", s3(account, "output", "score", "all") + "/", str(SCORES_DIR),
-            "--only-show-errors")  # fmt: skip
+    scores_dir = SCORES_DIR_T if only_t else SCORES_DIR
+    out = OUT_T if only_t else OUT
+    aws_cli("s3", "sync", s3(account, "output", "score", score_prefix(trial, only_t)) + "/",
+            str(scores_dir), "--only-show-errors")  # fmt: skip
     # the job's output LocalPath is the parent, so the files sit in a `score/` sub-directory
-    done = [json.loads(p.read_text()) for p in sorted(SCORES_DIR.rglob("done-*.json"))]
+    done = [json.loads(p.read_text()) for p in sorted(scores_dir.rglob("done-*.json"))]
     rows = sum(d["rows_scored"] for d in done)
     expected = json.loads(
         (ROOT / "results" / "M09" / "hi_large" / "source_counts.json").read_text()
@@ -565,9 +594,9 @@ def fetch_scores() -> int:
         return 1
     from batch.spark import common
 
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     common.write_json(
-        OUT / "scoring_instances.json",
+        out / ("scoring_instances_trial.json" if trial else "scoring_instances.json"),
         {
             "check": "per-instance throughput of the full scoring pass (D93)",
             "instances": [
@@ -642,7 +671,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("export")
     sub.add_parser("upload")
     sub.add_parser("export-champion")
-    sub.add_parser("fetch-scores")
+    f = sub.add_parser("fetch-scores")
+    f.add_argument("--only-t", action="store_true", help="T's scores (M13, D96)")
+    f.add_argument("--trial", action="store_true", help="the trial prefix: one file per instance")
     sub.add_parser("labels")
     sub.add_parser("idle-check")
     t = sub.add_parser("train")
@@ -650,11 +681,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     t.add_argument("--nthread", type=int, default=12, help="the local fit used 12 cores")
     s = sub.add_parser("score")
     s.add_argument("--trial", action="store_true", help="one file per instance; a throughput probe")
+    s.add_argument("--only-t", action="store_true", help="score with T alone (M13, D96)")
     pt = sub.add_parser("plan-train")
     pt.add_argument("--instance", default=TRAIN_PREFERENCE[0])
     pt.add_argument("--nthread", type=int, default=12)
     ps = sub.add_parser("plan-score")
     ps.add_argument("--trial", action="store_true")
+    ps.add_argument("--only-t", action="store_true")
     args = p.parse_args(argv)
     if args.cmd == "export":
         return export()
@@ -663,7 +696,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.cmd == "export-champion":
         return export_champion()
     if args.cmd == "fetch-scores":
-        return fetch_scores()
+        return fetch_scores(args.only_t, args.trial)
     if args.cmd == "labels":
         return labels()
     if args.cmd == "idle-check":
@@ -671,13 +704,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.cmd == "train":
         return train(args.instance, args.nthread)
     if args.cmd == "score":
-        return score(args.trial)
+        return score(args.trial, args.only_t)
     if args.cmd == "plan-train":
         print(
             json.dumps(training_request("<account>", "PLAN", args.instance, args.nthread), indent=2)
         )
     else:
-        print(json.dumps(processing_request("<account>", "PLAN", args.trial), indent=2))
+        print(
+            json.dumps(processing_request("<account>", "PLAN", args.trial, args.only_t), indent=2)
+        )
     return 0
 
 

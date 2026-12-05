@@ -276,7 +276,26 @@ def test_every_container_argument_fits_the_256_character_limit() -> None:
         sj.training_request(ACCOUNT, "j", "ml.g6.4xlarge", 12),
         sj.processing_request(ACCOUNT, "j"),
         sj.processing_request(ACCOUNT, "j", trial=True),
+        sj.processing_request(ACCOUNT, "j", only_t=True),
     ):
         spec = req.get("AlgorithmSpecification") or req["AppSpecification"]
         for element in [*spec["ContainerEntrypoint"], *spec["ContainerArguments"]]:
             assert len(element) <= 256, (len(element), element)
+
+
+def test_the_t_only_request_reads_T_and_writes_prefixes_of_its_own() -> None:
+    # D96: T alone; the model comes from under output/model/ and the scores go under output/score/,
+    # the two prefixes the role may read and write, and never into the L+S pass's "all"/"trial".
+    both = sj.processing_request(ACCOUNT, "s")
+    only = sj.processing_request(ACCOUNT, "s", only_t=True)
+    model_uri = next(i for i in only["ProcessingInputs"] if i["InputName"] == "model")
+    assert model_uri["S3Input"]["S3Uri"].endswith("/output/model/T-only/")
+    out = only["ProcessingOutputConfig"]["Outputs"][0]["S3Output"]["S3Uri"]
+    assert out.endswith("/output/score/T-all/")
+    assert sj.processing_request(ACCOUNT, "s", True, True)["ProcessingOutputConfig"]["Outputs"][0][
+        "S3Output"
+    ]["S3Uri"].endswith("/output/score/T-trial/")
+    assert both["ProcessingOutputConfig"]["Outputs"][0]["S3Output"]["S3Uri"].endswith(
+        "/output/score/all/"
+    )
+    assert only["AppSpecification"] == both["AppSpecification"]  # the same script and arguments

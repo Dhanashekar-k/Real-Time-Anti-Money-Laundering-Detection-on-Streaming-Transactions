@@ -28,7 +28,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 	agent agent-cases agent-truth agent-eval api ui retrain chaos golden-run reconcile drift-experiment results demo demo-stop demo-full \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
 	guard-crt cloud-images-build cloud-report cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down \
-	sagemaker-export sagemaker-plan sagemaker-match m13-search m13-confirm m13-t-thresholds m13-t-final sagemaker-export-champion sagemaker-diagnose sagemaker-s-thresholds sagemaker-s-final cloud-sagemaker-up cloud-sagemaker-upload cloud-sagemaker-train cloud-sagemaker-score-large cloud-sagemaker-eval cloud-sagemaker-down
+	sagemaker-export sagemaker-plan sagemaker-match m13-search m13-confirm m13-t-thresholds m13-t-final m13-t-export m13-t-eval cloud-sagemaker-score-t cloud-sagemaker-fetch-t sagemaker-export-champion sagemaker-diagnose sagemaker-s-thresholds sagemaker-s-final cloud-sagemaker-up cloud-sagemaker-upload cloud-sagemaker-train cloud-sagemaker-score-large cloud-sagemaker-eval cloud-sagemaker-down
 
 help: ## list targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -439,6 +439,18 @@ m13-t-thresholds: ## M13 (D96), local: T's own per-bank thresholds on its HI-Med
 m13-t-final: ## M13 (D96), local: T's ONE HI-Medium test read, through the eval/model_eval.py gate (clean tree required)
 	$(ssd_check)
 	uv run python -m eval.m13_t_eval final
+
+m13-t-export: ## M13 (D96), local: T's model file + report.json under var/m13/model_T for the scoring job
+	uv run python -m eval.m13_t_eval export
+
+cloud-sagemaker-score-t: ## [AWS, BILLS] score ALL of HI-Large with T alone (D96); TRIAL=1 scores one file per instance first
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.sagemaker_job score --only-t $(if $(TRIAL),--trial)
+
+cloud-sagemaker-fetch-t: ## [AWS, read only] download T's scores (TRIAL=1: the trial's) and check the row count against the lake
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.sagemaker_job fetch-scores --only-t $(if $(TRIAL),--trial)
+
+m13-t-eval: ## M13 (D96), local, $0: T on HI-Large (T1, T2, tail-free, R5, all rows) next to L and S, with the labels already in var/m12/labels (no new read)
+	uv run python -m eval.m13_cross_eval
 
 sagemaker-export-champion: ## M12 (D93), local: save the HI-Medium champion L as a model file for the scoring job (needs make up)
 	uv run python -m ops.sagemaker_job export-champion
