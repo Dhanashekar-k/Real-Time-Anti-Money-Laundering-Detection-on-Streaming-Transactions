@@ -29,6 +29,7 @@ import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any
 
 from services.agent import client, drafts, evidence, prompt
@@ -50,6 +51,27 @@ def _log(event: str, **fields: Any) -> None:
     print(json.dumps({"event": event, **fields}, default=str), file=sys.stderr, flush=True)
 
 
+class SpendCap:
+    """A dollar ceiling for one worker process (`--max-usd`, the demo's `DEMO_LLM=1`).
+
+    Every stored attempt adds its cost; once the total has reached the cap no worker claims
+    another job. A call already in flight finishes, so the overshoot is at most one case per
+    worker (the demo runs one worker)."""
+
+    def __init__(self, max_usd: Decimal) -> None:
+        self.max_usd = max_usd
+        self.spent = Decimal(0)
+        self._lock = threading.Lock()
+
+    def add(self, usd: Decimal) -> None:
+        with self._lock:
+            self.spent += usd
+
+    def exhausted(self) -> bool:
+        with self._lock:
+            return self.spent >= self.max_usd
+
+
 @dataclass
 class WorkerDeps:
     pool: Any
@@ -57,6 +79,7 @@ class WorkerDeps:
     transport: client.Transport
     prices: client.Prices
     cfg: client.AgentConfig
+    cap: SpendCap | None = None
 
 
 def sampled(case_id: int, rate: float) -> bool:
@@ -176,6 +199,8 @@ def _process(deps: WorkerDeps, job_id: int, case_id: int, claim: int) -> None:
     )
 
     def store(attempt: client.Attempt) -> None:
+        if deps.cap is not None:
+            deps.cap.add(attempt.cost_usd)
         with deps.pool.connection() as conn, conn.transaction():
             drafts.store_attempts(conn, case_id, cfg.prompt_version, [attempt])
 
@@ -222,7 +247,9 @@ def serve_metrics(port: int) -> None:
 
 
 def work_once(deps: WorkerDeps, worker_id: str) -> bool:
-    """Claim and handle one job. False when there was nothing to claim."""
+    """Claim and handle one job. False when there was nothing to claim (or the spend cap is hit)."""
+    if deps.cap is not None and deps.cap.exhausted():
+        return False
     with deps.pool.connection() as conn, conn.transaction():
         job = claim_job(conn, worker_id)
         if job is None:
@@ -339,10 +366,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--follow", action="store_true", help="keep polling instead of draining")
     p.add_argument("--spend", action="store_true", help="allow calls to the real, paid API")
     p.add_argument("--metrics-port", type=int, default=0, help="serve Prometheus /metrics")
+    p.add_argument(
+        "--enable", action="store_true", help="act as `enabled: true` for this process only"
+    )
+    p.add_argument("--max-usd", type=Decimal, default=None, help="stop claiming at this spend")
     args = p.parse_args(argv)
     if args.metrics_port:
         serve_metrics(args.metrics_port)
     cfg = client.AgentConfig.default()
+    if args.enable:
+        cfg = cfg.replace(enabled=True)
     if not cfg.enabled:
         print("agent disabled (config/agent.yaml: enabled: false): no job claimed, no API call")
         return 0
@@ -361,7 +394,8 @@ def main(argv: list[str] | None = None) -> int:
         source = evidence.ArrowTxSource(
             evidence.IcebergDayLoader(evidence.open_lake_table(args.ds))
         )
-        deps = WorkerDeps(pool, source, client.transport_from_env(), client.load_prices(), cfg)
+        cap = None if args.max_usd is None else SpendCap(args.max_usd)
+        deps = WorkerDeps(pool, source, client.transport_from_env(), client.load_prices(), cfg, cap)
         t0 = time.monotonic()
         try:
             counts, failed = run_workers(deps, args.workers, follow=args.follow), None
