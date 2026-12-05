@@ -1,0 +1,1 @@
+2026-12-05T21:47:14+00:00 git=bdcef2d ds=hi_medium reason=final evaluation of M13 tuned HI-Medium model T (best trial 24 settings, seed 4 = the median seed, D95) (D93: one read of the test split for this model)

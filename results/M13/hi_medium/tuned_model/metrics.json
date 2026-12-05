@@ -1,0 +1,738 @@
+{
+  "at_budget_threshold": {
+    "all_test": {
+      "baseline": {
+        "alerts": 1296,
+        "alerts_per_day": 86.4,
+        "f1": 0.03668956274082761,
+        "fn": 10423,
+        "fp": 1077,
+        "precision": 0.16898148148148148,
+        "recall": 0.020578838564179667,
+        "tp": 219
+      },
+      "bootstrap": {
+        "diff": {
+          "ci": [
+            0.4561331533486561,
+            0.47815802807417224
+          ],
+          "point": 0.46726618885197496
+        },
+        "f1_a": {
+          "ci": [
+            0.4933192860976371,
+            0.5138359184529
+          ],
+          "point": 0.5039557515928026
+        },
+        "f1_b": {
+          "ci": [
+            0.0320700216022924,
+            0.04142192591425442
+          ],
+          "point": 0.03668956274082761
+        },
+        "level": 0.95,
+        "method": "paired multinomial bootstrap over (label, alert_a, alert_b) cells",
+        "n_resamples": 1000,
+        "n_rows": 6380182,
+        "seed": 0
+      },
+      "model": {
+        "alerts": 3641,
+        "alerts_per_day": 242.73333333333332,
+        "f1": 0.5039557515928026,
+        "fn": 7043,
+        "fp": 42,
+        "pr_auc": 0.7471655252590905,
+        "precision": 0.9884647074979401,
+        "recall": 0.33818831046795716,
+        "roc_auc": 0.9910184952451389,
+        "tp": 3599
+      },
+      "n_positive": 10642,
+      "n_rows": 6380182,
+      "per_pattern_recall": {
+        "baseline": {
+          "pattern_coverage": 0.7652696861492201,
+          "patterns": {
+            "BIPARTITE": {
+              "caught": 24,
+              "positives": 501,
+              "recall": 0.04790419161676647
+            },
+            "CYCLE": {
+              "caught": 36,
+              "positives": 723,
+              "recall": 0.04979253112033195
+            },
+            "FAN-IN": {
+              "caught": 12,
+              "positives": 849,
+              "recall": 0.014134275618374558
+            },
+            "FAN-OUT": {
+              "caught": 13,
+              "positives": 624,
+              "recall": 0.020833333333333332
+            },
+            "GATHER-SCATTER": {
+              "caught": 28,
+              "positives": 2182,
+              "recall": 0.012832263978001834
+            },
+            "RANDOM": {
+              "caught": 16,
+              "positives": 541,
+              "recall": 0.029574861367837338
+            },
+            "SCATTER-GATHER": {
+              "caught": 38,
+              "positives": 1295,
+              "recall": 0.029343629343629343
+            },
+            "STACK": {
+              "caught": 27,
+              "positives": 1429,
+              "recall": 0.018894331700489854
+            }
+          },
+          "without_pattern_label": {
+            "caught": 25,
+            "positives": 2498,
+            "recall": 0.010008006405124099
+          }
+        },
+        "model": {
+          "pattern_coverage": 0.7652696861492201,
+          "patterns": {
+            "BIPARTITE": {
+              "caught": 136,
+              "positives": 501,
+              "recall": 0.2714570858283433
+            },
+            "CYCLE": {
+              "caught": 235,
+              "positives": 723,
+              "recall": 0.32503457814661135
+            },
+            "FAN-IN": {
+              "caught": 392,
+              "positives": 849,
+              "recall": 0.4617196702002356
+            },
+            "FAN-OUT": {
+              "caught": 326,
+              "positives": 624,
+              "recall": 0.5224358974358975
+            },
+            "GATHER-SCATTER": {
+              "caught": 1144,
+              "positives": 2182,
+              "recall": 0.5242896425297892
+            },
+            "RANDOM": {
+              "caught": 183,
+              "positives": 541,
+              "recall": 0.33826247689463956
+            },
+            "SCATTER-GATHER": {
+              "caught": 703,
+              "positives": 1295,
+              "recall": 0.5428571428571428
+            },
+            "STACK": {
+              "caught": 480,
+              "positives": 1429,
+              "recall": 0.3358992302309307
+            }
+          },
+          "without_pattern_label": {
+            "caught": 0,
+            "positives": 2498,
+            "recall": 0.0
+          }
+        }
+      },
+      "precision_at_k_per_bank_day": {
+        "alerts": 3940,
+        "cells": 29,
+        "hits": 3556,
+        "k": 200,
+        "precision": 0.9025380710659898
+      }
+    },
+    "without_tail": {
+      "baseline": {
+        "alerts": 1245,
+        "alerts_per_day": 415.0,
+        "f1": 0.04382929642445214,
+        "fn": 6387,
+        "fp": 1074,
+        "precision": 0.13734939759036144,
+        "recall": 0.02607502287282708,
+        "tp": 171
+      },
+      "bootstrap": {
+        "diff": {
+          "ci": [
+            0.33890755652266463,
+            0.36954717877461
+          ],
+          "point": 0.3535378415570203
+        },
+        "f1_a": {
+          "ci": [
+            0.38428965404878895,
+            0.41123392213761667
+          ],
+          "point": 0.39736713798147244
+        },
+        "f1_b": {
+          "ci": [
+            0.0375793431685542,
+            0.050065312843299896
+          ],
+          "point": 0.04382929642445214
+        },
+        "level": 0.95,
+        "method": "paired multinomial bootstrap over (label, alert_a, alert_b) cells",
+        "n_resamples": 1000,
+        "n_rows": 6373195,
+        "seed": 0
+      },
+      "model": {
+        "alerts": 1646,
+        "alerts_per_day": 548.6666666666666,
+        "f1": 0.39736713798147244,
+        "fn": 4928,
+        "fp": 16,
+        "pr_auc": 0.5936603213225005,
+        "precision": 0.9902794653705954,
+        "recall": 0.24855138761817627,
+        "roc_auc": 0.9856557385112915,
+        "tp": 1630
+      },
+      "n_positive": 6558,
+      "n_rows": 6373195,
+      "per_pattern_recall": {
+        "baseline": {
+          "pattern_coverage": 0.619091186337298,
+          "patterns": {
+            "BIPARTITE": {
+              "caught": 18,
+              "positives": 320,
+              "recall": 0.05625
+            },
+            "CYCLE": {
+              "caught": 30,
+              "positives": 378,
+              "recall": 0.07936507936507936
+            },
+            "FAN-IN": {
+              "caught": 10,
+              "positives": 474,
+              "recall": 0.02109704641350211
+            },
+            "FAN-OUT": {
+              "caught": 12,
+              "positives": 325,
+              "recall": 0.036923076923076927
+            },
+            "GATHER-SCATTER": {
+              "caught": 19,
+              "positives": 826,
+              "recall": 0.023002421307506054
+            },
+            "RANDOM": {
+              "caught": 16,
+              "positives": 332,
+              "recall": 0.04819277108433735
+            },
+            "SCATTER-GATHER": {
+              "caught": 26,
+              "positives": 676,
+              "recall": 0.038461538461538464
+            },
+            "STACK": {
+              "caught": 15,
+              "positives": 729,
+              "recall": 0.0205761316872428
+            }
+          },
+          "without_pattern_label": {
+            "caught": 25,
+            "positives": 2498,
+            "recall": 0.010008006405124099
+          }
+        },
+        "model": {
+          "pattern_coverage": 0.619091186337298,
+          "patterns": {
+            "BIPARTITE": {
+              "caught": 82,
+              "positives": 320,
+              "recall": 0.25625
+            },
+            "CYCLE": {
+              "caught": 121,
+              "positives": 378,
+              "recall": 0.3201058201058201
+            },
+            "FAN-IN": {
+              "caught": 208,
+              "positives": 474,
+              "recall": 0.4388185654008439
+            },
+            "FAN-OUT": {
+              "caught": 151,
+              "positives": 325,
+              "recall": 0.4646153846153846
+            },
+            "GATHER-SCATTER": {
+              "caught": 367,
+              "positives": 826,
+              "recall": 0.4443099273607748
+            },
+            "RANDOM": {
+              "caught": 108,
+              "positives": 332,
+              "recall": 0.3253012048192771
+            },
+            "SCATTER-GATHER": {
+              "caught": 348,
+              "positives": 676,
+              "recall": 0.514792899408284
+            },
+            "STACK": {
+              "caught": 245,
+              "positives": 729,
+              "recall": 0.33607681755829905
+            }
+          },
+          "without_pattern_label": {
+            "caught": 0,
+            "positives": 2498,
+            "recall": 0.0
+          }
+        }
+      },
+      "precision_at_k_per_bank_day": {
+        "alerts": 1200,
+        "cells": 6,
+        "hits": 1191,
+        "k": 200,
+        "precision": 0.9925
+      }
+    }
+  },
+  "at_f1_optimal_threshold": {
+    "all_test": {
+      "baseline": {
+        "alerts": 1296,
+        "alerts_per_day": 86.4,
+        "f1": 0.03668956274082761,
+        "fn": 10423,
+        "fp": 1077,
+        "precision": 0.16898148148148148,
+        "recall": 0.020578838564179667,
+        "tp": 219
+      },
+      "bootstrap": {
+        "diff": {
+          "ci": [
+            0.710427761685939,
+            0.7265289085545367
+          ],
+          "point": 0.7186897658343773
+        },
+        "f1_a": {
+          "ci": [
+            0.7487025662348162,
+            0.7617462416620672
+          ],
+          "point": 0.7553793285752048
+        },
+        "f1_b": {
+          "ci": [
+            0.031580119242923956,
+            0.041026094214609655
+          ],
+          "point": 0.03668956274082761
+        },
+        "level": 0.95,
+        "method": "paired multinomial bootstrap over (label, alert_a, alert_b) cells",
+        "n_resamples": 1000,
+        "n_rows": 6380182,
+        "seed": 0
+      },
+      "model": {
+        "alerts": 8273,
+        "alerts_per_day": 551.5333333333333,
+        "f1": 0.7553793285752048,
+        "fn": 3498,
+        "fp": 1129,
+        "pr_auc": 0.7471655252590905,
+        "precision": 0.8635319714734679,
+        "recall": 0.6713023867694042,
+        "roc_auc": 0.9910184952451389,
+        "tp": 7144
+      },
+      "n_positive": 10642,
+      "n_rows": 6380182,
+      "per_pattern_recall": {
+        "baseline": {
+          "pattern_coverage": 0.7652696861492201,
+          "patterns": {
+            "BIPARTITE": {
+              "caught": 24,
+              "positives": 501,
+              "recall": 0.04790419161676647
+            },
+            "CYCLE": {
+              "caught": 36,
+              "positives": 723,
+              "recall": 0.04979253112033195
+            },
+            "FAN-IN": {
+              "caught": 12,
+              "positives": 849,
+              "recall": 0.014134275618374558
+            },
+            "FAN-OUT": {
+              "caught": 13,
+              "positives": 624,
+              "recall": 0.020833333333333332
+            },
+            "GATHER-SCATTER": {
+              "caught": 28,
+              "positives": 2182,
+              "recall": 0.012832263978001834
+            },
+            "RANDOM": {
+              "caught": 16,
+              "positives": 541,
+              "recall": 0.029574861367837338
+            },
+            "SCATTER-GATHER": {
+              "caught": 38,
+              "positives": 1295,
+              "recall": 0.029343629343629343
+            },
+            "STACK": {
+              "caught": 27,
+              "positives": 1429,
+              "recall": 0.018894331700489854
+            }
+          },
+          "without_pattern_label": {
+            "caught": 25,
+            "positives": 2498,
+            "recall": 0.010008006405124099
+          }
+        },
+        "model": {
+          "pattern_coverage": 0.7652696861492201,
+          "patterns": {
+            "BIPARTITE": {
+              "caught": 383,
+              "positives": 501,
+              "recall": 0.7644710578842315
+            },
+            "CYCLE": {
+              "caught": 601,
+              "positives": 723,
+              "recall": 0.8312586445366529
+            },
+            "FAN-IN": {
+              "caught": 766,
+              "positives": 849,
+              "recall": 0.9022379269729093
+            },
+            "FAN-OUT": {
+              "caught": 567,
+              "positives": 624,
+              "recall": 0.9086538461538461
+            },
+            "GATHER-SCATTER": {
+              "caught": 2010,
+              "positives": 2182,
+              "recall": 0.921173235563703
+            },
+            "RANDOM": {
+              "caught": 452,
+              "positives": 541,
+              "recall": 0.8354898336414048
+            },
+            "SCATTER-GATHER": {
+              "caught": 1189,
+              "positives": 1295,
+              "recall": 0.9181467181467181
+            },
+            "STACK": {
+              "caught": 1154,
+              "positives": 1429,
+              "recall": 0.8075577326801959
+            }
+          },
+          "without_pattern_label": {
+            "caught": 22,
+            "positives": 2498,
+            "recall": 0.008807045636509208
+          }
+        }
+      },
+      "precision_at_k_per_bank_day": {
+        "alerts": 3940,
+        "cells": 29,
+        "hits": 3556,
+        "k": 200,
+        "precision": 0.9025380710659898
+      }
+    },
+    "without_tail": {
+      "baseline": {
+        "alerts": 1245,
+        "alerts_per_day": 415.0,
+        "f1": 0.04382929642445214,
+        "fn": 6387,
+        "fp": 1074,
+        "precision": 0.13734939759036144,
+        "recall": 0.02607502287282708,
+        "tp": 171
+      },
+      "bootstrap": {
+        "diff": {
+          "ci": [
+            0.5759954577048716,
+            0.6001652029103265
+          ],
+          "point": 0.5880919392362831
+        },
+        "f1_a": {
+          "ci": [
+            0.6214983891369819,
+            0.6420987698621632
+          ],
+          "point": 0.6319212356607352
+        },
+        "f1_b": {
+          "ci": [
+            0.03753599104105704,
+            0.05022880804121236
+          ],
+          "point": 0.04382929642445214
+        },
+        "level": 0.95,
+        "method": "paired multinomial bootstrap over (label, alert_a, alert_b) cells",
+        "n_resamples": 1000,
+        "n_rows": 6373195,
+        "seed": 0
+      },
+      "model": {
+        "alerts": 4513,
+        "alerts_per_day": 1504.3333333333333,
+        "f1": 0.6319212356607352,
+        "fn": 3060,
+        "fp": 1015,
+        "pr_auc": 0.5936603213225005,
+        "precision": 0.7750941723908709,
+        "recall": 0.5333943275388838,
+        "roc_auc": 0.9856557385112915,
+        "tp": 3498
+      },
+      "n_positive": 6558,
+      "n_rows": 6373195,
+      "per_pattern_recall": {
+        "baseline": {
+          "pattern_coverage": 0.619091186337298,
+          "patterns": {
+            "BIPARTITE": {
+              "caught": 18,
+              "positives": 320,
+              "recall": 0.05625
+            },
+            "CYCLE": {
+              "caught": 30,
+              "positives": 378,
+              "recall": 0.07936507936507936
+            },
+            "FAN-IN": {
+              "caught": 10,
+              "positives": 474,
+              "recall": 0.02109704641350211
+            },
+            "FAN-OUT": {
+              "caught": 12,
+              "positives": 325,
+              "recall": 0.036923076923076927
+            },
+            "GATHER-SCATTER": {
+              "caught": 19,
+              "positives": 826,
+              "recall": 0.023002421307506054
+            },
+            "RANDOM": {
+              "caught": 16,
+              "positives": 332,
+              "recall": 0.04819277108433735
+            },
+            "SCATTER-GATHER": {
+              "caught": 26,
+              "positives": 676,
+              "recall": 0.038461538461538464
+            },
+            "STACK": {
+              "caught": 15,
+              "positives": 729,
+              "recall": 0.0205761316872428
+            }
+          },
+          "without_pattern_label": {
+            "caught": 25,
+            "positives": 2498,
+            "recall": 0.010008006405124099
+          }
+        },
+        "model": {
+          "pattern_coverage": 0.619091186337298,
+          "patterns": {
+            "BIPARTITE": {
+              "caught": 244,
+              "positives": 320,
+              "recall": 0.7625
+            },
+            "CYCLE": {
+              "caught": 308,
+              "positives": 378,
+              "recall": 0.8148148148148148
+            },
+            "FAN-IN": {
+              "caught": 423,
+              "positives": 474,
+              "recall": 0.8924050632911392
+            },
+            "FAN-OUT": {
+              "caught": 292,
+              "positives": 325,
+              "recall": 0.8984615384615384
+            },
+            "GATHER-SCATTER": {
+              "caught": 744,
+              "positives": 826,
+              "recall": 0.9007263922518159
+            },
+            "RANDOM": {
+              "caught": 272,
+              "positives": 332,
+              "recall": 0.8192771084337349
+            },
+            "SCATTER-GATHER": {
+              "caught": 616,
+              "positives": 676,
+              "recall": 0.9112426035502958
+            },
+            "STACK": {
+              "caught": 577,
+              "positives": 729,
+              "recall": 0.7914951989026063
+            }
+          },
+          "without_pattern_label": {
+            "caught": 22,
+            "positives": 2498,
+            "recall": 0.008807045636509208
+          }
+        }
+      },
+      "precision_at_k_per_bank_day": {
+        "alerts": 1200,
+        "cells": 6,
+        "hits": 1191,
+        "k": 200,
+        "precision": 0.9925
+      }
+    }
+  },
+  "config": {
+    "baseline": "R5",
+    "best_iteration": 506,
+    "bootstrap": {
+      "n_resamples": 1000,
+      "seed": 0
+    },
+    "model": "M13 tuned HI-Medium model T (best trial 24 settings, seed 4 = the median seed, D95)",
+    "tail_days": [
+      19252,
+      19253,
+      19254,
+      19255,
+      19256,
+      19257,
+      19258,
+      19259,
+      19260,
+      19261,
+      19262,
+      19263
+    ],
+    "test_rows": 6380182,
+    "thresholds": "this model's own, chosen on its validation scores (D93)"
+  },
+  "dataset": "hi_medium",
+  "git_dirty": false,
+  "git_sha": "bdcef2d40e6881eba53e27099ed34aaf28e23854",
+  "model": "M13 tuned HI-Medium model T (best trial 24 settings, seed 4 = the median seed, D95)",
+  "t2": {
+    "all_test": {
+      "ci": [
+        0.710427761685939,
+        0.7265289085545367
+      ],
+      "delta_f1": 0.7186897658343773,
+      "meets_20_points": true
+    },
+    "baseline": "R5",
+    "definition": "F1(model) - F1(baseline) >= 0.2 (20 points), paired bootstrap",
+    "without_tail": {
+      "ci": [
+        0.5759954577048716,
+        0.6001652029103265
+      ],
+      "delta_f1": 0.5880919392362831,
+      "meets_20_points": true
+    }
+  },
+  "t2_at_budget_threshold": {
+    "all_test": {
+      "ci": [
+        0.4561331533486561,
+        0.47815802807417224
+      ],
+      "delta_f1": 0.46726618885197496,
+      "meets_20_points": true
+    },
+    "baseline": "R5",
+    "definition": "F1(model) - F1(baseline) >= 0.2 (20 points), paired bootstrap",
+    "without_tail": {
+      "ci": [
+        0.33890755652266463,
+        0.36954717877461
+      ],
+      "delta_f1": 0.3535378415570203,
+      "meets_20_points": true
+    }
+  },
+  "thresholds": {
+    "budget": {
+      "A": 0.9430510401725769,
+      "B": 0.9509850740432739
+    },
+    "f1_optimal": {
+      "A": 0.19705180823802948,
+      "B": 0.21382275223731995
+    }
+  },
+  "timestamp": "2026-12-05T21:47:42+00:00"
+}
