@@ -17,7 +17,13 @@ kafka = ["confluent-kafka[schemaregistry]", "fastavro"]
 connector = ["pyyaml", "confluent-kafka[schemaregistry]", "fastavro", "prometheus-client", "tzdata"]
 lake = ["pyiceberg[sql-postgres,pyarrow,glue,s3fs]", "duckdb"]
 spark = ["pyspark==3.5.*"]
-ml = ["xgboost", "lightgbm", "scikit-learn", "mlflow>=3,<4"]
+ml = [
+    "xgboost",
+    "lightgbm",
+    "scikit-learn",
+    "mlflow>=3,<4",
+    "optuna>=5.1.0",
+]
 # Laptop only (no Dockerfile installs it: they all use --only-group). `aws login` profiles need the
 # AWS Common Runtime for botocore (pyiceberg's Glue catalog and s3fs, used by the readcheck); a pod
 # gets its credentials from EKS Pod Identity and never needs it (D84).

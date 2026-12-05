@@ -28,7 +28,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 	agent agent-cases agent-truth agent-eval api ui retrain chaos golden-run reconcile drift-experiment results demo demo-stop demo-full \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
 	guard-crt cloud-images-build cloud-report cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down \
-	sagemaker-export sagemaker-plan sagemaker-match sagemaker-export-champion sagemaker-diagnose sagemaker-s-thresholds sagemaker-s-final cloud-sagemaker-up cloud-sagemaker-upload cloud-sagemaker-train cloud-sagemaker-score-large cloud-sagemaker-eval cloud-sagemaker-down
+	sagemaker-export sagemaker-plan sagemaker-match m13-search m13-confirm sagemaker-export-champion sagemaker-diagnose sagemaker-s-thresholds sagemaker-s-final cloud-sagemaker-up cloud-sagemaker-upload cloud-sagemaker-train cloud-sagemaker-score-large cloud-sagemaker-eval cloud-sagemaker-down
 
 help: ## list targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-14s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -423,6 +423,14 @@ sagemaker-plan: ## M12, free: print the training and scoring job requests (creat
 sagemaker-match: ## M12 step 4, local: SageMaker model vs the local HI-Medium champion on the 6,380,410 validation rows (needs make up, the SSD, make cloud-sagemaker-train first)
 	$(ssd_check)
 	uv run python -m eval.m12_match
+
+m13-search: ## M13 (D95), local, $0: 40 Optuna trials on HI-Medium validation PR-AUC -> results/M13/hi_medium/tuning.json (hours; resumable; needs the SSD)
+	$(ssd_check)
+	uv run python -m eval.m13_tuning search
+
+m13-confirm: ## M13 (D95), local, $0: the best trial's settings x seeds 0-4 against the M02 unweighted baseline -> confirm.json
+	$(ssd_check)
+	uv run python -m eval.m13_tuning confirm
 
 sagemaker-export-champion: ## M12 (D93), local: save the HI-Medium champion L as a model file for the scoring job (needs make up)
 	uv run python -m ops.sagemaker_job export-champion
