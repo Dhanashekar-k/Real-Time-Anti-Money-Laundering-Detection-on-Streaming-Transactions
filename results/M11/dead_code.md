@@ -32,3 +32,10 @@ only tests call, or that a human runs from a shell, is not dead.
    - `Makefile` stubs: `airflow`, `demo-full` is added by M11; no other stubs remain after M11.
 5. **Not code, but check before going public:** `manual/` (the build manual), `docs/numbers.md`
    and `docs/incidents.md`; see the owner-decision list in the final report.
+
+## Resolved on 2026-12-05 (branch m11-polish)
+- Removed: `eval/m09_slice_groups.py` and `scripts/ui_demo_db.py` (nothing imported or called them),
+  `airflow/dags/`, the `airflow` compose service and its database, `make airflow` (D72).
+- Moved out of the tree: `manual/06_interview_and_resume.md` (now in the gitignored `private/`).
+- Renamed: `docs/resume_numbers.md` -> `docs/numbers.md`.
+- Still open: the `vulture` list in item 3 (functions only tests or a person call).

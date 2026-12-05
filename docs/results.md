@@ -84,10 +84,10 @@ Every number on this page is read from a JSON file under `results/` by `tools/re
 
 ### Sustained throughput on EKS
 
-- **Result:** TBD (not measured): Session B was not run
+- **Result:** not run (Session B, the rate ladder on EKS, was not run; the only EKS run is Session A on the min12 profile, D81, D84)
 - **Measured by:** Session B (rate ladder on EKS)
 - **Source:** none stored
-- **Note:** Sustained throughput on EKS: not measured (Session B was not run). The laptop number above is the only throughput measured. What did run on EKS is Session A, below.
+- **Note:** Sustained throughput on EKS was not measured. The laptop number above is the only throughput measured. What did run on EKS is Session A, below: parity, not throughput.
 
 ### EKS Session A: pipeline parity with the local run
 
@@ -176,7 +176,7 @@ Every number on this page is read from a JSON file under `results/` by `tools/re
 - **Result:** 14.0 min of a 30 min budget (HI-Small, a fresh clone, trained locally, one replayed test day, UI answering); slowest stage `model` 10.9 min
 - **Measured by:** `python -m ops.demo_precheck` (per-stage times in the JSON)
 - **Source:** [`demo_timing.json`](../results/M11/demo_timing.json) (git `5116ac30e6`)
-- **Note:** Docker images and the uv, maven and npm caches were warm: a first run on a new machine downloads more and is slower (not measured). Drafts off, no Claude call.
+- **Note:** Not a cold-start time. Docker images and the uv, Maven and npm caches were warm, and the HI-Small files were read from a local copy (linked into the clone's data root), not downloaded. A first run on a new machine pulls images and packages and downloads the dataset first and is slower (not measured). Drafts off, no Claude call.
 
 ### Pre-publication scan of the full git history
 

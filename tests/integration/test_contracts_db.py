@@ -94,7 +94,7 @@ def test_rls_test_catches_disabled_rls(throwaway_db: str) -> None:
 def test_init_created_all_databases() -> None:
     with _connect("postgres") as conn:
         names = {r[0] for r in conn.execute("SELECT datname FROM pg_database").fetchall()}
-    assert {"aml", "mlflow", "airflow", "iceberg_catalog"} <= names
+    assert {"aml", "mlflow", "iceberg_catalog"} <= names
 
 
 def test_init_applied_schema_to_aml() -> None:

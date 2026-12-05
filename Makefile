@@ -12,7 +12,7 @@ ssd_check = @test -d "$(AML_DATA_ROOT)" || { echo "SSD not mounted at $(AML_DATA
 
 COMPOSE      := docker compose -f infra/compose/docker-compose.yml
 PROFILES_UP  := --profile core --profile stream --profile ml
-PROFILES_EXTRA := --profile orchestration --profile obs
+PROFILES_EXTRA := --profile obs
 # `up-all` does not start the connectors (a stale image would run old code, and they need `make topics`);
 # `down`, `ps` and `logs` do see them.
 PROFILES_ALL := $(PROFILES_UP) $(PROFILES_EXTRA) --profile apps
@@ -25,7 +25,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 .PHONY: help up up-all rebuild down ps logs nuke-local dirs bootstrap fmt lint tf-check test itest test-rls topics \
 	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench bank-c-sample budget-threshold study-seed study-reset triage-export triage-summary \
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
-	agent agent-cases agent-truth agent-eval api ui retrain airflow chaos golden-run reconcile drift-experiment results demo demo-stop demo-full \
+	agent agent-cases agent-truth agent-eval api ui retrain chaos golden-run reconcile drift-experiment results demo demo-stop demo-full \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
 	guard-crt cloud-images-build cloud-report cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down
 
@@ -52,7 +52,7 @@ rebuild: ## force a rebuild of the local images (mlflow)
 up: dirs $(MLFLOW_STAMP) ## start core + stream + ml and wait until healthy
 	$(COMPOSE) $(PROFILES_UP) up -d --wait
 
-up-all: dirs $(MLFLOW_STAMP) ## start everything, including Airflow, Prometheus and Grafana
+up-all: dirs $(MLFLOW_STAMP) ## start everything, including Prometheus and Grafana
 	$(COMPOSE) $(PROFILES_UP) $(PROFILES_EXTRA) up -d --wait
 
 down: ## stop all services (keeps volumes)
@@ -291,7 +291,6 @@ api: ## M10: the review API on 127.0.0.1:$(or $(PORT),8000) as aml_api (make up 
 ui: ## M10: the review UI dev server on 127.0.0.1:5173, proxying /api to the API (make api first): open http://localhost:5173/?mode=assisted
 	cd web && npm install --no-audit --no-fund && npm run dev -- --host 127.0.0.1
 
-airflow: ; $(call stub,M7)
 golden-run: ## M8: the no-fault reference run, cached in results/M08/golden/ (FORCE=1 recomputes; SPEEDUP= default 600; needs make up-all, the SSD, flink-build, a pinned model)
 	$(ssd_check)
 	uv run python -m ops.reconcile golden $(if $(filter 1,$(FORCE)),--force) $(if $(SPEEDUP),--speedup $(SPEEDUP))

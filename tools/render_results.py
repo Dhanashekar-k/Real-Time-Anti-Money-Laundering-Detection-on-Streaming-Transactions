@@ -249,9 +249,10 @@ def _local_throughput(r: Results) -> tuple[str, str]:
 
 def _eks_throughput(r: Results) -> tuple[str, str]:
     return (
-        f"{TBD}: Session B was not run",
-        "Sustained throughput on EKS: not measured (Session B was not run). The laptop number "
-        "above is the only throughput measured. What did run on EKS is Session A, below.",
+        "not run (Session B, the rate ladder on EKS, was not run; the only EKS run is Session A on "
+        "the min12 profile, D81, D84)",
+        "Sustained throughput on EKS was not measured. The laptop number above is the only "
+        "throughput measured. What did run on EKS is Session A, below: parity, not throughput.",
     )
 
 
@@ -475,8 +476,10 @@ def _demo(r: Results) -> tuple[str, str]:
         f"{total / 60:.1f} min of a {budget / 60:.0f} min budget (HI-Small, a fresh clone, trained "
         f"locally, one replayed test day, UI answering); slowest stage `{slow['stage']}` "
         f"{slow['seconds'] / 60:.1f} min",
-        "Docker images and the uv, maven and npm caches were warm: a first run on a new machine "
-        "downloads more and is slower (not measured). Drafts off, no Claude call.",
+        "Not a cold-start time. Docker images and the uv, Maven and npm caches were warm, and "
+        "the HI-Small files were read from a local copy (linked into the clone's data root), "
+        "not downloaded. A first run on a new machine pulls images and packages and downloads "
+        "the dataset first and is slower (not measured). Drafts off, no Claude call.",
     )
 
 

@@ -1,7 +1,7 @@
 # Local stack. Run through the Makefile (`make up`), which sets AML_ROOT and creates var/.
 #
 # Profiles:  core (redpanda, console, postgres) | stream (flink) | ml (mlflow)
-#            orchestration (airflow) | obs (prometheus, grafana) | apps (added M3-M7)
+#            obs (prometheus, grafana) | apps (added M3-M7)
 # `make up` = core + stream + ml.
 #
 # Pinned tags were checked for linux/arm64 on 2026-11-21 (see docs/decisions.md, D-versions).
@@ -283,28 +283,6 @@ services:
       timeout: 5s
       retries: 20
       start_period: 15s
-
-  # --------------------------------------------------------- orchestration
-  airflow:
-    image: apache/airflow:3.4.0
-    profiles: [orchestration]
-    command: standalone # dev only
-    environment:
-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://postgres:${AML_PG_PASSWORD:-postgres}@postgres:5432/airflow
-      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
-    ports:
-      - "127.0.0.1:8085:8080"
-    volumes:
-      - ../../airflow/dags:/opt/airflow/dags:ro
-    depends_on:
-      postgres:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:8080/api/v2/monitor/health > /dev/null || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 30
-      start_period: 60s
 
   # ------------------------------------------------------------------- obs
   prometheus:

@@ -49,7 +49,7 @@ jobs:
           AML_ROOT: ${{ github.workspace }}
         run: >
           docker compose -f infra/compose/docker-compose.yml
-          --profile core --profile stream --profile ml --profile orchestration --profile obs
+          --profile core --profile stream --profile ml --profile obs
           config --quiet
 
   terraform:

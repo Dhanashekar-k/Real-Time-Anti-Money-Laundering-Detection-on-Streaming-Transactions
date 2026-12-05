@@ -16,7 +16,7 @@ the live Flink job, thresholds and the scorer and alert service, one replayed te
 (2022-09-09, cold feature state), a check that alerts and cases are in Postgres, and the API and UI.
 
 **Timing.** Measured on a fresh clone with new docker volumes, a new data root (the raw files
-linked, the Iceberg warehouse built from scratch) and **warm** docker, uv, Maven and npm caches:
+linked, the Iceberg warehouse built from scratch) and **warm** docker, uv, Maven and npm caches, and the HI-Small files read from a local copy (not downloaded):
 see [`results/M11/demo_timing.json`](../results/M11/demo_timing.json) (per stage, with the git SHA
 and the conditions) and the results table. The 30-minute budget is met; the slowest stage is the
 model (features plus training), which is why the champion is not shipped as a download. A first

@@ -103,11 +103,10 @@ def test_eks_throughput_says_session_b_was_not_run_and_session_a_is_parity_only(
     tree: Path,
 ) -> None:
     rows = rows_by_key(tree)
-    assert "Session B was not run" in rows["throughput_eks"].result
-    assert rows["throughput_eks"].result.startswith(rr.TBD)
-    assert "Sustained throughput on EKS: not measured (Session B was not run)" in (
-        rows["throughput_eks"].note
-    )
+    assert "Session B, the rate ladder on EKS, was not run" in rows["throughput_eks"].result
+    assert rows["throughput_eks"].result.startswith("not run (")
+    assert rr.TBD not in rows["throughput_eks"].result
+    assert "Sustained throughput on EKS was not measured" in rows["throughput_eks"].note
     assert rows["eks_a"].result == rr.TBD  # no file in the fixture tree
     text = rr.results_md(list(rows.values()))
     assert "Parity on EKS, not a throughput claim" not in text  # only shown when measured

@@ -10,7 +10,7 @@ This folder expands `Project2_Realtime_AML_Detection.md` into a step-by-step man
 5. `04_claude_code_playbook.md` (20 min): setup, the milestone loop, which code is yours.
 6. `02_architecture_and_stack.md`: the reference you'll come back to (topics, tables, ports, repo layout).
 7. `milestones/M00…M11`: one file per milestone. Claude Code reads these through `/milestone-start Mxx`.
-8. `06_interview_and_resume.md`: role mapping, bullet templates, answers to rehearse.
+8. `06_interview_and_resume.md`: role mapping, bullet templates, answers to rehearse (kept private, not in the public repo).
 
 ## What's in `../starter-kit/` (copy into the repo root)
 `CLAUDE.md` · `dot-claude/` → rename to `.claude/` after reviewing it (settings, hooks, 2 subagents, 4 skills) · `features/spec.yaml` · `contracts/` (3 Avro schemas, Postgres DDL, agent output schema) · `connectors/banks/` (Bank A, Bank B mappings) · `docs/decisions.md` (D01–D15 seeded) · `.gitignore` · `.env.example`.
