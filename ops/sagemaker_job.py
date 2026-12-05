@@ -94,11 +94,30 @@ def channel(name: str, uri: str) -> dict[str, Any]:
     }
 
 
+# The image's `pip` is Python 3.8's; its `python` (conda 3.10) needs `python -m pip` (2026-12-05).
+FAILURE_FILE = "/opt/ml/output/failure"  # its text becomes the job's FailureReason
+PROCESSING_LOG = "/opt/ml/processing/output/score/job-$HOSTNAME.log"  # with the scores
+
+
+def logged(cmd: str, tail_to: str) -> str:
+    """Run `cmd`, keep its output, and on failure leave the last 900 bytes in `tail_to`.
+
+    The jobs' CloudWatch streams did not appear on the first attempt, so the reason for a failure
+    is also carried in the job description (training) or the score prefix (processing).
+    """
+    log = "/tmp/job.log"
+    return (
+        f"set -o pipefail; ( {cmd} ) 2>&1 | tee {log}; rc=${{PIPESTATUS[0]}}; "
+        f"if [ $rc -ne 0 ]; then mkdir -p $(dirname {tail_to}); tail -c 900 {log} > {tail_to}; fi; "
+        "exit $rc"
+    )
+
+
 def training_request(
     account: str, job: str, instance: str, nthread: int, seed: int = 3
 ) -> dict[str, Any]:
     """CreateTrainingJob. On-demand, one attempt, capped, no VPC; channels: train, val, code."""
-    install = f"pip install --quiet xgboost=={XGBOOST} pyarrow scikit-learn"
+    install = f"python -m pip install --quiet xgboost=={XGBOOST} pyarrow scikit-learn"
     return {
         "TrainingJobName": job,
         "RoleArn": role_arn(account),
@@ -106,7 +125,9 @@ def training_request(
             "TrainingImage": IMAGE,
             "TrainingInputMode": "File",
             "ContainerEntrypoint": ["/bin/bash", "-c"],
-            "ContainerArguments": [f"{install} && python /opt/ml/input/data/code/train.py"],
+            "ContainerArguments": [
+                logged(f"{install} && python /opt/ml/input/data/code/train.py", FAILURE_FILE)
+            ],
         },
         "HyperParameters": {"seed": str(seed), "nthread": str(nthread)},
         "InputDataConfig": [
@@ -126,7 +147,9 @@ def training_request(
 
 def processing_request(account: str, job: str, trial: bool = False) -> dict[str, Any]:
     """CreateProcessingJob: scores `aml_hi_large.features_tx`; inputs: code and the model only."""
-    install = f"pip install --quiet xgboost=={XGBOOST} 'pyiceberg[glue,pyarrow]=={PYICEBERG}'"
+    install = (
+        f"python -m pip install --quiet xgboost=={XGBOOST} 'pyiceberg[glue,pyarrow]=={PYICEBERG}'"
+    )
     score = (
         "python /opt/ml/processing/input/code/score.py --model /opt/ml/processing/input/model/"
         "aml-xgb.ubj --report /opt/ml/processing/input/model/report.json "
@@ -139,7 +162,7 @@ def processing_request(account: str, job: str, trial: bool = False) -> dict[str,
         "AppSpecification": {
             "ImageUri": IMAGE,
             "ContainerEntrypoint": ["/bin/bash", "-c"],
-            "ContainerArguments": [f"{install} && {score}"],
+            "ContainerArguments": [logged(f"{install} && {score}", PROCESSING_LOG)],
         },
         "ProcessingResources": {
             "ClusterConfig": {

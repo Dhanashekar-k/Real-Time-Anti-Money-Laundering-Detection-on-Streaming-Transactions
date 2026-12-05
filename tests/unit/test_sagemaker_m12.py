@@ -233,3 +233,29 @@ def test_active_jobs_lists_what_still_bills() -> None:
             }
 
     assert sj.active_jobs(Fake()) == ["t", "p"]
+
+
+def test_install_uses_python_dash_m_pip() -> None:
+    # The image's bare `pip` is Python 3.8's and cannot see xgboost 3.2.0 (first job failed on it).
+    train = sj.training_request(ACCOUNT, "j", "ml.g6.4xlarge", 12)
+    score = sj.processing_request(ACCOUNT, "j")
+    assert "python -m pip install" in train["AlgorithmSpecification"]["ContainerArguments"][0]
+    assert "python -m pip install" in score["AppSpecification"]["ContainerArguments"][0]
+
+
+def test_logged_keeps_exit_code_and_leaves_the_tail(tmp_path: Path) -> None:
+    import subprocess
+
+    tail = tmp_path / "sub" / "failure"
+    bad = subprocess.run(
+        ["bash", "-c", sj.logged("echo before; echo boom >&2; false", str(tail))],
+        capture_output=True, text=True, check=False,
+    )  # fmt: skip
+    assert bad.returncode != 0
+    assert "boom" in tail.read_text()
+    ok_tail = tmp_path / "ok"
+    ok = subprocess.run(
+        ["bash", "-c", sj.logged("echo fine", str(ok_tail))],
+        capture_output=True, text=True, check=False,
+    )  # fmt: skip
+    assert ok.returncode == 0 and not ok_tail.exists()
