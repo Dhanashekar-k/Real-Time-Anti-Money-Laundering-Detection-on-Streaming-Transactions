@@ -314,7 +314,8 @@ reconcile: ## M8: re-summarize results/M08/run_*/reconcile.json into results/M08
 drift-experiment: ## M8 v2: PHASE=false-alarm (default; unshifted replay -> results/M08/drift/<day>.json + drift_false_alarm.json) | PHASE=shift SHIFT="bank=bank_b,from_day=2022-09-09,kind=amount_scale,factor=3" (-> drift_shift_run_f<factor>.json) | PHASE=report (false-alarm check + the factor sweep drift_shift_run_f*.json -> drift_experiment.json)
 	$(ssd_check)
 	uv run python -m ops.drift_experiment $(or $(PHASE),false-alarm) $(if $(SHIFT),--shift "$(SHIFT)") $(if $(SPEEDUP),--speedup $(SPEEDUP))
-results: ; $(call stub,M11)
+results: ## docs/results.md and the README table from results/**/*.json (idempotent; TBD where nothing is measured)
+	uv run python -m tools.render_results
 demo: ## M11: HI-Small from a clean clone to alerts + the review UI, timed per stage (DEMO_LLM=1 adds capped live drafting; MODEL=artifact skips local training; results/M11/demo_timing.json)
 	uv run python -m ops.demo run $(if $(MODEL),--model $(MODEL)) $(if $(NO_SERVE),--no-serve)
 demo-stop: ## M11: stop what `make demo` started (API, UI, scorer, alert service, Flink job); the docker stack stays up
