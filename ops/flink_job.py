@@ -22,6 +22,7 @@ The command runner and the REST reader are parameters, so tests need neither Doc
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -34,7 +35,9 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-JM = "stream-aml-flink-jobmanager-1"
+# the compose project name is "stream-aml" unless COMPOSE_PROJECT_NAME says otherwise (the
+# clean-clone pre-check of `make demo` runs its own project, so its containers have another prefix)
+JM = f"{os.environ.get('COMPOSE_PROJECT_NAME', 'stream-aml')}-flink-jobmanager-1"
 FLINK_REST = "http://127.0.0.1:8081"
 JAR_NAME = "flink-features-0.1.0.jar"  # = artifactId-version of stream/flink-features/pom.xml
 JAR_ON_HOST = ROOT / "stream" / "flink-features" / "target" / JAR_NAME
