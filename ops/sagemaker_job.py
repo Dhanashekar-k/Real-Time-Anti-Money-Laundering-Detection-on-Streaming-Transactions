@@ -96,20 +96,20 @@ def channel(name: str, uri: str) -> dict[str, Any]:
 
 # The image's `pip` is Python 3.8's; its `python` (conda 3.10) needs `python -m pip` (2026-12-05).
 FAILURE_FILE = "/opt/ml/output/failure"  # its text becomes the job's FailureReason
-PROCESSING_LOG = "/opt/ml/processing/output/score/job-$HOSTNAME.log"  # with the scores
+PROCESSING_LOG = "output/score/job-$HOSTNAME.log"  # under /opt/ml/processing, made by the service
 
 
-def logged(cmd: str, tail_to: str) -> str:
+def logged(cmd: str, tail_to: str, mkdir: bool = False) -> str:
     """Run `cmd`, keep its output, and on failure leave the last 900 bytes in `tail_to`.
 
     The jobs' CloudWatch streams did not appear on the first attempt, so the reason for a failure
-    is also carried in the job description (training) or the score prefix (processing).
+    is also carried in the job description (training) or the score prefix (processing). One
+    `ContainerArguments` element may be 256 characters at most, hence the compact form.
     """
-    log = "/tmp/job.log"
+    make = f"mkdir -p $(dirname {tail_to});" if mkdir else ""
     return (
-        f"set -o pipefail; ( {cmd} ) 2>&1 | tee {log}; rc=${{PIPESTATUS[0]}}; "
-        f"if [ $rc -ne 0 ]; then mkdir -p $(dirname {tail_to}); tail -c 900 {log} > {tail_to}; fi; "
-        "exit $rc"
+        f"({cmd})2>&1|tee /tmp/j;r=${{PIPESTATUS[0]}};"
+        f"[ $r = 0 ]||{{ {make}tail -c900 /tmp/j>{tail_to};}};exit $r"
     )
 
 
@@ -117,7 +117,7 @@ def training_request(
     account: str, job: str, instance: str, nthread: int, seed: int = 3
 ) -> dict[str, Any]:
     """CreateTrainingJob. On-demand, one attempt, capped, no VPC; channels: train, val, code."""
-    install = f"python -m pip install --quiet xgboost=={XGBOOST} pyarrow scikit-learn"
+    install = f"python -m pip install -q xgboost=={XGBOOST} pyarrow scikit-learn"
     return {
         "TrainingJobName": job,
         "RoleArn": role_arn(account),
@@ -126,7 +126,7 @@ def training_request(
             "TrainingInputMode": "File",
             "ContainerEntrypoint": ["/bin/bash", "-c"],
             "ContainerArguments": [
-                logged(f"{install} && python /opt/ml/input/data/code/train.py", FAILURE_FILE)
+                logged(f"{install}&&python /opt/ml/input/data/code/train.py", FAILURE_FILE)
             ],
         },
         "HyperParameters": {"seed": str(seed), "nthread": str(nthread)},
@@ -147,22 +147,24 @@ def training_request(
 
 def processing_request(account: str, job: str, trial: bool = False) -> dict[str, Any]:
     """CreateProcessingJob: scores `aml_hi_large.features_tx`; inputs: code and the model only."""
-    install = (
-        f"python -m pip install --quiet xgboost=={XGBOOST} 'pyiceberg[glue,pyarrow]=={PYICEBERG}'"
+    install = f'python -m pip install -q xgboost=={XGBOOST} "pyiceberg[glue,pyarrow]=={PYICEBERG}"'
+    script = "cd /opt/ml/processing;" + logged(
+        f'{install}&&python input/code/score.py "$@"', PROCESSING_LOG
     )
-    score = (
-        "python /opt/ml/processing/input/code/score.py --model /opt/ml/processing/input/model/"
-        "aml-xgb.ubj --report /opt/ml/processing/input/model/report.json "
-        "--out /opt/ml/processing/output/score --table aml_hi_large.features_tx"
-        + (" --max-files 1" if trial else "")
-    )
+    score_args = [
+        "--model", "/opt/ml/processing/input/model/aml-xgb.ubj",
+        "--report", "/opt/ml/processing/input/model/report.json",
+        "--out", "/opt/ml/processing/output/score",
+        "--table", "aml_hi_large.features_tx",
+        *(["--max-files", "1"] if trial else []),
+    ]  # fmt: skip
     return {
         "ProcessingJobName": job,
         "RoleArn": role_arn(account),
         "AppSpecification": {
             "ImageUri": IMAGE,
             "ContainerEntrypoint": ["/bin/bash", "-c"],
-            "ContainerArguments": [logged(f"{install} && {score}", PROCESSING_LOG)],
+            "ContainerArguments": [script, "_", *score_args],  # `_` is $0, the rest is "$@"
         },
         "ProcessingResources": {
             "ClusterConfig": {

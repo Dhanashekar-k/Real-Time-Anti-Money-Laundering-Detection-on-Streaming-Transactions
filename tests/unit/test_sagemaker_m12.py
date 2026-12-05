@@ -61,7 +61,7 @@ def test_a_test_channel_is_refused() -> None:
 def test_the_processing_request_reads_only_features_and_the_model() -> None:
     req = sj.processing_request(ACCOUNT, "score")
     assert [i["InputName"] for i in req["ProcessingInputs"]] == ["code", "model"]
-    args = req["AppSpecification"]["ContainerArguments"][0]
+    args = " ".join(req["AppSpecification"]["ContainerArguments"])
     assert "aml_hi_large.features_tx" in args
     for forbidden in ("raw_transactions", "is_laundering", "split", "label", "patterns"):
         assert forbidden not in args
@@ -70,7 +70,7 @@ def test_the_processing_request_reads_only_features_and_the_model() -> None:
     assert cfg["InstanceType"] == "ml.t3.xlarge" and cfg["InstanceCount"] <= 2  # the quota
     assert "--max-files 1" not in args
     trial = sj.processing_request(ACCOUNT, "t", trial=True)
-    assert "--max-files 1" in trial["AppSpecification"]["ContainerArguments"][0]
+    assert "--max-files 1" in " ".join(trial["AppSpecification"]["ContainerArguments"])
     assert (
         trial["StoppingCondition"]["MaxRuntimeInSeconds"]
         < req["StoppingCondition"]["MaxRuntimeInSeconds"]
@@ -248,7 +248,7 @@ def test_logged_keeps_exit_code_and_leaves_the_tail(tmp_path: Path) -> None:
 
     tail = tmp_path / "sub" / "failure"
     bad = subprocess.run(
-        ["bash", "-c", sj.logged("echo before; echo boom >&2; false", str(tail))],
+        ["bash", "-c", sj.logged("echo before; echo boom >&2; false", str(tail), mkdir=True)],
         capture_output=True, text=True, check=False,
     )  # fmt: skip
     assert bad.returncode != 0
@@ -259,3 +259,15 @@ def test_logged_keeps_exit_code_and_leaves_the_tail(tmp_path: Path) -> None:
         capture_output=True, text=True, check=False,
     )  # fmt: skip
     assert ok.returncode == 0 and not ok_tail.exists()
+
+
+def test_every_container_argument_fits_the_256_character_limit() -> None:
+    # CreateTrainingJob/CreateProcessingJob reject longer elements (the second launch hit this).
+    for req in (
+        sj.training_request(ACCOUNT, "j", "ml.g6.4xlarge", 12),
+        sj.processing_request(ACCOUNT, "j"),
+        sj.processing_request(ACCOUNT, "j", trial=True),
+    ):
+        spec = req.get("AlgorithmSpecification") or req["AppSpecification"]
+        for element in [*spec["ContainerEntrypoint"], *spec["ContainerArguments"]]:
+            assert len(element) <= 256, (len(element), element)
