@@ -89,6 +89,20 @@ data "aws_iam_policy_document" "sagemaker_job" {
     ]
   }
 
+  # D94: SageMaker calls CreateLogGroup before writing a stream even when Terraform created the group;
+  # without it every job's log writes were denied. The group ARN without and with `:*`: IAM matches
+  # CreateLogGroup against the plain name, and the stream actions below against `:*`.
+  statement {
+    sid     = "CreateJobLogGroups"
+    actions = ["logs:CreateLogGroup"]
+    resources = [
+      "arn:aws:logs:${var.region}:${local.account_id}:log-group:/aws/sagemaker/TrainingJobs",
+      "arn:aws:logs:${var.region}:${local.account_id}:log-group:/aws/sagemaker/TrainingJobs:*",
+      "arn:aws:logs:${var.region}:${local.account_id}:log-group:/aws/sagemaker/ProcessingJobs",
+      "arn:aws:logs:${var.region}:${local.account_id}:log-group:/aws/sagemaker/ProcessingJobs:*",
+    ]
+  }
+
   statement {
     sid = "WriteJobLogs"
     actions = [
