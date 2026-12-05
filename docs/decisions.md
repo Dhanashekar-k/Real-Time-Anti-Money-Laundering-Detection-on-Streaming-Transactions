@@ -1163,3 +1163,49 @@ One scoring pass and one evaluation run, as D90 and D93 fixed them; nothing was 
 **Protocol for HI-Large.** One model, T, in one scoring pass on 2 x `ml.t3.xlarge` (as D90/D94), the model file the one above; TRIAL=1 first. T1 = T's own HI-Medium validation thresholds above, frozen; T2 = re-picked on HI-Large validation (`ml.thresholds.per_bank`); tail-free and all-test (D36 sparse-days rule on per-day row counts); R5 on the same rows; PR-AUC over all 179,702,229 rows with its label. Reported next to L and S from D94, whatever the result. The labels are the ones read for D94 (`var/m12/labels`): no new Athena read. The scoring job's role gets `logs:CreateLogGroup` on the two log groups (the cause found in D94), so this job's log should exist.
 
 **Limits written before measuring.** The HI-Large labels of L and S are known (D95); T's selection used HI-Medium validation only. An L-vs-S-vs-T gap on a single test split and a single seed per model is compared with the seed std 0.0153 (HI-Medium validation, M02) and not called a ranking beyond that. T is one model chosen from a 40-trial search; its HI-Large result says how it transfers to a dataset it never saw, not that the study's other settings do not.
+
+## D97 — M13 results: T on HI-Medium test and HI-Large, next to L and S (2026-12-05)
+
+One test read, one scoring pass and one evaluation, as D95 and D96 fixed them; nothing was re-run to change a number. Sources: `results/M13/hi_medium/{tuning,confirm}.json`, `tuned_model/{thresholds,metrics,matched_recall}.json`, `results/M13/hi_large/{sagemaker_score_trial,sagemaker_score,scoring_instances,cross_eval}.json`; L and S from `results/M12/hi_large/cross_eval.json` (D94) and the M02/M12 HI-Medium metrics. T = seed 4 of the best trial (24), the median-validation seed; its settings: `max_depth` 9, `eta` 0.0239, `min_child_weight` 1.59, `subsample` 0.688, `colsample_bytree` 0.652, `gamma` 2.44, `reg_lambda` 3.44, `reg_alpha` 0.484, `scale_pos_weight` 1, 506 best iteration. The shipped models do not change; nothing is registered.
+
+**Search and confirmation.** 40 trials (14 complete, 26 pruned), best validation PR-AUC 0.6505 at seed 0. Five seeds of that setting: mean 0.6484, std 0.0019, against the M02 unweighted baseline 0.6045, std 0.0153: gain +0.0439 against the required +0.015 (seeds 1 to 4 alone: 0.6479). This is a validation gain on the set the search selected on (D95 limit 1).
+
+**HI-Medium test (T's one read, each model under its own validation thresholds):**
+
+| rows | model | PR-AUC | F1 |
+|---|---|---|---|
+| all test | L | 0.7067 | 0.7372 |
+| | S | 0.7118 | 0.7501 |
+| | T | 0.7472 | 0.7554 |
+| tail-free | L | 0.5474 | 0.6151 |
+| | S | 0.5463 | 0.6254 |
+| | T | 0.5937 | 0.6319 |
+
+**HI-Large TEST split** (35,940,972 rows, 71,304 laundering; tail-free 35,900,253 rows, 47,031 laundering; same rows and rules as D94). T1 = each model's own HI-Medium validation thresholds, frozen (T: A 0.19705, B 0.21382); T2 = re-picked on HI-Large validation (T: A 0.21988, B 0.22048).
+
+| rows | model | PR-AUC | rule | F1 | precision | recall | alerts/day |
+|---|---|---|---|---|---|---|---|
+| all test | L | 0.6353 | T1 | 0.6453 | 0.8022 | 0.5398 | 551.5 |
+| | | | T2 | 0.6450 | 0.7973 | 0.5416 | 556.8 |
+| | S | 0.6452 | T1 | 0.6544 | 0.8135 | 0.5474 | 551.4 |
+| | | | T2 | 0.6562 | 0.8012 | 0.5557 | 568.4 |
+| | **T** | **0.6893** | T1 | 0.6807 | 0.8550 | 0.5654 | 542.0 |
+| | | | T2 | 0.6785 | 0.8659 | 0.5578 | 527.9 |
+| | R5 | | | 0.0365 | 0.1651 | 0.0205 | 101.9 |
+| tail-free | L | 0.4994 | T1 | 0.5505 | 0.7044 | 0.4518 | 1587.7 |
+| | | | T2 | 0.5494 | 0.6975 | 0.4532 | 1608.3 |
+| | S | 0.5077 | T1 | 0.5588 | 0.7177 | 0.4576 | 1578.2 |
+| | | | T2 | 0.5582 | 0.7004 | 0.4640 | 1639.7 |
+| | **T** | **0.5573** | T1 | 0.5874 | 0.7787 | 0.4715 | 1498.9 |
+| | | | T2 | 0.5879 | 0.7954 | 0.4663 | 1451.1 |
+| | R5 | | | 0.0426 | 0.1380 | 0.0252 | 451.5 |
+
+**PR-AUC over all 179,702,229 rows** (225,546 laundering; "includes HI-Large train/val rows; the model never saw any HI-Large row"): L 0.5171, S 0.5311, T 0.5749 (T by split: train 0.5067, val 0.5676, test 0.6893).
+
+**The gaps, next to seed noise** (M02's five seeds of the untuned recipe: validation PR-AUC std 0.0153; T's own five seeds: 0.0019; the L-vs-S gap of D94 was +0.0099 all test): HI-Large test PR-AUC, T minus L +0.0541 all test and +0.0580 tail-free, T minus S +0.0441 and +0.0496; F1 under T1, T minus L +0.0353 all test, +0.0368 tail-free, T minus S +0.0262 and +0.0285; all 179.7M rows, T minus L +0.0578, T minus S +0.0438. T is above L and S in every row of the table, by 2.9 to 3.8 times the untuned recipe's validation seed std (PR-AUC) and 4 to 6 times the L-vs-S gap. On HI-Medium test the same ordering holds (T minus L +0.0405 all test, +0.0463 tail-free; T minus S +0.0354 and +0.0474 PR-AUC). So the validation gain carried to HI-Medium test and to a dataset T never saw, and was not smaller there. Measured for one model per row, one seed per model (T is one of five seeds, the median) and one test split per dataset; seed noise for HI-Large is not measured, and the 0.0153 is HI-Medium validation noise of the untuned recipe.
+
+**What else the numbers show.** T1 and T2 give F1 within 0.003 of each other for T as for L and S (0.6807/0.6785 all test, 0.5874/0.5879 tail-free): HI-Medium's thresholds transferred without recalibration. T's gain comes with higher precision at similar alert volume (alerts/day 542.0 against 551.5 for L under T1; precision 0.855 against 0.802) and higher recall (0.565 against 0.540). Excluding the sparse trailing days lowers PR-AUC for T as for the others (0.6893 to 0.5573). T is above R5 by a wide margin (F1 0.68 against 0.037). The study's limits (D95) stand: the HI-Large labels of L and S were known when it was designed, its selection used HI-Medium validation only, and a single study of 40 trials says nothing about settings it did not try.
+
+**Run record.** Trial `aml-score-hi-large-T-trial-20261205-165925`: 2 files, 701,802 rows, 189 billable seconds per instance, $0.021, 51,599 and 47,423 rows/s. Full pass `aml-score-hi-large-T-20261205-170647`: 2 x `ml.t3.xlarge`, 512 files, 179,702,229 rows (equals the lake's count and the table snapshot's), 2,153 billable seconds per instance, **$0.2392**; per-instance rows/s over the whole run 47,858 (89,849,246 rows in 1,877.4 s) and 45,376 (89,852,983 rows in 1,980.2 s), about 7% below the 7-second trial's rate, consistent with the projection (about 30 min from the trial; 36 min measured). The 7-second trial's rate is the only reference; whether CPU credits throttled the run was not measured. The labels were NOT read again: the evaluation used `var/m12/labels` (D94's single Athena read). Spend for M13 on AWS: $0.021 + $0.2392 = **$0.26**, plus the earlier M12 spend of about $0.48 (D94): about $0.74 in all; no Cost Explorer query was made, and S3 storage and CloudWatch are not included. The local study cost $0.
+
+**Job logs reach CloudWatch (D94's fix).** The role policy now allows `logs:CreateLogGroup` on the two groups (the stack update changed one resource, the role policy, and added none). Both T jobs wrote log streams (`aml-score-hi-large-T-trial-...` and `aml-score-hi-large-T-2026...`, one stream per instance in `/aws/sagemaker/ProcessingJobs`, retention 7 days), with the progress lines and the final done report readable through the CloudWatch API; the trial's pip warning lines are there too. This confirms the cause D94 named. The training log group has no job since the change.

@@ -1,0 +1,441 @@
+{
+  "L_and_S_source": "results/M12/hi_large/cross_eval.json (D94), not recomputed",
+  "T": {
+    "all_scored_rows": {
+      "label": "includes HI-Large train/val rows; the model never saw any HI-Large row",
+      "positives": 225546,
+      "pr_auc": 0.5748629420882869,
+      "pr_auc_by_split": {
+        "test": 0.6893482605885979,
+        "train": 0.5067426993009491,
+        "val": 0.5676262961475168
+      },
+      "rows": 179702229
+    },
+    "sparse_days": {
+      "fraction": 0.1,
+      "leading": [],
+      "n_days": 165,
+      "reference_rows_per_day": 1929742,
+      "threshold_rows": 192974.2,
+      "trailing": [
+        "2022-11-06",
+        "2022-11-07",
+        "2022-11-08",
+        "2022-11-09",
+        "2022-11-10",
+        "2022-11-11",
+        "2022-11-12",
+        "2022-11-13",
+        "2022-11-14",
+        "2022-11-15",
+        "2022-11-16",
+        "2022-11-17",
+        "2022-11-18",
+        "2022-11-19",
+        "2022-11-20",
+        "2022-11-21",
+        "2022-11-22",
+        "2022-11-23",
+        "2022-11-24",
+        "2022-11-25",
+        "2022-11-26",
+        "2022-11-27",
+        "2022-11-28",
+        "2022-11-29",
+        "2022-11-30",
+        "2022-12-01",
+        "2022-12-02",
+        "2022-12-03",
+        "2022-12-04",
+        "2022-12-05",
+        "2022-12-06",
+        "2022-12-07",
+        "2022-12-08",
+        "2022-12-09",
+        "2022-12-10",
+        "2022-12-11",
+        "2022-12-12",
+        "2022-12-13",
+        "2022-12-14",
+        "2022-12-15",
+        "2022-12-16",
+        "2022-12-17",
+        "2022-12-18",
+        "2022-12-19",
+        "2022-12-20",
+        "2022-12-21",
+        "2022-12-22",
+        "2022-12-23",
+        "2022-12-24",
+        "2022-12-25",
+        "2022-12-26",
+        "2022-12-27",
+        "2022-12-28",
+        "2022-12-29",
+        "2022-12-30",
+        "2022-12-31",
+        "2023-01-01",
+        "2023-01-02",
+        "2023-01-03",
+        "2023-01-04",
+        "2023-01-05",
+        "2023-01-06",
+        "2023-01-07",
+        "2023-01-08",
+        "2023-01-09",
+        "2023-01-10",
+        "2023-01-11",
+        "2023-01-12"
+      ]
+    },
+    "split_positives": {
+      "test": 71304,
+      "train": 108030,
+      "val": 46212
+    },
+    "split_rows": {
+      "test": 35940972,
+      "train": 107820123,
+      "val": 35941134
+    },
+    "test_all": {
+      "at_rules_alert_volume": {
+        "at_matched_alerts": {
+          "alerts": 8863,
+          "alerts_per_day": 101.8735632183908,
+          "f1": 0.2188182169720708,
+          "fp": 92,
+          "precision": 0.9896197675730565,
+          "recall": 0.12300852687086279,
+          "threshold": 0.9774895310401917,
+          "tp": 8771
+        },
+        "at_matched_recall": {
+          "alerts": 1467,
+          "alerts_per_day": 16.862068965517242,
+          "f1": 0.04020832474474722,
+          "fp": 4,
+          "precision": 0.9972733469665985,
+          "recall": 0.020517783013575677,
+          "threshold": 0.9940489530563354,
+          "tp": 1463
+        },
+        "fp_reduction": 0.9875675675675676,
+        "label": "threshold set on these rows by matching R5's alert count (comparison only)",
+        "tp_ratio": 5.9952153110047846
+      },
+      "model": {
+        "T1_hi_medium_frozen": {
+          "alerts": 47152,
+          "alerts_per_day": 541.9770114942529,
+          "f1": 0.6806577969879111,
+          "fn": 30990,
+          "fp": 6838,
+          "precision": 0.8549796403121819,
+          "recall": 0.5653820262537866,
+          "tp": 40314
+        },
+        "T2_hi_large_val_recalibrated": {
+          "alerts": 45930,
+          "alerts_per_day": 527.9310344827586,
+          "f1": 0.6784891754951635,
+          "fn": 31533,
+          "fp": 6159,
+          "precision": 0.8659046374918354,
+          "recall": 0.5577667452036351,
+          "tp": 39771
+        }
+      },
+      "positives": 71304,
+      "pr_auc": 0.6893482605885979,
+      "roc_auc": 0.990987184409122,
+      "rows": 35940972,
+      "rules_baseline_R5": {
+        "alerts": 8863,
+        "alerts_per_day": 101.8735632183908,
+        "f1": 0.036498808736762006,
+        "fn": 69841,
+        "fp": 7400,
+        "precision": 0.1650682613110685,
+        "recall": 0.020517783013575677,
+        "tp": 1463
+      }
+    },
+    "test_without_tail": {
+      "at_rules_alert_volume": {
+        "at_matched_alerts": {
+          "alerts": 8579,
+          "alerts_per_day": 451.5263157894737,
+          "f1": 0.30170832584067614,
+          "fp": 190,
+          "precision": 0.9778528966079962,
+          "recall": 0.17837171227488252,
+          "threshold": 0.9465371370315552,
+          "tp": 8389
+        },
+        "at_matched_recall": {
+          "alerts": 1193,
+          "alerts_per_day": 62.78947368421053,
+          "f1": 0.0491041804910418,
+          "fp": 9,
+          "precision": 0.9924559932942163,
+          "recall": 0.025174884650549637,
+          "threshold": 0.9904494881629944,
+          "tp": 1184
+        },
+        "fp_reduction": 0.9743069641649763,
+        "label": "threshold set on these rows by matching R5's alert count (comparison only)",
+        "tp_ratio": 7.085304054054054
+      },
+      "model": {
+        "T1_hi_medium_frozen": {
+          "alerts": 28479,
+          "alerts_per_day": 1498.8947368421052,
+          "f1": 0.5873659117997616,
+          "fn": 24855,
+          "fp": 6303,
+          "precision": 0.7786790266512167,
+          "recall": 0.47151878548191617,
+          "tp": 22176
+        },
+        "T2_hi_large_val_recalibrated": {
+          "alerts": 27570,
+          "alerts_per_day": 1451.0526315789473,
+          "f1": 0.5879277757670809,
+          "fn": 25101,
+          "fp": 5640,
+          "precision": 0.795429815016322,
+          "recall": 0.4662881928940486,
+          "tp": 21930
+        }
+      },
+      "positives": 47031,
+      "pr_auc": 0.5573381113279269,
+      "roc_auc": 0.9867851404970884,
+      "rows": 35900253,
+      "rules_baseline_R5": {
+        "alerts": 8579,
+        "alerts_per_day": 451.5263157894737,
+        "f1": 0.042582269376011506,
+        "fn": 45847,
+        "fp": 7395,
+        "precision": 0.1380114232428022,
+        "recall": 0.025174884650549637,
+        "tp": 1184
+      }
+    },
+    "thresholds": {
+      "T1_hi_medium_frozen": {
+        "A": 0.19705180823802948,
+        "B": 0.21382275223731995
+      },
+      "T2_details": {
+        "A": {
+          "budget": {
+            "alerts": 4200,
+            "alerts_per_day": 200.0,
+            "n_days": 21,
+            "note": "",
+            "target_alerts": 4200,
+            "threshold": 0.9458876848220825
+          },
+          "f1_optimal": {
+            "alerts": 13157,
+            "f1": 0.5590212140306658,
+            "precision": 0.8091510222695143,
+            "recall": 0.4270185712566684,
+            "threshold": 0.21988233923912048,
+            "val_alerts_per_day": 626.5238095238095
+          }
+        },
+        "B": {
+          "budget": {
+            "alerts": 4200,
+            "alerts_per_day": 200.0,
+            "n_days": 21,
+            "note": "",
+            "target_alerts": 4200,
+            "threshold": 0.948777437210083
+          },
+          "f1_optimal": {
+            "alerts": 13754,
+            "f1": 0.6386756101041815,
+            "precision": 0.813436091318889,
+            "recall": 0.5257271744748837,
+            "threshold": 0.2204805165529251,
+            "val_alerts_per_day": 654.952380952381
+          }
+        }
+      },
+      "T2_hi_large_val_recalibrated": {
+        "A": 0.21988233923912048,
+        "B": 0.2204805165529251
+      },
+      "budget_k200_under_T2": {
+        "A": {
+          "alerts": 4200,
+          "alerts_per_day": 200.0,
+          "n_days": 21,
+          "note": "",
+          "target_alerts": 4200,
+          "threshold": 0.9458876848220825
+        },
+        "B": {
+          "alerts": 4200,
+          "alerts_per_day": 200.0,
+          "n_days": 21,
+          "note": "",
+          "target_alerts": 4200,
+          "threshold": 0.948777437210083
+        }
+      }
+    }
+  },
+  "check": "T, the tuned model, on HI-Large, a dataset it never saw (D96), next to L and S (D94)",
+  "dataset": "hi_large",
+  "git_dirty": false,
+  "git_sha": "778caf185e61955e82b8913802dbb4d1da490b94",
+  "jobs": {
+    "scoring": {
+      "billable_seconds_per_instance": 2153,
+      "instance_type": "ml.t3.xlarge",
+      "instances": 2,
+      "job": "aml-score-hi-large-T-20261205-170647",
+      "usd": 0.2392
+    },
+    "scoring_instances": [
+      {
+        "files_scored": 256,
+        "host": "algo-1",
+        "rows_per_second": 47858,
+        "rows_scored": 89849246,
+        "seconds": 1877.4,
+        "shard": "0/2"
+      },
+      {
+        "files_scored": 256,
+        "host": "algo-2",
+        "rows_per_second": 45376,
+        "rows_scored": 89852983,
+        "seconds": 1980.2,
+        "shard": "1/2"
+      }
+    ]
+  },
+  "labels": "the HI-Large labels read once for D94 (results/M12/hi_large/labels_read.json); no new read",
+  "model_T": "M13 tuned HI-Medium model T (best trial 24 settings, seed 4 = the median seed, D95)",
+  "next_to_L_and_S": {
+    "gaps": {
+      "T_minus_L": {
+        "all_scored_rows_pr_auc": 0.05779783260671201,
+        "test_all": {
+          "T1_hi_medium_frozen": 0.03533532857246213,
+          "T1_hi_medium_frozen_precision": 0.05279535135242863,
+          "T1_hi_medium_frozen_recall": 0.025608661505665875,
+          "T2_hi_large_val_recalibrated": 0.033474435593874974,
+          "T2_hi_large_val_recalibrated_precision": 0.06865448781905115,
+          "T2_hi_large_val_recalibrated_recall": 0.016170200830247894,
+          "pr_auc": 0.05407267981460551
+        },
+        "test_without_tail": {
+          "T1_hi_medium_frozen": 0.036833514587398586,
+          "T1_hi_medium_frozen_precision": 0.07426692070763596,
+          "T1_hi_medium_frozen_recall": 0.019689141204737304,
+          "T2_hi_large_val_recalibrated": 0.038519998891492824,
+          "T2_hi_large_val_recalibrated_precision": 0.09793652357054683,
+          "T2_hi_large_val_recalibrated_recall": 0.013097744041164316,
+          "pr_auc": 0.05796220619503295
+        }
+      },
+      "T_minus_S": {
+        "all_scored_rows_pr_auc": 0.04381166284232263,
+        "test_all": {
+          "T1_hi_medium_frozen": 0.026231237631774262,
+          "T1_hi_medium_frozen_precision": 0.04144787442924036,
+          "T1_hi_medium_frozen_recall": 0.0180074049141703,
+          "T2_hi_large_val_recalibrated": 0.022256772964440397,
+          "T2_hi_large_val_recalibrated_precision": 0.0646832510969475,
+          "T2_hi_large_val_recalibrated_recall": 0.002089644339728469,
+          "pr_auc": 0.04412976784502298
+        },
+        "test_without_tail": {
+          "T1_hi_medium_frozen": 0.028520996457495063,
+          "T1_hi_medium_frozen_precision": 0.060986847228171825,
+          "T1_hi_medium_frozen_recall": 0.013948246900980177,
+          "T2_hi_large_val_recalibrated": 0.02973886485066468,
+          "T2_hi_large_val_recalibrated_precision": 0.095006113404972,
+          "T2_hi_large_val_recalibrated_recall": 0.002317620292998257,
+          "pr_auc": 0.04959051099068057
+        }
+      }
+    },
+    "values": {
+      "all_scored_rows_pr_auc": {
+        "L": 0.5170651094815749,
+        "S": 0.5310512792459643,
+        "T": 0.5748629420882869
+      },
+      "test_all": {
+        "L": {
+          "T1_hi_medium_frozen": 0.6453224684154489,
+          "T1_hi_medium_frozen_precision": 0.8021842889597532,
+          "T1_hi_medium_frozen_recall": 0.5397733647481208,
+          "T2_hi_large_val_recalibrated": 0.6450147399012885,
+          "T2_hi_large_val_recalibrated_precision": 0.7972501496727843,
+          "T2_hi_large_val_recalibrated_recall": 0.5415965443733872,
+          "pr_auc": 0.6352755807739924
+        },
+        "S": {
+          "T1_hi_medium_frozen": 0.6544265593561368,
+          "T1_hi_medium_frozen_precision": 0.8135317658829415,
+          "T1_hi_medium_frozen_recall": 0.5473746213396163,
+          "T2_hi_large_val_recalibrated": 0.6562324025307231,
+          "T2_hi_large_val_recalibrated_precision": 0.8012213863948879,
+          "T2_hi_large_val_recalibrated_recall": 0.5556771008639066,
+          "pr_auc": 0.6452184927435749
+        },
+        "T": {
+          "T1_hi_medium_frozen": 0.6806577969879111,
+          "T1_hi_medium_frozen_precision": 0.8549796403121819,
+          "T1_hi_medium_frozen_recall": 0.5653820262537866,
+          "T2_hi_large_val_recalibrated": 0.6784891754951635,
+          "T2_hi_large_val_recalibrated_precision": 0.8659046374918354,
+          "T2_hi_large_val_recalibrated_recall": 0.5577667452036351,
+          "pr_auc": 0.6893482605885979
+        }
+      },
+      "test_without_tail": {
+        "L": {
+          "T1_hi_medium_frozen": 0.550532397212363,
+          "T1_hi_medium_frozen_precision": 0.7044121059435807,
+          "T1_hi_medium_frozen_recall": 0.45182964427717887,
+          "T2_hi_large_val_recalibrated": 0.5494077768755881,
+          "T2_hi_large_val_recalibrated_precision": 0.6974932914457752,
+          "T2_hi_large_val_recalibrated_recall": 0.4531904488528843,
+          "pr_auc": 0.4993759051328939
+        },
+        "S": {
+          "T1_hi_medium_frozen": 0.5588449153422665,
+          "T1_hi_medium_frozen_precision": 0.7176921794230449,
+          "T1_hi_medium_frozen_recall": 0.457570538580936,
+          "T2_hi_large_val_recalibrated": 0.5581889109164162,
+          "T2_hi_large_val_recalibrated_precision": 0.70042370161135,
+          "T2_hi_large_val_recalibrated_recall": 0.46397057260105035,
+          "pr_auc": 0.5077476003372463
+        },
+        "T": {
+          "T1_hi_medium_frozen": 0.5873659117997616,
+          "T1_hi_medium_frozen_precision": 0.7786790266512167,
+          "T1_hi_medium_frozen_recall": 0.47151878548191617,
+          "T2_hi_large_val_recalibrated": 0.5879277757670809,
+          "T2_hi_large_val_recalibrated_precision": 0.795429815016322,
+          "T2_hi_large_val_recalibrated_recall": 0.4662881928940486,
+          "pr_auc": 0.5573381113279269
+        }
+      }
+    }
+  },
+  "rows": 179702229,
+  "timestamp": "2026-12-05T22:54:44+00:00"
+}

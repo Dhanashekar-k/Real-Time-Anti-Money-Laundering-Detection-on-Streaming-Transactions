@@ -1,0 +1,26 @@
+{
+  "check": "per-instance throughput of the full scoring pass (D93)",
+  "git_dirty": false,
+  "git_sha": "778caf185e61955e82b8913802dbb4d1da490b94",
+  "instances": [
+    {
+      "files_scored": 256,
+      "host": "algo-1",
+      "rows_per_second": 47858,
+      "rows_scored": 89849246,
+      "seconds": 1877.4,
+      "shard": "0/2"
+    },
+    {
+      "files_scored": 256,
+      "host": "algo-2",
+      "rows_per_second": 45376,
+      "rows_scored": 89852983,
+      "seconds": 1980.2,
+      "shard": "1/2"
+    }
+  ],
+  "rows_in_the_lake": 179702229,
+  "rows_scored": 179702229,
+  "timestamp": "2026-12-05T22:51:58+00:00"
+}
