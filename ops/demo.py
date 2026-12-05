@@ -15,7 +15,7 @@ Stages (each one is a `make` target or a few lines here; its log is `var/demo/<s
   model       train locally (features + train) or fetch the champion artifact (see --model)
   flink       make flink-deploy (the live job)
   thresholds  make seed-thresholds, make apps (scorer + alert service)
-  replay      two connectors + the replayer: one warm-up day and one test day, ASAP, then wait
+  replay      two connectors + the replayer: one test day, ASAP, then wait until alerts settle
   verify      alerts and cases are in Postgres
   ui          make api + make ui, checked with a request
 
@@ -51,7 +51,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 VAR = ROOT / "var" / "demo"
 DS = "hi_small"
-WARMUP_DAY, TEST_DAY, END_DAY = "2022-09-08", "2022-09-09", "2022-09-10"  # END is exclusive
+TEST_DAY, END_DAY = "2022-09-09", "2022-09-10"  # the first full test day; END is exclusive
 BUDGET_S = 1800
 API_PORT, UI_PORT = 8000, 5173
 RAW_FILES = ("HI-Small_Trans.csv", "HI-Small_Patterns.txt")
@@ -205,29 +205,29 @@ def replay(ctx: dict[str, Any]) -> dict[str, Any]:
         fh = log.open("ab")
         conns.append(
             subprocess.Popen(
-                ["make", "connector-local", f"BANK={bank}", "IDLE=10"],
+                ["make", "connector-local", f"BANK={bank}", "IDLE=30"],
                 cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT, env=env,
             )
         )  # fmt: skip
     time.sleep(10)  # both connectors join their groups before the first record
     sh(
-        ["make", "replay", f"DS={DS}", f"FROM={WARMUP_DAY}", f"TO={END_DAY}", "ASAP=1"],
+        ["make", "replay", f"DS={DS}", f"FROM={TEST_DAY}", f"TO={END_DAY}", "ASAP=1"],
         log,
     )
     for p in conns:
         p.wait(timeout=600)
-    # drained: the alert count has not moved for 45 s (Flink emits after a checkpoint, 5 s)
+    # drained: the alert count has not moved for 30 s (Flink emits after a checkpoint, 5 s)
     t0, last, last_change = time.monotonic(), -1, time.monotonic()
     while time.monotonic() - t0 < 600:
         n = _count("SELECT count(*) FROM alerts")
         if n != last:
             last, last_change = n, time.monotonic()
-        elif time.monotonic() - last_change > 45 and n > 0:
+        elif time.monotonic() - last_change > 30 and n > 0:
             break
         time.sleep(5)
     else:
         raise StageFailed("the pipeline did not settle in 10 minutes (no alerts, or still moving)")
-    return {"window": f"{WARMUP_DAY} (warm-up) and {TEST_DAY}", "alerts": last}
+    return {"window": f"{TEST_DAY} (one test day, cold feature state)", "alerts": last}
 
 
 def drafts(ctx: dict[str, Any]) -> dict[str, Any]:
