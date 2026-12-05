@@ -43,6 +43,8 @@ PREFLIGHT = ROOT / "results" / "M12" / "preflight.json"
 TRAIN_PREFERENCE = ("ml.g6.12xlarge", "ml.g5.12xlarge", "ml.g5.8xlarge", "ml.g6.8xlarge",
                     "ml.g5.4xlarge", "ml.g6.4xlarge")  # fmt: skip
 SCORE_INSTANCE, SCORE_COUNT = "ml.t3.xlarge", 2  # quotas: t3.xlarge 2, t3.large 4 (4 in total)
+# with 12 threads (the local fit's) a 16-vCPU type does the same work for a third of the price
+SMALL_TRAIN_PREFERENCE = ("ml.g6.4xlarge", "ml.g5.4xlarge")
 TRAIN_MAX_SECONDS = 4500  # the cap: 75 minutes
 SCORE_MAX_SECONDS = 10800  # the cap: 3 hours
 PART_ROWS = 2_000_000  # a multiple of the 500,000-row batch of ml/train.py (D47)
@@ -115,7 +117,7 @@ def training_request(
         "OutputDataConfig": {"S3OutputPath": s3(account, "output", "train")},
         "ResourceConfig": {"InstanceType": instance, "InstanceCount": 1, "VolumeSizeInGB": 60},
         "StoppingCondition": {"MaxRuntimeInSeconds": TRAIN_MAX_SECONDS},
-        "RetryStrategy": {"MaximumRetryAttempts": 1},  # one attempt: no retries
+        # no RetryStrategy key: the service default is no retry
         "EnableManagedSpotTraining": False,
         "EnableNetworkIsolation": False,  # pip needs the network; no VPC is configured either
         "Tags": [{"Key": "project", "Value": "stream-aml"}, {"Key": "stack", "Value": "sagemaker"}],
@@ -184,6 +186,27 @@ def processing_request(account: str, job: str, trial: bool = False) -> dict[str,
         "Environment": {"AWS_REGION": REGION},
         "Tags": [{"Key": "project", "Value": "stream-aml"}, {"Key": "stack", "Value": "sagemaker"}],
     }
+
+
+def preference_for(nthread: int) -> tuple[str, ...]:
+    """Instance types to try, in order: sized to the thread count (a type with far more vCPUs than
+    threads only costs more), the larger types after the small ones when 12 threads is not asked."""
+    return SMALL_TRAIN_PREFERENCE if nthread <= 16 else TRAIN_PREFERENCE
+
+
+def max_usd(instance: str, seconds: int) -> float:
+    return round(price_per_hour(instance, "training") * seconds / 3600, 2)
+
+
+def active_jobs(sm: Any) -> list[str]:
+    """Names of training and processing jobs that are still running (they bill until they end)."""
+    names: list[str] = []
+    for status in ("InProgress", "Stopping"):
+        trainings = sm.list_training_jobs(StatusEquals=status)["TrainingJobSummaries"]
+        processings = sm.list_processing_jobs(StatusEquals=status)["ProcessingJobSummaries"]
+        names += [j["TrainingJobName"] for j in trainings]
+        names += [j["ProcessingJobName"] for j in processings]
+    return names
 
 
 def check_no_test_channel(request: Mapping[str, Any]) -> None:
@@ -318,12 +341,17 @@ def train(instance: str | None, nthread: int) -> int:
     account = account_id()
     sm = session().client("sagemaker")
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    order = [instance] if instance else list(TRAIN_PREFERENCE)
+    order = [instance] if instance else list(preference_for(nthread))
+    running = active_jobs(sm)
+    if running:
+        raise SystemExit(f"jobs are still running (they bill): {running}; stop or wait first")
     job = None
     for inst in order:
         name = f"aml-xgb-hi-medium-{stamp}"
         req = training_request(account, name, inst, nthread)
         check_no_test_channel(req)
+        print(f"starting {name} on {inst}: cap {TRAIN_MAX_SECONDS} s = at most "
+              f"${max_usd(inst, TRAIN_MAX_SECONDS)}", flush=True)  # fmt: skip
         try:
             sm.create_training_job(**req)
             job = name
@@ -336,7 +364,12 @@ def train(instance: str | None, nthread: int) -> int:
             raise
     if job is None:
         raise SystemExit("no instance type in the preference list could be started (quota)")
-    d = wait_training(sm, job)
+    try:
+        d = wait_training(sm, job)
+    except KeyboardInterrupt:
+        print(f"interrupted: stopping {job}")
+        sm.stop_training_job(TrainingJobName=job)
+        raise
     if d["TrainingJobStatus"] != "Completed":
         print(d.get("FailureReason"))
         return 1
@@ -382,13 +415,25 @@ def score(trial: bool) -> int:
     account = account_id()
     sm = session().client("sagemaker")
     name = f"aml-score-hi-large-{'trial-' if trial else ''}{time.strftime('%Y%m%d-%H%M%S')}"
+    running = active_jobs(sm)
+    if running:
+        raise SystemExit(f"jobs are still running (they bill): {running}; stop or wait first")
+    rate = price_per_hour(SCORE_INSTANCE, "processing")
+    cap = processing_request(account, name, trial)["StoppingCondition"]["MaxRuntimeInSeconds"]
+    print(f"starting {name}: {SCORE_COUNT} x {SCORE_INSTANCE}, cap {cap} s = at most "
+          f"${round(rate * SCORE_COUNT * cap / 3600, 2)}", flush=True)  # fmt: skip
     sm.create_processing_job(**processing_request(account, name, trial))
-    while True:
-        d = sm.describe_processing_job(ProcessingJobName=name)
-        print(f"[{time.strftime('%H:%M:%S')}] {name}: {d['ProcessingJobStatus']}", flush=True)
-        if d["ProcessingJobStatus"] in ("Completed", "Failed", "Stopped"):
-            break
-        time.sleep(30)
+    try:
+        while True:
+            d = sm.describe_processing_job(ProcessingJobName=name)
+            print(f"[{time.strftime('%H:%M:%S')}] {name}: {d['ProcessingJobStatus']}", flush=True)
+            if d["ProcessingJobStatus"] in ("Completed", "Failed", "Stopped"):
+                break
+            time.sleep(30)
+    except KeyboardInterrupt:
+        print(f"interrupted: stopping {name}")
+        sm.stop_processing_job(ProcessingJobName=name)
+        raise
     cost = processing_cost(d)
     doc = {
         "job": name,
@@ -430,6 +475,17 @@ def fetch_scores() -> int:
     if rows != expected:
         print("ROW COUNT MISMATCH: do not evaluate")
         return 1
+    return 0
+
+
+def idle_check() -> int:
+    """Exit 1 if a job is still running: `cloud-sagemaker-down` must not remove the role and the
+    bucket under a billing job."""
+    running = active_jobs(session().client("sagemaker"))
+    if running:
+        print(f"REFUSED: still running: {running}")
+        return 1
+    print("no training or processing job is running")
     return 0
 
 
@@ -478,6 +534,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     sub.add_parser("upload")
     sub.add_parser("fetch-scores")
     sub.add_parser("labels")
+    sub.add_parser("idle-check")
     t = sub.add_parser("train")
     t.add_argument("--instance")
     t.add_argument("--nthread", type=int, default=12, help="the local fit used 12 cores")
@@ -497,6 +554,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return fetch_scores()
     if args.cmd == "labels":
         return labels()
+    if args.cmd == "idle-check":
+        return idle_check()
     if args.cmd == "train":
         return train(args.instance, args.nthread)
     if args.cmd == "score":

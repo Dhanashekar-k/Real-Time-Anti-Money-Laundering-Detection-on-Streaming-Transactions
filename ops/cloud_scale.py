@@ -423,6 +423,21 @@ def teardown_check(stack: str = DEFAULT_STACK) -> int:
     extra += [
         Leftover("logs:log-group", g["logGroupName"], stack="scale") for g in groups["logGroups"]
     ]
+    for kind, call, key in (
+        ("training-job", "list-training-jobs", "TrainingJobSummaries"),
+        ("processing-job", "list-processing-jobs", "ProcessingJobSummaries"),
+    ):
+        for status in ("InProgress", "Stopping"):
+            for job in _aws("sagemaker", call, "--status-equals", status)[key]:
+                # a running job bills until it ends; finished job records are free and not listed
+                extra.append(
+                    Leftover(
+                        f"sagemaker:{kind}",
+                        job[key.replace("Summaries", "Name")],
+                        status,
+                        "sagemaker",
+                    )  # fmt: skip
+                )
     seen = {f.name for f, _ in found}
     clean, lines, kept = verdict(
         found + [(e, "session") for e in extra if e.name not in seen], stack

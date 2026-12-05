@@ -445,6 +445,7 @@ cloud-sagemaker-eval: ## [AWS, cents] download the scores, read the HI-Large lab
 
 cloud-sagemaker-down: ## [AWS] tear down infra/terraform/sagemaker INCLUDING the bucket's contents; asks you to type yes (results are in results/M12 by then)
 	$(tf_sm_guard)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.sagemaker_job idle-check
 	$(tf_sm_init)
 	env -u TF_CLI_ARGS -u TF_CLI_ARGS_destroy AWS_PROFILE=$(AML_AWS_PROFILE) terraform -chdir=$(TF_SM) destroy
 

@@ -42,3 +42,15 @@ variable "retention_days" {
     error_message = "retention_days must be between 1 and 14."
   }
 }
+
+variable "features_table" {
+  description = "The one table of var.glue_database the scoring job may read (never raw_transactions)."
+  type        = string
+  default     = "features_tx"
+}
+
+variable "manage_log_groups" {
+  description = "Create the two SageMaker job log groups here (7-day retention, removed with the root). The groups are account-wide: on 2026-12-05 neither existed. If one does, apply fails safe with ResourceAlreadyExists: import it or set this false."
+  type        = bool
+  default     = true
+}

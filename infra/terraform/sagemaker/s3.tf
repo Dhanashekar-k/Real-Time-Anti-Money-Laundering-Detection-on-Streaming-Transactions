@@ -6,6 +6,8 @@ locals {
   bucket = "stream-aml-sagemaker-${local.account_id}"
   # The Glue stage's bucket (infra/terraform/glue): read-only from here, `warehouse/` prefix only.
   glue_bucket = "stream-aml-glue-${local.account_id}"
+  # Where the Glue stage's Iceberg table keeps its data and metadata files (Glue table location).
+  features_prefix = "${var.glue_database}.db/${var.features_table}"
 }
 
 # One bucket for the SageMaker stage. Prefixes are conventions, not objects:

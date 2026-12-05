@@ -39,7 +39,7 @@ def load(name: str) -> ModuleType:
 def test_the_training_request_is_capped_single_attempt_on_demand_and_has_no_test_channel() -> None:
     req = sj.training_request(ACCOUNT, "job", "ml.g6.12xlarge", 12)
     assert req["StoppingCondition"]["MaxRuntimeInSeconds"] <= 7200
-    assert req["RetryStrategy"]["MaximumRetryAttempts"] == 1  # one attempt: no retries
+    assert "RetryStrategy" not in req  # the default is no retry
     assert req["EnableManagedSpotTraining"] is False and "VpcConfig" not in req
     assert [c["ChannelName"] for c in req["InputDataConfig"]] == ["train", "val", "code"]
     sj.check_no_test_channel(req)
@@ -208,3 +208,28 @@ def test_the_scoring_script_never_names_a_label_or_the_raw_table() -> None:
     body = text.split('"""', 2)[2]  # everything after the module docstring
     for word in ("is_laundering", "raw_transactions", "pattern_type", "owner_bank"):
         assert word not in body
+
+
+def test_a_12_thread_fit_asks_for_a_16_vcpu_type_first_and_the_cap_is_priced() -> None:
+    assert sj.preference_for(12) == ("ml.g6.4xlarge", "ml.g5.4xlarge")
+    assert sj.preference_for(48)[0] == "ml.g6.12xlarge"
+    assert sj.max_usd("ml.g6.4xlarge", sj.TRAIN_MAX_SECONDS) == pytest.approx(2.07, abs=0.01)
+
+
+def test_active_jobs_lists_what_still_bills() -> None:
+    class Fake:
+        def list_training_jobs(self, StatusEquals):
+            return {
+                "TrainingJobSummaries": [{"TrainingJobName": "t"}]
+                if StatusEquals == "InProgress"
+                else []
+            }
+
+        def list_processing_jobs(self, StatusEquals):
+            return {
+                "ProcessingJobSummaries": [{"ProcessingJobName": "p"}]
+                if StatusEquals == "Stopping"
+                else []
+            }
+
+    assert sj.active_jobs(Fake()) == ["t", "p"]

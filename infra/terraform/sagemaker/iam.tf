@@ -33,18 +33,33 @@ data "aws_iam_policy_document" "sagemaker_job" {
     resources = [aws_s3_bucket.sagemaker.arn]
   }
 
+  # Reads: the inputs, the job code and the trained model. Writes: only the two output prefixes.
+  # Not output/labels/ (the evaluation's label read lands there; the jobs never need it).
   statement {
-    sid = "ReadWriteOwnBucket"
+    sid     = "ReadOwnBucketInputs"
+    actions = ["s3:GetObject"]
+    resources = [
+      "${aws_s3_bucket.sagemaker.arn}/input/*",
+      "${aws_s3_bucket.sagemaker.arn}/code/*",
+      "${aws_s3_bucket.sagemaker.arn}/output/model/*",
+    ]
+  }
+
+  statement {
+    sid = "WriteOwnBucketOutputs"
     actions = [
-      "s3:GetObject",
       "s3:PutObject",
       "s3:AbortMultipartUpload",
       "s3:ListMultipartUploadParts",
     ]
-    resources = ["${aws_s3_bucket.sagemaker.arn}/*"]
+    resources = [
+      "${aws_s3_bucket.sagemaker.arn}/output/train/*",
+      "${aws_s3_bucket.sagemaker.arn}/output/score/*",
+    ]
   }
 
-  # The HI-Large warehouse: read only, one prefix. No write, no removal, no other prefix.
+  # The HI-Large FEATURES table only: read only, one table's prefix (its data and metadata files).
+  # Not raw_transactions, which holds the label and the split. No write, no removal.
   statement {
     sid       = "ListGlueWarehouse"
     actions   = ["s3:ListBucket", "s3:GetBucketLocation"]
@@ -53,24 +68,24 @@ data "aws_iam_policy_document" "sagemaker_job" {
     condition {
       test     = "StringLike"
       variable = "s3:prefix"
-      values   = ["warehouse/*", "warehouse"]
+      values   = ["warehouse/${local.features_prefix}/*", "warehouse/${local.features_prefix}"]
     }
   }
 
   statement {
     sid       = "ReadGlueWarehouse"
     actions   = ["s3:GetObject"]
-    resources = ["arn:aws:s3:::${local.glue_bucket}/warehouse/*"]
+    resources = ["arn:aws:s3:::${local.glue_bucket}/warehouse/${local.features_prefix}/*"]
   }
 
-  # The Glue Data Catalog, read only, for the one database the scoring job opens.
+  # The Glue Data Catalog, read only: the one table the scoring job opens.
   statement {
     sid     = "ReadGlueCatalog"
-    actions = ["glue:GetDatabase", "glue:GetTable", "glue:GetTables", "glue:GetPartitions"]
+    actions = ["glue:GetDatabase", "glue:GetTable", "glue:GetPartitions"]
     resources = [
       "arn:aws:glue:${var.region}:${local.account_id}:catalog",
       "arn:aws:glue:${var.region}:${local.account_id}:database/${var.glue_database}",
-      "arn:aws:glue:${var.region}:${local.account_id}:table/${var.glue_database}/*",
+      "arn:aws:glue:${var.region}:${local.account_id}:table/${var.glue_database}/${var.features_table}",
     ]
   }
 
@@ -82,9 +97,22 @@ data "aws_iam_policy_document" "sagemaker_job" {
       "logs:DescribeLogStreams",
     ]
     resources = [
-      "${aws_cloudwatch_log_group.training.arn}:*",
-      "${aws_cloudwatch_log_group.processing.arn}:*",
+      "arn:aws:logs:${var.region}:${local.account_id}:log-group:/aws/sagemaker/TrainingJobs:*",
+      "arn:aws:logs:${var.region}:${local.account_id}:log-group:/aws/sagemaker/ProcessingJobs:*",
     ]
+  }
+
+  # Job metrics (CPU, memory) in the namespaces SageMaker uses.
+  statement {
+    sid       = "PutJobMetrics"
+    actions   = ["cloudwatch:PutMetricData"]
+    resources = ["*"]
+
+    condition {
+      test     = "StringLike"
+      variable = "cloudwatch:namespace"
+      values   = ["/aws/sagemaker/*"]
+    }
   }
 
   # Pulling the AWS-owned framework images (sagemaker-xgboost, sagemaker-scikit-learn).
