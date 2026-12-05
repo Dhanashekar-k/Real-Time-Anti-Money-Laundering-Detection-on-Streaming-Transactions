@@ -180,7 +180,7 @@ Every number on this page is read from a JSON file under `results/` by `tools/re
 
 ### Pre-publication scan of the full git history
 
-- **Result:** 420 commits on 14 refs scanned: no secret found, 0 files over 5 MB, 5 data-like files (largest 19,307 bytes)
+- **Result:** 437 commits on 14 refs scanned: no secret found, 0 files over 5 MB, 5 data-like files (largest 19,307 bytes)
 - **Measured by:** `python -m tools.prepublication_scan`
-- **Source:** [`prepublication_scan.json`](../results/M11/prepublication_scan.json) (git `9fb753887a`)
+- **Source:** [`prepublication_scan.json`](../results/M11/prepublication_scan.json) (git `d4819e26cc`)
 - **Note:** Own regex scan of every added line plus detect-secrets on tracked files; every hit was read and classified in the file's `triage` block.

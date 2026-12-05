@@ -1,7 +1,7 @@
 {
-  "blobs_scanned": 1820,
+  "blobs_scanned": 1861,
   "check": "pre-publication scan of the full git history (M11 step 1)",
-  "commits_scanned": 420,
+  "commits_scanned": 437,
   "data_like_files": [
     {
       "bytes": 680,
@@ -26,9 +26,9 @@
   ],
   "git_dirty": true,
   "git_identities_in_history": [
-    "Dhanashekar-k <kandaswamym1@gmail.com>"
+    "Dhanashekar-k <***@gmail.com>"
   ],
-  "git_sha": "9fb753887af6a474fd9caa57eb5c04b5fb0c0bf1",
+  "git_sha": "d4819e26cc5d8c8ad4400f20b65085be9c742753",
   "large_files_over_5mb": [],
   "personal_info_findings": {
     "email_address": {
@@ -229,7 +229,7 @@
       "not_placeholder_like": 11
     }
   },
-  "timestamp": "2026-12-05T05:18:36+00:00",
+  "timestamp": "2026-12-05T06:12:51+00:00",
   "tools": {
     "detect_secrets_working_tree": {
       "findings": [
@@ -577,6 +577,11 @@
           "line": 21,
           "path": "tests/unit/test_replayer_owners.py",
           "type": "Hex High Entropy String"
+        },
+        {
+          "line": 76,
+          "path": "tools/prepublication_scan.py",
+          "type": "Secret Keyword"
         }
       ],
       "ran": true,
@@ -588,7 +593,7 @@
   },
   "triage": {
     "big_or_data_files": "none over 5 MB; the 5 data-like blobs are small test fixtures and data/checksums.txt (checksums only). No IBM CSV rows, no parquet, nothing under data/ but that.",
-    "detect_secrets": "69 findings on tracked files: 63 hex-string (SHAs, hashes), 3 test fixture api-key strings (`k1`, `explicit`, a sentence), 1 helm `secret:` NAME reference, a base64 attack string in the injection test set (decodes to prose), a test path. No secret.",
+    "detect_secrets": "about 70 findings on tracked files: mostly hex strings (SHAs, hashes), 3 test fixture api-key strings (`k1`, `explicit`, a sentence), 1 helm `secret:` NAME reference, a base64 attack string in the injection test set (decodes to prose), a test path. No secret.",
     "env_file": ".env is gitignored and was never committed (git log --all -- .env is empty).",
     "password_assignment": "11 hits, all false positives: a SQL `PASSWORD :'svc_pw'` psql variable, `password = subprocess.run(...)`, `ADMIN_PW` / `AML_PG_PASSWORD` read from the environment with the compose file's local-dev default `postgres`. No credential beyond that local default.",
     "personal_info": "an OWNER DECISION, not a leak: (1) every commit carries one author identity, name + a personal gmail address (see git_identities_in_history), public once pushed; (2) the home directory path (/Users/<account>/) appears in 11 files (results JSON from M02/M04/M10 and two manual/ pages); (3) one e-mail-shaped string in a unit-test fixture (`x@host`), not an address.",

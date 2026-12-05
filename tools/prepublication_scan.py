@@ -26,6 +26,9 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 BIG_BYTES = 5 * 1024 * 1024
+# this scan's own output and source describe the patterns and quote what they matched (redacted);
+# scanning them would only find the scan
+SELF = {"results/M11/prepublication_scan.json", "tools/prepublication_scan.py"}
 DATA_SUFFIXES = {
     ".csv", ".parquet", ".avro", ".orc", ".feather", ".arrow", ".pkl", ".pickle", ".npy", ".npz",
     ".h5", ".hdf5", ".db", ".sqlite", ".zip", ".gz", ".tgz", ".bz2", ".xz", ".7z", ".jar", ".bin",
@@ -70,7 +73,7 @@ TRIAGE = {
     "password_assignment": "11 hits, all false positives: a SQL `PASSWORD :'svc_pw'` psql variable, "  # noqa: E501
     "`password = subprocess.run(...)`, `ADMIN_PW` / `AML_PG_PASSWORD` read from the environment with "  # noqa: E501
     "the compose file's local-dev default `postgres`. No credential beyond that local default.",
-    "detect_secrets": "69 findings on tracked files: 63 hex-string (SHAs, hashes), 3 test fixture "
+    "detect_secrets": "about 70 findings on tracked files: mostly hex strings (SHAs, hashes), 3 test fixture "  # noqa: E501
     "api-key strings (`k1`, `explicit`, a sentence), 1 helm `secret:` NAME reference, a base64 "
     "attack string in the injection test set (decodes to prose), a test path. No secret.",
     "env_file": ".env is gitignored and was never committed (git log --all -- .env is empty).",
@@ -131,7 +134,7 @@ def added_lines() -> Iterator[tuple[str, str, str]]:
             commit = line.split()[1]
         elif line.startswith("+++ b/"):
             path = line[6:].rstrip("\n")
-        elif line.startswith("+") and not line.startswith("+++"):
+        elif line.startswith("+") and not line.startswith("+++") and path not in SELF:
             yield commit, path, line[1:].rstrip("\n")
     proc.wait()
 
@@ -167,7 +170,7 @@ def scan_text(
 def authors() -> list[str]:
     seen: Counter[str] = Counter(git("log", "--all", "--format=%an <%ae>").splitlines())
     seen.update(git("log", "--all", "--format=%cn <%ce>").splitlines())
-    return sorted(seen)
+    return sorted(re.sub(r"<[^@>]*@", "<***@", a) for a in seen)  # the address itself is not kept
 
 
 def detect_secrets_tree() -> dict[str, Any]:
