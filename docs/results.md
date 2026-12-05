@@ -132,7 +132,7 @@ Every number on this page is read from a JSON file under `results/` by `tools/re
 
 - **Result:** 20/20 negative controls caught; 32/32 checks passed (Postgres 17.12)
 - **Measured by:** `make test-rls`
-- **Source:** [`isolation.json`](../results/M07/hi_small/isolation.json) (git `f47efcea3a`)
+- **Source:** [`isolation.json`](../results/M07/hi_small/isolation.json) (git `ed204522b6`)
 - **Note:** Each negative control breaks exactly one rule and counts as caught only if that rule's own check is the one that fails (D69).
 
 ### Retraining noise vs the promotion gate's tolerance
