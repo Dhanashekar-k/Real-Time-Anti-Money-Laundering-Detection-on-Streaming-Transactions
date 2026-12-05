@@ -144,6 +144,28 @@ def linux_fit() -> dict[str, Any] | None:
     }
 
 
+def training_params(report_s: dict[str, Any], report_l2: dict[str, Any]) -> dict[str, Any]:
+    """The training-time parameters, which a saved model file does not keep (seed, sampling, threads).
+
+    L's are the recipe of `ml/train.py` (BASE_PARAMS plus seed 3; the champion's own `train.json`
+    does not record nthread: XGBoost's default is every core, 12 on this Mac). S's and L2's are the
+    `params` their `report.json` recorded as passed to `xgb.train`.
+    """
+    from ml import train as ml_train
+
+    base = dict(ml_train.BASE_PARAMS)
+    return {
+        "recipe_ml_train_BASE_PARAMS": base,
+        "S_equal_to_recipe": {k: report_s["params"].get(k) == v for k, v in base.items()},
+        "L2_equal_to_recipe": {k: report_l2["params"].get(k) == v for k, v in base.items()},
+        "S_seed_nthread": [report_s["params"]["seed"], report_s["params"]["nthread"]],
+        "L2_seed_nthread": [report_l2["params"]["seed"], report_l2["params"]["nthread"]],
+        "L_seed_nthread": [3, "default (all cores: 12 on the laptop)"],
+        "all_recipe_params_equal": all(report_s["params"].get(k) == v for k, v in base.items())
+        and all(report_l2["params"].get(k) == v for k, v in base.items()),
+    }
+
+
 def job_record(job: str) -> dict[str, Any]:
     from ops import sagemaker_job as sj
 
@@ -279,6 +301,8 @@ def main() -> int:
                 )
             },
         },
+        "note_on_config": "a loaded model file keeps only the model's own configuration (device, objective, tree parameters), not the training-time seed, sampling or threads: those are compared in `training_params`",
+        "training_params": training_params(report_s, report_l2),
         "config_diff_L_vs_S": diff(cfg_l, cfg_s),
         "config_diff_L_vs_L2": diff(cfg_l, cfg_l2),
         "trees_L_vs_S": first_differing_tree(model_l, model_s),
