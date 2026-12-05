@@ -551,7 +551,8 @@ def fetch_scores() -> int:
     account = account_id()
     aws_cli("s3", "sync", s3(account, "output", "score", "all") + "/", str(SCORES_DIR),
             "--only-show-errors")  # fmt: skip
-    done = [json.loads(p.read_text()) for p in sorted(SCORES_DIR.glob("done-*.json"))]
+    # the job's output LocalPath is the parent, so the files sit in a `score/` sub-directory
+    done = [json.loads(p.read_text()) for p in sorted(SCORES_DIR.rglob("done-*.json"))]
     rows = sum(d["rows_scored"] for d in done)
     expected = json.loads(
         (ROOT / "results" / "M09" / "hi_large" / "source_counts.json").read_text()
@@ -562,6 +563,27 @@ def fetch_scores() -> int:
     if rows != expected:
         print("ROW COUNT MISMATCH: do not evaluate")
         return 1
+    from batch.spark import common
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    common.write_json(
+        OUT / "scoring_instances.json",
+        {
+            "check": "per-instance throughput of the full scoring pass (D93)",
+            "instances": [
+                {
+                    **{
+                        k: d[k] for k in ("host", "shard", "files_scored", "rows_scored", "seconds")
+                    },
+                    "rows_per_second": round(d["rows_scored"] / d["seconds"]),
+                }
+                for d in done
+            ],  # fmt: skip
+            "rows_scored": rows,
+            "rows_in_the_lake": expected,
+            **common.provenance(),
+        },
+    )
     return 0
 
 

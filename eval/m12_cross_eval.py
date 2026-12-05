@@ -169,15 +169,19 @@ def evaluate(cols: Mapping[str, np.ndarray], t1: Mapping[str, float]) -> dict[st
     return out
 
 
-def load_parquet_dir(path: Path, columns: list[str]) -> dict[str, np.ndarray]:
+def load_parquet_dir(
+    path: Path, columns: list[str], pattern: str | None = None
+) -> dict[str, np.ndarray]:
+    """Read a directory of Parquet files; `pattern` (a glob under `path`) skips the job's JSON."""
     import pyarrow.parquet as pq
 
-    table = pq.read_table(path, columns=columns)
+    source = sorted(str(p) for p in path.rglob(pattern)) if pattern else path
+    table = pq.read_table(source, columns=columns)
     return {c: table.column(c).to_numpy() for c in columns}
 
 
 def join(scores: Path, labels: Path) -> dict[str, np.ndarray]:
-    s = load_parquet_dir(scores, ["tx_id", "score_L", "score_S", "r5_alert"])
+    s = load_parquet_dir(scores, ["tx_id", "score_L", "score_S", "r5_alert"], "scores-*.parquet")
     lab = load_parquet_dir(labels, ["tx_id", "y", "split", "bank", "event_ts_ms"])
     o1, o2 = np.argsort(s["tx_id"], kind="stable"), np.argsort(lab["tx_id"], kind="stable")
     s = {k: v[o1] for k, v in s.items()}
@@ -262,6 +266,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             "training_S": {
                 k: train[k] for k in ("job", "instance_type", "billable_seconds", "usd")
             },
+            "scoring_instances": json.loads((OUT / "scoring_instances.json").read_text())[
+                "instances"
+            ],
             "scoring": {
                 k: score_job[k]
                 for k in (

@@ -82,7 +82,7 @@ def test_the_join_refuses_scores_and_labels_that_are_not_the_same_rows(tmp_path)
     ids = np.arange(10)
     scores = {"tx_id": ids, "score_L": np.zeros(10, np.float32),
               "score_S": np.ones(10, np.float32), "r5_alert": np.zeros(10, bool)}  # fmt: skip
-    pq.write_table(pa.table(scores), tmp_path / "s" / "a.parquet")
+    pq.write_table(pa.table(scores), tmp_path / "s" / "scores-a.parquet")
     lab = {"tx_id": ids[:-1], "y": np.zeros(9, np.int8), "split": ["test"] * 9,
            "bank": ["A"] * 9, "event_ts_ms": np.arange(9)}  # fmt: skip
     pq.write_table(pa.table(lab), tmp_path / "l" / "a.parquet")
@@ -112,7 +112,7 @@ def test_the_join_carries_both_models_scores_and_the_gap_is_s_minus_l(tmp_path: 
     scores = {"tx_id": ids[::-1], "score_L": np.arange(10, dtype=np.float32),
               "score_S": np.arange(10, dtype=np.float32) * 2,
               "r5_alert": np.zeros(10, bool)}  # fmt: skip
-    pq.write_table(pa.table(scores), tmp_path / "s" / "a.parquet")
+    pq.write_table(pa.table(scores), tmp_path / "s" / "scores-a.parquet")
     lab = {"tx_id": ids, "y": np.zeros(10, np.int8), "split": ["test"] * 10,
            "bank": ["A"] * 10, "event_ts_ms": np.arange(10)}  # fmt: skip
     pq.write_table(pa.table(lab), tmp_path / "l" / "a.parquet")
