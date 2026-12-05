@@ -112,11 +112,19 @@ def test_eks_throughput_says_session_b_was_not_run_and_session_a_is_parity_only(
     assert "Parity on EKS, not a throughput claim" not in text  # only shown when measured
 
 
-def test_no_cost_figure_is_ever_produced(tree: Path) -> None:
+def test_the_cost_row_is_tbd_until_the_file_exists_and_never_estimates(tree: Path) -> None:
     rows = rows_by_key(tree)
-    assert rows["cloud_cost"].result == rr.TBD
-    assert "$" not in rows["cloud_cost"].result + rows["cloud_cost"].note
-    assert "$" not in rr.readme_table(list(rows.values()))
+    assert rows["cloud_cost"].result == rr.TBD and "$" not in rows["cloud_cost"].note
+    write(
+        tree,
+        "results/M09/aws_cost.json",
+        {"usage_usd_whole_account": 53.74, "credit_usd_whole_account": -53.74,
+         "net_usd_whole_account": 0.0,
+         "whole_account": {"periods": [{"start": "2026-11-21", "end": "2026-12-06"}],
+                           "usd_usage_by_service": {"AWS Glue": 46.55}}},
+    )  # fmt: skip
+    got = rows_by_key(tree)["cloud_cost"].result
+    assert "$53.74 gross usage" in got and "net $0.00" in got and "AWS Glue $46.55" in got
 
 
 def test_the_readme_block_is_replaced_and_the_rest_is_untouched(tree: Path) -> None:
@@ -165,7 +173,9 @@ def test_the_real_repository_renders_twice_to_the_same_bytes() -> None:
     first = rr.render(rr.ROOT)
     assert first == rr.render(rr.ROOT)
     text = "\n".join(first.values())
-    assert "$" not in rr.readme_table(rr.build_rows(rr.Results(rr.ROOT)))
+    # a dollar figure may come only from the Cost Explorer file, never from a typed estimate
+    rows = rr.build_rows(rr.Results(rr.ROOT))
+    assert [r.spec.key for r in rows if "$" in r.result + r.note] in ([], ["cloud_cost"])
     assert text.count(rr.TBD) >= 1
 
 

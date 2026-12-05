@@ -1,0 +1,64 @@
+{
+  "check": "AWS Cost Explorer, project start to today (M11 polish step 5)",
+  "credit_usd_whole_account": -53.74,
+  "git_dirty": true,
+  "git_sha": "d88d4b2ef7c8b842a35318ac55a21ec0df96b09a",
+  "metric": "UnblendedCost, monthly, grouped by SERVICE and RECORD_TYPE",
+  "net_usd_whole_account": 0.0,
+  "profile": "stream-aml (region us-east-1 for the Cost Explorer endpoint)",
+  "request_cost_usd": 0.02,
+  "requests": 2,
+  "tagged_project_stream_aml": {
+    "filter": "Tags project=stream-aml",
+    "groups": 0,
+    "note": "No group came back. The project tag is probably not an active cost-allocation tag in Billing (not verified), so Cost Explorer cannot filter by it.",
+    "periods": [
+      {
+        "end": "2026-12-01",
+        "estimated": false,
+        "start": "2026-11-21"
+      },
+      {
+        "end": "2026-12-06",
+        "estimated": true,
+        "start": "2026-12-01"
+      }
+    ],
+    "usd_by_record_type": {},
+    "usd_usage_by_service": {}
+  },
+  "timestamp": "2026-12-05T06:21:35+00:00",
+  "usage_usd_whole_account": 53.74,
+  "whole_account": {
+    "filter": "none",
+    "groups": 47,
+    "note": "The account is shared with other work (the Relational Database Service line is not this project's), so this is an UPPER BOUND on the project's cost. Usage is the gross charge; Credit is the Free-plan credit applied against it, so the net charge is Usage plus Credit.",
+    "periods": [
+      {
+        "end": "2026-12-01",
+        "estimated": false,
+        "start": "2026-11-21"
+      },
+      {
+        "end": "2026-12-06",
+        "estimated": true,
+        "start": "2026-12-01"
+      }
+    ],
+    "usd_by_record_type": {
+      "Credit": -53.74,
+      "Usage": 53.74
+    },
+    "usd_usage_by_service": {
+      "AWS Cost Explorer": 0.08,
+      "AWS Glue": 46.55,
+      "Amazon Athena": 0.26,
+      "Amazon Elastic Compute Cloud - Compute": 2.88,
+      "Amazon Elastic Container Service for Kubernetes": 0.12,
+      "Amazon Relational Database Service": 0.49,
+      "Amazon Simple Storage Service": 1.32,
+      "Amazon Virtual Private Cloud": 0.15,
+      "EC2 - Other": 1.9
+    }
+  }
+}

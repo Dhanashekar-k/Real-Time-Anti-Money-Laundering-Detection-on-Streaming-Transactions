@@ -103,12 +103,12 @@ Every number on this page is read from a JSON file under `results/` by `tools/re
 - **Source:** [`glue_features_result.json`](../results/M09/hi_large/glue_features_result.json), [`spot_check.json`](../results/M09/hi_large/spot_check.json), [`source_counts.json`](../results/M09/hi_large/source_counts.json) (git `unknown`)
 - **Note:** The spot check is a sample compared with the reference implementation, not a full parity run (full parity is the 5,078,345-row HI-Small run above).
 
-### Full HI-Large cloud cost
+### AWS cost to date (Cost Explorer)
 
-- **Result:** TBD (not measured)
-- **Measured by:** Cost Explorer export (none stored)
-- **Source:** none stored
-- **Note:** No Cost Explorer export is stored under results/, so no cost figure is given.
+- **Result:** whole AWS account, 2026-11-21 to 2026-12-06 (end excluded): $53.74 gross usage, $53.74 covered by Free-plan credit, net $0.00; largest service AWS Glue $46.55. The project's own share is not isolated
+- **Measured by:** `aws ce get-cost-and-usage`, wrapped by `python -m tools.aws_cost`
+- **Source:** [`aws_cost.json`](../results/M09/aws_cost.json) (git `d88d4b2ef7`)
+- **Note:** Cost Explorer, two requests. Filtering by the `project=stream-aml` tag returned nothing (probably not an active cost-allocation tag; not verified), and the account is shared with other work, so the whole-account figure is an upper bound on this project. The last month is an estimate.
 
 ## Agent
 

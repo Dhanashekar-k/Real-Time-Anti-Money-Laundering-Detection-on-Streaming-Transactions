@@ -459,9 +459,22 @@ def _mapping(bank: str) -> Build:
 
 
 def _cloud_cost(r: Results) -> tuple[str, str]:
+    f = "results/M09/aws_cost.json"
+    g = r.bind(f)
+    w = "whole_account"
+    first = g(f"{w}.periods")[0]["start"]
+    last = g(f"{w}.periods")[-1]["end"]
+    top = max(g(f"{w}.usd_usage_by_service").items(), key=lambda kv: kv[1])
     return (
-        TBD,
-        "No Cost Explorer export is stored under results/, so no cost figure is given.",
+        f"whole AWS account, {first} to {last} (end excluded): "
+        f"${g('usage_usd_whole_account'):,.2f} "
+        f"gross usage, ${-g('credit_usd_whole_account'):,.2f} covered by Free-plan credit, net "
+        f"${g('net_usd_whole_account'):,.2f}; largest service {top[0]} ${top[1]:,.2f}. The "
+        "project's own share is not isolated",
+        "Cost Explorer, two requests. Filtering by the `project=stream-aml` tag returned nothing "
+        "(probably not an active cost-allocation tag; not verified), and the account is shared "
+        "with other work, so the whole-account figure is an upper bound on this project. The "
+        "last month is an estimate.",
     )
 
 
@@ -566,8 +579,9 @@ SPECS: tuple[Spec, ...] = (
         _glue,
     ),
     Spec(
-        "cloud_cost", "Cloud", "Full HI-Large cloud cost",
-        "Cost Explorer export (none stored)", (), _cloud_cost,
+        "cloud_cost", "Cloud", "AWS cost to date (Cost Explorer)",
+        "`aws ce get-cost-and-usage`, wrapped by `python -m tools.aws_cost`",
+        ("results/M09/aws_cost.json",), _cloud_cost,
     ),
     Spec(
         "agent_grounding", "Agent", "Draft grounding (Haiku, Sonnet, Opus)",
