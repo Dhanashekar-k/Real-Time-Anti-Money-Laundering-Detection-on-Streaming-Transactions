@@ -171,6 +171,13 @@ Every number on this page is read from a JSON file under `results/` by `tools/re
 
 ## Release
 
+### `make demo` from a clean clone, wall time
+
+- **Result:** 14.0 min of a 30 min budget (HI-Small, a fresh clone, trained locally, one replayed test day, UI answering); slowest stage `model` 10.9 min
+- **Measured by:** `python -m ops.demo_precheck` (per-stage times in the JSON)
+- **Source:** [`demo_timing.json`](../results/M11/demo_timing.json) (git `5116ac30e6`)
+- **Note:** Docker images and the uv, maven and npm caches were warm: a first run on a new machine downloads more and is slower (not measured). Drafts off, no Claude call.
+
 ### Pre-publication scan of the full git history
 
 - **Result:** 420 commits on 14 refs scanned: no secret found, 0 files over 5 MB, 5 data-like files (largest 19,307 bytes)

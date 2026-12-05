@@ -316,8 +316,8 @@ drift-experiment: ## M8 v2: PHASE=false-alarm (default; unshifted replay -> resu
 	uv run python -m ops.drift_experiment $(or $(PHASE),false-alarm) $(if $(SHIFT),--shift "$(SHIFT)") $(if $(SPEEDUP),--speedup $(SPEEDUP))
 results: ## docs/results.md and the README table from results/**/*.json (idempotent; TBD where nothing is measured)
 	uv run python -m tools.render_results
-demo: ## M11: HI-Small from a clean clone to alerts + the review UI, timed per stage (DEMO_LLM=1 adds capped live drafting; MODEL=artifact skips local training; results/M11/demo_timing.json)
-	uv run python -m ops.demo run $(if $(MODEL),--model $(MODEL)) $(if $(NO_SERVE),--no-serve)
+demo: ## M11: HI-Small from a clean clone to alerts + the review UI, timed per stage (DEMO_LLM=1 adds capped live drafting; results/M11/demo_timing.json)
+	uv run python -m ops.demo run $(if $(NO_SERVE),--no-serve)
 demo-stop: ## M11: stop what `make demo` started (API, UI, scorer, alert service, Flink job); the docker stack stays up
 	uv run python -m ops.demo stop
 demo-full: ## M11: the demo plus every HI-Small evaluation from scratch (eval, parity, restart, latency, chaos); hours, see docs/demo.md

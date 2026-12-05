@@ -168,3 +168,19 @@ def test_the_real_repository_renders_twice_to_the_same_bytes() -> None:
     text = "\n".join(first.values())
     assert "$" not in rr.readme_table(rr.build_rows(rr.Results(rr.ROOT)))
     assert text.count(rr.TBD) >= 1
+
+
+def test_the_demo_row_reports_the_total_and_the_slowest_stage_and_is_tbd_until_it_runs(
+    tree: Path,
+) -> None:
+    assert rows_by_key(tree)["demo"].result == rr.TBD
+    write(
+        tree,
+        "results/M11/demo_timing.json",
+        {"status": "ok", "total_seconds": 843.0, "budget_s": 1800,
+         "stages": [{"stage": "lake", "seconds": 53.0}, {"stage": "model", "seconds": 657.0}]},
+    )  # fmt: skip
+    got = rows_by_key(tree)["demo"].result
+    assert "14.1 min of a 30 min budget" in got and "slowest stage `model` 10.9 min" in got
+    write(tree, "results/M11/demo_timing.json", {"status": "failed", "stages": []})
+    assert rows_by_key(tree)["demo"].result == rr.TBD  # a failed run is not a timing

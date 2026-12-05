@@ -1,6 +1,6 @@
 """Clean-clone pre-check of `make demo` (M11 step 5): a fresh clone in /tmp, its own docker volumes.
 
-    uv run python -m ops.demo_precheck [--down-main] [--model train|artifact] [--keep]
+    uv run python -m ops.demo_precheck [--down-main] [--keep]
 
 What "clean" means here, and what it does not:
   * a fresh `git clone` of the current HEAD into /tmp/aml_demo_check (no var/, no .venv, no
@@ -19,10 +19,12 @@ The timing file is copied to results/M11/demo_timing.json of the checkout it ran
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
 import sys
+import time
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -41,7 +43,6 @@ def run(cmd: Sequence[str], **kw: object) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--down-main", action="store_true", help="`make down` the working stack first")
-    p.add_argument("--model", choices=["train", "artifact"], default="train")
     p.add_argument("--keep", action="store_true", help="leave the stack and the clone up")
     p.add_argument("--project", default=PROJECT, help="compose project name = new, empty volumes")
     p.add_argument("--reuse", action="store_true", help="re-use the existing clone (git pull)")
@@ -93,13 +94,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         f"{DATA} (raw linked, warehouse built from scratch); docker images and the uv, maven and "
         "npm caches were WARM, so a first run on a new machine downloads more and is slower"
     )
+    t0 = time.monotonic()
+    run(["uv", "sync", "--frozen"], cwd=CLONE, env=env)  # `uv run` would do this unseen, untimed
+    uv_sync_s = round(time.monotonic() - t0, 1)
     rc = run(
-        ["make", "demo", f"MODEL={args.model}", "NO_SERVE=1"],
+        ["make", "demo", "NO_SERVE=1"],
         cwd=CLONE,
         env={**env, "DEMO_NOTE": note},
     )
     timing = CLONE / "results" / "M11" / "demo_timing.json"
     if timing.is_file():
+        doc = json.loads(timing.read_text())
+        doc["uv_sync_fresh_venv_seconds_before_the_timer"] = uv_sync_s
+        timing.write_text(json.dumps(doc, indent=2) + "\n")
         dest = ROOT / "results" / "M11" / "demo_timing.json"
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(timing, dest)

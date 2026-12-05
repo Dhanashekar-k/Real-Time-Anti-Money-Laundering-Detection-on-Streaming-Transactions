@@ -3,7 +3,7 @@
     make demo                    # the stages below, in order; the UI is left running
     make demo DEMO_LLM=1         # also drafts cases with Claude (paid; capped, see below)
     make demo-stop               # stops what the demo started (API, UI, scorer, alerts, Flink job)
-    uv run python -m ops.demo run [--no-serve] [--from S] [--only S] [--model train|artifact]
+    uv run python -m ops.demo run [--no-serve] [--from S] [--only S]
 
 Stages (each one is a `make` target or a few lines here; its log is `var/demo/<stage>.log`):
   preflight   tools, ports and the HI-Small raw files are there
@@ -12,7 +12,7 @@ Stages (each one is a `make` target or a few lines here; its log is `var/demo/<s
   stack       make up (Redpanda, Postgres, MLflow, Flink)
   topics      make topics, make register-schemas
   lake        make iceberg DS=hi_small (CSV -> Iceberg, patterns)
-  model       train locally (features + train) or fetch the champion artifact (see --model)
+  model       features + train, locally
   flink       make flink-deploy (the live job)
   thresholds  make seed-thresholds, make apps (scorer + alert service)
   replay      two connectors + the replayer: one test day, ASAP, then wait until alerts settle
@@ -161,15 +161,11 @@ def lake(ctx: dict[str, Any]) -> dict[str, Any]:
 
 
 def model(ctx: dict[str, Any]) -> dict[str, Any]:
-    if ctx["model"] == "train":
-        sh(["make", "features", f"DS={DS}"], VAR / "model.log")
-        sh(["make", "train", f"DS={DS}"], VAR / "model.log")
-        return {"source": "trained locally (make features, make train)"}
-    sh(
-        ["uv", "run", "python", "-m", "ops.demo_model", "install", *ctx["artifact_args"]],
-        VAR / "model.log",
-    )
-    return {"source": "champion artifact (ops.demo_model install)"}
+    """Features and training, locally: the slowest stage (about 11 minutes on the author's laptop).
+    The champion is not shipped as a download: training fits inside the 30-minute budget."""
+    sh(["make", "features", f"DS={DS}"], VAR / "model.log")
+    sh(["make", "train", f"DS={DS}"], VAR / "model.log")
+    return {"source": "trained locally (make features, make train)"}
 
 
 def flink_build(ctx: dict[str, Any]) -> dict[str, Any]:
@@ -330,10 +326,8 @@ def git_sha() -> str:
 
 def run(args: argparse.Namespace) -> int:
     ctx: dict[str, Any] = {
-        "model": args.model,
         "llm": bool(os.environ.get("DEMO_LLM")) and os.environ.get("DEMO_LLM") != "0",
         "llm_usd": os.environ.get("DEMO_LLM_USD", "0.50"),
-        "artifact_args": args.artifact_args,
         "stack_may_run": args.only not in (None, "preflight"),
     }
     names = [n for n, _ in STAGES]
@@ -348,7 +342,7 @@ def run(args: argparse.Namespace) -> int:
         "check": "make demo timing (M11 step 5)",
         "dataset": DS,
         "budget_s": args.budget_s,
-        "model_path": args.model,
+        "model_path": "trained locally",
         "stages": [],
         "git_sha": git_sha(),
         "note": args.note or os.environ.get("DEMO_NOTE", ""),
@@ -451,17 +445,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
-    r.add_argument("--model", choices=["train", "artifact"], default="train")
     r.add_argument("--from", dest="start", choices=[n for n, _ in STAGES])
     r.add_argument("--only", choices=[n for n, _ in STAGES])
     r.add_argument("--budget-s", type=int, default=BUDGET_S)
     r.add_argument("--no-serve", action="store_true")
     r.add_argument("--timing-out")
     r.add_argument("--note", default="")
-    r.add_argument("artifact_args", nargs="*", help="passed to ops.demo_model install")
     f = sub.add_parser("full")
-    f.set_defaults(model="train", start=None, only=None, budget_s=BUDGET_S, no_serve=True,
-                   timing_out=None, note="demo-full", artifact_args=[])  # fmt: skip
+    f.set_defaults(
+        start=None, only=None, budget_s=BUDGET_S, no_serve=True, timing_out=None, note="demo-full"
+    )
     sub.add_parser("stop")
     args = p.parse_args(argv)
     return {"run": run, "full": full}[args.cmd](args) if args.cmd != "stop" else stop()

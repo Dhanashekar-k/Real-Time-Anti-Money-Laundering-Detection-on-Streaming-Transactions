@@ -454,6 +454,22 @@ def _cloud_cost(r: Results) -> tuple[str, str]:
     )
 
 
+def _demo(r: Results) -> tuple[str, str]:
+    f = "results/M11/demo_timing.json"
+    g = r.bind(f)
+    if g("status") != "ok":
+        raise Missing(f"{f}: status")
+    total, budget = g("total_seconds"), g("budget_s")
+    slow = max(g("stages"), key=lambda s: s["seconds"])
+    return (
+        f"{total / 60:.1f} min of a {budget / 60:.0f} min budget (HI-Small, a fresh clone, trained "
+        f"locally, one replayed test day, UI answering); slowest stage `{slow['stage']}` "
+        f"{slow['seconds'] / 60:.1f} min",
+        "Docker images and the uv, maven and npm caches were warm: a first run on a new machine "
+        "downloads more and is slower (not measured). Drafts off, no Claude call.",
+    )
+
+
 def _scan(r: Results) -> tuple[str, str]:
     f = "results/M11/prepublication_scan.json"
     g = r.bind(f)
@@ -572,6 +588,11 @@ SPECS: tuple[Spec, ...] = (
     Spec(
         "triage", "Onboarding and study", "Triage time, baseline -> assisted",
         "triage study (`make triage-summary`)", (f"{M10}/triage_summary.json",), _triage,
+    ),
+    Spec(
+        "demo", "Release", "`make demo` from a clean clone, wall time",
+        "`python -m ops.demo_precheck` (per-stage times in the JSON)",
+        ("results/M11/demo_timing.json",), _demo,
     ),
     Spec(
         "scan", "Release", "Pre-publication scan of the full git history",
