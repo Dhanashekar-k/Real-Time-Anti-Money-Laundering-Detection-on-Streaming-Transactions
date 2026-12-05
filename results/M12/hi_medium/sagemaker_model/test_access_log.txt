@@ -1,0 +1,1 @@
+2026-12-05T14:53:09+00:00 git=6dce21f ds=hi_medium reason=final evaluation of SageMaker-trained HI-Medium model S (aml-xgb recipe, seed 3, job in sagemaker_train.json) (D93: one read of the test split for this model)
