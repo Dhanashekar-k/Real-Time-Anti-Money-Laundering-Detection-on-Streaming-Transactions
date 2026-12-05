@@ -125,7 +125,13 @@ def linux_fit() -> dict[str, Any] | None:
     import xgboost as xgb
 
     if not (LINUX_DIR / "aml-xgb.ubj").is_file():
-        return None
+        return {
+            "result": None,
+            "note": "attempted twice (S's train.py on the exported Parquet in a python:3.11 "
+            "Linux arm64 container); both runs were killed by the out-of-memory killer at "
+            "Docker's 12 GB limit (exit 137, OOMKilled) before the matrices were built. No "
+            "result; nothing in this diagnosis relies on it.",
+        }
     rep = json.loads((LINUX_DIR / "report.json").read_text())
     s, lx = xgb.Booster(), xgb.Booster()
     s.load_model(S_DIR / "aml-xgb.ubj")

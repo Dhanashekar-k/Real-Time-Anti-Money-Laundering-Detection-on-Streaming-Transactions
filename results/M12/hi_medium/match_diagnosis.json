@@ -56,7 +56,7 @@
     }
   },
   "git_dirty": true,
-  "git_sha": "78a56b62943590afdaca0a16acb198eaa2f0b058",
+  "git_sha": "def5a91fd92006271d3fd0e74bf671d82ab1019f",
   "job": "aml-xgb-hi-medium-20261205-091549",
   "job_record": {
     "AlgorithmSpecification": {
@@ -105,7 +105,194 @@
       0
     ]
   },
-  "timestamp": "2026-12-05T14:40:09+00:00",
+  "note_on_config": "a loaded model file keeps only the model's own configuration (device, objective, tree parameters), not the training-time seed, sampling or threads: those are compared in `training_params`",
+  "s_script_in_linux_arm64_container_locally": {
+    "note": "attempted twice (S's train.py on the exported Parquet in a python:3.11 Linux arm64 container); both runs were killed by the out-of-memory killer at Docker's 12 GB limit (exit 137, OOMKilled) before the matrices were built. No result; nothing in this diagnosis relies on it.",
+    "result": null
+  },
+  "sampling_probe": {
+    "builds": {
+      "aws_image_amd64": {
+        "GCC_VERSION": [
+          10,
+          3,
+          1
+        ],
+        "USE_CUDA": true,
+        "machine": "x86_64",
+        "platform": "Linux-6.12.76-linuxkit-x86_64-with-glibc2.31"
+      },
+      "linux_arm64_python311": {
+        "GCC_VERSION": [
+          10,
+          3,
+          1
+        ],
+        "USE_CUDA": true,
+        "machine": "aarch64",
+        "platform": "Linux-6.12.76-linuxkit-aarch64-with-glibc2.41"
+      },
+      "mac": {
+        "CLANG_VERSION": [
+          15,
+          0,
+          0
+        ],
+        "USE_CUDA": false,
+        "machine": "arm64",
+        "platform": "macOS-26.6.2-arm64-arm-64bit"
+      }
+    },
+    "linux_arm64_vs_aws_image_amd64": {
+      "both_0.8": {
+        "max_leaf_abs_diff": 0.0,
+        "nodes": [
+          379,
+          379
+        ],
+        "same_structure_and_thresholds": true
+      },
+      "columns_0.8": {
+        "max_leaf_abs_diff": 0.0,
+        "nodes": [
+          379,
+          379
+        ],
+        "same_structure_and_thresholds": true
+      },
+      "no_sampling": {
+        "max_leaf_abs_diff": 0.0,
+        "nodes": [
+          379,
+          379
+        ],
+        "same_structure_and_thresholds": true
+      },
+      "rows_0.8": {
+        "max_leaf_abs_diff": 0.0,
+        "nodes": [
+          379,
+          379
+        ],
+        "same_structure_and_thresholds": true
+      }
+    },
+    "mac_vs_aws_image_amd64": {
+      "both_0.8": {
+        "max_leaf_abs_diff": null,
+        "nodes": [
+          377,
+          379
+        ],
+        "same_structure_and_thresholds": false
+      },
+      "columns_0.8": {
+        "max_leaf_abs_diff": null,
+        "nodes": [
+          377,
+          379
+        ],
+        "same_structure_and_thresholds": false
+      },
+      "no_sampling": {
+        "max_leaf_abs_diff": 1.4999999992104662e-08,
+        "nodes": [
+          379,
+          379
+        ],
+        "same_structure_and_thresholds": true
+      },
+      "rows_0.8": {
+        "max_leaf_abs_diff": 1.8999999993468686e-09,
+        "nodes": [
+          379,
+          379
+        ],
+        "same_structure_and_thresholds": true
+      }
+    },
+    "mac_vs_linux_arm64": {
+      "both_0.8": {
+        "max_leaf_abs_diff": null,
+        "nodes": [
+          377,
+          379
+        ],
+        "same_structure_and_thresholds": false
+      },
+      "columns_0.8": {
+        "max_leaf_abs_diff": null,
+        "nodes": [
+          377,
+          379
+        ],
+        "same_structure_and_thresholds": false
+      },
+      "no_sampling": {
+        "max_leaf_abs_diff": 1.4999999992104662e-08,
+        "nodes": [
+          379,
+          379
+        ],
+        "same_structure_and_thresholds": true
+      },
+      "rows_0.8": {
+        "max_leaf_abs_diff": 1.8999999993468686e-09,
+        "nodes": [
+          379,
+          379
+        ],
+        "same_structure_and_thresholds": true
+      }
+    },
+    "what": "3 trees, 200,000 x 85 synthetic rows (numpy PCG64), seed 3, nthread 1"
+  },
+  "timestamp": "2026-12-05T14:55:31+00:00",
+  "training_params": {
+    "L2_equal_to_recipe": {
+      "colsample_bytree": true,
+      "eta": true,
+      "eval_metric": true,
+      "max_depth": true,
+      "min_child_weight": true,
+      "objective": true,
+      "subsample": true,
+      "tree_method": true
+    },
+    "L2_seed_nthread": [
+      3,
+      12
+    ],
+    "L_seed_nthread": [
+      3,
+      "default (all cores: 12 on the laptop)"
+    ],
+    "S_equal_to_recipe": {
+      "colsample_bytree": true,
+      "eta": true,
+      "eval_metric": true,
+      "max_depth": true,
+      "min_child_weight": true,
+      "objective": true,
+      "subsample": true,
+      "tree_method": true
+    },
+    "S_seed_nthread": [
+      3,
+      12
+    ],
+    "all_recipe_params_equal": true,
+    "recipe_ml_train_BASE_PARAMS": {
+      "colsample_bytree": 0.8,
+      "eta": 0.1,
+      "eval_metric": "aucpr",
+      "max_depth": 6,
+      "min_child_weight": 1,
+      "objective": "binary:logistic",
+      "subsample": 0.8,
+      "tree_method": "hist"
+    }
+  },
   "trees_L_vs_L2": {
     "identical_leading_trees": 399,
     "trees_a": 399,

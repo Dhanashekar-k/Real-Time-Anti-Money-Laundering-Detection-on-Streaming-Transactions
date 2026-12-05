@@ -503,6 +503,8 @@ def score(trial: bool) -> int:
                 )
     upload_model(account, "S", MODEL_DIR)
     upload_model(account, "L", MODEL_DIR_L)
+    aws_cli("s3", "cp", str(CODE_DIR / "score.py"), s3(account, "code", "score", "score.py"),
+            "--only-show-errors")  # fmt: skip
     rate = price_per_hour(SCORE_INSTANCE, "processing")
     cap = processing_request(account, name, trial)["StoppingCondition"]["MaxRuntimeInSeconds"]
     print(f"starting {name}: {SCORE_COUNT} x {SCORE_INSTANCE}, cap {cap} s = at most "
