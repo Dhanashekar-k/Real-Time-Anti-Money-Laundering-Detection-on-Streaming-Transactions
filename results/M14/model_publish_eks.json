@@ -1,0 +1,58 @@
+{
+  "git_sha": "9122ebc5ad477ad2694c468c1a9458181e8c6b32",
+  "timestamp": "2026-12-06T16:49:25+00:00",
+  "target": "eks",
+  "model": "aml-xgb",
+  "version": "3",
+  "alias": "champion",
+  "run_id": "2cace4e7524243f7abb59412095f8a57",
+  "model_id": "m-ac44a09deb764a18986be083348b02ef",
+  "mlflow_db_revision": "f4a9b2c7d1e6",
+  "rows_copied": {
+    "experiments": 1,
+    "experiment_tags": 0,
+    "runs": 1,
+    "params": 21,
+    "metrics": 3,
+    "latest_metrics": 3,
+    "tags": 7,
+    "logged_models": 1,
+    "logged_model_params": 21,
+    "logged_model_tags": 6,
+    "logged_model_metrics": 3,
+    "registered_models": 1,
+    "registered_model_tags": 0,
+    "model_versions": 1,
+    "model_version_tags": 1,
+    "registered_model_aliases": 1
+  },
+  "attestation": {
+    "file": "results/M05/hi_small/attestation.json",
+    "sha256": "f9347437f1055ce3d9ddacd5653a5dbcbd3f10b890c8bafc45bc1bee89512b79",
+    "configmap": "scorer-attestation",
+    "configmap_sha256": "f9347437f1055ce3d9ddacd5653a5dbcbd3f10b890c8bafc45bc1bee89512b79"
+  },
+  "artifacts": {
+    "run": {
+      "uri": "mlflow-artifacts:/1/2cace4e7524243f7abb59412095f8a57/artifacts",
+      "files": 3,
+      "sha256": {
+        "drift/baseline_dist.json": "8dafa471db563d1f109819817895b9528d152b0b3445aa99da8a4d5786d8e8bd",
+        "importance_gain.png": "fd6894ee368d17201c64b41de3b721cad483ad3179c39b6da39342069b5836a3",
+        "pr_curve_val.png": "ba8ac39756b0709aae557d825b5490318f1e44f0fdcaaccb5fd2189f636d8603"
+      }
+    },
+    "model": {
+      "uri": "mlflow-artifacts:/1/models/m-ac44a09deb764a18986be083348b02ef/artifacts",
+      "files": 5,
+      "sha256": {
+        "MLmodel": "25b3689ad16432384ffaf03db07ee2e7754cc5d606d2cd84e30e3bd037f3e991",
+        "conda.yaml": "35682db39c8d4e7a168d3d1f3cc200853d7035e6c50cd61ec398e41b51d925af",
+        "model.ubj": "f18a69b5caa8c347e91249b505e0821fd7e4a2177b89de19b7d940176489611e",
+        "python_env.yaml": "b027a4b7b6d8ac01e2de4bf5f082ade7eb49bcea66850df3adb3ce671b90ddb0",
+        "requirements.txt": "271f0f80dd7e818ea815db1692f4dbe9769eb3903ff5ef59e71ad0963dbaa7f9"
+      }
+    }
+  },
+  "byte_identical": true
+}
