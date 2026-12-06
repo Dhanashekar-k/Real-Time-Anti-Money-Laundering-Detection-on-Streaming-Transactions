@@ -54,7 +54,7 @@
     "max_abs_diff": 0.0
   },
   "git_dirty": true,
-  "git_sha": "770319137a92d117e10a3c7c8c005f964e4f5b77",
+  "git_sha": "7894096cfa233e217755f928c564d7c1383c19f3",
   "meta": {
     "dataset": "hi_small",
     "k_alerts_per_day": 200,
@@ -67,6 +67,6 @@
     "tuned_on": "val",
     "variant": "owners3"
   },
-  "timestamp": "2026-12-04T21:42:12+00:00",
+  "timestamp": "2026-12-06T03:46:37+00:00",
   "validation_rows": 1015602
 }

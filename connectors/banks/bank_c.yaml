@@ -1,0 +1,52 @@
+# Bank C: semicolon CSV from a Spanish core-banking export. European decimals, local
+# timestamps with a UTC offset, branch-prefixed accounts, Spanish payment-method names.
+bank_id: C
+mapping_version: c-1
+source:
+  topic: bank_c.raw
+  format: csv
+  csv:
+    delimiter: ";"
+    header: false
+    quotechar: '"'
+    columns: [referencia, fecha_hora, banco_origen, cuenta_origen, banco_destino, cuenta_destino,
+              importe_recibido, moneda_recibida, importe_pagado, moneda_pagada, metodo_pago, concepto]
+  ignore: [concepto]   # free-text memo: dropped at the connector, never mapped
+
+# D57: this bank writes only its own tx.canonical partitions (A has 0-5, B has 6-11).
+output:
+  canonical_partitions: {first: 12, count: 6}
+
+fields:
+  tx_id:              {from: referencia, type: long}
+  event_ts_ms:        {from: fecha_hora, parse: {iso8601: true}}
+  sender_bank:        {from: banco_origen, type: string, trim: true}
+  sender_account:     {from: cuenta_origen, type: string, trim: true, strip_prefix: "-"}
+  receiver_bank:      {from: banco_destino, type: string, trim: true}
+  receiver_account:   {from: cuenta_destino, type: string, trim: true, strip_prefix: "-"}
+  payment_currency:   {from: moneda_pagada, type: string, trim: true, upper: true}
+  receiving_currency: {from: moneda_recibida, type: string, trim: true, upper: true, default_from: payment_currency}
+  amount_paid_minor:     {from: importe_pagado, decimal_locale: {decimal: ",", group: "."},
+                          parse: {decimal_to_minor: {currency_from: payment_currency}}}
+  amount_received_minor: {from: importe_recibido, decimal_locale: {decimal: ",", group: "."},
+                          parse: {decimal_to_minor: {currency_from: receiving_currency}}}
+  payment_format:     {from: metodo_pago, trim: true, upper: true, map: metodo_pago_names}
+
+derive: [sender_key, receiver_key, amount_paid_usd_cents, amount_received_usd_cents]
+
+validate:
+  required: [tx_id, event_ts_ms, sender_bank, sender_account, receiver_bank, receiver_account,
+             payment_currency, receiving_currency, amount_paid_minor, amount_received_minor, payment_format]
+  allowed_currencies: spec   # features/spec.yaml vocabularies.currencies
+  non_negative: [amount_paid_minor, amount_received_minor]  # zero is valid (D53)
+  event_ts_range: ["2022-01-01T00:00:00Z", "2023-12-31T23:59:59Z"]
+
+value_maps:
+  metodo_pago_names:
+    ACH: ACH
+    CHEQUE: CHEQUE
+    CRIPTO: BITCOIN
+    EFECTIVO: CASH
+    REINVERSION: REINVESTMENT
+    TARJETA: CREDIT_CARD
+    TRANSFERENCIA: WIRE

@@ -6,7 +6,7 @@
       "train_git_sha": "e4f43d552aa41fefae77d69b2742d0117bd26f72",
       "train_mlflow_run_id": "2cace4e7524243f7abb59412095f8a57",
       "feature_git_sha": "897c666617e8b36f9e840a8c3face0328dc7d1ba",
-      "head_git_sha": "2059b850d780255830a70ca6c61e456d122f2f17",
+      "head_git_sha": "7894096cfa233e217755f928c564d7c1383c19f3",
       "accepted_commits_used": [
         {
           "sha": "6e30add19eff32a8f0888cb2024f8c376dccbd6c",
@@ -64,6 +64,6 @@
       "run_id": "2cace4e7524243f7abb59412095f8a57"
     }
   ],
-  "timestamp": "2026-12-03T16:40:00+00:00",
+  "timestamp": "2026-12-06T03:50:23+00:00",
   "what": "model versions the gate found reproducible from their recorded runs (D51, D59)"
 }

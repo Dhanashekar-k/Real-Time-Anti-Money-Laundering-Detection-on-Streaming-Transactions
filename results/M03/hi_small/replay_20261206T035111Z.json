@@ -1,0 +1,76 @@
+{
+  "achieved_messages_per_second": 104565.3,
+  "catalog": "jdbc",
+  "config": {
+    "banks": [
+      "A",
+      "B",
+      "C"
+    ],
+    "brokers": "localhost:19092",
+    "dry_run": false,
+    "from": "2022-09-09",
+    "owners": 3,
+    "pacing": {
+      "mode": "asap",
+      "value": null
+    },
+    "producer": {
+      "acks": "all",
+      "batch.size": 262144,
+      "compression.type": "zstd",
+      "enable.idempotence": true,
+      "linger.ms": 5
+    },
+    "selected_fields": [
+      "tx_id",
+      "event_ts_ms",
+      "sender_bank",
+      "sender_account",
+      "receiver_bank",
+      "receiver_account",
+      "payment_currency",
+      "amount_paid_minor",
+      "receiving_currency",
+      "amount_received_minor",
+      "payment_format",
+      "owner_bank_id"
+    ],
+    "shift": null,
+    "to": "2022-09-10",
+    "topics": {
+      "A": "bank_a.raw",
+      "B": "bank_b.raw",
+      "C": "bank_c.raw"
+    }
+  },
+  "dataset": "hi_small",
+  "duration_seconds": 6.259,
+  "empty_slices": 0,
+  "first_tx_id": {
+    "A": 4214447,
+    "B": 4214453,
+    "C": 4214445
+  },
+  "git_dirty": true,
+  "git_sha": "7894096cfa233e217755f928c564d7c1383c19f3",
+  "last_tx_id": {
+    "A": 4868911,
+    "B": 4868900,
+    "C": 4868910
+  },
+  "messages": {
+    "A": 218602,
+    "B": 164379,
+    "C": 271486
+  },
+  "range_ms": [
+    1662681600000,
+    1662768000000
+  ],
+  "run": "20261206T035111Z",
+  "slices": 1,
+  "slices_out_of_order_before_sort": 0,
+  "timestamp": "2026-12-06T03:51:18+00:00",
+  "total_messages": 654467
+}
