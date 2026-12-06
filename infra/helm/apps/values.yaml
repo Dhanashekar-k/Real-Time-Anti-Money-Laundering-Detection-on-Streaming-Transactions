@@ -36,7 +36,7 @@ alerts:
     limits: {memory: 384Mi}
 # The case-draft worker (M14). The ONLY spender: it stays in CreateContainerConfigError until the
 # Secret `keySecret` exists (`make cloud-llm-secret`, from the operator's shell; the key is never in
-# git, a file, a manifest or a log). `maxUsd` is the session's draft budget (D98): the worker counts
+# git, a file, a manifest or a log). `maxUsd` is the session's draft budget (D100): the worker counts
 # what case_drafts already holds, so a restart does not reset it. Off on kind (no Glue, no key).
 region: us-east-2
 agent:

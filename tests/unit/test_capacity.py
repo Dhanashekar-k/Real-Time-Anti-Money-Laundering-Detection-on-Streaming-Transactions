@@ -178,7 +178,7 @@ def _committed(profile: str) -> dict:
 
 
 def _same(a: dict, b: dict) -> None:
-    drop = ("git_sha", "timestamp", "with_a_third_bank")
+    drop = ("git_sha", "timestamp", "with_one_replayer_job_per_bank")
     assert {k: v for k, v in a.items() if k not in drop} == {
         k: v for k, v in b.items() if k not in drop
     }

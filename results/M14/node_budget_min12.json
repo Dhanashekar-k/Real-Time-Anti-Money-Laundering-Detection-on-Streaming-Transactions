@@ -1,12 +1,13 @@
 {
-  "git_sha": "6b155a25e758272f98668e02de97852f1b4d85e7",
-  "timestamp": "2026-12-06T00:29:26+00:00",
+  "git_sha": "914691240296a998328c3a176284778c257e21bd",
+  "timestamp": "2026-12-06T04:02:53+00:00",
   "profile": "min12",
   "banks": [
     "A",
-    "B"
+    "B",
+    "C"
   ],
-  "stage": "peak: the deploy releases plus the replayer Jobs, all running at once (one Job per bank)",
+  "stage": "peak: the deploy releases plus the replayer Jobs, all running at once (one combined Job)",
   "node_groups": {
     "system": {
       "count": 1,
@@ -340,68 +341,37 @@
         "memory_mi": 152
       },
       "pod_requests": {
-        "cpu_m": 2270,
-        "memory_mi": 4832
+        "cpu_m": 1920,
+        "memory_mi": 4064
       },
       "requests_with_daemonsets": {
-        "cpu_m": 2600,
-        "memory_mi": 5136
+        "cpu_m": 2250,
+        "memory_mi": 4368
       },
       "allocatable_total": {
         "cpu_m": 3860,
         "memory_mi": 6434
       },
       "committed_percent": {
-        "cpu": 67.4,
-        "memory": 79.8
+        "cpu": 58.3,
+        "memory": 67.9
       },
       "headroom_percent": {
-        "cpu": 32.6,
-        "memory": 20.2
+        "cpu": 41.7,
+        "memory": 32.1
       },
       "tightest_node_headroom_percent": {
-        "cpu": 30.8,
-        "memory": 17.7
+        "cpu": 39.6,
+        "memory": 29.6
       },
-      "pods_per_node_max": 11,
+      "pods_per_node_max": 10,
       "pod_count_ok": true,
       "headroom_ok": true,
       "per_node": [
         {
           "node": "apps-0",
-          "free_cpu_m": 595,
-          "free_memory_mi": 729,
-          "pods": [
-            {
-              "pod": "apps/connector-b",
-              "cpu_m": 150.0,
-              "memory_mi": 256.0,
-              "source": "rendered chart"
-            },
-            {
-              "pod": "apps/scorer",
-              "cpu_m": 500.0,
-              "memory_mi": 1024.0,
-              "source": "rendered chart"
-            },
-            {
-              "pod": "replayer/replay-r-b",
-              "cpu_m": 500.0,
-              "memory_mi": 1024.0,
-              "source": "rendered chart"
-            },
-            {
-              "pod": "review/ui",
-              "cpu_m": 20.0,
-              "memory_mi": 32.0,
-              "source": "rendered chart"
-            }
-          ]
-        },
-        {
-          "node": "apps-1",
-          "free_cpu_m": 665,
-          "free_memory_mi": 569,
+          "free_cpu_m": 765,
+          "free_memory_mi": 953,
           "pods": [
             {
               "pod": "apps/agent",
@@ -416,7 +386,38 @@
               "source": "rendered chart"
             },
             {
+              "pod": "apps/connector-b",
+              "cpu_m": 150.0,
+              "memory_mi": 256.0,
+              "source": "rendered chart"
+            },
+            {
+              "pod": "apps/scorer",
+              "cpu_m": 500.0,
+              "memory_mi": 1024.0,
+              "source": "rendered chart"
+            },
+            {
+              "pod": "review/api",
+              "cpu_m": 100.0,
+              "memory_mi": 192.0,
+              "source": "rendered chart"
+            }
+          ]
+        },
+        {
+          "node": "apps-1",
+          "free_cpu_m": 845,
+          "free_memory_mi": 1113,
+          "pods": [
+            {
               "pod": "apps/connector-a",
+              "cpu_m": 150.0,
+              "memory_mi": 256.0,
+              "source": "rendered chart"
+            },
+            {
+              "pod": "apps/connector-c",
               "cpu_m": 150.0,
               "memory_mi": 256.0,
               "source": "rendered chart"
@@ -428,15 +429,15 @@
               "source": "rendered chart"
             },
             {
-              "pod": "replayer/replay-r-a",
+              "pod": "replayer/replay-r-all",
               "cpu_m": 500.0,
               "memory_mi": 1024.0,
               "source": "rendered chart"
             },
             {
-              "pod": "review/api",
-              "cpu_m": 100.0,
-              "memory_mi": 192.0,
+              "pod": "review/ui",
+              "cpu_m": 20.0,
+              "memory_mi": 32.0,
               "source": "rendered chart"
             }
           ]
@@ -485,72 +486,40 @@
     "no CPU limits exist, so a busy Pod can starve a neighbour"
   ],
   "pods_total": 34,
-  "with_a_third_bank": {
-    "what": "a SYNTHETIC third bank (only the number of banks matters for requests)",
-    "one_replayer_job_per_bank": {
-      "banks": [
-        "A",
-        "B",
-        "C"
-      ],
-      "verdict": "DOES NOT FIT",
-      "every_pod_placed": false,
-      "every_group_has_headroom": false,
-      "headroom_percent": {
-        "system": {
-          "cpu": 11.7,
-          "memory": 22.3
-        },
-        "kafka": {
-          "cpu": 12.7,
-          "memory": 24.5
-        },
-        "flink": {
-          "cpu": 12.4,
-          "memory": 18.6
-        },
-        "apps": {
-          "cpu": 18.4,
-          "memory": 3.3
-        }
+  "with_one_replayer_job_per_bank": {
+    "banks": [
+      "A",
+      "B",
+      "C"
+    ],
+    "verdict": "DOES NOT FIT",
+    "every_pod_placed": false,
+    "every_group_has_headroom": false,
+    "headroom_percent": {
+      "system": {
+        "cpu": 11.7,
+        "memory": 22.3
       },
-      "unplaced_pods": [
-        {
-          "pod": "review/api",
-          "cpu_m": 100.0,
-          "memory_mi": 192.0,
-          "wanted_group": "apps"
-        }
-      ]
+      "kafka": {
+        "cpu": 12.7,
+        "memory": 24.5
+      },
+      "flink": {
+        "cpu": 12.4,
+        "memory": 18.6
+      },
+      "apps": {
+        "cpu": 18.4,
+        "memory": 3.3
+      }
     },
-    "one_combined_replayer_job": {
-      "banks": [
-        "A",
-        "B",
-        "C"
-      ],
-      "verdict": "FITS with headroom",
-      "every_pod_placed": true,
-      "every_group_has_headroom": true,
-      "headroom_percent": {
-        "system": {
-          "cpu": 11.7,
-          "memory": 22.3
-        },
-        "kafka": {
-          "cpu": 12.7,
-          "memory": 24.5
-        },
-        "flink": {
-          "cpu": 12.4,
-          "memory": 18.6
-        },
-        "apps": {
-          "cpu": 41.7,
-          "memory": 32.1
-        }
-      },
-      "unplaced_pods": []
-    }
+    "unplaced_pods": [
+      {
+        "pod": "review/api",
+        "cpu_m": 100.0,
+        "memory_mi": 192.0,
+        "wanted_group": "apps"
+      }
+    ]
   }
 }

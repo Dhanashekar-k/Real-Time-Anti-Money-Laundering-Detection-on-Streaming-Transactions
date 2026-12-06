@@ -1,7 +1,8 @@
 """Does the whole system fit a node profile? Resource REQUESTS against allocatable, per node group
 (M14; free, offline, from the manifests only: no cluster, no AWS call).
 
-    python -m ops.capacity [--profile min12|q16|full24|all] [--out-dir results/M14] [--third-bank]
+    python -m ops.capacity [--profile min12|q16|full24|all] [--out-dir results/M14]
+                           [--per-bank-jobs]
 
 For each profile it renders every release of `infra/helm/releases.yaml` with `helm template` (our
 own charts) and reads the upstream charts' requests from the values files we set, adds the EKS
@@ -44,7 +45,6 @@ import json
 import math
 import subprocess
 import sys
-import tempfile
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import ROUND_HALF_EVEN, Decimal
@@ -294,21 +294,25 @@ def addon_pods() -> list[Pod]:
 
 
 def render_release(
-    release: dict, profile: str, bank_registry: Any = None, *, combined: bool = False
+    release: dict, profile: str, bank_registry: Any = None, *, combined: bool | None = None
 ) -> list[dict]:
     args = cs.helm_template_args(
         release, sha="0" * 40, registry="", profile=profile, outputs={"bucket": "b"},
         run_id="r", bank_registry=bank_registry,
     )  # fmt: skip
-    if release["name"] == "replayer" and combined:
-        args += ["--set", "combined=true"]
+    if release["name"] == "replayer" and combined is not None:  # None: what the install does
+        args += ["--set", f"combined={str(combined).lower()}"]
     if release["name"] == "replayer" and profile == "kind":
         args += ["--set", "icebergUri=x", "--set", "warehouse=file:///w"]
     done = subprocess.run(args, capture_output=True, text=True, check=True)
     return [d for d in yaml.safe_load_all(done.stdout) if d]
 
 
-def all_pods(profile: str, bank_registry: Any = None, *, combined: bool = False) -> list[Pod]:
+def _combined(pods: list[Pod]) -> bool:
+    return any(p.name.endswith("-all") for p in pods)
+
+
+def all_pods(profile: str, bank_registry: Any = None, *, combined: bool | None = None) -> list[Pod]:
     pods: list[Pod] = []
     for r in cs.load_releases(profile=profile):
         chart = str(r["chart"])
@@ -463,7 +467,9 @@ def cost(profile: str) -> dict[str, Any]:
     }
 
 
-def capacity(profile: str, bank_registry: Any = None, *, combined: bool = False) -> dict[str, Any]:
+def capacity(
+    profile: str, bank_registry: Any = None, *, combined: bool | None = None
+) -> dict[str, Any]:
     groups = cs.NODE_PROFILES[profile]
     monitoring = any(r["name"] == "monitoring" for r in cs.load_releases(profile=profile))
     pods = all_pods(profile, bank_registry, combined=combined)
@@ -479,7 +485,7 @@ def capacity(profile: str, bank_registry: Any = None, *, combined: bool = False)
         "profile": profile,
         "banks": list(registry.banks),
         "stage": "peak: the deploy releases plus the replayer Jobs, all running at once "
-        + ("(one combined Job)" if combined else "(one Job per bank)"),
+        + ("(one combined Job)" if _combined(pods) else "(one Job per bank)"),
         "node_groups": {g: {"count": c, "instance": t} for g, (c, t) in groups.items()},
         "vcpus": vcpus,
         "vcpu_quota": VCPU_QUOTA,
@@ -517,27 +523,6 @@ def capacity(profile: str, bank_registry: Any = None, *, combined: bool = False)
         ],
         "pods_total": len(pods),
     }
-
-
-def third_bank_registry() -> registry_mod.Registry:
-    """The registry plus a SYNTHETIC third bank (bank B's mapping renamed C, range 12-17): only the
-    number of banks matters for requests (a connector Deployment and a replayer Job each)."""
-    root = Path(tempfile.mkdtemp(prefix="capacity-banks-"))
-    (root / "connectors" / "banks").mkdir(parents=True)
-    reg = yaml.safe_load(registry_mod.REGISTRY_PATH.read_text())
-    for b in reg["banks"].values():
-        src = registry_mod.ROOT / b["mapping"]
-        (root / b["mapping"]).write_text(src.read_text())
-    base = yaml.safe_load((registry_mod.ROOT / "connectors/banks/bank_b.yaml").read_text())
-    base["bank_id"], base["source"]["topic"] = "C", "bank_c.raw"
-    base["output"]["canonical_partitions"] = {"first": 12, "count": 6}
-    (root / "connectors/banks/bank_c.yaml").write_text(yaml.safe_dump(base))
-    reg["banks"]["C"] = {
-        "mapping": "connectors/banks/bank_c.yaml", "raw_partitions": 6, "raw_retention_hours": 24,
-        "connector": {"service": "connector-c", "metrics_port": 18103},
-    }  # fmt: skip
-    (root / "banks.yaml").write_text(yaml.safe_dump(reg))
-    return registry_mod.load(root / "banks.yaml", root=root)
 
 
 def _brief(doc: dict[str, Any]) -> dict[str, Any]:
@@ -583,20 +568,17 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--profile", default="all", choices=["min12", "q16", "full24", "all"])
     p.add_argument("--out-dir", type=Path)
-    p.add_argument("--third-bank", action="store_true", help="also size a synthetic third bank")
+    p.add_argument(
+        "--per-bank-jobs", action="store_true",
+        help="also size one replayer Job per bank (what a 3-bank install does NOT do by default)",
+    )  # fmt: skip
     args = p.parse_args(argv)
     profiles = ["min12", "q16", "full24"] if args.profile == "all" else [args.profile]
     docs = {}
     for profile in profiles:
         doc = capacity(profile)
-        if args.third_bank:
-            doc["with_a_third_bank"] = {
-                "what": "a SYNTHETIC third bank (only the number of banks matters for requests)",
-                "one_replayer_job_per_bank": _brief(capacity(profile, third_bank_registry())),
-                "one_combined_replayer_job": _brief(
-                    capacity(profile, third_bank_registry(), combined=True)
-                ),
-            }
+        if args.per_bank_jobs:
+            doc["with_one_replayer_job_per_bank"] = _brief(capacity(profile, combined=False))
         docs[profile] = doc
         print("\n".join(summary_lines(doc)))
         if args.out_dir:

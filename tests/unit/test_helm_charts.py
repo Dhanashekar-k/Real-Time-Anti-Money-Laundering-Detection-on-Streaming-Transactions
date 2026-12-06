@@ -116,13 +116,16 @@ def test_partitions_follow_the_consumers_and_topics_follow_the_replication(profi
     }
     par = cs.PROFILE_PLATFORM[profile]["flink_parallelism"]
     # tx.canonical is fixed by the connectors' bank ranges (D57), the others follow the job
-    assert topics["tx.canonical"]["partitions"] == 12
+    from stream import banks
+
+    assert topics["tx.canonical"]["partitions"] == banks.load().canonical_partitions()  # 18 with C
     assert topics["tx.features"]["partitions"] == par
     assert {t["replicas"] for t in topics.values()} == {
         cs.PROFILE_PLATFORM[profile]["replication_factor"]
     }
     assert set(topics) == {
-        "bank_a.raw", "bank_b.raw", "tx.canonical", "tx.features", "tx.scores", "tx.late", "tx.dlq",
+        *(b.raw_topic for b in banks.load().banks.values()),
+        "tx.canonical", "tx.features", "tx.scores", "tx.late", "tx.dlq",
     }  # fmt: skip
     (fj,) = [r for r in _local(profile) if r["name"] == "flink-job"]
     (fd,) = [d for d in _docs(_template_args(fj, profile)) if d["kind"] == "FlinkDeployment"]
@@ -162,8 +165,10 @@ def test_the_apps_use_the_services_pod_identity_and_mount_the_attestation() -> N
     docs = _docs(_template_args(rel, "min12"))
     deployments = {d["metadata"]["name"]: d for d in docs if d["kind"] == "Deployment"}
     # M14 added the case-draft worker and the drift monitor to this release
+    from stream import banks
+
     assert set(deployments) == {
-        "connector-a", "connector-b", "scorer", "alerts", "agent", "drift",
+        *(b.service for b in banks.load().banks.values()), "scorer", "alerts", "agent", "drift",
     }  # fmt: skip
     scorer = deployments["scorer"]["spec"]["template"]["spec"]
     c = scorer["containers"][0]
@@ -352,19 +357,40 @@ def test_every_eks_topic_has_a_size_cap_that_fits_the_volume(profile: str) -> No
 
 @pytest.mark.parametrize("profile", ["min12", "q16", "full24"])
 def test_the_committed_caps_are_what_the_budget_computes(profile: str) -> None:
-    """The profile files hold the numbers of results/M09/kafka_disk_budget.json, which the budget
-    computes from the record sizes it wrote down: a change of either one fails here."""
+    """The profile files hold the numbers of results/M14/kafka_disk_budget.json (three banks, D101),
+    which the budget computes from the record sizes it wrote down: a change of either one fails
+    here. The two-bank budget of D83 stays in results/M09 and is checked as it was."""
     from ops import kafka_disk_budget as kb
+    from stream import banks
 
-    doc = json.loads((kb.ROOT / "results" / "M09" / "kafka_disk_budget.json").read_text())
-    want = kb.budget(profile, doc["per_record_disk_bytes"], doc["fraction_of_replayed_records"])
-    assert doc["profiles"][profile] == json.loads(json.dumps(want))
     names = {
-        "bank_a.raw": "bankA", "bank_b.raw": "bankB", "tx.canonical": "canonical",
-        "tx.features": "features", "tx.scores": "scores", "tx.late": "late", "tx.dlq": "dlq",
+        "bank_a.raw": "bankA", "bank_b.raw": "bankB", "bank_c.raw": "bankC",
+        "tx.canonical": "canonical", "tx.features": "features", "tx.scores": "scores",
+        "tx.late": "late", "tx.dlq": "dlq",
     }  # fmt: skip
+    registry = banks.load()
+    # the budget's banks are the registry's: a bank added there needs the budget measured again
+    assert tuple(b.raw_topic for b in registry.banks.values()) == kb.BANK_TOPICS_OWNERS3
+    doc = json.loads(kb.OUT_OWNERS3.read_text())
+    want = kb.budget(
+        profile,
+        doc["per_record_disk_bytes"],
+        doc["fraction_of_replayed_records"],
+        kb.BANK_TOPICS_OWNERS3,
+        registry.canonical_partitions(),
+    )
+    assert doc["profiles"][profile] == json.loads(json.dumps(want))
     have = yaml.safe_load((HELM / "profiles" / profile / "kafka.yaml").read_text())["retention"]
     caps = dict(have["bytes"])
-    # a bank registered later gets the larger of the two raw figures (M14): never unlimited
-    assert caps.pop("bankDefault") == max(caps["bankA"], caps["bankB"]) > 0
+    # a bank registered later gets the largest raw figure: never unlimited
+    assert caps.pop("bankDefault") == max(caps["bankA"], caps["bankB"], caps["bankC"]) > 0
     assert {names[t]: c for t, c in want["retention_bytes_per_partition"].items()} == caps
+
+
+@pytest.mark.parametrize("profile", ["min12", "q16", "full24"])
+def test_the_two_bank_budget_of_d83_still_computes_what_it_wrote(profile: str) -> None:
+    from ops import kafka_disk_budget as kb
+
+    doc = json.loads(kb.OUT.read_text())
+    want = kb.budget(profile, doc["per_record_disk_bytes"], doc["fraction_of_replayed_records"])
+    assert doc["profiles"][profile] == json.loads(json.dumps(want))

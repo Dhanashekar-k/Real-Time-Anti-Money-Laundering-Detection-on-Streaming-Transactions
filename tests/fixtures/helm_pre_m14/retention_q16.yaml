@@ -1,0 +1,11 @@
+# retention.bytes of the EKS profile before D101 (the two-bank budget, results/M09/kafka_disk_budget.json).
+# The baseline test applies these over the profile so that it keeps proving the CHART logic is
+# unchanged for banks A and B; the profile's own numbers changed for three banks.
+bankA: 1867513856
+bankB: 3865051136
+bankDefault: 3865051136
+canonical: 738197504
+features: 11851005952
+scores: 1721761792
+late: 1073741824
+dlq: 1073741824

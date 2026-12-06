@@ -1,0 +1,9 @@
+# retention.bytes of the EKS profile before D101 (the two-bank budget, results/M09/kafka_disk_budget.json); see retention_min12.yaml.
+bankA: 1812987904
+bankB: 3753902080
+bankDefault: 3753902080
+canonical: 717225984
+features: 5754585088
+scores: 835715072
+late: 1073741824
+dlq: 1073741824

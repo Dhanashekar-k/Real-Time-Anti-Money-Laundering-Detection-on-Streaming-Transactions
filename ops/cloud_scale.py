@@ -577,6 +577,11 @@ def helm_install_args(
         args += ["--set-json", helm_banks.set_json(bank_registry)]
         if release.get("stage") == "replay":
             args += ["--set", f"replayOwners={helm_banks.replay_owners(bank_registry)}"]
+            if helm_banks.replay_owners(bank_registry) > 2:
+                # three banks: ONE Job for all of them. One Job per bank leaves review/api
+                # unplaced on min12 and q16 (results/M14/node_budget_*.json, D102); an explicit
+                # `combined=` in the extra settings still wins (it comes later)
+                args += ["--set", "combined=true"]
     if outputs:  # EKS only: a kind cluster has no Terraform outputs
         for key, template in (release.get("set_outputs") or {}).items():
             args += ["--set", f"{key}={str(template).format(**{k: v for k, v in outputs.items()})}"]

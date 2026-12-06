@@ -65,10 +65,26 @@ def _canon(docs: list[dict]) -> list[dict]:
     return yaml.safe_load(yaml.safe_dump(docs, sort_keys=True))
 
 
+def _profile_caps(profile: str) -> dict[str, int]:
+    return yaml.safe_load((HELM / "profiles" / profile / "kafka.yaml").read_text())["retention"][
+        "bytes"
+    ]
+
+
+def _two_bank_caps(profile: str) -> list[str]:
+    """The retention caps the EKS profiles had before D101 (three banks changed the numbers, not
+    the chart), so the baseline keeps comparing the CHART's output."""
+    path = BASELINE / f"retention_{profile}.yaml"
+    if not path.is_file():  # kind has no EKS caps
+        return []
+    return [f"retention.bytes.{k}={v}" for k, v in yaml.safe_load(path.read_text()).items()]
+
+
 @pytest.mark.parametrize("profile", ["min12", "q16", "full24", "kind"])
 @pytest.mark.parametrize("chart", ["kafka", "apps", "replayer"])
 def test_banks_a_and_b_render_what_the_charts_rendered_before_m14(chart: str, profile: str) -> None:
-    docs = [d for d in _render(chart, profile, _registry_ab()) if KEEP[chart](d)]
+    sets = _two_bank_caps(profile) if chart == "kafka" else []
+    docs = [d for d in _render(chart, profile, _registry_ab(), *sets) if KEEP[chart](d)]
     want = yaml.safe_load((BASELINE / f"{profile}.{chart}.yaml").read_text())
     assert _canon(docs) == want
 
@@ -137,13 +153,9 @@ def test_a_registered_bank_gets_a_topic_a_connector_and_a_replayer_job(abc, prof
     assert {"bank_a.raw", "bank_b.raw", "bank_c.raw"} <= set(topics)
     assert topics["bank_c.raw"]["partitions"] == topics["bank_b.raw"]["partitions"]
     assert topics["tx.canonical"]["partitions"] == 18  # the end of bank C's range, D57
-    # not unlimited on EKS: a bank the budget never saw gets the larger raw figure
+    # not unlimited on EKS: bank C has its own measured cap in the profile (D101)
     cap = topics["bank_c.raw"]["config"]["retention.bytes"]
-    assert (
-        (cap == -1)
-        if profile == "kind"
-        else (cap == topics["bank_b.raw"]["config"]["retention.bytes"])
-    )
+    assert (cap == -1) if profile == "kind" else (cap == _profile_caps(profile)["bankC"] > 0)
 
     connectors = {
         d["metadata"]["name"]: d for d in _render("apps", profile, abc) if d["kind"] == "Deployment"
@@ -151,7 +163,10 @@ def test_a_registered_bank_gets_a_topic_a_connector_and_a_replayer_job(abc, prof
     c = connectors["connector-c"]["spec"]["template"]["spec"]["containers"][0]["args"]
     assert c == ["python", "-m", "stream.connectors.run", "--bank", "C", "--metrics-port", "8000"]
 
-    jobs = [d for d in _render("replayer", profile, abc) if d["kind"] == "Job"]
+    # three banks: ONE combined Job by default (D102); `combined=false` gives one Job per bank
+    (one,) = [d for d in _render("replayer", profile, abc) if d["kind"] == "Job"]
+    assert one["metadata"]["name"].endswith("-all")
+    jobs = [d for d in _render("replayer", profile, abc, "combined=false") if d["kind"] == "Job"]
     assert sorted(j["metadata"]["name"][-1] for j in jobs) == ["a", "b", "c"]
     for j in jobs:
         args = j["spec"]["template"]["spec"]["containers"][0]["args"]
@@ -228,3 +243,29 @@ def test_no_template_names_a_bank() -> None:
     for chart in ("apps", "kafka", "replayer"):
         values = yaml.safe_load((HELM / chart / "values.yaml").read_text())
         assert values["banks"] == []
+
+
+@pytest.mark.parametrize("profile", ["min12", "q16", "full24"])
+def test_a_fourth_bank_gets_the_largest_cap_never_unlimited(tmp_path: Path, profile: str) -> None:
+    reg = _registry_with(
+        tmp_path,
+        {
+            "C": {"topic": "bank_c.raw", "first": 12, "count": 6},
+            "D": {"topic": "bank_d.raw", "first": 18, "count": 6},
+        },
+        {},
+    )
+    topics = {
+        d["spec"]["topicName"]: d["spec"]
+        for d in _render("kafka", profile, reg)
+        if d["kind"] == "KafkaTopic"
+    }
+    caps = _profile_caps(profile)
+    assert topics["bank_d.raw"]["config"]["retention.bytes"] == caps["bankDefault"]
+    assert caps["bankDefault"] == max(caps["bankA"], caps["bankB"], caps["bankC"])
+    assert topics["tx.canonical"]["partitions"] == 24
+
+
+def test_the_default_replay_of_two_banks_stays_one_job_per_bank() -> None:
+    jobs = [d for d in _render("replayer", "min12", _registry_ab()) if d["kind"] == "Job"]
+    assert sorted(j["metadata"]["name"][-1] for j in jobs) == ["a", "b"]
