@@ -23,7 +23,8 @@ spec:
       log.retention.check.interval.ms: 10000   # retention.bytes is enforced every 10 s (default 300 s) ...
       log.segment.delete.delay.ms: 5000        # ... and deleted segments free their space after 5 s (default 60 s)
   entityOperator:
-    topicOperator: {}
+    topicOperator:
+      resources: {{ toYaml .Values.entityOperator.topicOperator.resources | nindent 8 }}
     {{- if or .Values.nodeAffinityGroup .Values.tolerations }}
     template:
       pod:

@@ -4,7 +4,7 @@ nodeSelector: &id001
 resources:
   requests:
     cpu: 10m
-    memory: 64Mi
+    memory: 32Mi   # peak 27.6 MiB on kind (D103)
   limits:
     memory: 64Mi
 cainjector:
@@ -12,15 +12,15 @@ cainjector:
   resources:
     requests:
       cpu: 10m
-      memory: 64Mi
+      memory: 56Mi   # peak 49.5 MiB on kind (D103)
     limits:
-      memory: 64Mi
+      memory: 128Mi   # not 64Mi: a start-up spike a 30 s scrape misses (cost-guard, 2026-12-06)
 webhook:
   nodeSelector: *id001
   resources:
     requests:
       cpu: 10m
-      memory: 64Mi
+      memory: 16Mi   # peak 15.5 MiB on kind (D103)
     limits:
       memory: 64Mi
 startupapicheck:

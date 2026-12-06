@@ -65,6 +65,24 @@ def _canon(docs: list[dict]) -> list[dict]:
     return yaml.safe_load(yaml.safe_dump(docs, sort_keys=True))
 
 
+def _without_the_replayer_metrics(docs: list[dict]) -> list[dict]:
+    """The baseline is the chart before M14 and is not edited. Since 2026-12-06 the replayer Job
+    also serves /metrics (--metrics-port, a `metrics` port, the label a PodMonitor selects on):
+    take exactly those three additions out, so this test still compares the banks."""
+    docs = yaml.safe_load(yaml.safe_dump(docs))
+    for d in docs:
+        if d["kind"] != "Job":
+            continue
+        pod = d["spec"]["template"]
+        pod["metadata"]["labels"].pop("aml/metrics", None)
+        for c in pod["spec"]["containers"]:
+            c.pop("ports", None)
+            if "--metrics-port" in c["args"]:
+                i = c["args"].index("--metrics-port")
+                del c["args"][i : i + 2]
+    return docs
+
+
 def _profile_caps(profile: str) -> dict[str, int]:
     return yaml.safe_load((HELM / "profiles" / profile / "kafka.yaml").read_text())["retention"][
         "bytes"
@@ -86,13 +104,13 @@ def test_banks_a_and_b_render_what_the_charts_rendered_before_m14(chart: str, pr
     sets = _two_bank_caps(profile) if chart == "kafka" else []
     docs = [d for d in _render(chart, profile, _registry_ab(), *sets) if KEEP[chart](d)]
     want = yaml.safe_load((BASELINE / f"{profile}.{chart}.yaml").read_text())
-    assert _canon(docs) == want
+    assert _canon(_without_the_replayer_metrics(docs)) == want
 
 
 def test_the_combined_replayer_job_is_unchanged_too() -> None:
     docs = _render("replayer", "min12", _registry_ab(), "combined=true")
     want = yaml.safe_load((BASELINE / "min12.replayer-combined.yaml").read_text())
-    assert _canon(docs) == want
+    assert _canon(_without_the_replayer_metrics(docs)) == want
 
 
 def test_the_baseline_is_not_vacuous() -> None:

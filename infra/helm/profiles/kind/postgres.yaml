@@ -1,3 +1,8 @@
 # kind rehearsal: one node, native-arch images loaded into it, the local catalog; no S3, no monitoring.
 persistence:
   size: 2Gi
+# Scheduling only on kind: the node's requests were 92 % of the Docker VM, and the cert-manager and topic-operator
+# requests (D103, +312 MiB) would leave no room for a replay Pod. Postgres peaked at 59.3 MiB against 512Mi.
+resources:
+  requests: {cpu: 250m, memory: 128Mi}
+  limits: {memory: 512Mi}

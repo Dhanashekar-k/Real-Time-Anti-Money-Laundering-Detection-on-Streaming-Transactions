@@ -46,3 +46,10 @@ exporter:
   resources:
     requests: {cpu: 20m, memory: 96Mi}
     limits: {memory: 128Mi}
+# The Strimzi entity operator's topic-operator container (a JVM): peak working set 188.8 to 200.3 MiB on kind
+# (D103, results/M14/kind_full.json) -> request 208Mi. A request only, no limit: a limit would change the
+# JVM's heap sizing, which was not measured.
+entityOperator:
+  topicOperator:
+    resources:
+      requests: {memory: 208Mi}

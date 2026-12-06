@@ -231,16 +231,21 @@ def pods_from_docs(release: str, docs: list[dict], *, jobs: bool = False) -> lis
                     )  # fmt: skip
                 )
             if spec.get("entityOperator"):
-                tpl = (spec["entityOperator"].get("template") or {}).get("pod") or {}
+                eo = spec["entityOperator"]
+                tpl = (eo.get("template") or {}).get("pod") or {}
+                cpu = mem = 0.0
+                for part in ("topicOperator", "userOperator"):
+                    c_cpu, c_mem = nb._req((eo.get(part) or {}).get("resources"))
+                    cpu, mem = cpu + c_cpu, mem + c_mem
                 pods.append(
                     Pod(
                         f"{release}/entity-operator",
-                        0,
-                        0,
+                        cpu,
+                        mem,
                         _group_of(tpl),
                         "custom resource",
                         _tolerated(tpl),
-                        note="no requests set (best effort): counted 0",
+                        note="" if mem else "no requests set (best effort): counted 0",
                     )  # fmt: skip
                 )
     return pods
@@ -517,11 +522,13 @@ def capacity(
         "caveats": [
             "headroom is judged per GROUP; the tightest single node is in each group's "
             "tightest_node_headroom_percent (flink-0 holds the 1.4-CPU TaskManager)",
-            "containers with no requests count 0: the Strimzi entity operator (its topic-operator "
-            "peaked at 188.8 MiB on kind), cert-manager's three Pods (123 MiB together on kind) "
-            "and Prometheus's config-reloader (21.7 MiB; rendered by the operator with "
-            "--config-reloader-cpu-request=0, checked against the kube-prometheus-stack 94.4.1 "
-            "chart); the Flink operator's webhook container is counted since D103 (442.6 MiB peak)",
+            "containers with no requests count 0: Prometheus's config-reloader (21.7 MiB; "
+            "rendered by the operator with --config-reloader-cpu-request=0, checked against the "
+            "kube-prometheus-stack 94.4.1 chart). Counted since D103 at the peaks seen on kind: "
+            "the Flink operator's webhook container (448Mi; peak 442.6 MiB on one cluster, 206.7 "
+            "on another), the Strimzi topic-operator (208Mi; 188.8 to 200.3 MiB) and "
+            "cert-manager's three Pods (32Mi, 56Mi, 16Mi; 27.6, 49.5, 15.5 MiB). A peak is "
+            "Prometheus's, scraped every 30 s",
             "one-off Jobs (the Postgres seed) are not counted; init containers are (the larger "
             "of init and container sum, as the scheduler does)",
             "requests, not use: nothing here is measured on a running cluster",

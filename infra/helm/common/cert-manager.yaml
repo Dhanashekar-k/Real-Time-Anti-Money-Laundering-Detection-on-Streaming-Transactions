@@ -1,3 +1,10 @@
 # cert-manager v1.21.3: the Flink operator's webhook needs it.
 crds:
   enabled: true
+# Memory requests at the peaks seen on kind (D103; Prometheus working set, 30 s scrape, 2026-12-06):
+# controller 27.6 MiB, cainjector 49.5, webhook 15.5 -> 32Mi, 56Mi, 16Mi. The profiles that set a limit keep it.
+resources: {requests: {memory: 32Mi}}
+cainjector:
+  resources: {requests: {memory: 56Mi}}
+webhook:
+  resources: {requests: {memory: 16Mi}}
