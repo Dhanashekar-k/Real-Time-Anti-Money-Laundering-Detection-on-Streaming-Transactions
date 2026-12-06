@@ -553,7 +553,7 @@ cloud-llm-secret: ## [AWS] put AML_ANTHROPIC_API_KEY from THIS shell into the cl
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner llm-secret
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.llm_secret --target eks
 
-cloud-port-forward: ## [AWS, read only] forward the review UI (18080), API (18000), Grafana (13000) and the Flink UI (18081) of the EKS cluster to 127.0.0.1; Ctrl-C stops: make cloud-port-forward [ONLY=ui,api]
+cloud-port-forward: ## [AWS, read only] forward the review UI (18080), API (18000), Grafana (13000) and the Flink UI (18082) of the EKS cluster to 127.0.0.1; Ctrl-C stops: make cloud-port-forward [ONLY=ui,api]
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.port_forward --target eks $(if $(ONLY),--only $(ONLY))
 
 kind-llm-secret: ## free: the same Secret on the local kind cluster (AML_ANTHROPIC_API_KEY from this shell, sent on stdin)

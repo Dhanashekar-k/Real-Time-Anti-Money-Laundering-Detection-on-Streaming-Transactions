@@ -1,5 +1,6 @@
 """`make cloud-port-forward` / `make kind-port-forward` (M14): which services, on which ports."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -60,6 +61,35 @@ def test_the_local_ports_do_not_collide_with_each_other_or_with_the_compose_stac
     ports = [f.local_port for f in pf.FORWARDS]
     assert len(set(ports)) == len(ports)
     assert not set(ports) & {3000, 5173, 8000, 8081, 9090, 5432, 19092}  # the local stack's
+
+
+def _compose_host_ports() -> set[int]:
+    """Every host port docker-compose.yml publishes (`"127.0.0.1:18081:18081"`, `"5432:5432"`)."""
+    text = (pf.ROOT / "infra" / "compose" / "docker-compose.yml").read_text()
+    return {int(m.group(1)) for m in re.finditer(r'^\s*-\s*"?(?:[\d.]+:)?(\d+):\d+"?', text, re.M)}
+
+
+def test_no_forward_takes_a_host_port_the_compose_stack_publishes() -> None:
+    """D105: the Flink UI forward sat on 18081, the compose schema registry's host port."""
+    taken = _compose_host_ports()
+    assert {18081, 18101, 5432} <= taken  # the reader finds the ports it is meant to find
+    mine = {f.name: f.local_port for f in (*pf.FORWARDS, *pf.OPTIONAL)}
+    assert not {n: p for n, p in mine.items() if p in taken}
+    assert pf.FORWARDS[-1].name == "flink" and mine["flink"] == 18082
+
+
+def test_the_settings_schema_registry_port_is_not_a_forward() -> None:
+    from stream import settings
+
+    port = int(settings.SCHEMA_REGISTRY.rsplit(":", 1)[1])
+    assert port not in {f.local_port for f in (*pf.FORWARDS, *pf.OPTIONAL)}
+
+
+def test_kind_full_reads_the_flink_forward_it_is_given() -> None:
+    from ops import kind_full
+
+    flink = next(f for f in pf.FORWARDS if f.name == "flink")
+    assert kind_full.FLINK == f"http://127.0.0.1:{flink.local_port}"
 
 
 def test_only_selects_and_rejects_unknown_names() -> None:

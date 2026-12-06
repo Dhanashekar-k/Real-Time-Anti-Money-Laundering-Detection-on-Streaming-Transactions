@@ -11,9 +11,11 @@ ClusterIP and this is the way in. It runs one `kubectl port-forward` per service
     api      http://127.0.0.1:18000/docs             the review API (FastAPI)
     grafana  http://127.0.0.1:13000                  Grafana (user admin; the password is the Secret
                                                      monitoring-grafana, the command is printed)
-    flink    http://127.0.0.1:18081                  the Flink web UI (the job's REST service)
+    flink    http://127.0.0.1:18082                  the Flink web UI (the job's REST service)
 
-The local ports differ from the local compose stack's (3000, 8000, 8081, 5173) so both can run.
+The local ports differ from the local compose stack's (3000, 8000, 8081, 5173, and 18081 for its
+schema registry) so both can run. The Flink UI was on 18081 until D105, which is the compose schema
+registry's port; tests/unit/test_port_forward.py now reads the compose file for every host port.
 """
 
 from __future__ import annotations
@@ -53,7 +55,7 @@ FORWARDS = (
     # kube-prometheus-stack's Grafana: <release>-grafana, the release being `monitoring`
     Forward("grafana", "monitoring", "monitoring-grafana", 13000, 80, "/api/health"),
     # the Flink operator's REST service for FlinkDeployment `features`
-    Forward("flink", "aml", "features-rest", 18081, 8081, "/overview"),
+    Forward("flink", "aml", "features-rest", 18082, 8081, "/overview"),
 )
 
 
