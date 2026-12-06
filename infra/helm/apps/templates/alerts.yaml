@@ -57,4 +57,21 @@ spec:
       interval: 15s
       relabelings:
         - {targetLabel: job, replacement: flink}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: aml-replayer
+spec:
+  {{- /* the replayer is a Job (the `replayer` release, at replay time); this one is installed with the
+         apps so Prometheus already watches for its Pod. Its `replayer_event_time_ms` is the first
+         half of the dashboard's watermark lag; the series ends with the Job. */}}
+  selector:
+    matchLabels: {aml/metrics: replayer}
+  namespaceSelector: {matchNames: [{{ .Release.Namespace }}]}
+  podMetricsEndpoints:
+    - port: metrics
+      interval: 15s
+      relabelings:
+        - {targetLabel: job, replacement: replayer}
 {{- end }}

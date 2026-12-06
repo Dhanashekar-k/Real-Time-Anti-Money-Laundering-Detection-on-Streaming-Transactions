@@ -79,9 +79,17 @@ def panels() -> list[Panel]:
         ),
         ts(
             "DLQ rate",
-            [("sum by (job, error_code)(rate(dlq_total[1m]))", "{{job}} {{error_code}}")],
+            [
+                ("sum by (job, error_code)(rate(dlq_total[1m]))", "{{job}} {{error_code}}"),
+                # `dlq_total{error_code}` has no series until the first rejection, so with nothing
+                # rejected the first query is empty and the panel said "No data" (kind, 2026-12-06,
+                # tx.dlq held 0 records): this one is the total and is 0 when there is no series
+                ("sum(rate(dlq_total[1m])) or on() vector(0)", "all services (0 = none rejected)"),
+            ],
             "ops",
-            "Records sent to tx.dlq per second, by service and error code (connectors, scorer).",
+            "Records sent to tx.dlq per second, by service and error code (connectors, scorer). "
+            "A counter has no series until its first increment: the second line is the total and "
+            "reads 0 while nothing has been rejected.",
         ),
         ts(
             "Consumer lag per group",

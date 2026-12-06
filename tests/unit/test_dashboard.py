@@ -31,7 +31,7 @@ FLINK_VERIFIED = {
 BUILTIN = {"up"}
 PROMQL_WORDS = {
     "sum", "rate", "increase", "histogram_quantile", "max", "min", "by", "avg", "count", "le",
-    "topk",
+    "topk", "or", "on", "vector",
 }  # fmt: skip
 NUMBER = re.compile(r"^[0-9.]+$")
 

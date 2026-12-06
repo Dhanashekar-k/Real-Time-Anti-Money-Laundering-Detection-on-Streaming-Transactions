@@ -331,3 +331,28 @@ def test_grafana_is_not_on_the_system_node_of_the_small_profiles(profile) -> Non
     )
     assert vals["grafana"]["nodeSelector"] == {"group": "apps"}
     assert vals["prometheus"]["prometheusSpec"]["nodeSelector"] == {"group": "system"}
+
+
+@pytest.mark.parametrize("profile", ALL)
+def test_the_replayer_serves_metrics_and_prometheus_watches_for_it(profile) -> None:
+    """`replayer_event_time_ms` was never scraped on kind (2026-12-06): the Job had no
+    --metrics-port, no port and no PodMonitor, so the watermark-lag panel had no data."""
+    sets = ("banks[0].id=A", "banks[1].id=B", "banks[2].id=C", "combined=true")
+    (job,) = [d for d in _render("replayer", profile, *sets) if d["kind"] == "Job"]
+    pod = job["spec"]["template"]
+    c = pod["spec"]["containers"][0]
+    port = c["args"][c["args"].index("--metrics-port") + 1]
+    assert c["ports"] == [{"name": "metrics", "containerPort": int(port)}]
+    label = pod["metadata"]["labels"]["aml/metrics"]
+    mon = _by(_render("apps", profile), "PodMonitor")["aml-replayer"]["spec"]
+    assert mon["selector"]["matchLabels"] == {"aml/metrics": label}
+    assert mon["podMetricsEndpoints"][0]["port"] == "metrics"
+    assert mon["podMetricsEndpoints"][0]["relabelings"] == [
+        {"targetLabel": "job", "replacement": "replayer"}  # the dashboard selects job="replayer"
+    ]
+
+
+def test_the_dlq_panel_reads_zero_when_nothing_was_rejected() -> None:
+    doc = json.loads((DASHBOARDS / "pipeline.json").read_text())
+    (panel,) = [p for p in doc["panels"] if p["title"] == "DLQ rate"]
+    assert any("or on() vector(0)" in t["expr"] for t in panel["targets"])

@@ -19,7 +19,7 @@ spec:
   activeDeadlineSeconds: {{ $.Values.deadlineSeconds }}   # a stuck replay must not run while the cluster bills
   template:
     metadata:
-      labels: {app.kubernetes.io/name: replayer}
+      labels: {app.kubernetes.io/name: replayer, aml/metrics: replayer}
     spec:
       restartPolicy: Never
       serviceAccountName: {{ $.Values.serviceAccount }}
@@ -79,6 +79,9 @@ spec:
             {{- end }}
             - --out-dir
             - /tmp/replay
+            - --metrics-port          # the dashboard's watermark lag is this Pod's last event time
+            - "9103"                  # minus Flink's watermark (PodMonitor aml-replayer, apps chart)
+          ports: [{name: metrics, containerPort: 9103}]
           env:
             - {name: AML_KAFKA_BROKERS, value: {{ $.Values.bootstrap | quote }}}
             - {name: AML_SCHEMA_REGISTRY, value: {{ $.Values.registry | quote }}}

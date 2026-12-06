@@ -70,7 +70,7 @@
     {
       "type": "timeseries",
       "title": "DLQ rate",
-      "description": "Records sent to tx.dlq per second, by service and error code (connectors, scorer).",
+      "description": "Records sent to tx.dlq per second, by service and error code (connectors, scorer). A counter has no series until its first increment: the second line is the total and reads 0 while nothing has been rejected.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -84,6 +84,15 @@
           "expr": "sum by (job, error_code)(rate(dlq_total[1m]))",
           "legendFormat": "{{job}} {{error_code}}",
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(dlq_total[1m])) or on() vector(0)",
+          "legendFormat": "all services (0 = none rejected)",
+          "refId": "B"
         }
       ],
       "fieldConfig": {
