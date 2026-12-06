@@ -49,9 +49,11 @@ agent:
   warehouse: ""               # jdbc only: file:// URI of the warehouse mounted from the host
   hostPaths: []               # kind only: [{name, path}] mounted read-only at the same path
   keySecret: anthropic-api-key
+  # peak 457.9 MiB on kind while drafting (D103), which was 89 % of the old 512Mi limit: request at the
+  # peak (480Mi), limit 768Mi
   resources:
-    requests: {cpu: 100m, memory: 384Mi}
-    limits: {memory: 512Mi}
+    requests: {cpu: 100m, memory: 480Mi}
+    limits: {memory: 768Mi}
 # The drift monitor (M14): a consumer group on tx.features and tx.scores. Requests are ESTIMATES (the
 # monitor has not been measured in a Pod).
 drift:

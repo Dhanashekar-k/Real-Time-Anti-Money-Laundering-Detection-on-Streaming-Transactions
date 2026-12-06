@@ -49,7 +49,7 @@ SCRAPE_S = 15
 Q_PENDING = (
     'sum(flink_taskmanager_job_task_operator_pendingRecords{operator_name="Source:_tx_canonical"})'
 )
-Q_GROUP = 'sum(kafka_consumergroup_lag{topic="tx.canonical"})'
+Q_GROUP = 'sum by (consumergroup)(kafka_consumergroup_lag{topic="tx.canonical"})'
 REPLAYED = re.compile(r"replayed (\d+) messages .* in ([0-9.]+)s")
 
 Points = list[tuple[float, float]]  # (epoch seconds, value)
@@ -242,7 +242,8 @@ class Eks(Cluster):
 # --- Prometheus -------------------------------------------------------------------------------
 
 
-def prom_range(query: str, lo: float, hi: float, step: int = SCRAPE_S) -> Points:
+def prom_range_by(query: str, lo: float, hi: float, step: int = SCRAPE_S) -> dict[str, Points]:
+    """{`consumergroup` label (or "") -> points} of a range query."""
     url = f"{PROM}/api/v1/query_range?" + urllib.parse.urlencode(
         {"query": query, "start": lo, "end": hi, "step": step}
     )
@@ -250,8 +251,16 @@ def prom_range(query: str, lo: float, hi: float, step: int = SCRAPE_S) -> Points
         got = json.loads(resp.read())
     if got["status"] != "success":
         raise ThroughputError(f"prometheus: {got}")
-    result = got["data"]["result"]
-    return [(float(t), float(v)) for t, v in result[0]["values"]] if result else []
+    return {
+        r["metric"].get("consumergroup", ""): [(float(t), float(v)) for t, v in r["values"]]
+        for r in got["data"]["result"]
+    }
+
+
+def prom_range(query: str, lo: float, hi: float, step: int = SCRAPE_S) -> Points:
+    """The single series of an aggregate query ([] when it has none)."""
+    got = prom_range_by(query, lo, hi, step)
+    return next(iter(got.values()), [])
 
 
 def prom_ready() -> bool:
@@ -284,7 +293,7 @@ def run_rate(cluster: Cluster, slice_: Mapping[str, Any], *, growth_fraction: fl
     lo, hi = info["start"], info["end"]
     pad = 2 * SCRAPE_S
     pending = prom_range(Q_PENDING, lo - pad, hi + settle_s + SCRAPE_S)
-    group = prom_range(Q_GROUP, lo - pad, hi + settle_s + SCRAPE_S)
+    groups = prom_range_by(Q_GROUP, lo - pad, hi + settle_s + SCRAPE_S)
     verdict = judge(offered=rate, achieved=achieved, lag=pending, lo=lo, hi=hi,
                     growth_fraction=growth_fraction)  # fmt: skip
     after = [v for t, v in pending if t >= hi + settle_s]
@@ -303,10 +312,16 @@ def run_rate(cluster: Cluster, slice_: Mapping[str, Any], *, growth_fraction: fl
         "settle_s": settle_s,
         "lag_samples": [[round(t - lo, 1), v] for t, v in pending],
         "committed_group_lag": {
-            "note": "the consumer group's committed lag: moves at Flink's checkpoints (saw-tooth), "
-            "recorded for reading, not used for the verdict",
-            "max": max((v for _, v in inside(group, lo, hi)), default=None),
-            "samples": [[round(t - lo, 1), v] for t, v in group],
+            "note": "the consumer groups' committed lag on tx.canonical: it moves at Flink's "
+            "checkpoints (saw-tooth) and a group of an EARLIER Flink run keeps its last offsets, "
+            "so its lag stays; recorded per group for reading, not used for the verdict",
+            "by_group": {
+                g: {
+                    "max_in_window": max((v for _, v in inside(pts, lo, hi)), default=None),
+                    "samples": [[round(t - lo, 1), v] for t, v in pts],
+                }
+                for g, pts in groups.items()
+            },
         },
     }
 

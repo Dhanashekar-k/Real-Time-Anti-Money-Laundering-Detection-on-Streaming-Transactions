@@ -43,11 +43,10 @@ killed too: peak 290 to 314 MiB, sidecars 75 to 79 MiB plus a start-up spike). N
 - Grafana is sized from that peak (384 Mi; sidecars request 104 Mi, limit 256 Mi) in every profile;
 - **Grafana runs on the apps nodes on min12**, not the system node: with the Flink operator's
   webhook container counted (it has no request in its chart; 207 to 443 MiB measured) the system
-  node had 11.9 % memory headroom, under the 15 % rule. With the move: system 20.2 %, apps 22.9 %;
+  node had 11.9 % memory headroom, under the 15 % rule. With the move, and with the cert-manager, Strimzi topic-operator and draft-worker requests added at their kind peaks (D103): memory headroom system 20.8 %, kafka 21.6 %, flink 18.6 %, apps 21.4 %;
 - capacity check: `FITS with headroom` (requests against an estimate of allocatable, not use).
 
-Still uncounted (no request): the Strimzi topic-operator (about 190 MiB on kind), cert-manager (123 MiB
-together), Prometheus' config-reloader (17 to 22 MiB).
+Still uncounted (no request): Prometheus' config-reloader (17 to 22 MiB). Counted since the pre-session prep, at the highest peak seen on kind: cert-manager's three Pods (56, 56, 40 Mi), the Strimzi topic-operator (208 Mi) and the draft worker (480 Mi, limit 768 Mi).
 
 ## Command order (the runbook is `docs/runbook_session_a.md`; M14 changes in bold)
 

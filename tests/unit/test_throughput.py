@@ -78,9 +78,10 @@ class FakeCluster(tp.Cluster):
 def test_the_series_stops_at_the_first_rate_where_the_lag_grows(monkeypatch):
     rising = _lag([0, 3000, 6500, 9800, 13000, 16500, 20000, 23000, 26000])
     flat = _lag([0, 800, 900, 700, 900, 800, 850, 900, 800])
-    seen = iter([flat, flat, rising, rising, flat, flat])  # pending, group per rate
+    seen = iter([flat, rising])  # the pending-records series of each rate
     monkeypatch.setattr(tp.time, "sleep", lambda s: None)
     monkeypatch.setattr(tp, "prom_range", lambda *a, **k: next(seen))
+    monkeypatch.setattr(tp, "prom_range_by", lambda *a, **k: {"aml-features-r1": flat})
     fake = FakeCluster()
     doc = tp.run(fake, [3000, 6000, 10000], seconds=90, growth_fraction=0.01, settle_s=0,
                  budget_minutes=60)  # fmt: skip
@@ -94,6 +95,7 @@ def test_the_time_budget_stops_a_series_but_never_before_its_first_rate(monkeypa
     flat = _lag([0, 800, 900, 700, 900, 800, 850, 900, 800])
     monkeypatch.setattr(tp.time, "sleep", lambda s: None)
     monkeypatch.setattr(tp, "prom_range", lambda *a, **k: flat)
+    monkeypatch.setattr(tp, "prom_range_by", lambda *a, **k: {"g": flat})
     doc = tp.run(FakeCluster(), [3000, 6000], seconds=90, growth_fraction=0.01, settle_s=0,
                  budget_minutes=0.0)  # fmt: skip
     assert doc["rates_run"] == [3000]

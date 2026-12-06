@@ -1,6 +1,6 @@
 {
-  "git_sha": "48ce5098b040f1fd031a59e5c844e286a90a9579",
-  "timestamp": "2026-12-06T07:01:24+00:00",
+  "git_sha": "7bb925f7c01690ad7140d1c19ec2adf33de038b9",
+  "timestamp": "2026-12-06T07:25:09+00:00",
   "profile": "full24",
   "banks": [
     "A",
@@ -47,11 +47,11 @@
       },
       "pod_requests": {
         "cpu_m": 1560,
-        "memory_mi": 6024
+        "memory_mi": 6072
       },
       "requests_with_daemonsets": {
         "cpu_m": 1890,
-        "memory_mi": 6328
+        "memory_mi": 6376
       },
       "allocatable_total": {
         "cpu_m": 3860,
@@ -59,35 +59,29 @@
       },
       "committed_percent": {
         "cpu": 49.0,
-        "memory": 44.5
+        "memory": 44.9
       },
       "headroom_percent": {
         "cpu": 51.0,
-        "memory": 55.5
+        "memory": 55.1
       },
       "tightest_node_headroom_percent": {
-        "cpu": 48.4,
-        "memory": 55.5
+        "cpu": 47.9,
+        "memory": 55.0
       },
-      "pods_per_node_max": 15,
+      "pods_per_node_max": 14,
       "pod_count_ok": true,
       "headroom_ok": true,
       "per_node": [
         {
           "node": "system-0",
-          "free_cpu_m": 1035,
-          "free_memory_mi": 3942,
+          "free_cpu_m": 1045,
+          "free_memory_mi": 3934,
           "pods": [
             {
-              "pod": "cert-manager",
+              "pod": "cert-manager-cainjector",
               "cpu_m": 10.0,
-              "memory_mi": 32.0,
-              "source": "values file"
-            },
-            {
-              "pod": "cert-manager-webhook",
-              "cpu_m": 10.0,
-              "memory_mi": 16.0,
+              "memory_mi": 56.0,
               "source": "values file"
             },
             {
@@ -142,13 +136,19 @@
         },
         {
           "node": "system-1",
-          "free_cpu_m": 935,
-          "free_memory_mi": 3946,
+          "free_cpu_m": 925,
+          "free_memory_mi": 3906,
           "pods": [
             {
-              "pod": "cert-manager-cainjector",
+              "pod": "cert-manager",
               "cpu_m": 10.0,
               "memory_mi": 56.0,
+              "source": "values file"
+            },
+            {
+              "pod": "cert-manager-webhook",
+              "cpu_m": 10.0,
+              "memory_mi": 40.0,
               "source": "values file"
             },
             {
@@ -401,11 +401,11 @@
       },
       "pod_requests": {
         "cpu_m": 1920,
-        "memory_mi": 4064
+        "memory_mi": 4160
       },
       "requests_with_daemonsets": {
         "cpu_m": 2415,
-        "memory_mi": 4520
+        "memory_mi": 4616
       },
       "allocatable_total": {
         "cpu_m": 5790,
@@ -413,22 +413,47 @@
       },
       "committed_percent": {
         "cpu": 41.7,
-        "memory": 46.8
+        "memory": 47.8
       },
       "headroom_percent": {
         "cpu": 58.3,
-        "memory": 53.2
+        "memory": 52.2
       },
       "tightest_node_headroom_percent": {
-        "cpu": 56.7,
+        "cpu": 52.6,
         "memory": 49.5
       },
-      "pods_per_node_max": 10,
+      "pods_per_node_max": 9,
       "pod_count_ok": true,
       "headroom_ok": true,
       "per_node": [
         {
           "node": "apps-0",
+          "free_cpu_m": 1015,
+          "free_memory_mi": 1593,
+          "pods": [
+            {
+              "pod": "apps/connector-a",
+              "cpu_m": 150.0,
+              "memory_mi": 256.0,
+              "source": "rendered chart"
+            },
+            {
+              "pod": "apps/scorer",
+              "cpu_m": 500.0,
+              "memory_mi": 1024.0,
+              "source": "rendered chart"
+            },
+            {
+              "pod": "review/api",
+              "cpu_m": 100.0,
+              "memory_mi": 192.0,
+              "source": "rendered chart"
+            }
+          ]
+        },
+        {
+          "node": "apps-1",
           "free_cpu_m": 1095,
           "free_memory_mi": 1753,
           "pods": [
@@ -439,7 +464,7 @@
               "source": "rendered chart"
             },
             {
-              "pod": "apps/scorer",
+              "pod": "replayer/replay-r-all",
               "cpu_m": 500.0,
               "memory_mi": 1024.0,
               "source": "rendered chart"
@@ -453,33 +478,14 @@
           ]
         },
         {
-          "node": "apps-1",
-          "free_cpu_m": 1115,
-          "free_memory_mi": 1785,
-          "pods": [
-            {
-              "pod": "apps/connector-c",
-              "cpu_m": 150.0,
-              "memory_mi": 256.0,
-              "source": "rendered chart"
-            },
-            {
-              "pod": "replayer/replay-r-all",
-              "cpu_m": 500.0,
-              "memory_mi": 1024.0,
-              "source": "rendered chart"
-            }
-          ]
-        },
-        {
           "node": "apps-2",
-          "free_cpu_m": 1165,
-          "free_memory_mi": 1593,
+          "free_cpu_m": 1265,
+          "free_memory_mi": 1689,
           "pods": [
             {
               "pod": "apps/agent",
               "cpu_m": 100.0,
-              "memory_mi": 384.0,
+              "memory_mi": 480.0,
               "source": "rendered chart"
             },
             {
@@ -489,7 +495,7 @@
               "source": "rendered chart"
             },
             {
-              "pod": "apps/connector-a",
+              "pod": "apps/connector-c",
               "cpu_m": 150.0,
               "memory_mi": 256.0,
               "source": "rendered chart"
@@ -498,12 +504,6 @@
               "pod": "apps/drift",
               "cpu_m": 100.0,
               "memory_mi": 384.0,
-              "source": "rendered chart"
-            },
-            {
-              "pod": "review/api",
-              "cpu_m": 100.0,
-              "memory_mi": 192.0,
               "source": "rendered chart"
             }
           ]
@@ -544,7 +544,7 @@
   },
   "caveats": [
     "headroom is judged per GROUP; the tightest single node is in each group's tightest_node_headroom_percent (flink-0 holds the 1.4-CPU TaskManager)",
-    "containers with no requests count 0: Prometheus's config-reloader (21.7 MiB; rendered by the operator with --config-reloader-cpu-request=0, checked against the kube-prometheus-stack 94.4.1 chart). Counted since D103 at the peaks seen on kind: the Flink operator's webhook container (448Mi; peak 442.6 MiB on one cluster, 206.7 on another), the Strimzi topic-operator (208Mi; 188.8 to 200.3 MiB) and cert-manager's three Pods (32Mi, 56Mi, 16Mi; 27.6, 49.5, 15.5 MiB). A peak is Prometheus's, scraped every 30 s",
+    "containers with no requests count 0: Prometheus's config-reloader (21.7 MiB; rendered by the operator with --config-reloader-cpu-request=0, checked against the kube-prometheus-stack 94.4.1 chart). Counted since D103 at the peaks seen on kind: the Flink operator's webhook container (448Mi; peak 442.6 MiB on one cluster, 206.7 on another), the Strimzi topic-operator (208Mi; 188.8 to 200.3 MiB) and cert-manager's three Pods (56Mi, 56Mi, 40Mi; 54.7, 52.2, 36.6 MiB, the highest of two cluster instances: the first one's 27.6, 49.5, 15.5 MiB missed a start-up spike) and the draft worker (480Mi; 457.9 MiB while drafting). A peak is Prometheus's, scraped every 30 s",
     "one-off Jobs (the Postgres seed) are not counted; init containers are (the larger of init and container sum, as the scheduler does)",
     "requests, not use: nothing here is measured on a running cluster",
     "EKS add-on requests and each node's allocatable are ESTIMATES",

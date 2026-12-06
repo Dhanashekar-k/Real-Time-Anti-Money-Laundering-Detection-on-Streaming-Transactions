@@ -527,8 +527,10 @@ def capacity(
             "kube-prometheus-stack 94.4.1 chart). Counted since D103 at the peaks seen on kind: "
             "the Flink operator's webhook container (448Mi; peak 442.6 MiB on one cluster, 206.7 "
             "on another), the Strimzi topic-operator (208Mi; 188.8 to 200.3 MiB) and "
-            "cert-manager's three Pods (32Mi, 56Mi, 16Mi; 27.6, 49.5, 15.5 MiB). A peak is "
-            "Prometheus's, scraped every 30 s",
+            "cert-manager's three Pods (56Mi, 56Mi, 40Mi; 54.7, 52.2, 36.6 MiB, the highest of two "
+            "cluster instances: the first one's 27.6, 49.5, 15.5 MiB missed a start-up spike) and "
+            "the draft worker (480Mi; 457.9 MiB while drafting). A peak is Prometheus's, scraped "
+            "every 30 s",
             "one-off Jobs (the Postgres seed) are not counted; init containers are (the larger "
             "of init and container sum, as the scheduler does)",
             "requests, not use: nothing here is measured on a running cluster",

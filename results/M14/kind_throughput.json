@@ -1,0 +1,368 @@
+{
+  "cluster": "kind",
+  "elapsed_minutes": 4.2,
+  "git_dirty": true,
+  "git_sha": "7bb925f7c01690ad7140d1c19ec2adf33de038b9",
+  "growth_fraction": 0.01,
+  "rates_asked": [
+    500,
+    2000,
+    6000
+  ],
+  "rates_run": [
+    500,
+    2000
+  ],
+  "results": [
+    {
+      "achieved_rate": 491.8,
+      "committed_group_lag": {
+        "by_group": {
+          "aml-features-r1206053007": {
+            "max_in_window": 58192.0,
+            "samples": [
+              [
+                -30.0,
+                30000.0
+              ],
+              [
+                -15.0,
+                30000.0
+              ],
+              [
+                0.0,
+                30000.0
+              ],
+              [
+                15.0,
+                35697.0
+              ],
+              [
+                30.0,
+                43061.0
+              ],
+              [
+                45.0,
+                50645.0
+              ],
+              [
+                60.0,
+                58192.0
+              ],
+              [
+                75.0,
+                60000.0
+              ],
+              [
+                90.0,
+                60000.0
+              ],
+              [
+                105.0,
+                60000.0
+              ],
+              [
+                120.0,
+                60000.0
+              ]
+            ]
+          },
+          "aml-features-r1206070457": {
+            "max_in_window": 696.0,
+            "samples": [
+              [
+                -30.0,
+                0.0
+              ],
+              [
+                -15.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                15.0,
+                696.0
+              ],
+              [
+                30.0,
+                497.0
+              ],
+              [
+                45.0,
+                521.0
+              ],
+              [
+                60.0,
+                516.0
+              ],
+              [
+                75.0,
+                0.0
+              ],
+              [
+                90.0,
+                0.0
+              ],
+              [
+                105.0,
+                0.0
+              ],
+              [
+                120.0,
+                0.0
+              ]
+            ]
+          }
+        },
+        "note": "the consumer groups' committed lag on tx.canonical: it moves at Flink's checkpoints (saw-tooth) and a group of an EARLIER Flink run keeps its last offsets, so its lag stays; recorded per group for reading, not used for the verdict"
+      },
+      "growth_rule": "slope > 0.01 x offered rate and lag_end > lag_start",
+      "job": "replay-t1206071946-all",
+      "job_seconds": 65.0,
+      "judged": true,
+      "lag_after_settle": 0.0,
+      "lag_end": 0.0,
+      "lag_grows": false,
+      "lag_samples": [
+        [
+          -30.0,
+          0.0
+        ],
+        [
+          -15.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          15.0,
+          0.0
+        ],
+        [
+          30.0,
+          0.0
+        ],
+        [
+          45.0,
+          0.0
+        ],
+        [
+          60.0,
+          0.0
+        ],
+        [
+          75.0,
+          0.0
+        ],
+        [
+          90.0,
+          0.0
+        ],
+        [
+          105.0,
+          0.0
+        ],
+        [
+          120.0,
+          0.0
+        ]
+      ],
+      "lag_samples_in_window": 5,
+      "lag_slope_per_s": 0.0,
+      "lag_start": 0.0,
+      "messages": 30000,
+      "offered_rate": 500,
+      "planned_messages": 30000,
+      "replayer_limited": false,
+      "replayer_seconds": 61.0,
+      "run_id": "t1206071946",
+      "settle_s": 45,
+      "slice": {
+        "from": "2022-09-07",
+        "to": "2022-09-08"
+      }
+    },
+    {
+      "achieved_rate": 1973.7,
+      "committed_group_lag": {
+        "by_group": {
+          "aml-features-r1206053007": {
+            "max_in_window": 161178.0,
+            "samples": [
+              [
+                -30.0,
+                60000.0
+              ],
+              [
+                -15.0,
+                60000.0
+              ],
+              [
+                0.0,
+                60000.0
+              ],
+              [
+                15.0,
+                71407.0
+              ],
+              [
+                30.0,
+                100706.0
+              ],
+              [
+                45.0,
+                130630.0
+              ],
+              [
+                60.0,
+                161178.0
+              ],
+              [
+                75.0,
+                180000.0
+              ],
+              [
+                90.0,
+                180000.0
+              ],
+              [
+                105.0,
+                180000.0
+              ],
+              [
+                120.0,
+                180000.0
+              ]
+            ]
+          },
+          "aml-features-r1206070457": {
+            "max_in_window": 71803.0,
+            "samples": [
+              [
+                -30.0,
+                0.0
+              ],
+              [
+                -15.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                15.0,
+                11407.0
+              ],
+              [
+                30.0,
+                31911.0
+              ],
+              [
+                45.0,
+                50077.0
+              ],
+              [
+                60.0,
+                71803.0
+              ],
+              [
+                75.0,
+                78430.0
+              ],
+              [
+                90.0,
+                65997.0
+              ],
+              [
+                105.0,
+                58350.0
+              ],
+              [
+                120.0,
+                33060.0
+              ]
+            ]
+          }
+        },
+        "note": "the consumer groups' committed lag on tx.canonical: it moves at Flink's checkpoints (saw-tooth) and a group of an EARLIER Flink run keeps its last offsets, so its lag stays; recorded per group for reading, not used for the verdict"
+      },
+      "growth_rule": "slope > 0.01 x offered rate and lag_end > lag_start",
+      "job": "replay-t1206072151-all",
+      "job_seconds": 64.0,
+      "judged": true,
+      "lag_after_settle": 3933.0,
+      "lag_end": 2802.0,
+      "lag_grows": true,
+      "lag_samples": [
+        [
+          -30.0,
+          0.0
+        ],
+        [
+          -15.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          15.0,
+          0.0
+        ],
+        [
+          30.0,
+          321.0
+        ],
+        [
+          45.0,
+          335.0
+        ],
+        [
+          60.0,
+          2802.0
+        ],
+        [
+          75.0,
+          870.0
+        ],
+        [
+          90.0,
+          4019.0
+        ],
+        [
+          105.0,
+          2220.0
+        ],
+        [
+          120.0,
+          3933.0
+        ]
+      ],
+      "lag_samples_in_window": 5,
+      "lag_slope_per_s": 39.59,
+      "lag_start": 0.0,
+      "messages": 120000,
+      "offered_rate": 2000,
+      "planned_messages": 120000,
+      "replayer_limited": false,
+      "replayer_seconds": 60.8,
+      "run_id": "t1206072151",
+      "settle_s": 45,
+      "slice": {
+        "from": "2022-09-08",
+        "to": "2022-09-09"
+      }
+    }
+  ],
+  "seconds_per_rate": 60,
+  "stopped_because": "the lag grew at 2000 msg/s",
+  "timestamp": "2026-12-06T07:23:57+00:00",
+  "what": "tx.canonical consumer lag at fixed replay rates; a local kind REHEARSAL, not an EKS measurement"
+}
