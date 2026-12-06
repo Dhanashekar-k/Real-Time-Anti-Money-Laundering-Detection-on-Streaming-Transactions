@@ -232,6 +232,28 @@ def judge(
     return why
 
 
+AGENT_ACTOR = "system:agent"  # the draft worker's audit actor (contracts/postgres_schema.sql)
+AGENT_AUDIT_SQL = (
+    f"SELECT action, count(*) FROM audit_log WHERE actor = '{AGENT_ACTOR}' "
+    "GROUP BY action ORDER BY action"
+)
+
+
+def agent_audit_rows(kubectl: pr.Kubectl) -> dict[str, Any]:
+    """The audit_log rows the draft worker wrote (actor `system:agent`), by action. The local
+    reference run had no worker, so these are not part of what the pipeline is compared on; any
+    other actor's extra row still shows as a difference."""
+    out = kubectl(
+        "exec", "-n", "aml", "postgres-0", "--", "psql", "-U", "postgres", "-d", "aml",
+        "-At", "-F", ",", "-c", AGENT_AUDIT_SQL, capture_output=True, text=True,
+    )  # fmt: skip
+    by_action = {}
+    for line in pr.text_of(out).strip().splitlines():
+        action, n = line.rsplit(",", 1)
+        by_action[action] = int(n)
+    return {"actor": AGENT_ACTOR, "rows": sum(by_action.values()), "by_action": by_action}
+
+
 def got_counts(
     committed: Mapping[str, Mapping[str, int]], pg: Mapping[str, int]
 ) -> dict[str, int | None]:
@@ -297,11 +319,13 @@ def build_report(
 
     committed = {t: pr.committed_counts(kubectl, t) for t in WATCH_TOPICS}
     pg = pr.pg_counts(kubectl)
+    agent = agent_audit_rows(kubectl)
+    pipeline_pg = {**pg, "audit_log": pg["audit_log"] - agent["rows"]}
     try:
         lag: Any = pr.consumer_lag(kubectl)
     except subprocess.CalledProcessError as exc:  # informational, never the reason for a FAIL
         lag = f"not read: {exc}"
-    comparison = pr.compare(expected, got_counts(committed, pg))
+    comparison = pr.compare(expected, got_counts(committed, pipeline_pg))
 
     jobs = replayer_jobs(kubectl)
     start, end = cs.read_replay_offsets(kubeconfig, run)
@@ -332,6 +356,11 @@ def build_report(
         "replayer_jobs": jobs,
         "committed_records": committed,
         "postgres_counts": pg,
+        "agent_audit_rows": agent,
+        "audit_log_compared_on": (
+            f"rows whose actor is not {AGENT_ACTOR!r} (total minus agent_audit_rows.rows); "
+            "the agent's rows are reported in agent_audit_rows"
+        ),
         "consumer_lag": lag,
         "consumer_lag_note": "informational: a read_committed consumer can sit one transaction "
         "marker behind the end offset, so a lag of a few per partition is not a stall",

@@ -45,6 +45,7 @@ class FakeCluster:
         self.features, self.features_control = 119017, 44
         self.scores = 119017
         self.pg = [19, 18, 18, 19]
+        self.agent_rows: dict[str, int] = {}  # action -> rows written by system:agent
         self.start = {}  # topic -> start offset of partition 0 (default 0)
         self.job_ok_after = 0  # samples before the Job reports succeeded
         self.moving = 0
@@ -102,6 +103,8 @@ class FakeCluster:
             return f"junk\n{records} {records} {records + control} 0\n"
         if "bank_thresholds" in line:
             return f"{self.thresholds}\n"
+        if "psql" in line and "actor = 'system:agent'" in line:
+            return "".join(f"{a},{n}\n" for a, n in self.agent_rows.items())
         if "psql" in line:
             return ",".join(str(x) for x in self.pg) + "\n"
         if "kafka-consumer-groups.sh" in line:
@@ -181,6 +184,30 @@ def test_a_matching_drained_run_passes_and_records_every_count(cluster, tmp_path
     assert record["consumer_lag"] == {"scorer-r1": {"tx.features": 1}, "alerts": {"tx.scores": 0}}
     assert record["drained"]["drained"] is True and record["kubernetes_server"] == "v1.36.4-eks"
     assert said[0].startswith("DRAINED, as this report defines it: drained = every replayer Job")
+
+
+def test_the_draft_workers_audit_rows_are_reported_not_compared(cluster, tmp_path) -> None:
+    """Session M14: the worker's 15 `draft_created` rows are in audit_log on the cluster and were
+    not in the local run. The pipeline's rows are compared; the worker's are reported apart."""
+    cluster.pg = [19, 18, 18, 19 + 15]
+    cluster.agent_rows = {"draft_created": 15}
+    record, _ = _report(cluster, tmp_path)
+    assert record["status"] == "PASS" and record["failures"] == []
+    assert record["postgres_counts"]["audit_log"] == 34  # the total is still recorded
+    assert record["comparison"]["rows"]["audit_log"] == {"equal": True, "expected": 19, "got": 19}
+    assert record["agent_audit_rows"] == {
+        "actor": "system:agent", "rows": 15, "by_action": {"draft_created": 15},
+    }  # fmt: skip
+
+
+def test_an_extra_audit_row_that_is_not_the_workers_still_fails(cluster, tmp_path) -> None:
+    cluster.pg = [19, 18, 18, 19 + 15 + 1]  # 15 from the worker and one from someone else
+    cluster.agent_rows = {"draft_created": 15}
+    record, _ = _report(cluster, tmp_path)
+    assert record["status"] == "FAIL"
+    assert record["failures"] == [
+        "counts differ from the local run: audit_log: expected 19, got 20"
+    ]
 
 
 def test_the_drained_definition_is_printed_and_recorded(cluster, tmp_path) -> None:
