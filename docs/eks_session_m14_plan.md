@@ -1,0 +1,85 @@
+# EKS session plan (M14): the whole system on min12, three banks
+
+Status: **a plan, nothing in it has been run on AWS.** It needs the owner's yes. Numbers marked
+ESTIMATE come from list prices or from request sums; nothing here is a measurement of EKS.
+
+## What `make cloud-up` creates (profile `min12`)
+
+`infra/terraform/envs/scale` (see its README): a VPC with 2 public subnets in 2 AZs, an internet
+gateway and an S3 gateway endpoint (no NAT, no load balancer); an EKS cluster `stream-aml-scale`
+(Kubernetes 1.36, control-plane logging off); five add-ons; **6 nodes, 12 vCPUs**: system 1 x
+m7i-flex.large, kafka 1 x m7i-flex.large (tainted), flink 2 x m7i-flex.large (tainted), apps
+2 x c7i-flex.large; IAM roles and **Pod Identity** associations for `flink`, `replayer`, `mlflow`
+and (M14) `agent`; **10 ECR repositories** (6 before M14); the scale S3 bucket. Helm then installs,
+in `infra/helm/releases.yaml` order: storage, cert-manager, strimzi, flink-operator, monitoring,
+dashboards, postgres, kafka, schema-registry, mlflow, flink-job, review, apps (replayer at replay).
+
+## Cost (ESTIMATE, list prices read 2026-12-03, `results/M14/node_budget_min12.json`)
+
+| | $/hour |
+|---|---|
+| 6 nodes | 0.5526 |
+| EKS control plane | 0.1000 |
+| EBS (6 x 20 GiB root + 100 GiB Kafka) | 0.0241 |
+| public IPv4 (6) | 0.0300 |
+| **total** | **0.7067** (0.7078 with Postgres' 10 GB PVC) |
+
+Expected total: **3 hours is about $2.12**; Session A's plan was 2.5 hours, $1.77. The meter runs
+from the end of `cloud-up` to the end of `cloud-down`. **Not in the figure:** cross-AZ transfer
+(the cost-guard review flags it as the likeliest overrun: the cluster spans 2 AZs with a single
+Kafka broker; its size was not measured), S3, ECR (10 images, 3.39 GB unpacked for linux/amd64,
+`results/M14/image_sizes_amd64.json`), CloudWatch, and the Claude API (soft cap $0.50 in the chart,
+at most $1.00 by the chart's ceiling; the console limit is the hard cap).
+
+## Why monitoring fits min12 now, when it "failed to schedule there in Session A"
+
+Session A's own record (`results/M09/eks_session_a.json`) does not say it failed to schedule:
+Prometheus, the operator, kube-state-metrics and the node-exporters were Running on the system
+node, and **Grafana was in CrashLoopBackOff (0/3, 30 restarts), cause not recorded**. On kind
+Grafana was **OOMKilled** at its 160 Mi limit (the 200 Mi of the common values would have been
+killed too: peak 290 to 314 MiB, sidecars 75 to 79 MiB plus a start-up spike). Now:
+- Grafana is sized from that peak (384 Mi; sidecars request 104 Mi, limit 256 Mi) in every profile;
+- **Grafana runs on the apps nodes on min12**, not the system node: with the Flink operator's
+  webhook container counted (it has no request in its chart; 207 to 443 MiB measured) the system
+  node had 11.9 % memory headroom, under the 15 % rule. With the move: system 20.2 %, apps 22.9 %;
+- capacity check: `FITS with headroom` (requests against an estimate of allocatable, not use).
+
+Still uncounted (no request): the Strimzi topic-operator (about 190 MiB on kind), cert-manager (123 MiB
+together), Prometheus' config-reloader (17 to 22 MiB).
+
+## Command order (the runbook is `docs/runbook_session_a.md`; M14 changes in bold)
+
+Before: clean tree at the commit to run; `aws login --profile stream-aml`; `make up`;
+`make cloud-preflight`; `make cloud-images-build` (all 10 images, local, free).
+1. `make cloud-up PROFILE=min12` (yes, then terraform's yes). The meter starts.
+2. `make cloud-images` (pushes 10 images).
+3. **`make cloud-llm-secret`** (owner only; the worker spends from the moment the Secret exists).
+4. `make cloud-deploy`.
+5. `make cloud-model-publish`.
+6. `make cloud-replay SETS="dataset=hi_small combined=true maxMessages=120000 from=2022-09-05 pacing.mode=rate pacing.value=3000"` (**one combined Job for the three banks**).
+7. `make cloud-report` (PASS or FAIL; **writes `results/M14/eks_session.json`**, not Session A's file).
+8. Shots (below), then `make cloud-port-forward` closed.
+9. Commit the results, `make cloud-down PROFILE=min12`, `make teardown-check`.
+
+2-hour rule from the runbook still applies.
+
+## Video shot list
+1. `kubectl get pods -A` (namespaces aml, kafka, monitoring, cert-manager): all Running/Completed, agent Running after the Secret.
+2. `kubectl get nodes -L group`: the six nodes and their groups.
+3. Flink UI (`make cloud-port-forward`): the job RUNNING, checkpoints completing.
+4. Grafana: the Pipeline dashboard moving during the replay; the Drift dashboard (**its PSI panels will be empty**: no day closes in a 120,000-message slice, shown on kind).
+5. Review UI: a case with a **Claude draft** visible (needs the Secret).
+6. The reconcile check: the `cloud-report` output with the counts against the local reference (120,000 canonical, 119,017 scores, 65 alerts, 64 cases, 64 case_jobs, 65 audit_log) and PASS.
+
+## OPTIONAL throughput step (not written yet; only if you say yes to it)
+Replay 2 or 3 fixed rates (for example 3,000, 6,000 and 10,000 msg/s on a fresh slice each, rates
+to be chosen with you), and after each record whether `tx.canonical`'s consumer lag stays flat or
+grows over the replay; write `results/M14/eks_throughput.json`. The collector does not exist yet;
+`cloud-report` samples lag only as information. Each rate adds a replay and its drain (minutes) to
+the meter; no claim beyond "at this rate the lag was flat/growing over this window".
+
+## Not done and why
+- The key-dependent kind steps (mapping assistant on Bank C, `make kind-llm-secret`, a Claude draft in the UI) were skipped: no key in the environment.
+- `make cloud-llm-secret` is yours only.
+- AWS was not touched.
+- The amd64 images are built (3.39 GB) but have never run.
