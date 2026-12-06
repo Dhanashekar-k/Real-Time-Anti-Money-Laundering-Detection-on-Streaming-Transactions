@@ -298,24 +298,35 @@ def test_the_report_renders_from_the_json_alone(walked):
     assert "50.0% (1/2)" in text and "TBD (not measured)" in text
     assert "attack-corrupted rate" in text and "strict rule understates robustness" in text
     assert "Does the cascade's trigger pick out the worse labels?" in text
-    block = m06_eval_render.readme_block({**doc, "dataset": "synthetic"})
-    for heading in ("Cost and quality by model", "what the validator guarantees",
+    # what the README used to carry (until M15) is part of the one report now
+    for heading in ("Cost and quality by model", "The guarantee, exactly.",
                     "Prompt injection", "Confusion matrices by coverage band"):  # fmt: skip
-        assert heading in block
-    assert "NOT pre-registered" in block and "**not** cover `open_questions`" in block
-    assert "an invented duration passes" in block and "are too narrow" in block
+        assert heading in text
+    assert "NOT pre-registered" in text and "**not** cover `open_questions`" in text
     assert "are too narrow" in text and "an invented duration passes" in text
 
 
-def test_only_the_marked_part_of_the_readme_is_replaced():
-    start, end = m06_eval_render.README_START, m06_eval_render.README_END
-    old = f"# title\n{start}\nold\n{end}\nafter\n"
-    new = m06_eval_render.update_readme(old, f"{start}\nnew\n{end}")
-    assert new == f"# title\n{start}\nnew\n{end}\nafter\n"
-    assert m06_eval_render.update_readme(new, f"{start}\nnew\n{end}") == new
-    for broken in ("no markers", f"{end}\n{start}", f"{start}{start}{end}"):
-        with pytest.raises(ValueError):
-            m06_eval_render.update_readme(broken, "x")
+def test_rendering_the_report_writes_docs_agent_eval_md_and_never_the_readme(
+    tmp_path, monkeypatch, walked
+):
+    """M15: the README is a front page; the report lives in docs/agent_eval.md only."""
+    doc = json.loads(json.dumps({
+        **walked.doc, "git_sha": "a" * 40, "run_git_sha": "b" * 40, "timestamp": "now",
+        "sample_git_sha": "d" * 40, "dataset": "hi_small",
+        "frozen_prompt_sha": "c" * 40, "effort": "low", "max_tokens": 8000,
+    }, default=str))  # fmt: skip
+    (tmp_path / "results" / "M06" / "hi_small").mkdir(parents=True)
+    (tmp_path / "results" / "M06" / "hi_small" / "agent_eval.json").write_text(json.dumps(doc))
+    (tmp_path / "docs").mkdir()
+    readme = tmp_path / "README.md"
+    readme.write_text("# front page\n<!-- m06-eval:start -->\nkept\n<!-- m06-eval:end -->\n")
+    monkeypatch.setattr(m06_eval_render, "ROOT", tmp_path)
+    assert m06_eval_render.main("hi_small") == 0
+    assert (tmp_path / "docs" / "agent_eval.md").read_text().startswith("# M06 agent eval")
+    assert (
+        readme.read_text() == "# front page\n<!-- m06-eval:start -->\nkept\n<!-- m06-eval:end -->\n"
+    )
+    assert not hasattr(m06_eval_render, "update_readme")
 
 
 def test_the_after_the_fact_analyses(walked):

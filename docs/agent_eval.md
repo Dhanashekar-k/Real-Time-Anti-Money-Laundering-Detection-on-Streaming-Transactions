@@ -85,6 +85,8 @@ The shown columns are 0 by construction: they check the pipeline, not the model.
 | calls with no draft | 0 | 0 | 0 | 0 | 0 | 0 |
 | amounts on an uncited tx | 4 | 0 | 0 | 0 | 0 | 0 |
 
+**The guarantee, exactly.** A case is marked ready only for a draft that passes the validator, so such a draft's cited transactions, accounts and amounts, and the numbers the validator checks in its summary, rationale and finding statements, trace to the evidence. The zero is by construction. Failed attempts are stored with their text, so the review UI must show only a passing draft. **Exception:** a number followed by a hop or time unit (`2-hop`, `within 3 hours`, `500 days`) is exempt from the number check, whatever its value: an invented duration passes, and these numbers are also left out of the ungrounded-number rate. The guarantee also does **not** cover `open_questions` or `evidence_limitations` (not checked), a vague unsupported claim such as "funds moved rapidly", or whether the pattern label is right. A rejected number is not necessarily false: a correct count written in prose is rejected too.
+
 ## Accuracy by coverage band and truncation (raw first attempt)
 
 **haiku**
