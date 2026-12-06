@@ -1,0 +1,64 @@
+{
+  "what": "read-only check of the Glue bucket after its size listing fell from 233 GiB to 55.67 GiB, and two Athena row counts on HI-Large (2026-12-06, ~18:10 ET)",
+  "bucket": "stream-aml-glue-<account> (account id left out)",
+  "versioning": "Enabled",
+  "current_versions_by_prefix_gib": {
+    "athena-results/": 2.48,
+    "landing/": 16.32,
+    "results/": 0.0,
+    "scripts/": 0.0,
+    "shuffle/": 9.01,
+    "warehouse/": 27.84,
+    "sum": 55.67
+  },
+  "noncurrent_versions": {
+    "shuffle/": {
+      "objects": 11320,
+      "gib": 177.66
+    },
+    "scripts/": {
+      "objects": 5,
+      "gib": 0.0
+    },
+    "athena-results/": {
+      "objects": 1,
+      "gib": 0.0
+    }
+  },
+  "delete_markers": {
+    "shuffle/": {
+      "count": 11320,
+      "all_created": "2026-12-06T00:00:00Z"
+    }
+  },
+  "reading": "55.67 + 177.66 = 233.33 GiB. Nothing was deleted: the lifecycle rule expire-shuffle-after-2-days put a delete marker on 11,320 shuffle/ objects at 2026-12-06 00:00 UTC, which hides them from a current-versions listing (what teardown-check sums). The 177.66 GiB are still stored as noncurrent versions until the rule noncurrent_days=1 removes them (S3 does this asynchronously; not yet done at 23:11 UTC). 583 shuffle/ objects (9.01 GiB, 2026-12-03) have no marker yet.",
+  "storage_cost_estimate_usd_per_month": {
+    "basis": "S3 Standard $0.023/GiB in ops/cloud_scale.S3_GB_MONTH (ESTIMATE, not from the bill)",
+    "what_teardown_check_prints": 1.28,
+    "all_versions_233.33_gib": 5.37,
+    "noncurrent_shuffle_only": 4.09,
+    "per_day_for_the_noncurrent_shuffle": 0.14
+  },
+  "lifecycle_rules_live": [
+    "expire-landing-after-7-days",
+    "expire-noncurrent-versions (3 days)",
+    "expire-shuffle-after-2-days",
+    "expire-athena-results (7 days)"
+  ],
+  "landing_note": "landing/ (2 objects, 16.32 GiB, the raw CSVs, last modified 2026-12-02/03) is still current: the 7-day rule reaches it on 2026-12-09 to 10; copy anything you need before that, or the HI-Large tables must be rebuilt from the CSVs.",
+  "athena": {
+    "workgroup": "stream-aml",
+    "database": "aml_hi_large",
+    "queries": "SELECT count(*) AS n_rows FROM aml_hi_large.<table>",
+    "raw_transactions": {
+      "n_rows": 179702229,
+      "data_scanned_bytes": 0
+    },
+    "features_tx": {
+      "n_rows": 179702229,
+      "data_scanned_bytes": 0
+    },
+    "same_as": "results/M09/hi_large/glue_validate.json (2026-12-03): 179,702,229 and 179,702,229",
+    "cost": "0 bytes scanned reported for both queries (the counts come from the Iceberg metadata); the bill was not read"
+  }
+}
