@@ -54,12 +54,15 @@ grafana:
       label: grafana_dashboard
       labelValue: "1"
       searchNamespace: ALL
-    resources:     # peaks 77.8 and 77.3 MiB on kind; they were OOMKilled at 48 Mi
+    # Sampled peaks 77.8 and 77.3 MiB (30 s scrape) on kind; OOMKilled at 48 Mi AND at 104 Mi (a
+    # start-up spike the scrape does not see). 256 Mi is the limit they ran under for 3 h without a
+    # kill, so that is the limit; the request is the sampled peak + 30 % (D103).
+    resources:
       requests:
         cpu: 10m
         memory: 104Mi
       limits:
-        memory: 104Mi
+        memory: 256Mi
 kube-state-metrics:
   resources:
     requests:
