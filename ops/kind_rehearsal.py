@@ -43,7 +43,7 @@ KIND_NODE_IMAGE = "kindest/node:v1.36.4"
 PROFILE = "kind"
 ATTESTATION = ROOT / "results" / "M05" / "hi_small" / "attestation.json"
 REFERENCE = pr.REFERENCE
-RESULT = ROOT / "results" / "M09" / "kind_rehearsal.json"
+RESULT = pr.result_path("kind_rehearsal.json")
 DATA_ROOT = Path(os.environ.get("AML_DATA_ROOT") or "/Volumes/Shekar_ssd/project_2")
 # the local stack's containers that are not needed here and hold ~5.5 GiB of Docker's 12 GiB
 LOCAL_CONTAINERS_TO_PAUSE = [

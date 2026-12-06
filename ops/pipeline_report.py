@@ -30,6 +30,15 @@ def reference_path() -> Path:
     return REFERENCE_OWNERS3 if len(banks.load().banks) > 2 else REFERENCE
 
 
+def result_path(name: str) -> Path:
+    """Where a report is written: Session A's two-bank records stay in results/M09 (never
+    overwritten); with three registered banks the M14 ones go to results/M14."""
+    from stream import banks
+
+    folder = "M14" if len(banks.load().banks) > 2 else "M09"
+    return ROOT / "results" / folder / name
+
+
 def reference_label(path: Path) -> str:
     key = "pipeline.after_1 and drain_1"
     return f"{path.relative_to(ROOT)}, {key}"

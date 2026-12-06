@@ -33,11 +33,24 @@ from typing import Any
 
 from ops import cloud_scale as cs
 from ops import pipeline_report as pr
+from stream import banks as _banks
 
 ROOT = cs.ROOT
-RESULT = ROOT / "results" / "M09" / "eks_session_a.json"
+RESULT = pr.result_path(
+    "eks_session_a.json" if len(_banks.load().banks) < 3 else "eks_session.json"
+)
 ATTESTATION = ROOT / "results" / "M05" / "hi_small" / "attestation.json"
-THRESHOLDS_SHA = ROOT / "infra" / "helm" / "postgres" / "files" / "bank_thresholds.csv.sha256"
+
+
+def _seed_file() -> str:
+    """The thresholds CSV the Postgres chart seeds (`seed.file`: A, B, C for three banks)."""
+    import yaml
+
+    values = yaml.safe_load((ROOT / "infra" / "helm" / "postgres" / "values.yaml").read_text())
+    return str(values["seed"]["file"])
+
+
+THRESHOLDS_SHA = ROOT / "infra" / "helm" / "postgres" / "files" / f"{_seed_file()}.sha256"
 ATTESTATION_CONFIGMAP = "scorer-attestation"
 WATCH_TOPICS = ("tx.canonical", "tx.features", "tx.scores")
 QUIET_S = 120  # several Flink checkpoint intervals and the alert service's poll cycles
@@ -157,7 +170,7 @@ def thresholds_check(kubectl: pr.Kubectl, sha_file: Path = THRESHOLDS_SHA) -> di
     digest = sha_file.read_text().split()[0] if sha_file.is_file() else None
     return {
         "rows_in_bank_thresholds": int(pr.text_of(out).strip()),
-        "loaded_from": "infra/helm/postgres/files/bank_thresholds.csv (sha256 checked before load)",
+        "loaded_from": f"infra/helm/postgres/files/{_seed_file()} (sha256 checked before load)",
         "csv_sha256": digest,
     }
 
