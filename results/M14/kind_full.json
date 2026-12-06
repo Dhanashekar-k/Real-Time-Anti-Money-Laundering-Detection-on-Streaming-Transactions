@@ -33,6 +33,93 @@
       "status": "OK"
     }
   },
+  "drafts": {
+    "a_drafted_case_through_the_review_api": {
+      "api": {
+        "model": "claude-sonnet-5-5",
+        "pattern_type": "NONE_EVIDENT",
+        "status": 200,
+        "validator_status": "pass"
+      },
+      "bank": "C",
+      "case_id": 1,
+      "other_bank": "A",
+      "other_bank_status": 404,
+      "ui_proxy": {
+        "model": "claude-sonnet-5-5",
+        "pattern_type": "NONE_EVIDENT",
+        "status": 200,
+        "validator_status": "pass"
+      }
+    },
+    "drafts": {
+      "by_model_status": [
+        {
+          "model": "claude-sonnet-5-5",
+          "n": 1,
+          "prompt_version": "v1",
+          "usd": 0.02215,
+          "validator_status": "fail"
+        },
+        {
+          "model": "claude-sonnet-5-5",
+          "n": 16,
+          "prompt_version": "v1",
+          "usd": 0.479712,
+          "validator_status": "pass"
+        }
+      ],
+      "cases_with_a_draft": 16,
+      "jobs": [
+        {
+          "attempts": 1,
+          "n": 16,
+          "status": "done"
+        },
+        {
+          "attempts": 0,
+          "n": 47,
+          "status": "queued"
+        },
+        {
+          "attempts": 1,
+          "n": 1,
+          "status": "queued"
+        }
+      ],
+      "stored_usd": 0.501862
+    },
+    "key_shaped_strings": {
+      "helm_releases_scanned": 13,
+      "lines_in_configmaps": 0,
+      "lines_in_helm_output": 0,
+      "lines_in_pod_logs": 0,
+      "lines_in_pod_specs": 0,
+      "lines_in_repo_files": 0,
+      "note": "counts of lines only; a key of another shape is not found by a pattern, but the Pod reads it from the Secret (secretKeyRef), so it is in no spec or value",
+      "pattern": "sk-ant-[A-Za-z0-9_-]{8,}",
+      "pods_scanned": 36
+    },
+    "log_lines_with_an_auth_error": 0,
+    "log_tail": [
+      "SqlCatalog detected a v0 schema (iceberg_type column missing). The catalog will operate in v0 mode. To migrate, set schema_version='v1'.",
+      "spend cap $0.50, already spent $0.382696"
+    ],
+    "not_checked": "a rendered page in a browser: the UI's nginx proxy returns the draft the page shows; no screenshot was taken",
+    "pod": [
+      {
+        "name": "agent-776d6d4775-jlxht",
+        "phase": "Running",
+        "restarts": 0
+      }
+    ],
+    "spend": {
+      "cap_usd": 0.5,
+      "over_cap_usd": 0.001862,
+      "reached_cap": true,
+      "stored_usd": 0.501862
+    }
+  },
   "drift": {
     "days_closed": 0.0,
     "log_tail": [],
@@ -99,7 +186,7 @@
     }
   },
   "git_dirty": true,
-  "git_sha": "b69cfbdaa1fa701c3d599b208c2acba7ee1bf029",
+  "git_sha": "4046300c8c46aa05abb0bf2ac5a3be5ce6cb4e88",
   "memory": {
     "containers": [
       {
@@ -1240,6 +1327,6 @@
     },
     "window": "40m"
   },
-  "timestamp": "2026-12-06T05:35:35+00:00",
+  "timestamp": "2026-12-06T06:53:26+00:00",
   "what": "the whole system on a local kind cluster (M14 part 2); no AWS call"
 }

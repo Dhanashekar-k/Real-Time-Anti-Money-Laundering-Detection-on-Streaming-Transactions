@@ -83,3 +83,28 @@ def test_every_dashboard_panel_query_is_found_in_the_repos_dashboards() -> None:
     assert sum(len(p) for p in found.values()) >= 20
     flat = [e for panels in found.values() for exprs in panels.values() for e in exprs]
     assert flat and all("$__" not in e for e in flat)  # Grafana's variables are replaced
+
+
+# --- the draft-worker check (pure parts) ----------------------------------------------------------
+
+
+def test_count_matching_lines_counts_lines_not_matches_and_never_returns_text():
+    pre = "sk-ant-"  # built here so that no key-shaped literal sits in the repo
+    text = f"ok\nkey {pre}api03-ABCDEFGH12345 here\n{pre}xx\n{pre}aaaaaaaaaa {pre}bbbbbbbbbb\n"
+    assert kf.count_matching_lines(text, kf.KEY_SHAPE) == 2  # the 2-character one is no key
+    assert kf.count_matching_lines("", kf.KEY_SHAPE) == 0
+
+
+def test_auth_error_pattern_finds_a_401_and_not_a_number_that_contains_one():
+    assert kf.count_matching_lines("HTTP 401 Unauthorized", kf.AUTH_ERROR) == 1
+    assert kf.count_matching_lines('{"type": "authentication_error"}', kf.AUTH_ERROR) == 1
+    assert kf.count_matching_lines("invalid x-api-key", kf.AUTH_ERROR) == 1
+    assert kf.count_matching_lines("took 14012 ms, cost 0.4010", kf.AUTH_ERROR) == 0
+
+
+def test_spend_against_cap_reports_the_overshoot_instead_of_hiding_it():
+    over = kf.spend_against_cap(0.501862, 0.50)
+    assert over["reached_cap"] is True
+    assert over["over_cap_usd"] == 0.001862
+    under = kf.spend_against_cap(0.38, 0.50)
+    assert under["reached_cap"] is False and under["over_cap_usd"] == 0.0

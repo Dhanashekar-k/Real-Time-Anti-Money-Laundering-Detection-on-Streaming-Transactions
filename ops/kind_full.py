@@ -21,6 +21,10 @@ forwards answer.
                 panels have series (one with none shows "No data"; the reason is not guessed)
     drift       (e) the drift monitor reads `tx.features` and `tx.scores` from the start: its
                 records_in_total against the topics' totals
+    drafts      the case-draft worker on kind: no auth error in its log, drafts stored by model, the
+                stored spend against the cap, a drafted case through the API and the UI's proxy,
+                and a COUNT of key-shaped strings in logs, Helm output, ConfigMaps, Pod specs and
+                results files (matches are counted, never printed)
     memory      the peak working-set memory of every container over `--window` against its request
                 (Prometheus `max_over_time` of cAdvisor's container_memory_working_set_bytes)
 
@@ -34,6 +38,8 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -142,6 +148,28 @@ def release_of(pod: str) -> str:
     while parts and (len(parts[-1]) in (5, 9, 10) and parts[-1].isalnum()):
         parts.pop()
     return "-".join(parts) or pod
+
+
+# Anthropic keys start `sk-ant-`; the scan counts lines with that shape, it never prints them. A key
+# of another shape would not be found by it, which is why the check also relies on where the key IS:
+# only the Secret's data (the Pod reads it through secretKeyRef).
+KEY_SHAPE = re.compile(r"sk-ant-[A-Za-z0-9_-]{8,}")
+AUTH_ERROR = re.compile(r"\b401\b|authentication_error|invalid x-api-key", re.IGNORECASE)
+
+
+def count_matching_lines(text: str, pattern: re.Pattern[str]) -> int:
+    return sum(1 for line in text.splitlines() if pattern.search(line))
+
+
+def spend_against_cap(stored_usd: float, cap_usd: float) -> dict[str, Any]:
+    """The soft cap: a call in flight when the total reaches the cap finishes, so the stored spend
+    may end a little over it (at most one case: `--workers 1`)."""
+    return {
+        "stored_usd": round(stored_usd, 6),
+        "cap_usd": cap_usd,
+        "over_cap_usd": round(max(stored_usd - cap_usd, 0.0), 6),
+        "reached_cap": stored_usd >= cap_usd,
+    }
 
 
 # --- thin IO --------------------------------------------------------------------
@@ -346,6 +374,127 @@ def check_panels(window: str) -> dict[str, Any]:
     return {"window": window, "dashboards": result}
 
 
+def _psql(sql: str) -> str:
+    cmd = 'PGPASSWORD="$POSTGRES_PASSWORD" psql -At -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "$0"'
+    return kr._text(kr.kubectl("-n", "aml", "exec", "postgres-0", "--", "sh", "-c", cmd, sql,
+                               capture_output=True, text=True)).strip()  # fmt: skip
+
+
+def _key_shaped_counts() -> dict[str, Any]:
+    kr.guard_cluster()
+    pods = _pods()["items"]
+    in_logs = 0
+    for pod in pods:
+        meta = pod["metadata"]
+        try:
+            out = kr._text(
+                kr.kubectl("-n", meta["namespace"], "logs", meta["name"], "--all-containers",
+                           "--tail=-1", capture_output=True, text=True)
+            )  # fmt: skip
+        except subprocess.CalledProcessError:  # a Pod with no log yet: nothing to scan
+            out = ""
+        in_logs += count_matching_lines(out, KEY_SHAPE)
+    helm_hits, releases = 0, 0
+    helm = ["helm", "--kubeconfig", str(kr.KUBECONFIG)]
+    listed = subprocess.run([*helm, "list", "-A", "-o", "json"], capture_output=True, text=True,
+                            check=True).stdout  # fmt: skip
+    for rel in json.loads(listed):
+        releases += 1
+        out = subprocess.run([*helm, "-n", rel["namespace"], "get", "all", rel["name"]],
+                             capture_output=True, text=True).stdout  # fmt: skip
+        helm_hits += count_matching_lines(out, KEY_SHAPE)
+    cms = kr._text(kr.kubectl("get", "cm", "-A", "-o", "json", capture_output=True, text=True))
+    specs = json.dumps(_pods(), indent=1)
+    files = 0
+    suffixes = {".json", ".jsonl", ".md", ".yaml", ".yml", ".py", ".txt", ".log", ".csv"}
+    for folder in ("results", "docs", "config", "infra", "services", "ops", "tools"):
+        for path in (ROOT / folder).rglob("*"):
+            if path.is_file() and path.suffix in suffixes:
+                files += count_matching_lines(path.read_text(errors="ignore"), KEY_SHAPE)
+    return {
+        "pattern": KEY_SHAPE.pattern,
+        "pods_scanned": len(pods), "lines_in_pod_logs": in_logs,
+        "helm_releases_scanned": releases, "lines_in_helm_output": helm_hits,
+        "lines_in_configmaps": count_matching_lines(cms, KEY_SHAPE),
+        "lines_in_pod_specs": count_matching_lines(specs, KEY_SHAPE),
+        "lines_in_repo_files": files,
+        "note": "counts of lines only; a key of another shape is not found by a pattern, but the "
+        "Pod reads it from the Secret (secretKeyRef), so it is in no spec or value",
+    }  # fmt: skip
+
+
+def check_drafts() -> dict[str, Any]:
+    agent = json.loads(kr._text(kr.kubectl("-n", "aml", "get", "deploy", "agent", "-o", "json",
+                                           capture_output=True, text=True)))  # fmt: skip
+    args = agent["spec"]["template"]["spec"]["containers"][0]["args"]
+    cap = float(args[args.index("--max-usd") + 1])
+    log = kr._text(kr.kubectl("-n", "aml", "logs", "deploy/agent", "--tail=-1",
+                              capture_output=True, text=True))  # fmt: skip
+    pods = json.loads(kr._text(kr.kubectl("-n", "aml", "get", "pods", "-l",
+                                          "app.kubernetes.io/name=agent", "-o", "json",
+                                          capture_output=True, text=True)))["items"]  # fmt: skip
+    stats = json.loads(_psql(
+        "select json_build_object("
+        "'by_model_status', (select json_agg(r) from (select model, prompt_version,"
+        " validator_status, count(*) n, round(sum(cost_usd),6) usd from case_drafts"
+        " group by 1,2,3 order by 1,2,3) r),"
+        "'cases_with_a_draft', (select count(distinct case_id) from case_drafts),"
+        "'stored_usd', (select coalesce(sum(cost_usd),0) from case_drafts),"
+        "'jobs', (select json_agg(r) from (select status, attempts, count(*) n from case_jobs"
+        " group by 1,2 order by 1,2) r))"))  # fmt: skip
+    drafted = _psql(
+        "select d.case_id || ' ' || c.bank_id from case_drafts d join cases c using(case_id)"
+        " where d.validator_status = 'pass' order by d.case_id limit 1"
+    ).split()
+    one: dict[str, Any] = {}
+    if drafted:
+        case_id, bank = drafted
+        hdr = {"X-Reviewer": "kind-full-check", "X-Bank": bank}
+        other = next(b for b in ("A", "B", "C") if b != bank)
+        for name, base in (("api", API), ("ui_proxy", f"{UI}/api")):
+            req = urllib.request.Request(f"{base}/cases/{case_id}?mode=assisted", headers=hdr)
+            with urllib.request.urlopen(req, timeout=15) as resp:  # noqa: S310 - loopback only
+                body = json.loads(resp.read())
+                code = resp.status
+            dr = body.get("draft") or {}
+            one[name] = {"status": code, "model": dr.get("model"),
+                         "validator_status": dr.get("validator_status"),
+                         "pattern_type": dr.get("pattern_type")}  # fmt: skip
+        try:
+            urllib.request.urlopen(
+                urllib.request.Request(  # noqa: S310
+                    f"{API}/cases/{case_id}?mode=assisted",
+                    headers={"X-Reviewer": "kind-full-check", "X-Bank": other},
+                ),
+                timeout=15,
+            )
+            other_status = 200
+        except urllib.error.HTTPError as exc:
+            other_status = exc.code
+        one.update(case_id=int(case_id), bank=bank, other_bank=other,
+                   other_bank_status=other_status)  # fmt: skip
+    return {
+        "pod": [
+            {
+                "name": p["metadata"]["name"],
+                "phase": p["status"]["phase"],
+                "restarts": sum(
+                    c["restartCount"] for c in p["status"].get("containerStatuses", [])
+                ),
+            }
+            for p in pods
+        ],  # fmt: skip
+        "log_lines_with_an_auth_error": count_matching_lines(log, AUTH_ERROR),
+        "log_tail": log.splitlines()[-5:],
+        "drafts": stats,
+        "spend": spend_against_cap(float(stats["stored_usd"]), cap),
+        "a_drafted_case_through_the_review_api": one,
+        "key_shaped_strings": _key_shaped_counts(),
+        "not_checked": "a rendered page in a browser: the UI's nginx proxy returns the draft the "
+        "page shows; no screenshot was taken",
+    }
+
+
 def check_memory(window: str) -> dict[str, Any]:
     requests = requests_by_container(_pods())
     result = prom(
@@ -376,7 +525,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument(
         "check",
-        choices=["forwards", "monitoring", "dashboards", "panels", "drift", "memory", "show"],
+        choices=[
+            "forwards",
+            "monitoring",
+            "dashboards",
+            "panels",
+            "drift",
+            "drafts",
+            "memory",
+            "show",
+        ],
     )
     p.add_argument("--window", default="3h")
     args = p.parse_args(argv)
@@ -386,7 +544,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         fn = {
             "forwards": check_forwards, "monitoring": check_monitoring,
-            "dashboards": check_dashboards, "drift": check_drift,
+            "dashboards": check_dashboards, "drift": check_drift, "drafts": check_drafts,
             "memory": lambda: check_memory(args.window),
             "panels": lambda: check_panels(args.window),
         }[args.check]  # fmt: skip
