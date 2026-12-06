@@ -1,8 +1,8 @@
 # kind rehearsal: one node, native-arch images loaded into it, the local catalog; no S3.
 # The Docker VM holds 11.9 GiB and the node's requests were 98 % of it with the replayer Pod still to
 # place (2026-12-06): the webhook container's request (448Mi on EKS, where the capacity check needs it
-# counted) is dropped here. On kind a request only decides scheduling; its real peak (442.6 MiB) is in
-# results/M14/kind_full.json and the table flags it over request. (D103)
+# counted) is dropped here. On kind a request only decides scheduling; its real peaks (442.6 and
+# 206.7 MiB on two clusters, D103) are in the memory table, which flags it over request.
 operatorPod:
   webhook:
     resources:

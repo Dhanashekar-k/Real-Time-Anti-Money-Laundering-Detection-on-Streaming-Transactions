@@ -1,7 +1,7 @@
 {
-  "git_sha": "39e9b1a22861e126053437279810250035bc03ea",
+  "git_sha": "b69cfbdaa1fa701c3d599b208c2acba7ee1bf029",
   "image_tag": "a81d6d6d78cc084907de4468a1f5c052744f6fdb",
-  "timestamp": "2026-12-06T05:28:52+00:00",
+  "timestamp": "2026-12-06T05:34:31+00:00",
   "what": "kind rehearsal of Session A: no AWS call, native-arch images, local catalog",
   "slice": {
     "from": "2022-09-05",
@@ -15,40 +15,40 @@
   "kubernetes_server": "v1.36.4",
   "kind_node_image": "kindest/node:v1.36.4",
   "topic_totals": {
-    "tx.canonical": 0,
-    "tx.features": 0,
-    "tx.scores": 0
+    "tx.canonical": 120000,
+    "tx.features": 119065,
+    "tx.scores": 119017
   },
   "committed_records": {
     "tx.canonical": {
-      "records": 0,
-      "distinct_keys": 0,
-      "end_offsets": 0,
+      "records": 120000,
+      "distinct_keys": 49623,
+      "end_offsets": 120000,
       "start_offsets": 0,
       "control_records": 0
     },
     "tx.features": {
-      "records": 0,
-      "distinct_keys": 0,
-      "end_offsets": 0,
+      "records": 119017,
+      "distinct_keys": 119017,
+      "end_offsets": 119065,
       "start_offsets": 0,
-      "control_records": 0
+      "control_records": 48
     },
     "tx.scores": {
-      "records": 0,
-      "distinct_keys": 0,
-      "end_offsets": 0,
+      "records": 119017,
+      "distinct_keys": 119017,
+      "end_offsets": 119017,
       "start_offsets": 0,
       "control_records": 0
     }
   },
-  "features_minus_scores": 0,
+  "features_minus_scores": 48,
   "comparison": {
     "rows": {
       "canonical": {
         "expected": 120000,
-        "got": 0,
-        "equal": false
+        "got": 120000,
+        "equal": true
       },
       "features": {
         "expected": null,
@@ -57,33 +57,33 @@
       },
       "scores": {
         "expected": 119017,
-        "got": 0,
-        "equal": false
+        "got": 119017,
+        "equal": true
       },
       "alerts": {
         "expected": 65,
-        "got": 0,
-        "equal": false
+        "got": 65,
+        "equal": true
       },
       "cases": {
         "expected": 64,
-        "got": 0,
-        "equal": false
+        "got": 64,
+        "equal": true
       },
       "case_jobs": {
         "expected": 64,
-        "got": 0,
-        "equal": false
+        "got": 64,
+        "equal": true
       },
       "audit_log": {
         "expected": 65,
-        "got": 0,
-        "equal": false
+        "got": 65,
+        "equal": true
       }
     },
-    "all_equal": false
+    "all_equal": true
   },
-  "equal_to_local_run": false,
+  "equal_to_local_run": true,
   "image_sizes_in_kind_node_arm64": {
     "agent": "233MB",
     "alerts": "103MB",
@@ -96,44 +96,45 @@
     "scorer": "815MB",
     "ui": "23.3MB"
   },
-  "seconds": 72,
+  "seconds": 127,
   "pods": [
-    "NAMESPACE            NAME                                                   READY   STATUS                       RESTARTS   AGE   IP            NODE                       NOMINATED NODE   READINESS GATES",
-    "aml                  agent-6b8cc97fd6-qfdwv                                 0/1     CreateContainerConfigError   0          21m   10.244.0.30   stream-aml-control-plane   <none>           <none>",
-    "aml                  alerts-675f6c88cc-g6g5x                                1/1     Running                      0          21m   10.244.0.29   stream-aml-control-plane   <none>           <none>",
-    "aml                  api-c476575cd-6d54n                                    1/1     Running                      0          21m   10.244.0.26   stream-aml-control-plane   <none>           <none>",
-    "aml                  connector-a-7d94d9bd98-8fbr7                           1/1     Running                      0          21m   10.244.0.31   stream-aml-control-plane   <none>           <none>",
-    "aml                  connector-b-6bc9494fb8-c9qnv                           1/1     Running                      0          21m   10.244.0.33   stream-aml-control-plane   <none>           <none>",
-    "aml                  connector-c-554c48d846-rqddt                           1/1     Running                      0          21m   10.244.0.28   stream-aml-control-plane   <none>           <none>",
-    "aml                  drift-8686d6784c-zhjlm                                 1/1     Running                      0          21m   10.244.0.32   stream-aml-control-plane   <none>           <none>",
-    "aml                  features-6f8849764b-7x9p9                              1/1     Running                      0          22m   10.244.0.24   stream-aml-control-plane   <none>           <none>",
-    "aml                  features-taskmanager-1-1                               1/1     Running                      0          21m   10.244.0.25   stream-aml-control-plane   <none>           <none>",
-    "aml                  flink-kubernetes-operator-787cb8bb57-dn7qx             2/2     Running                      0          26m   10.244.0.10   stream-aml-control-plane   <none>           <none>",
-    "aml                  mlflow-c89dc6bf7-t7jrx                                 1/1     Running                      0          22m   10.244.0.23   stream-aml-control-plane   <none>           <none>",
-    "aml                  postgres-0                                             1/1     Running                      0          25m   10.244.0.16   stream-aml-control-plane   <none>           <none>",
-    "aml                  replay-r1206050739-all-m2kpg                           0/1     Pending                      0          21m   <none>        <none>                     <none>           <none>",
-    "aml                  schema-registry-57c85886f9-8bbnz                       1/1     Running                      0          23m   10.244.0.22   stream-aml-control-plane   <none>           <none>",
-    "aml                  scorer-cd998cbdb-qgxsd                                 1/1     Running                      0          21m   10.244.0.34   stream-aml-control-plane   <none>           <none>",
-    "aml                  ui-f5cd575c9-6xrmm                                     1/1     Running                      0          21m   10.244.0.27   stream-aml-control-plane   <none>           <none>",
-    "cert-manager         cert-manager-55bb6b47cf-ffjwx                          1/1     Running                      0          27m   10.244.0.7    stream-aml-control-plane   <none>           <none>",
-    "cert-manager         cert-manager-cainjector-7c84589448-sbmzn               1/1     Running                      0          27m   10.244.0.5    stream-aml-control-plane   <none>           <none>",
-    "cert-manager         cert-manager-webhook-7949787cd9-jhvv4                  1/1     Running                      0          27m   10.244.0.6    stream-aml-control-plane   <none>           <none>",
-    "kafka                aml-dual-0                                             1/1     Running                      0          24m   10.244.0.19   stream-aml-control-plane   <none>           <none>",
-    "kafka                aml-entity-operator-65cc764b57-cz9rp                   1/1     Running                      0          24m   10.244.0.20   stream-aml-control-plane   <none>           <none>",
-    "kafka                aml-kafka-exporter-8bcd949fc-v64f7                     1/1     Running                      0          23m   10.244.0.21   stream-aml-control-plane   <none>           <none>",
-    "kafka                strimzi-cluster-operator-7cfdf9b476-f2zfk              1/1     Running                      0          27m   10.244.0.9    stream-aml-control-plane   <none>           <none>",
-    "kube-system          coredns-589f44dc88-b7bwg                               1/1     Running                      0          32m   10.244.0.4    stream-aml-control-plane   <none>           <none>",
-    "kube-system          coredns-589f44dc88-k5nln                               1/1     Running                      0          32m   10.244.0.2    stream-aml-control-plane   <none>           <none>",
-    "kube-system          etcd-stream-aml-control-plane                          1/1     Running                      0          32m   172.18.0.2    stream-aml-control-plane   <none>           <none>",
-    "kube-system          kindnet-7mv97                                          1/1     Running                      0          32m   172.18.0.2    stream-aml-control-plane   <none>           <none>",
-    "kube-system          kube-apiserver-stream-aml-control-plane                1/1     Running                      0          32m   172.18.0.2    stream-aml-control-plane   <none>           <none>",
-    "kube-system          kube-controller-manager-stream-aml-control-plane       1/1     Running                      0          32m   172.18.0.2    stream-aml-control-plane   <none>           <none>",
-    "kube-system          kube-proxy-2gm9f                                       1/1     Running                      0          32m   172.18.0.2    stream-aml-control-plane   <none>           <none>",
-    "kube-system          kube-scheduler-stream-aml-control-plane                1/1     Running                      0          32m   172.18.0.2    stream-aml-control-plane   <none>           <none>",
-    "local-path-storage   local-path-provisioner-56c4685b7c-stv48                1/1     Running                      0          32m   10.244.0.3    stream-aml-control-plane   <none>           <none>",
-    "monitoring           monitoring-grafana-796c6d6bcb-s2sx9                    3/3     Running                      0          26m   10.244.0.13   stream-aml-control-plane   <none>           <none>",
-    "monitoring           monitoring-kube-prometheus-operator-79dc95967c-24j47   1/1     Running                      0          26m   10.244.0.12   stream-aml-control-plane   <none>           <none>",
-    "monitoring           monitoring-kube-state-metrics-55757f5bc4-nbzxj         1/1     Running                      0          26m   10.244.0.11   stream-aml-control-plane   <none>           <none>",
-    "monitoring           prometheus-monitoring-kube-prometheus-prometheus-0     2/2     Running                      0          26m   10.244.0.14   stream-aml-control-plane   <none>           <none>"
+    "NAMESPACE            NAME                                                   READY   STATUS                       RESTARTS   AGE     IP            NODE                       NOMINATED NODE   READINESS GATES",
+    "aml                  agent-6b8cc97fd6-qfdwv                                 0/1     CreateContainerConfigError   0          27m     10.244.0.30   stream-aml-control-plane   <none>           <none>",
+    "aml                  alerts-675f6c88cc-g6g5x                                1/1     Running                      0          27m     10.244.0.29   stream-aml-control-plane   <none>           <none>",
+    "aml                  api-c476575cd-6d54n                                    1/1     Running                      0          27m     10.244.0.26   stream-aml-control-plane   <none>           <none>",
+    "aml                  connector-a-7d94d9bd98-8fbr7                           1/1     Running                      0          27m     10.244.0.31   stream-aml-control-plane   <none>           <none>",
+    "aml                  connector-b-6bc9494fb8-c9qnv                           1/1     Running                      0          27m     10.244.0.33   stream-aml-control-plane   <none>           <none>",
+    "aml                  connector-c-554c48d846-rqddt                           1/1     Running                      0          27m     10.244.0.28   stream-aml-control-plane   <none>           <none>",
+    "aml                  drift-8686d6784c-zhjlm                                 1/1     Running                      0          27m     10.244.0.32   stream-aml-control-plane   <none>           <none>",
+    "aml                  features-5fb4cc7bc7-slkrz                              1/1     Running                      0          3m47s   10.244.0.38   stream-aml-control-plane   <none>           <none>",
+    "aml                  features-taskmanager-1-1                               1/1     Running                      0          3m9s    10.244.0.39   stream-aml-control-plane   <none>           <none>",
+    "aml                  flink-kubernetes-operator-784d696f4c-sld9g             2/2     Running                      0          4m19s   10.244.0.35   stream-aml-control-plane   <none>           <none>",
+    "aml                  mlflow-c89dc6bf7-t7jrx                                 1/1     Running                      0          28m     10.244.0.23   stream-aml-control-plane   <none>           <none>",
+    "aml                  postgres-0                                             1/1     Running                      0          31m     10.244.0.16   stream-aml-control-plane   <none>           <none>",
+    "aml                  postgres-seed-thresholds-zkdq5                         0/1     Completed                    0          3m55s   10.244.0.37   stream-aml-control-plane   <none>           <none>",
+    "aml                  replay-r1206053139-all-psn5h                           0/1     Completed                    0          2m52s   10.244.0.40   stream-aml-control-plane   <none>           <none>",
+    "aml                  schema-registry-57c85886f9-8bbnz                       1/1     Running                      0          28m     10.244.0.22   stream-aml-control-plane   <none>           <none>",
+    "aml                  scorer-cd998cbdb-qgxsd                                 1/1     Running                      0          27m     10.244.0.34   stream-aml-control-plane   <none>           <none>",
+    "aml                  ui-f5cd575c9-6xrmm                                     1/1     Running                      0          27m     10.244.0.27   stream-aml-control-plane   <none>           <none>",
+    "cert-manager         cert-manager-55bb6b47cf-ffjwx                          1/1     Running                      0          32m     10.244.0.7    stream-aml-control-plane   <none>           <none>",
+    "cert-manager         cert-manager-cainjector-7c84589448-sbmzn               1/1     Running                      0          32m     10.244.0.5    stream-aml-control-plane   <none>           <none>",
+    "cert-manager         cert-manager-webhook-7949787cd9-jhvv4                  1/1     Running                      0          32m     10.244.0.6    stream-aml-control-plane   <none>           <none>",
+    "kafka                aml-dual-0                                             1/1     Running                      0          30m     10.244.0.19   stream-aml-control-plane   <none>           <none>",
+    "kafka                aml-entity-operator-65cc764b57-cz9rp                   1/1     Running                      0          29m     10.244.0.20   stream-aml-control-plane   <none>           <none>",
+    "kafka                aml-kafka-exporter-8bcd949fc-v64f7                     1/1     Running                      0          29m     10.244.0.21   stream-aml-control-plane   <none>           <none>",
+    "kafka                strimzi-cluster-operator-7cfdf9b476-f2zfk              1/1     Running                      0          32m     10.244.0.9    stream-aml-control-plane   <none>           <none>",
+    "kube-system          coredns-589f44dc88-b7bwg                               1/1     Running                      0          37m     10.244.0.4    stream-aml-control-plane   <none>           <none>",
+    "kube-system          coredns-589f44dc88-k5nln                               1/1     Running                      0          37m     10.244.0.2    stream-aml-control-plane   <none>           <none>",
+    "kube-system          etcd-stream-aml-control-plane                          1/1     Running                      0          37m     172.18.0.2    stream-aml-control-plane   <none>           <none>",
+    "kube-system          kindnet-7mv97                                          1/1     Running                      0          37m     172.18.0.2    stream-aml-control-plane   <none>           <none>",
+    "kube-system          kube-apiserver-stream-aml-control-plane                1/1     Running                      0          37m     172.18.0.2    stream-aml-control-plane   <none>           <none>",
+    "kube-system          kube-controller-manager-stream-aml-control-plane       1/1     Running                      0          37m     172.18.0.2    stream-aml-control-plane   <none>           <none>",
+    "kube-system          kube-proxy-2gm9f                                       1/1     Running                      0          37m     172.18.0.2    stream-aml-control-plane   <none>           <none>",
+    "kube-system          kube-scheduler-stream-aml-control-plane                1/1     Running                      0          37m     172.18.0.2    stream-aml-control-plane   <none>           <none>",
+    "local-path-storage   local-path-provisioner-56c4685b7c-stv48                1/1     Running                      0          37m     10.244.0.3    stream-aml-control-plane   <none>           <none>",
+    "monitoring           monitoring-grafana-7c77555647-dbsdh                    3/3     Running                      0          4m7s    10.244.0.36   stream-aml-control-plane   <none>           <none>",
+    "monitoring           monitoring-kube-prometheus-operator-79dc95967c-24j47   1/1     Running                      0          31m     10.244.0.12   stream-aml-control-plane   <none>           <none>",
+    "monitoring           monitoring-kube-state-metrics-55757f5bc4-nbzxj         1/1     Running                      0          31m     10.244.0.11   stream-aml-control-plane   <none>           <none>",
+    "monitoring           prometheus-monitoring-kube-prometheus-prometheus-0     2/2     Running                      0          31m     10.244.0.14   stream-aml-control-plane   <none>           <none>"
   ]
 }

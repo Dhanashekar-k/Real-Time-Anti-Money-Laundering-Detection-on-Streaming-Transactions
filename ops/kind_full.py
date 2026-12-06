@@ -1,6 +1,6 @@
 """What the whole system on kind shows (M14 part 2): one JSON, `results/M14/kind_full.json`.
 
-    python -m ops.kind_full forwards|monitoring|dashboards|drift|memory|show [--window 3h]
+    python -m ops.kind_full forwards|monitoring|dashboards|panels|drift|memory|show [--window 3h]
 
 Each subcommand reads the running kind cluster and writes ITS section of the JSON (the others are
 kept), so the evidence can be collected in the order the rehearsal runs. Nothing is typed in: every
@@ -17,6 +17,8 @@ forwards answer.
                 PodMonitor is a Prometheus target and is up
     dashboards  (d) both dashboards are in Grafana (loaded through the sidecar) and their
                 datasource answers a query
+    panels      every dashboard panel's query run against Prometheus over `--window`: which
+                panels have series (one with none shows "No data"; the reason is not guessed)
     drift       (e) the drift monitor reads `tx.features` and `tx.scores` from the start: its
                 records_in_total against the topics' totals
     memory      the peak working-set memory of every container over `--window` against its request
@@ -33,10 +35,12 @@ import argparse
 import base64
 import json
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
 from ops import kind_rehearsal as kr
@@ -49,6 +53,7 @@ GRAFANA = "http://127.0.0.1:13000"
 UI = "http://127.0.0.1:18080"
 API = "http://127.0.0.1:18000"
 FLINK = "http://127.0.0.1:18081"
+DASHBOARD_DIR = kr.ROOT / "infra" / "compose" / "grafana" / "dashboards"
 DASHBOARDS = ("pipeline", "drift")  # infra/compose/grafana/dashboards/<name>.json
 MIB = 1024 * 1024
 
@@ -281,11 +286,13 @@ def check_drift() -> dict[str, Any]:
     # committed DATA records (read_committed, what the monitor reads), not end offsets: those also
     # count the transaction control records of the exactly-once Flink sink
     committed = {t: kr.committed_counts(t) for t in ("tx.features", "tx.scores")}
+    closed = prom("drift_days_closed_total")
     topics = {t: int(c["records"]) for t, c in committed.items()}
     log = kr._text(kr.kubectl("-n", "aml", "logs", "deploy/drift", "--tail", "40",
                               capture_output=True, text=True))  # fmt: skip
     return {
         "records_in_total": in_total,
+        "days_closed": float(closed[0]["value"][1]) if closed else None,
         "topic_committed_records": topics,
         "topic_end_offsets": {t: int(c["end_offsets"]) for t, c in committed.items()},
         "read_from_the_start": {t: (in_total.get(t) == topics[t]) for t in topics},
@@ -293,6 +300,50 @@ def check_drift() -> dict[str, Any]:
         "has read every committed record the topic holds (read_committed)",
         "log_tail": log.splitlines()[-10:],
     }
+
+
+def dashboard_queries(folder: Path | None = None) -> dict[str, dict[str, list[str]]]:
+    """{dashboard title: {panel title: [expr, ...]}} from the repo's dashboard JSON (what Grafana
+    loads), with Grafana's interval variables replaced."""
+    out: dict[str, dict[str, list[str]]] = {}
+
+    def walk(panels: Sequence[Mapping[str, Any]]) -> Any:
+        for pnl in panels:
+            yield pnl
+            yield from walk(pnl.get("panels", []))
+
+    for path in sorted((folder or DASHBOARD_DIR).glob("*.json")):
+        doc = json.loads(path.read_text())
+        panels: dict[str, list[str]] = {}
+        for pnl in walk(doc.get("panels", [])):
+            for tgt in pnl.get("targets", []):
+                if tgt.get("expr"):
+                    expr = tgt["expr"].replace("$__rate_interval", "1m")
+                    expr = expr.replace("$__interval", "1m").replace("$__range", "3h")
+                    panels.setdefault(pnl.get("title", "?"), []).append(expr)
+        out[doc["title"]] = panels
+    return out
+
+
+def check_panels(window: str) -> dict[str, Any]:
+    secs = {"m": 60, "h": 3600, "d": 86400}[window[-1]] * int(window[:-1])
+    end = time.time()
+    result: dict[str, Any] = {}
+    for title, panels in dashboard_queries().items():
+        rows = {}
+        for panel, exprs in panels.items():
+            counts = []
+            for expr in exprs:
+                got = _get(f"{PROM}/api/v1/query_range?" + urllib.parse.urlencode(
+                    {"query": expr, "start": end - secs, "end": end, "step": 30}))  # fmt: skip
+                counts.append(len(got["data"]["result"]) if got["status"] == "success" else -1)
+            rows[panel] = {"series_per_query": counts, "has_data": any(c > 0 for c in counts)}
+        result[title] = {
+            "panels": rows,
+            "with_data": sum(r["has_data"] for r in rows.values()),
+            "without_data": [p for p, r in rows.items() if not r["has_data"]],
+        }
+    return {"window": window, "dashboards": result}
 
 
 def check_memory(window: str) -> dict[str, Any]:
@@ -324,7 +375,8 @@ def check_memory(window: str) -> dict[str, Any]:
 def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument(
-        "check", choices=["forwards", "monitoring", "dashboards", "drift", "memory", "show"]
+        "check",
+        choices=["forwards", "monitoring", "dashboards", "panels", "drift", "memory", "show"],
     )
     p.add_argument("--window", default="3h")
     args = p.parse_args(argv)
@@ -336,6 +388,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "forwards": check_forwards, "monitoring": check_monitoring,
             "dashboards": check_dashboards, "drift": check_drift,
             "memory": lambda: check_memory(args.window),
+            "panels": lambda: check_panels(args.window),
         }[args.check]  # fmt: skip
         section = fn()
     except (EvidenceError, kr.RehearsalError, urllib.error.URLError, OSError) as exc:

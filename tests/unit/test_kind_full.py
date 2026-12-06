@@ -75,3 +75,11 @@ def test_the_module_calls_no_aws_and_goes_through_the_kind_guard() -> None:
     assert "boto3" not in src and "aws " not in src.lower().replace("no aws", "")
     assert "kr.kubectl(" in src  # every cluster call is the kind-only wrapper
     assert '"kubectl"' not in src
+
+
+def test_every_dashboard_panel_query_is_found_in_the_repos_dashboards() -> None:
+    found = kf.dashboard_queries()
+    assert set(found) == {"Pipeline", "Drift"}
+    assert sum(len(p) for p in found.values()) >= 20
+    flat = [e for panels in found.values() for exprs in panels.values() for e in exprs]
+    assert flat and all("$__" not in e for e in flat)  # Grafana's variables are replaced
