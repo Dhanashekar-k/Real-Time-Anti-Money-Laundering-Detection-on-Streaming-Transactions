@@ -59,10 +59,10 @@ def rows_by_key(root: Path) -> dict[str, rr.Row]:
 
 def test_a_missing_file_gives_exactly_tbd(tree: Path) -> None:
     rows = rows_by_key(tree)
-    assert rows["onboarding"].result == rr.TBD == "TBD (not measured)"
+    assert rows["onboarding_config"].result == rr.TBD == "TBD (not measured)"
     assert rows["triage"].result == rr.TBD
     assert rows["mapping_c"].result == rr.TBD
-    assert rows["onboarding"].missing == ("results/M10/onboarding.json",)
+    assert rows["onboarding_config"].missing == ("results/M10/onboarding_config_only.json",)
 
 
 def test_a_value_is_read_from_its_named_path(tree: Path) -> None:
@@ -88,26 +88,27 @@ def test_a_file_that_is_not_json_is_a_tbd_too(tree: Path) -> None:
 
 
 def test_a_row_fills_itself_in_when_its_file_appears(tree: Path) -> None:
-    assert rows_by_key(tree)["onboarding"].result == rr.TBD
+    assert rows_by_key(tree)["onboarding_config"].result == rr.TBD
     write(
         tree,
-        "results/M10/onboarding.json",
-        {"bank": "C", "total_minutes": 41.26, "target_minutes": 60, "code_change_count": 2,
-         "target_code_changes": 0},
+        "results/M10/onboarding_config_only.json",
+        {"commit": "14dc4199697ca870b4064c141c2edfbe4aaddf58", "config_files": 4,
+         "results_files": 3, "code_files": 0},
     )  # fmt: skip
-    got = rows_by_key(tree)["onboarding"].result
-    assert got == "Bank C: 41.3 min (target 60 min), 2 code changes (target 0)"
+    got = rows_by_key(tree)["onboarding_config"].result
+    assert got == (
+        "4 config files and 0 code changes (3 results files) in the commit that onboarded "
+        "Bank C (14dc419)"
+    )
 
 
-def test_eks_throughput_says_session_b_was_not_run_and_session_a_is_parity_only(
-    tree: Path,
-) -> None:
+def test_the_session_b_row_is_retired_and_the_minutes_row_says_not_measured(tree: Path) -> None:
+    """M15: M14 replaced the Session B "not run (D89)" row; the T10 minutes stay unmeasured."""
     rows = rows_by_key(tree)
-    assert "owner's decision, D89" in rows["throughput_eks"].result
-    assert rows["throughput_eks"].result.startswith("not run (")
-    assert rr.TBD not in rows["throughput_eks"].result
-    assert "Sustained throughput on EKS was not measured" in rows["throughput_eks"].note
-    assert rows["eks_a"].result == rr.TBD  # no file in the fixture tree
+    assert "throughput_eks" not in rows and "onboarding" not in rows
+    minutes = rows["onboarding_minutes"]
+    assert minutes.result == "not measured (guided walkthrough, D98)" and minutes.spec.files == ()
+    assert not minutes.measured and rows["eks_a"].result == rr.TBD  # no file in the fixture tree
     text = rr.results_md(list(rows.values()))
     assert "Parity on EKS, not a throughput claim" not in text  # only shown when measured
 
@@ -134,6 +135,34 @@ def test_the_readme_block_is_replaced_and_the_rest_is_untouched(tree: Path) -> N
     assert new.endswith(rr.END + "\n\n## After\nText after the block, also untouched.\n")
     assert "old table" not in new and "bit-for-bit equal" in new
     assert new.count(rr.START) == new.count(rr.END) == 1
+
+
+def test_the_readme_gets_the_ten_headline_rows_and_the_full_table_goes_to_results_md_only(
+    tree: Path,
+) -> None:
+    files = rr.render(tree)
+    readme, md = files[tree / "README.md"], files[tree / "docs" / "results.md"]
+    assert rr.HEADLINE == (
+        "t_large", "t_large_matched", "t_medium", "parity", "faults",
+        "glue", "eks_m14", "latency", "agent_grounding", "isolation",
+    )  # fmt: skip
+    block = readme[readme.index(rr.START) : readme.index(rr.END)]
+    table_rows = [line for line in block.splitlines() if line.startswith("| **")]
+    assert len(table_rows) == len(rr.HEADLINE) == 10
+    assert "| | Result | Source |" in block and "Measured by" not in block
+    assert "| | Result | Measured by | JSON |" in md and "## All results" in md
+    assert "results:start" not in readme and "agent-eval" not in readme
+
+
+def test_the_headline_block_of_the_real_repository_is_all_measured_and_computed() -> None:
+    rows = {row.spec.key: row for row in rr.build_rows(rr.Results(rr.ROOT))}
+    for key in rr.HEADLINE:
+        assert rows[key].headline and rr.TBD not in rows[key].headline, key
+    text = rr.headline_table(list(rows.values()), rr.Results(rr.ROOT))
+    # the ratio and the percentage are computed from cross_eval.json, not typed (8,389 / 1,184)
+    assert "**7.1×**" in text and "**97% fewer**" in text and "8,389 vs 1,184" in text
+    assert "4 config files and 0 code changes" in text
+    assert "kept up" not in text and "pendingRecords" in text
 
 
 def test_a_readme_without_the_markers_is_an_error(tree: Path) -> None:
@@ -166,7 +195,7 @@ def test_links_are_relative_and_missing_files_are_not_linked(tree: Path) -> None
     readme, md = files[tree / "README.md"], files[tree / "docs" / "results.md"]
     assert "[`parity.json`](results/M04/hi_small/parity.json)" in readme
     assert "[`parity.json`](../results/M04/hi_small/parity.json)" in md
-    assert "`onboarding.json` (not written yet)" in readme
+    assert "`onboarding_config_only.json` (not written yet)" in readme
 
 
 def test_the_real_repository_renders_twice_to_the_same_bytes() -> None:
@@ -175,7 +204,10 @@ def test_the_real_repository_renders_twice_to_the_same_bytes() -> None:
     text = "\n".join(first.values())
     # a dollar figure may come only from the Cost Explorer file, never from a typed estimate
     rows = rr.build_rows(rr.Results(rr.ROOT))
-    assert [r.spec.key for r in rows if "$" in r.result + r.note] in ([], ["cloud_cost"])
+    # a dollar figure comes only from a file that records it (Cost Explorer, a SageMaker job's own
+    # usd field), never from a typed estimate
+    dollars = {r.spec.key for r in rows if "$" in r.result + r.note}
+    assert dollars <= {"cloud_cost", "s_vs_l", "sm_scoring"}
     assert text.count(rr.TBD) >= 1
 
 
