@@ -201,3 +201,23 @@ def test_the_committed_budgets_say_what_they_are(profile) -> None:
     assert (doc["unplaced_pods"] == []) == doc["every_pod_placed"]
     if not doc["within_quota"]:
         assert doc["verdict"] == "OVER THE vCPU QUOTA"
+
+
+def test_an_init_container_larger_than_the_containers_sets_the_pod_request() -> None:
+    big_init = {"resources": {"requests": {"cpu": "300m", "memory": "512Mi"}}}
+    small = {"resources": {"requests": {"cpu": "100m", "memory": "64Mi"}}}
+    assert cap._reqs([small], [big_init]) == (300, 512)
+    assert cap._reqs([small, small], [big_init]) == (300, 512)  # containers sum 200m / 128Mi
+    assert cap._reqs([small, small], None) == (200, 128)
+
+
+def test_a_namespace_of_the_monitoring_release_counts_as_ours_at_teardown() -> None:
+    assert "monitoring" in cs.OURS_NAMESPACES
+
+
+@needs_helm
+@pytest.mark.parametrize("profile", ["min12", "q16", "full24"])
+def test_pod_counts_and_the_tightest_node_are_reported(profile) -> None:
+    for g in _committed(profile)["groups"].values():
+        assert g["pod_count_ok"] and g["pods_per_node_max"] <= cap.MAX_PODS
+        assert g["tightest_node_headroom_percent"]["cpu"] >= 0

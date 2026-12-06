@@ -639,6 +639,7 @@ def uninstall_order(releases: Sequence[Mapping[str, Any]]) -> list[Mapping[str, 
 OURS_NAMESPACES = {
     "kafka",
     "aml",
+    "monitoring",  # no volume today (emptyDir); a Prometheus or Grafana PVC would land here
 }  # the namespaces of our charts (the CSI driver tags a volume with its PVC's)
 
 

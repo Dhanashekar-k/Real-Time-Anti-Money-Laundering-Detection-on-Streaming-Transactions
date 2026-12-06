@@ -106,9 +106,14 @@ def daemonset_per_node(monitoring: bool) -> dict[str, tuple[float, float]]:
 # --- reading the manifests ----------------------------------------------------
 
 
-def _reqs(containers: list[dict]) -> tuple[float, float]:
+def _reqs(containers: list[dict], init: list[dict] | None = None) -> tuple[float, float]:
+    """What the scheduler reserves for a Pod: the larger of the containers' sum and the largest
+    init container, per resource."""
     cpu = sum(nb._req(c.get("resources"))[0] for c in containers)
     mem = sum(nb._req(c.get("resources"))[1] for c in containers)
+    for c in init or []:
+        c_cpu, c_mem = nb._req(c.get("resources"))
+        cpu, mem = max(cpu, c_cpu), max(mem, c_mem)
     return cpu, mem
 
 
@@ -150,7 +155,7 @@ def pods_from_docs(release: str, docs: list[dict], *, jobs: bool = False) -> lis
             if kind == "Job" and not jobs:
                 continue
             spec = d["spec"]["template"]["spec"]
-            cpu, mem = _reqs(spec["containers"])
+            cpu, mem = _reqs(spec["containers"], spec.get("initContainers"))
             n = 1 if kind == "Job" else int(d["spec"].get("replicas", 1))
             pods += [
                 Pod(
@@ -407,6 +412,12 @@ def group_report(group: str, nodes: list[Node], instance: str, monitoring: bool)
             "memory": round(100 * used_mem / total_mem, 1),
         },
         "headroom_percent": {"cpu": round(100 * free_cpu, 1), "memory": round(100 * free_mem, 1)},
+        "tightest_node_headroom_percent": {
+            "cpu": round(100 * min(n.free_cpu for n in nodes) / a["cpu_m"], 1),
+            "memory": round(100 * min(n.free_mem for n in nodes) / a["memory_mi"], 1),
+        },
+        "pods_per_node_max": max(len(n.pods) for n in nodes) + len(ds),
+        "pod_count_ok": max(len(n.pods) for n in nodes) + len(ds) <= MAX_PODS,
         "headroom_ok": free_cpu >= HEADROOM_MIN["cpu"] and free_mem >= HEADROOM_MIN["memory"],
         "per_node": [
             {
@@ -460,7 +471,7 @@ def capacity(profile: str, bank_registry: Any = None, *, combined: bool = False)
     reports = {g: group_report(g, nodes[g], groups[g][1], monitoring) for g in groups}
     vcpus = cs.profile_vcpus(profile)
     fits = not unplaced
-    headroom = all(r["headroom_ok"] for r in reports.values())
+    headroom = all(r["headroom_ok"] and r["pod_count_ok"] for r in reports.values())
     registry = bank_registry or registry_mod.load()
     return {
         "git_sha": cs._git_head(),
@@ -492,6 +503,13 @@ def capacity(profile: str, bank_registry: Any = None, *, combined: bool = False)
         ),
         "cost": cost(profile),
         "caveats": [
+            "headroom is judged per GROUP; the tightest single node is in each group's "
+            "tightest_node_headroom_percent (flink-0 holds the 1.4-CPU TaskManager)",
+            "containers with no requests count 0: the Strimzi entity operator and Prometheus's "
+            "config-reloader (rendered by the operator with --config-reloader-cpu-request=0, "
+            "checked against the kube-prometheus-stack 94.4.1 chart)",
+            "one-off Jobs (the Postgres seed) are not counted; init containers are (the larger "
+            "of init and container sum, as the scheduler does)",
             "requests, not use: nothing here is measured on a running cluster",
             "EKS add-on requests and each node's allocatable are ESTIMATES",
             "requests of the M14 services and of kind's monitoring are first guesses",
