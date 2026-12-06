@@ -3,6 +3,7 @@ the cost arithmetic. AWS is never called."""
 
 import json
 import re
+import subprocess
 from decimal import Decimal
 from pathlib import Path
 
@@ -85,6 +86,111 @@ def test_teardown_classifier_says_clean_only_without_leftovers() -> None:
     assert any(line.startswith("LEFTOVER ebs: vol-1") for line in lines)
     assert any("expected (ttl=permanent) s3: state-bucket" in line for line in lines)
     assert cs.classify(found[1:], expected_permanent=["state-bucket"])[0]
+
+
+# --- teardown-check asks the live state of what the tagging API lists (D105) ---------------------
+
+ACCT = "arn:aws:ec2:us-east-2:111122223333"
+
+
+def _listed(*arns: str) -> dict:
+    tags = [{"Key": "project", "Value": "stream-aml"}, {"Key": "stack", "Value": "scale"}]
+    return {"ResourceTagMappingList": [{"ResourceARN": a, "Tags": tags} for a in arns]}
+
+
+def _not_found(what: str) -> subprocess.CalledProcessError:
+    return subprocess.CalledProcessError(
+        254, "aws", stderr=f"An error occurred ({what}.NotFound) when calling the Describe call"
+    )
+
+
+def _fake_aws(tagged: dict, instances: dict, enis: dict):
+    """The calls teardown-check makes. `instances`/`enis`: id -> state, or an exception to raise."""
+
+    def answer(table, key, wrap):
+        def one(ident):
+            got = table.get(ident, _not_found(key))
+            if isinstance(got, Exception):
+                raise got
+            return wrap(ident, got)
+
+        return one
+
+    def fake(*args, quiet=False):
+        call = args[1]
+        if call == "get-resources":
+            return tagged
+        if call == "describe-instances":
+            state = answer(instances, "InvalidInstanceID", lambda i, st: st)(args[3])
+            return {"Reservations": [{"Instances": [{"State": {"Name": state}}]}]}
+        if call == "describe-network-interfaces" and "--network-interface-ids" in args:
+            status = answer(enis, "InvalidNetworkInterfaceID", lambda i, st: st)(args[3])
+            return {"NetworkInterfaces": [{"Status": status}]}
+        return {
+            "list-clusters": {"clusters": []}, "describe-volumes": {"Volumes": []},
+            "describe-nat-gateways": {"NatGateways": []}, "describe-vpcs": {"Vpcs": []},
+            "describe-load-balancers": {"LoadBalancers": []},
+            "describe-addresses": {"Addresses": []}, "describe-log-groups": {"logGroups": []},
+            "list-training-jobs": {"TrainingJobSummaries": []},
+            "list-processing-jobs": {"ProcessingJobSummaries": []},
+        }[call]  # fmt: skip
+
+    return fake
+
+
+def test_a_listed_instance_that_is_terminated_or_gone_and_an_eni_not_found_are_not_leftovers(
+    monkeypatch, capsys
+) -> None:
+    """The 2026-12-06 NOT CLEAN: 4 instances and 1 ENI the tagging API still listed."""
+    tagged = _listed(
+        f"{ACCT}:instance/i-0aaa", f"{ACCT}:instance/i-0bbb", f"{ACCT}:network-interface/eni-0ccc"
+    )
+    fake = _fake_aws(tagged, {"i-0aaa": "terminated"}, {})  # i-0bbb and eni-0ccc: NotFound
+    monkeypatch.setattr(cs, "_aws", fake)
+    assert cs.teardown_check("scale") == 0
+    out = capsys.readouterr().out
+    assert "CLEAN (stack=scale)" in out and "NOT CLEAN" not in out
+    assert out.count("not a leftover (listed, but gone when asked)") == 3
+    assert "instance/i-0aaa" in out and "network-interface/eni-0ccc" in out
+
+
+def test_a_listed_instance_that_still_runs_is_still_a_leftover(monkeypatch, capsys) -> None:
+    tagged = _listed(f"{ACCT}:instance/i-0aaa", f"{ACCT}:instance/i-0bbb")
+    monkeypatch.setattr(
+        cs, "_aws", _fake_aws(tagged, {"i-0aaa": "running", "i-0bbb": "stopped"}, {})
+    )
+    assert cs.teardown_check("scale") == 1
+    out = capsys.readouterr().out
+    assert "NOT CLEAN (stack=scale)" in out
+    assert "LEFTOVER ec2:instance: instance/i-0aaa" in out
+    assert "LEFTOVER ec2:instance: instance/i-0bbb" in out  # stopped still has its EBS volume
+
+
+def test_a_state_that_cannot_be_read_is_not_taken_for_gone(monkeypatch, capsys) -> None:
+    denied = subprocess.CalledProcessError(254, "aws", stderr="AccessDenied")
+    tagged = _listed(f"{ACCT}:instance/i-0aaa", f"{ACCT}:network-interface/eni-0ccc")
+    monkeypatch.setattr(cs, "_aws", _fake_aws(tagged, {"i-0aaa": denied}, {"eni-0ccc": denied}))
+    assert cs.teardown_check("scale") == 1
+    assert "NOT CLEAN" in capsys.readouterr().out
+    assert cs.live_state(cs.Leftover("ec2:instance", "instance/i-0aaa")) == "unknown"
+
+
+def test_only_instances_and_enis_are_asked_and_a_volume_is_never_dropped() -> None:
+    asked = []
+
+    def live(item):
+        asked.append(item.kind)
+        return cs.GONE
+
+    found = [
+        (cs.Leftover("ec2:instance", "instance/i-1", stack="scale"), "session"),
+        (cs.Leftover("ec2:volume", "volume/vol-1", stack="scale"), "session"),
+        (cs.Leftover("eks:cluster", "stream-aml-scale", stack="scale"), "session"),
+    ]
+    still, dropped = cs.without_the_gone(found, live)
+    assert asked == ["ec2:instance"]
+    assert [f.name for f, _ in still] == ["volume/vol-1", "stream-aml-scale"]
+    assert len(dropped) == 1 and "i-1" in dropped[0]
 
 
 def test_cost_arithmetic_refuses_missing_prices_and_adds_the_parts() -> None:

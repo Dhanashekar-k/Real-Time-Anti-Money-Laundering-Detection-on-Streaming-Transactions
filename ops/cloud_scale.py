@@ -23,7 +23,7 @@ import os
 import re
 import subprocess
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Decimal
 from pathlib import Path
@@ -366,6 +366,50 @@ def _bucket_bytes(bucket: str) -> int | None:
     return int(out[0] or 0) if out else 0
 
 
+# The Resource Groups Tagging API keeps listing an instance or a network interface for a while
+# after it is gone (D105: 4 terminated instances and 1 ENI after a clean `terraform destroy`; the
+# session before it, the same). For these two kinds the live state decides, not the tag listing.
+LIVE_CHECKED = ("ec2:instance", "ec2:network-interface")
+GONE = "gone"
+
+
+def live_state(item: Leftover) -> str:
+    """`gone` if the resource no longer exists (NotFound) or is `terminated`; else its state
+    (`running`, `in-use`, ...). Any other failure (no credentials, throttling) is `unknown`, which
+    is judged as still there: an answer we could not read never makes a leftover disappear."""
+    ident = item.name.rsplit("/", 1)[-1]
+    try:
+        if item.kind == "ec2:instance":
+            out = _aws("ec2", "describe-instances", "--instance-ids", ident, quiet=True)
+            states = [i["State"]["Name"] for r in out["Reservations"] for i in r["Instances"]]
+            state = states[0] if states else GONE
+            return GONE if state == "terminated" else state
+        out = _aws(
+            "ec2", "describe-network-interfaces", "--network-interface-ids", ident, quiet=True
+        )
+        return out["NetworkInterfaces"][0]["Status"] if out["NetworkInterfaces"] else GONE
+    except subprocess.CalledProcessError as exc:
+        return GONE if "NotFound" in (exc.stderr or "") else "unknown"
+
+
+def without_the_gone(
+    found: Sequence[tuple[Leftover, str]],
+    live: Callable[[Leftover], str] = live_state,
+) -> tuple[list[tuple[Leftover, str]], list[str]]:
+    """(what is really still there, one line per entry dropped because it is gone)."""
+    still, dropped = [], []
+    for entry in found:
+        item = entry[0]
+        state = live(item) if item.kind in LIVE_CHECKED else ""
+        if state == GONE:
+            dropped.append(
+                f"not a leftover (listed, but gone when asked): {item.kind}: {item.name}"
+            )
+        else:
+            still.append(entry)
+    return still, dropped
+
+
 def teardown_check(stack: str = DEFAULT_STACK) -> int:
     answer = _aws(
         "resourcegroupstaggingapi",
@@ -441,9 +485,11 @@ def teardown_check(stack: str = DEFAULT_STACK) -> int:
                     )  # fmt: skip
                 )
     seen = {f.name for f, _ in found}
-    clean, lines, kept = verdict(
-        found + [(e, "session") for e in extra if e.name not in seen], stack
-    )
+    listed = found + [(e, "session") for e in extra if e.name not in seen]
+    listed, gone = without_the_gone(listed)
+    clean, lines, kept = verdict(listed, stack)
+    if gone:
+        print("\n".join(gone))
     print("\n".join(lines) if lines else f"nothing of stack={stack} is left")
     total = Decimal(0)
     for item in kept:
@@ -460,13 +506,15 @@ def teardown_check(stack: str = DEFAULT_STACK) -> int:
 # --- AWS / helm / terraform: thin ----------------------------------------------------------------
 
 
-def _aws(*args: str) -> Any:
+def _aws(*args: str, quiet: bool = False) -> Any:
+    """`quiet`: do not print the failure (the caller reads `exc.stderr` and decides)."""
     cmd = ["aws", "--profile", PROFILE, "--region", REGION, "--output", "json", *args]
     try:
         out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
     except subprocess.CalledProcessError as exc:
-        print(f"aws {' '.join(args[:2])} failed (exit {exc.returncode}):", file=sys.stderr)
-        print((exc.stderr or "").strip() or "(no stderr)", file=sys.stderr)
+        if not quiet:
+            print(f"aws {' '.join(args[:2])} failed (exit {exc.returncode}):", file=sys.stderr)
+            print((exc.stderr or "").strip() or "(no stderr)", file=sys.stderr)
         raise
     return json.loads(out) if out.strip() else None
 
