@@ -26,7 +26,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench bank-c-sample budget-threshold study-seed study-reset triage-export triage-summary \
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
 	agent agent-cases agent-truth agent-eval api ui retrain chaos golden-run reconcile drift-experiment results demo demo-stop demo-full \
-	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
+	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay cloud-throughput kind-throughput \
 	guard-crt cloud-images-build cloud-report cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-llm-secret cloud-port-forward kind-llm-secret kind-port-forward cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down \
 	sagemaker-export sagemaker-plan sagemaker-match m13-search m13-confirm m13-t-thresholds m13-t-final m13-t-export m13-t-eval cloud-sagemaker-score-t cloud-sagemaker-fetch-t sagemaker-export-champion sagemaker-diagnose sagemaker-s-thresholds sagemaker-s-final cloud-sagemaker-up cloud-sagemaker-upload cloud-sagemaker-train cloud-sagemaker-score-large cloud-sagemaker-eval cloud-sagemaker-down
 
@@ -528,6 +528,14 @@ cloud-deploy: ## [AWS, BILLS] helm-install every release of infra/helm/releases.
 	$(no_lb_guard)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner deploy --profile $(NODE_PROFILE)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale deploy
+
+cloud-throughput: ## [AWS, BILLS] OPTIONAL: replay at 3000, 6000, 10000 msg/s (a fresh day each) and stop at the first rate where tx.canonical lag grows -> results/M14/eks_throughput.json (needs `make cloud-port-forward ONLY=prometheus`): make cloud-throughput [RATES=3000,6000,10000] [DURATION=90] [BUDGET=30]
+	$(cloud_scale_guard)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner replay --profile $(NODE_PROFILE)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.throughput --target eks $(if $(RATES),--rates $(RATES)) $(if $(DURATION),--seconds $(DURATION)) $(if $(BUDGET),--budget-minutes $(BUDGET))
+
+kind-throughput: ## free: the same on the local kind cluster (a rehearsal; needs `make kind-port-forward ONLY=prometheus`): make kind-throughput [RATES=500] [DURATION=60]
+	uv run python -m ops.throughput --target kind --rates $(or $(RATES),500) --seconds $(or $(DURATION),60) --budget-minutes 20
 
 cloud-replay: ## [AWS, BILLS] start the replayer Jobs on the running cluster: make cloud-replay [SETS="dataset=hi_small pacing.mode=rate pacing.value=3000 from=2022-09-05"]
 	$(cloud_scale_guard)

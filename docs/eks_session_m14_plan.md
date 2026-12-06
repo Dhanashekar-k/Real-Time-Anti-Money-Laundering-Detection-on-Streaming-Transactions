@@ -31,6 +31,8 @@ Kafka broker; its size was not measured), S3, ECR (10 images, 3.39 GB unpacked f
 `results/M14/image_sizes_amd64.json`), CloudWatch, and the Claude API (soft cap $0.50 in the chart,
 at most $1.00 by the chart's ceiling; the console limit is the hard cap).
 
+**Cross-AZ transfer, ESTIMATE (no Terraform change; an upper bound, not a measurement).** One message costs about 3,666 bytes of client-to-broker traffic: 1,337 B written (raw 183 + canonical 162 + features 866 + scores 126) and 2,329 B read (connectors, Flink, scorer, alerts, and the drift monitor on features and scores), from the uncompressed per-record sizes in `results/M14/kafka_disk_budget.json` (compression would lower it; replication is 1 on min12). If every one of those bytes crossed an AZ (the broker sits in one AZ, clients in two): **the 120,000-message replay is about 0.44 GB, $0.004 to $0.009**; **the throughput step at 3,000, 6,000 and 10,000 msg/s for 90 s each (1.71 M messages, only if no rate stops it earlier) is about 6.3 GB, $0.06 to $0.13**, at the recorded $0.010 per GB (`results/M14/node_budget_min12.json`; the upper figure counts both directions). Checkpoints to S3 go through the S3 gateway endpoint and are not in it. So the likeliest overrun the cost-guard named is small at this volume; the measured figure would need the VPC flow logs or the bill, neither of which is read here.
+
 ## Why monitoring fits min12 now, when it "failed to schedule there in Session A"
 
 Session A's own record (`results/M09/eks_session_a.json`) does not say it failed to schedule:
@@ -71,12 +73,8 @@ Before: clean tree at the commit to run; `aws login --profile stream-aml`; `make
 5. Review UI: a case with a **Claude draft** visible (needs the Secret).
 6. The reconcile check: the `cloud-report` output with the counts against the local reference (120,000 canonical, 119,017 scores, 65 alerts, 64 cases, 64 case_jobs, 65 audit_log) and PASS.
 
-## OPTIONAL throughput step (not written yet; only if you say yes to it)
-Replay 2 or 3 fixed rates (for example 3,000, 6,000 and 10,000 msg/s on a fresh slice each, rates
-to be chosen with you), and after each record whether `tx.canonical`'s consumer lag stays flat or
-grows over the replay; write `results/M14/eks_throughput.json`. The collector does not exist yet;
-`cloud-report` samples lag only as information. Each rate adds a replay and its drain (minutes) to
-the meter; no claim beyond "at this rate the lag was flat/growing over this window".
+## OPTIONAL throughput step (written; rehearsed on kind at one low rate; never run on AWS)
+`make cloud-throughput` (needs `make cloud-port-forward ONLY=prometheus`; `RATES=3000,6000,10000 DURATION=90 BUDGET=30`): one replay per rate, each on its own UTC day (2022-09-07, 08, 09; `from`/`to`) of `rate x duration` messages; the series stops at the first rate where `tx.canonical`'s lag grows. Per rate it writes (`results/M14/eks_throughput.json`): offered rate, achieved rate (the replayer's own messages/seconds), lag at start and end, lag slope (msg/s), Job duration, the samples. The lag is Flink's `pendingRecords` of the canonical source (the committed group lag saw-tooths with the 30 s checkpoint and is recorded only for reading). "Grows" = slope above 1 % of the offered rate and end above start: a choice, written in the file. A rate where the replayer itself delivers under 90 % of the offered one is flagged `replayer_limited` and says nothing about the pipeline. Run it only if the main session (steps 1 to 7) finished inside its time budget: each rate adds its replay plus a 45 s catch-up watch plus the Job start-up to the meter (about 3 minutes per rate, ESTIMATE from those parameters). No claim beyond "at this rate, over this window, the lag was flat / growing".
 
 ## Not done and why
 - The key-dependent kind steps (mapping assistant on Bank C, `make kind-llm-secret`, a Claude draft in the UI) were skipped: no key in the environment.
