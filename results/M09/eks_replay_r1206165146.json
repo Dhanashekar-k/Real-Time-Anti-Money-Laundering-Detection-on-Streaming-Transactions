@@ -1,0 +1,116 @@
+{
+  "end_offsets": {
+    "bank_a.raw": {
+      "0": 19585,
+      "1": 19969
+    },
+    "bank_b.raw": {
+      "0": 15175,
+      "1": 14958
+    },
+    "bank_c.raw": {
+      "0": 23438,
+      "1": 26875
+    },
+    "tx.canonical": {
+      "0": 6440,
+      "1": 6716,
+      "10": 5164,
+      "11": 5109,
+      "12": 6691,
+      "13": 8265,
+      "14": 7243,
+      "15": 11209,
+      "16": 9504,
+      "17": 7401,
+      "2": 6463,
+      "3": 6664,
+      "4": 6682,
+      "5": 6589,
+      "6": 4870,
+      "7": 5059,
+      "8": 5141,
+      "9": 4790
+    },
+    "tx.dlq": {
+      "0": 0
+    },
+    "tx.features": {
+      "0": 29426,
+      "1": 29930,
+      "2": 29769,
+      "3": 29924
+    },
+    "tx.late": {
+      "0": 0
+    },
+    "tx.scores": {
+      "0": 29754,
+      "1": 29755,
+      "2": 29753,
+      "3": 29755
+    }
+  },
+  "git_dirty": false,
+  "git_sha": "9122ebc5ad477ad2694c468c1a9458181e8c6b32",
+  "node_profile": "min12",
+  "note": "an end offset counts transaction commit markers as well as records; a start offset above 0 means Kafka deleted records (retention.bytes): counts of it are short",
+  "replayer_job_completed": true,
+  "run_id": "r1206165146",
+  "start_offsets": {
+    "bank_a.raw": {
+      "0": 0,
+      "1": 0
+    },
+    "bank_b.raw": {
+      "0": 0,
+      "1": 0
+    },
+    "bank_c.raw": {
+      "0": 0,
+      "1": 0
+    },
+    "tx.canonical": {
+      "0": 0,
+      "1": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16": 0,
+      "17": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0
+    },
+    "tx.dlq": {
+      "0": 0
+    },
+    "tx.features": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0
+    },
+    "tx.late": {
+      "0": 0
+    },
+    "tx.scores": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0
+    }
+  },
+  "status": "VALID",
+  "timestamp": "2026-12-06T16:53:28+00:00",
+  "topics_with_deleted_records": {},
+  "what": "log start and end offsets of every topic after the replay (D84)"
+}

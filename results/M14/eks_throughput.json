@@ -1,0 +1,584 @@
+{
+  "cluster": "eks",
+  "elapsed_minutes": 8.2,
+  "git_dirty": true,
+  "git_sha": "9122ebc5ad477ad2694c468c1a9458181e8c6b32",
+  "growth_fraction": 0.01,
+  "rates_asked": [
+    1500,
+    3000,
+    6000
+  ],
+  "rates_run": [
+    1500,
+    3000,
+    6000
+  ],
+  "results": [
+    {
+      "achieved_rate": 1483.5,
+      "committed_group_lag": {
+        "by_group": {
+          "aml-features-r1206161140": {
+            "max_in_window": 41116.0,
+            "samples": [
+              [
+                -30.0,
+                0.0
+              ],
+              [
+                -15.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                15.0,
+                3536.0
+              ],
+              [
+                30.0,
+                26582.0
+              ],
+              [
+                45.0,
+                17962.0
+              ],
+              [
+                60.0,
+                41116.0
+              ],
+              [
+                75.0,
+                18719.0
+              ],
+              [
+                90.0,
+                40945.0
+              ],
+              [
+                105.0,
+                14723.0
+              ],
+              [
+                120.0,
+                14723.0
+              ],
+              [
+                135.0,
+                0.0
+              ],
+              [
+                150.0,
+                0.0
+              ]
+            ]
+          }
+        },
+        "note": "the consumer groups' committed lag on tx.canonical: it moves at Flink's checkpoints (saw-tooth) and a group of an EARLIER Flink run keeps its last offsets, so its lag stays; recorded per group for reading, not used for the verdict"
+      },
+      "growth_rule": "slope > 0.01 x offered rate and lag_end > lag_start",
+      "job": "replay-t1206171324-all",
+      "job_seconds": 97.0,
+      "judged": true,
+      "lag_after_settle": 0.0,
+      "lag_end": 0.0,
+      "lag_grows": false,
+      "lag_samples": [
+        [
+          -30.0,
+          0.0
+        ],
+        [
+          -15.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          15.0,
+          0.0
+        ],
+        [
+          30.0,
+          0.0
+        ],
+        [
+          45.0,
+          0.0
+        ],
+        [
+          60.0,
+          0.0
+        ],
+        [
+          75.0,
+          0.0
+        ],
+        [
+          90.0,
+          0.0
+        ],
+        [
+          105.0,
+          0.0
+        ],
+        [
+          120.0,
+          0.0
+        ],
+        [
+          135.0,
+          0.0
+        ],
+        [
+          150.0,
+          0.0
+        ]
+      ],
+      "lag_samples_in_window": 7,
+      "lag_slope_per_s": 0.0,
+      "lag_start": 0.0,
+      "messages": 135000,
+      "offered_rate": 1500,
+      "planned_messages": 135000,
+      "replayer_limited": false,
+      "replayer_seconds": 91.0,
+      "run_id": "t1206171324",
+      "settle_s": 45,
+      "slice": {
+        "from": "2022-09-07",
+        "to": "2022-09-08"
+      }
+    },
+    {
+      "achieved_rate": 2970.3,
+      "committed_group_lag": {
+        "by_group": {
+          "aml-features-r1206161140": {
+            "max_in_window": 81695.0,
+            "samples": [
+              [
+                -30.0,
+                0.0
+              ],
+              [
+                -15.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                15.0,
+                13859.0
+              ],
+              [
+                30.0,
+                37088.0
+              ],
+              [
+                45.0,
+                81441.0
+              ],
+              [
+                60.0,
+                35219.0
+              ],
+              [
+                75.0,
+                81695.0
+              ],
+              [
+                90.0,
+                37869.0
+              ],
+              [
+                105.0,
+                68010.0
+              ],
+              [
+                120.0,
+                0.0
+              ],
+              [
+                135.0,
+                0.0
+              ],
+              [
+                150.0,
+                0.0
+              ]
+            ]
+          }
+        },
+        "note": "the consumer groups' committed lag on tx.canonical: it moves at Flink's checkpoints (saw-tooth) and a group of an EARLIER Flink run keeps its last offsets, so its lag stays; recorded per group for reading, not used for the verdict"
+      },
+      "growth_rule": "slope > 0.01 x offered rate and lag_end > lag_start",
+      "job": "replay-t1206171607-all",
+      "job_seconds": 97.0,
+      "judged": true,
+      "lag_after_settle": 0.0,
+      "lag_end": 0.0,
+      "lag_grows": false,
+      "lag_samples": [
+        [
+          -30.0,
+          0.0
+        ],
+        [
+          -15.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          15.0,
+          0.0
+        ],
+        [
+          30.0,
+          0.0
+        ],
+        [
+          45.0,
+          0.0
+        ],
+        [
+          60.0,
+          0.0
+        ],
+        [
+          75.0,
+          0.0
+        ],
+        [
+          90.0,
+          0.0
+        ],
+        [
+          105.0,
+          0.0
+        ],
+        [
+          120.0,
+          0.0
+        ],
+        [
+          135.0,
+          0.0
+        ],
+        [
+          150.0,
+          0.0
+        ]
+      ],
+      "lag_samples_in_window": 7,
+      "lag_slope_per_s": 0.0,
+      "lag_start": 0.0,
+      "messages": 270000,
+      "offered_rate": 3000,
+      "planned_messages": 270000,
+      "replayer_limited": false,
+      "replayer_seconds": 90.9,
+      "run_id": "t1206171607",
+      "settle_s": 45,
+      "slice": {
+        "from": "2022-09-08",
+        "to": "2022-09-09"
+      }
+    },
+    {
+      "achieved_rate": 5921.1,
+      "committed_group_lag": {
+        "by_group": {
+          "aml-features-r1206161140": {
+            "max_in_window": 165714.0,
+            "samples": [
+              [
+                -30.0,
+                0.0
+              ],
+              [
+                -15.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0
+              ],
+              [
+                15.0,
+                40758.0
+              ],
+              [
+                30.0,
+                130858.0
+              ],
+              [
+                45.0,
+                72802.0
+              ],
+              [
+                60.0,
+                162376.0
+              ],
+              [
+                75.0,
+                76731.0
+              ],
+              [
+                90.0,
+                165714.0
+              ],
+              [
+                105.0,
+                34379.0
+              ],
+              [
+                120.0,
+                34379.0
+              ],
+              [
+                135.0,
+                0.0
+              ],
+              [
+                150.0,
+                0.0
+              ]
+            ]
+          }
+        },
+        "note": "the consumer groups' committed lag on tx.canonical: it moves at Flink's checkpoints (saw-tooth) and a group of an EARLIER Flink run keeps its last offsets, so its lag stays; recorded per group for reading, not used for the verdict"
+      },
+      "growth_rule": "slope > 0.01 x offered rate and lag_end > lag_start",
+      "job": "replay-t1206171850-all",
+      "job_seconds": 97.0,
+      "judged": true,
+      "lag_after_settle": 0.0,
+      "lag_end": 0.0,
+      "lag_grows": false,
+      "lag_samples": [
+        [
+          -30.0,
+          0.0
+        ],
+        [
+          -15.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          15.0,
+          0.0
+        ],
+        [
+          30.0,
+          0.0
+        ],
+        [
+          45.0,
+          0.0
+        ],
+        [
+          60.0,
+          0.0
+        ],
+        [
+          75.0,
+          0.0
+        ],
+        [
+          90.0,
+          0.0
+        ],
+        [
+          105.0,
+          0.0
+        ],
+        [
+          120.0,
+          0.0
+        ],
+        [
+          135.0,
+          0.0
+        ],
+        [
+          150.0,
+          0.0
+        ]
+      ],
+      "lag_samples_in_window": 7,
+      "lag_slope_per_s": 0.0,
+      "lag_start": 0.0,
+      "messages": 540000,
+      "offered_rate": 6000,
+      "planned_messages": 540000,
+      "replayer_limited": false,
+      "replayer_seconds": 91.2,
+      "run_id": "t1206171850",
+      "settle_s": 45,
+      "slice": {
+        "from": "2022-09-09",
+        "to": "2022-09-10"
+      }
+    }
+  ],
+  "seconds_per_rate": 90,
+  "stopped_because": "all the rates ran",
+  "timestamp": "2026-12-06T17:21:33+00:00",
+  "what": "tx.canonical consumer lag at fixed replay rates; EKS",
+  "verification_after_the_run": {
+    "what": "added by hand after the run (about 13:03 to 13:05 ET), read-only, from Prometheus (127.0.0.1:19090 forward) and the broker; not written by ops/throughput.py",
+    "pendingRecords_raw_samples_per_window": {
+      "metric": "flink_taskmanager_job_task_operator_pendingRecords{operator_name=\"Source:_tx_canonical\"}, raw samples over each Job window (start to start+97 s, UTC)",
+      "matched_series": "4 per window (one per source subtask, job aml_features_r1206161140); the query matched, it did not come back empty",
+      "by_rate": {
+        "1500": {
+          "window_utc": [
+            "2026-12-06T17:13:24+00:00",
+            "2026-12-06T17:15:01+00:00"
+          ],
+          "series": 4,
+          "samples": 26,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "distinct_values": [
+            0.0
+          ],
+          "first_ts": 1796577207.088,
+          "last_ts": 1796577297.088
+        },
+        "3000": {
+          "window_utc": [
+            "2026-12-06T17:16:07+00:00",
+            "2026-12-06T17:17:44+00:00"
+          ],
+          "series": 4,
+          "samples": 26,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "distinct_values": [
+            0.0
+          ],
+          "first_ts": 1796577372.088,
+          "last_ts": 1796577462.088
+        },
+        "6000": {
+          "window_utc": [
+            "2026-12-06T17:18:50+00:00",
+            "2026-12-06T17:20:27+00:00"
+          ],
+          "series": 4,
+          "samples": 24,
+          "max": 0.0,
+          "mean": 0.0,
+          "min": 0.0,
+          "distinct_values": [
+            0.0
+          ],
+          "first_ts": 1796577537.088,
+          "last_ts": 1796577618.526
+        }
+      },
+      "reading": "every raw sample is exactly 0.0 (24 to 26 samples per window, scrape every ~15 s). While the consumer-group lag below reached 41,116 / 81,695 / 165,714. Not checked: that this metric would show a non-zero value on EKS under real lag (on kind at 2,000 msg/s it did)."
+    },
+    "kafka_exporter_group_lag_per_window": {
+      "note": "sum over partitions of kafka_consumergroup_lag at 5 s resolution over the Job window plus the 45 s settle (142 s); committed-offset lag, which moves at the 30 s checkpoint and for the scorer also at transaction visibility",
+      "by_group_topic_rate": {
+        "aml-features-r1206161140|tx.canonical|1500": {
+          "samples": 29,
+          "max": 41116.0,
+          "mean": 18445.4,
+          "last": 0.0
+        },
+        "aml-features-r1206161140|tx.canonical|3000": {
+          "samples": 28,
+          "max": 81695.0,
+          "mean": 38055.1,
+          "last": 0.0
+        },
+        "aml-features-r1206161140|tx.canonical|6000": {
+          "samples": 28,
+          "max": 165714.0,
+          "mean": 76928.2,
+          "last": 0.0
+        },
+        "scorer|tx.features|1500": {
+          "samples": 29,
+          "max": 41084.0,
+          "mean": 18139.4,
+          "last": 0.0
+        },
+        "scorer|tx.features|3000": {
+          "samples": 28,
+          "max": 82910.0,
+          "mean": 38086.6,
+          "last": 0.0
+        },
+        "scorer|tx.features|6000": {
+          "samples": 28,
+          "max": 186308.0,
+          "mean": 107994.8,
+          "last": 0.0
+        },
+        "alerts|tx.scores|1500": {
+          "samples": 29,
+          "max": 0.0,
+          "mean": 0.0,
+          "last": 0.0
+        },
+        "alerts|tx.scores|3000": {
+          "samples": 28,
+          "max": 0.0,
+          "mean": 0.0,
+          "last": 0.0
+        },
+        "alerts|tx.scores|6000": {
+          "samples": 28,
+          "max": 500.0,
+          "mean": 107.1,
+          "last": 0.0
+        }
+      }
+    },
+    "broker_after_the_run": {
+      "read_at": "2026-12-06, about 13:04 ET",
+      "tx.canonical_end_offsets_sum": 1065000,
+      "tx.features_end_offsets_sum": 1063843,
+      "tx.scores_end_offsets_sum": 1063619,
+      "tx.dlq": 0,
+      "group_lag_now": {
+        "flink group aml-features-r1206161140 on tx.canonical": 0,
+        "scorer on tx.features": 0,
+        "alerts on tx.scores": 0
+      },
+      "records_sent_by_the_three_replays": 945000,
+      "tx.canonical_grew_by": 945000,
+      "tx.scores_grew_by": 944602,
+      "tx.scores_before_the_throughput_step": 119017,
+      "scores_short_of_sent": 398,
+      "scores_short_note": "not explained here; in the main replay 983 of 120,000 had no score either (the local reference has the same 119,017)"
+    },
+    "claim_limits": [
+      "The scorer (tx.features) lagged during the run (max 41,084 / 82,910 / 186,308) and alerts (tx.scores) at 6,000 msg/s (max 500), so the result is NOT end-to-end.",
+      "All three groups were back at lag 0 by the end of each 45 s settle and at the end of the session: nothing was left behind after each replay.",
+      "The Flink source reported pendingRecords 0.0 at every sample; the committed group lags are checkpoint saw-tooth and are not used as a verdict. The two do not contradict each other only if the committed lag is checkpoint timing, which this record does not show.",
+      "git_dirty is true in the run record because ops/cloud_report.py and its test were edited (uncommitted); ops/throughput.py is at the committed SHA."
+    ]
+  }
+}
