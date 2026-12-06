@@ -36,8 +36,8 @@
   "drafts": {
     "a_drafted_case_through_the_review_api": {
       "api": {
+        "draft_id": 1,
         "model": "claude-sonnet-5-5",
-        "pattern_type": "NONE_EVIDENT",
         "status": 200,
         "validator_status": "pass"
       },
@@ -46,8 +46,8 @@
       "other_bank": "A",
       "other_bank_status": 404,
       "ui_proxy": {
+        "draft_id": 1,
         "model": "claude-sonnet-5-5",
-        "pattern_type": "NONE_EVIDENT",
         "status": 200,
         "validator_status": "pass"
       }
@@ -78,7 +78,7 @@
         },
         {
           "attempts": 0,
-          "n": 101,
+          "n": 130,
           "status": "queued"
         },
         {
@@ -188,7 +188,7 @@
     }
   },
   "git_dirty": true,
-  "git_sha": "7bb925f7c01690ad7140d1c19ec2adf33de038b9",
+  "git_sha": "1dee82f411e17794b09880626663cebc036440bf",
   "memory": {
     "containers": [
       {
@@ -1296,6 +1296,6 @@
     },
     "window": "1h"
   },
-  "timestamp": "2026-12-06T07:24:37+00:00",
+  "timestamp": "2026-12-06T07:28:21+00:00",
   "what": "the whole system on a local kind cluster (M14 part 2); no AWS call"
 }

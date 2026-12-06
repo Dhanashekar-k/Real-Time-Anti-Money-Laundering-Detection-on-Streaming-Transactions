@@ -459,7 +459,7 @@ def check_drafts() -> dict[str, Any]:
             dr = body.get("draft") or {}
             one[name] = {"status": code, "model": dr.get("model"),
                          "validator_status": dr.get("validator_status"),
-                         "pattern_type": dr.get("pattern_type")}  # fmt: skip
+                         "draft_id": dr.get("draft_id")}  # fmt: skip
         try:
             urllib.request.urlopen(
                 urllib.request.Request(  # noqa: S310
