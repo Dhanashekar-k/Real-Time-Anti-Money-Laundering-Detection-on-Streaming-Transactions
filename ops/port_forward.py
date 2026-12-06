@@ -57,11 +57,18 @@ FORWARDS = (
 )
 
 
+# not in the default set (nobody needs it to use the system), asked for by name: `--only prometheus`
+OPTIONAL = (
+    Forward("prometheus", "monitoring", "monitoring-kube-prometheus-prometheus", 19090, 9090,
+            "/-/ready", "the query API; kind_full reads memory and targets from it"),
+)  # fmt: skip
+
+
 def select(only: Sequence[str] | None = None) -> list[Forward]:
-    """The forwards to run: all, or the names asked for (an unknown name is an error)."""
+    """The forwards to run: the four, or the names asked for (an unknown name is an error)."""
     if not only:
         return list(FORWARDS)
-    known = {f.name: f for f in FORWARDS}
+    known = {f.name: f for f in (*FORWARDS, *OPTIONAL)}
     unknown = [n for n in only if n not in known]
     if unknown:
         raise ValueError(f"unknown forward(s) {unknown}: choose from {sorted(known)}")
@@ -167,7 +174,9 @@ def run(
 def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--target", required=True, choices=sorted(KUBECONFIGS))
-    p.add_argument("--only", help="comma-separated: " + ",".join(f.name for f in FORWARDS))
+    p.add_argument(
+        "--only", help="comma-separated: " + ",".join(f.name for f in (*FORWARDS, *OPTIONAL))
+    )
     p.add_argument("--port-offset", type=int, default=0, help="added to every local port")
     args = p.parse_args(argv)
     try:

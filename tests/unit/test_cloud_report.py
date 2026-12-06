@@ -15,6 +15,14 @@ from ops import cloud_scale as cs
 from ops import kind_rehearsal as kr
 from ops import pipeline_report as pr
 
+
+@pytest.fixture(autouse=True)
+def _two_bank_reference(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests are written against the two-bank local record of M05 (`pr.REFERENCE`). With
+    three registered banks the reports default to the M14 record (`pr.reference_path`)."""
+    monkeypatch.setattr(pr, "reference_path", lambda: pr.REFERENCE)
+
+
 ROOT = Path(__file__).resolve().parents[2]
 pytestmark = pytest.mark.unit
 
@@ -417,3 +425,13 @@ def test_the_runbook_names_every_limit_the_code_enforces() -> None:
     images = json.loads(json.dumps(__import__("yaml").safe_load(
         (ROOT / "infra" / "docker" / "images.yaml").read_text())))["images"]  # fmt: skip
     assert f"all {len(images)} images" in runbook
+
+
+def test_three_registered_banks_compare_with_the_three_bank_record(monkeypatch) -> None:
+    monkeypatch.undo()  # the autouse fixture's patch
+    from stream import banks
+
+    want = pr.REFERENCE_OWNERS3 if len(banks.load().banks) > 2 else pr.REFERENCE
+    assert pr.reference_path() == want
+    assert "local_reference_owners3" in str(pr.REFERENCE_OWNERS3)
+    assert pr.reference_label(pr.REFERENCE).startswith("results/M05/hi_small/idempotency.json")

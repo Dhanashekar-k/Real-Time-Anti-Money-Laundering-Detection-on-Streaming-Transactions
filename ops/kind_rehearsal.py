@@ -299,7 +299,8 @@ def node_image_sizes() -> dict[str, str]:
 
 
 def step_report(attested: bool, started: float, sizes: Mapping[str, str]) -> dict[str, Any]:
-    reference = json.loads(REFERENCE.read_text())
+    reference_file = pr.reference_path()
+    reference = json.loads(reference_file.read_text())
     expected = expected_counts(reference)
     watch = ["tx.canonical", "tx.features"] + (["tx.scores"] if attested else [])
     totals = wait_drained(watch)
@@ -320,7 +321,7 @@ def step_report(attested: bool, started: float, sizes: Mapping[str, str]) -> dic
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime()),
         "what": "kind rehearsal of Session A: no AWS call, native-arch images, local catalog",
         "slice": SLICE,
-        "reference": "results/M05/hi_small/idempotency.json, pipeline.after_1 and drain_1",
+        "reference": pr.reference_label(reference_file),
         "attested": attested,
         "alert_comparison": (
             "done"

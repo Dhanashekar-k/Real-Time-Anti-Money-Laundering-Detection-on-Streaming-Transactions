@@ -246,7 +246,7 @@ def build_report(
     sleep: Callable[[float], None] = time.sleep,
     say: Callable[..., None] = print,
     provenance: Mapping[str, Any] | None = None,
-    reference_path: Path = pr.REFERENCE,
+    reference_path: Path | None = None,
     results_dir: Path | None = None,
     attestation_path: Path = ATTESTATION,
     thresholds_sha: Path = THRESHOLDS_SHA,
@@ -254,6 +254,7 @@ def build_report(
     started = clock()
     run = run or cs._sh
     kubectl = make_kubectl(kubeconfig, run)
+    reference_path = reference_path or pr.reference_path()
     expected = pr.expected_counts(json.loads(reference_path.read_text()))
     say("DRAINED, as this report defines it:", definition(quiet_s, poll_s, timeout_s))
 
@@ -313,7 +314,7 @@ def build_report(
         "node_profile": profile,
         "kubernetes_server": kube_version(kubectl),
         "slice": pr.SLICE,
-        "reference": "results/M05/hi_small/idempotency.json, pipeline.after_1 and drain_1",
+        "reference": pr.reference_label(reference_path),
         "drained": {"definition": definition(quiet_s, poll_s, timeout_s), **drain},
         "replayer_jobs": jobs,
         "committed_records": committed,

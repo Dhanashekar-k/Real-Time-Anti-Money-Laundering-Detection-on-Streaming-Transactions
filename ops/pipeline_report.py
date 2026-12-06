@@ -16,9 +16,23 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "results" / "M05" / "hi_small" / "idempotency.json"
+REFERENCE_OWNERS3 = ROOT / "results" / "M14" / "hi_small" / "local_reference_owners3.json"
 # The slice both reports replay: the local run's (results/M05/hi_small/idempotency.json) first
 # 120,000 messages from 2022-09-05 at 3,000 msg/s.
 SLICE = {"from": "2022-09-05", "max_messages": 120000, "rate": 3000, "dataset": "hi_small"}
+
+
+def reference_path() -> Path:
+    """The local record to compare with: the two-bank M05 run, or (with three registered banks)
+    the three-bank run of `python -m eval.m14_local_reference`, same slice, same shape."""
+    from stream import banks
+
+    return REFERENCE_OWNERS3 if len(banks.load().banks) > 2 else REFERENCE
+
+
+def reference_label(path: Path) -> str:
+    key = "pipeline.after_1 and drain_1"
+    return f"{path.relative_to(ROOT)}, {key}"
 
 
 def session_a_sets() -> list[str]:

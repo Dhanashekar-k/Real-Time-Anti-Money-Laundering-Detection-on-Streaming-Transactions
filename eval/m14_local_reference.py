@@ -50,7 +50,10 @@ def run(ds: str, messages: int, version: str, work: Path) -> dict[str, Any]:
         drain["features"] = realtime.high_watermark_total(f"{sess.prefix}tx.features", BROKERS)
         out["drain_1"] = drain
         out["after_1"] = {**sess.counts(), **sess.flink_state()["counters"]}
-        out["per_bank_canonical_partitions"] = _per_bank(sess.prefix)
+        try:  # a probe: a failure here is recorded, it does not lose the counts above
+            out["per_bank_canonical_partitions"] = _per_bank(sess.prefix)
+        except Exception as exc:  # noqa: BLE001
+            out["per_bank_canonical_partitions"] = {"error": f"{type(exc).__name__}: {exc}"[:200]}
         out["flink"] = sess.flink_state()
     out["vacuous"] = out["after_1"]["alerts"] == 0
     out["passed"] = bool(drain["drained"]) and not out["vacuous"]
@@ -62,16 +65,23 @@ def _per_bank(prefix: str) -> dict[str, int]:
     from confluent_kafka import Consumer, TopicPartition
 
     from stream import banks
-    from stream.settings import BROKERS
+    from stream.settings import BROKERS, CLIENT_CONFIG
 
-    consumer = Consumer({"bootstrap.servers": BROKERS, "group.id": f"{prefix}ref-probe"})
+    consumer = Consumer(
+        {
+            "bootstrap.servers": BROKERS,
+            **CLIENT_CONFIG,
+            "group.id": f"{prefix}ref-probe",
+            "enable.auto.commit": False,
+        }
+    )
     try:
         topic = f"{prefix}tx.canonical"
         counts = {}
         for bank in banks.load().banks.values():
             total = 0
             for part in range(bank.canonical_first or 0, bank.canonical_end):
-                low, high = consumer.get_watermark_offsets(TopicPartition(topic, part), timeout=10)
+                low, high = consumer.get_watermark_offsets(TopicPartition(topic, part), timeout=30)
                 total += high - low
             counts[bank.bank_id] = total
         return counts
