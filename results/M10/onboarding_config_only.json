@@ -1,0 +1,33 @@
+{
+  "what": "files changed by the commit that onboarded Bank C, by class (D88, D98)",
+  "commit": "14dc4199697ca870b4064c141c2edfbe4aaddf58",
+  "commit_subject": "feat(m10): onboard Bank C by config only (guided run): mapping, registry, topics, connector, owners-3 thresholds; 2022-09-09 replay, 271,486 Bank C records mapped, 0 DLQ, alerts raised",
+  "command": "git show --stat --format= 14dc419",
+  "classes": {
+    "config": "a YAML, JSON, TOML or INI file outside results/",
+    "results": "a file under results/",
+    "code": "anything else, and any file type this script does not recognise"
+  },
+  "files": {
+    "config": [
+      "config/banks.yaml",
+      "connectors/banks/bank_c.yaml",
+      "infra/compose/docker-compose.yml",
+      "infra/compose/prometheus.yml"
+    ],
+    "results": [
+      "results/M03/hi_small/replay_20261206T035111Z.json",
+      "results/M05/hi_small/attestation.json",
+      "results/M10/hi_small/thresholds_owners3.json"
+    ],
+    "code": []
+  },
+  "config_files": 4,
+  "results_files": 3,
+  "code_files": 0,
+  "script": "tools/onboarding_diffstat.py",
+  "script_blob_sha": "48f85d5089e3cfa7c6ccc2cc3ccfb10944b502c1",
+  "git_sha": "6635afbceb0db2fc3a554d47357e234555c6de9c",
+  "git_dirty": false,
+  "timestamp": "2026-12-06T23:44:24+00:00"
+}
