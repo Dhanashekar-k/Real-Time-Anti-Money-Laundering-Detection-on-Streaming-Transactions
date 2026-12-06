@@ -133,8 +133,12 @@ def test_an_unknown_output_key_is_a_config_error() -> None:
 
 
 def test_the_bank_files_have_disjoint_ranges_inside_the_topic() -> None:
+    from stream import banks
+
     topics = (ROOT / "infra" / "compose" / "topics.sh").read_text()
-    total = int(re.search(r'"tx\.canonical\s+(\d+)\s', topics).group(1))  # type: ignore[union-attr]
+    minimum = int(re.search(r'"tx\.canonical\s+(\d+)\s', topics).group(1))  # type: ignore[union-attr]
+    total = banks.load().canonical_partitions()  # what `make topics` creates or grows it to
+    assert total >= minimum
     taken: dict[int, str] = {}
     for path in sorted(BANKS.glob("bank_*.yaml")):
         cfg = load_config(path)
@@ -146,6 +150,8 @@ def test_the_bank_files_have_disjoint_ranges_inside_the_topic() -> None:
             taken[p] = path.name
     assert load_config(BANKS / "bank_a.yaml").canonical_partitions == (0, 6)
     assert load_config(BANKS / "bank_b.yaml").canonical_partitions == (6, 6)
+    assert load_config(BANKS / "bank_c.yaml").canonical_partitions == (12, 6)
+    assert total == 18
 
 
 # --- what the connector does with it ----------------------------------------------------------

@@ -43,14 +43,19 @@ def registry(tmp_path: Path, extra: str = "", a_first: int = 0) -> Path:
     return path
 
 
-def test_the_real_registry_holds_a_and_b_and_matches_their_mappings() -> None:
+def test_the_real_registry_holds_a_b_and_c_and_matches_their_mappings() -> None:
     reg = banks.load()
-    assert list(reg.banks) == ["A", "B"]
+    assert list(reg.banks) == ["A", "B", "C"]
     assert reg.banks["A"].raw_topic == "bank_a.raw" and reg.banks["B"].raw_topic == "bank_b.raw"
+    assert reg.banks["C"].raw_topic == "bank_c.raw"
     assert (reg.banks["A"].canonical_first, reg.banks["A"].canonical_count) == (0, 6)
     assert (reg.banks["B"].canonical_first, reg.banks["B"].canonical_count) == (6, 6)
-    assert reg.canonical_partitions() == 12  # today's tx.canonical, unchanged
-    assert [b.service for b in reg.banks.values()] == ["connector-a", "connector-b"]
+    assert (reg.banks["C"].canonical_first, reg.banks["C"].canonical_count) == (12, 6)
+    assert reg.banks["C"].raw_partitions == 3  # the live topic (a range is a multiple of it)
+    assert reg.canonical_partitions() == 18  # tx.canonical grew from 12 for Bank C (D88)
+    assert [b.service for b in reg.banks.values()] == [
+        "connector-a", "connector-b", "connector-c",
+    ]  # fmt: skip
 
 
 def test_a_third_bank_is_config_only_and_grows_tx_canonical(tmp_path: Path) -> None:
@@ -123,10 +128,11 @@ def test_the_cli_prints_what_topics_sh_and_make_read(tmp_path: Path, capsys) -> 
     assert out == [
         f"raw bank_a.raw 6 {24 * banks.HOUR_MS}",
         f"raw bank_b.raw 6 {24 * banks.HOUR_MS}",
-        "canonical 12",
+        f"raw bank_c.raw 3 {24 * banks.HOUR_MS}",
+        "canonical 18",
     ]
     assert (
         banks.main(["services"]) == 0
-        and capsys.readouterr().out.strip() == "connector-a connector-b"
+        and capsys.readouterr().out.strip() == "connector-a connector-b connector-c"
     )
     assert banks.main(["check", "--registry", str(tmp_path / "missing.yaml")]) == 1

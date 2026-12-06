@@ -104,6 +104,8 @@ three-owner replays of M10). Check:
   cannot shrink them); the bank's thresholds stay as rows.
 
 ## 8. Write it up
+
+> **Bank C was onboarded as a guided walkthrough, untimed** (D98): there is no `results/M10/onboarding.json` for it, and no minutes are claimed. The numbers in D98 are the owner's terminal observations plus the replay file named there. The timer above is for a run that is meant to be timed.
 `uv run python -m ops.onboard_timer stop`, then read `results/M10/onboarding.json`: minutes per step,
 total, the code changes and the platform fixes made before the clock. State the code-change count
 whatever it is.

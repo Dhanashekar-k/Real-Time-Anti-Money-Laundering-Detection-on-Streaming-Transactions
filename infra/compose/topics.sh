@@ -4,9 +4,11 @@
 # created; a topic whose partitions or retention differ is reported as DRIFT and the script exits
 # 1 without changing it (partitions cannot shrink, and a silent retention change would hide a bug).
 #
-# The banks come from config/banks.yaml (D88): a registered bank's raw topic is created if the static
-# list below does not have it, and tx.canonical gets as many partitions as the banks' ranges need
-# (never fewer than the static count). A topic with FEWER partitions than expected is grown, never
+# The banks come from config/banks.yaml (D88) and ONLY from there: a bank's raw topic, its partitions
+# and its retention are the registry's, so the static list below holds no bank topic (it used to pin
+# bank_c.raw at 3 while the registry said 6, and `make topics` printed "ok"). If a bank topic is put
+# back in the static list with other numbers than the registry's, the script stops: CONFLICT.
+# tx.canonical gets as many partitions as the banks' ranges need (never fewer than the static count). A topic with FEWER partitions than expected is grown, never
 # shrunk, only when AML_TOPICS_GROW=1 (`make topics GROW=1`): adding partitions to tx.canonical for
 # a new bank is a config change, and it is done on purpose.
 #
@@ -20,9 +22,6 @@ DAY=$((24 * HOUR))
 
 # name  partitions  retention.ms        (single local broker, so replication factor 1)
 TOPICS=(
-  "bank_a.raw     6   $((24 * HOUR))"
-  "bank_b.raw     6   $((24 * HOUR))"
-  "bank_c.raw     3   $((24 * HOUR))"
   "tx.canonical   12  $((48 * HOUR))"
   "tx.dlq         1   $((7 * DAY))"
   "tx.late        1   $((7 * DAY))"
@@ -50,7 +49,16 @@ if [[ -z "${AML_TOPICS_SPEC:-}" ]]; then
   while read -r kind a b c; do
     if [[ "$kind" == "raw" ]]; then
       listed=0
-      for row in "${TOPICS[@]}"; do [[ "${row%% *}" == "$a" ]] && listed=1; done
+      for row in "${TOPICS[@]}"; do
+        if [[ "${row%% *}" == "$a" ]]; then
+          listed=1
+          read -r _ sp sr <<<"$row"
+          if [[ "$sp" != "$b" || "$sr" != "$c" ]]; then
+            echo "CONFLICT $a: the static list says partitions=$sp retention.ms=$sr, config/banks.yaml says partitions=$b retention.ms=$c (the registry is the source: remove the static row)" >&2
+            exit 1
+          fi
+        fi
+      done
       [[ "$listed" -eq 0 ]] && TOPICS+=("$a $b $c")
     elif [[ "$kind" == "canonical" ]]; then
       for i in "${!TOPICS[@]}"; do

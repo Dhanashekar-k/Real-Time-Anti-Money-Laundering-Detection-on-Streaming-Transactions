@@ -23,6 +23,6 @@ banks:
     connector: {service: connector-b, metrics_port: 18102}
   C:
     mapping: connectors/banks/bank_c.yaml
-    raw_partitions: 6
+    raw_partitions: 3
     raw_retention_hours: 24
     connector: {service: connector-c, metrics_port: 18103}

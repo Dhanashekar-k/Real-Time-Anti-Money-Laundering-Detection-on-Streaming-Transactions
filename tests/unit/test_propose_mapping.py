@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BANKS = ROOT / "connectors" / "banks"
 BANK_A = BANKS / "bank_a.yaml"
 BANK_B = BANKS / "bank_b.yaml"
+BANK_FILES = sorted(p.name for p in BANKS.glob("*.yaml"))  # what is in the directory today
 SAMPLE_A = ROOT / "tests" / "fixtures" / "bank_a_sample.csv"
 SAMPLE_B_DIRTY = ROOT / "tests" / "fixtures" / "bank_b_sample.jsonl"  # 200 good + 7 bad records
 SAMPLE_B = ROOT / "tests" / "fixtures" / "bank_b_sample_clean.jsonl"  # its first 200 records
@@ -278,7 +279,7 @@ def test_a_scratch_dir_inside_the_bank_files_is_refused(tmp_path: Path) -> None:
             results_dir=tmp_path / "results",
         )
     assert transport.requests == []  # refused before any call
-    assert sorted(p.name for p in BANKS.glob("*.yaml")) == ["bank_a.yaml", "bank_b.yaml"]
+    assert sorted(p.name for p in BANKS.glob("*.yaml")) == BANK_FILES  # nothing was written there
 
 
 # ---- what the request holds ------------------------------------------------------------------
@@ -479,7 +480,7 @@ def test_every_call_is_logged_without_the_request_body(tmp_path: Path) -> None:
     assert result["total_usd"] == pytest.approx(0.018)
     assert result["model"] == "claude-sonnet-5-5" and result["seed"] == 7
     assert result["rows_requested"] == 50 and result["dataset"] == "none (a sample file)"
-    assert result["examples_used"] == ["bank_a.yaml"]
+    assert result["examples_used"] == [f for f in BANK_FILES if f != "bank_b.yaml"]  # B held out
     assert result["masked_columns"] == ["originator.accountNo", "beneficiary.accountNo"]
     assert result["sample"]["sha256"] and result["git_sha"] and "git_dirty" in result
     assert result["wall_clock_minutes"] >= 0 and result["config"]["max_rounds"] == 3
@@ -615,10 +616,7 @@ def test_score_against_a_yaml_given_on_the_command_line(tmp_path: Path) -> None:
         transport=transport,
         results_dir=tmp_path / "r1",
     )
-    assert plain["vs_real_yaml"] is None and plain["examples_used"] == [
-        "bank_a.yaml",
-        "bank_b.yaml",
-    ]
+    assert plain["vs_real_yaml"] is None and plain["examples_used"] == BANK_FILES
     named = pm.run(
         config(tmp_path, SAMPLE_B, bank="Q", score_against=BANK_B),
         transport=FakeTransport([bank_b_text()]),
