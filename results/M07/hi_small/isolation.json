@@ -1,8 +1,8 @@
 {
   "checks_in_file": 32,
   "checks_reported_passed": 32,
-  "git_dirty": true,
-  "git_sha": "1dee82f411e17794b09880626663cebc036440bf",
+  "git_dirty": false,
+  "git_sha": "438586ab915e7e7342cc38e32819c81c2f6d252b",
   "negative_controls": {
     "api_granted_the_outbox": {
       "caught": true,
@@ -88,5 +88,5 @@
   "passed": true,
   "postgres_version": "17.12 (Debian 17.12-1.pgdg13+1)",
   "raised": null,
-  "timestamp": "2026-12-06T07:29:53+00:00"
+  "timestamp": "2026-12-06T23:56:45+00:00"
 }
