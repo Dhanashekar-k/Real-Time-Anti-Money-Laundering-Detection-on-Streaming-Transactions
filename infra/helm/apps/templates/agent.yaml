@@ -1,0 +1,63 @@
+{{- /* The case-draft worker (M14; services/agent/worker.py): case_jobs -> Claude -> case_drafts.
+       The ONLY place that spends: it needs the Secret `anthropic-api-key`, which `make cloud-llm-secret`
+       creates from the operator's shell (never from git, a file or a log). Until the Secret exists
+       the Pod stays in CreateContainerConfigError: it cannot run without the key. The session's cap
+       ($ agent.maxUsd) counts what case_drafts already holds, so a restart does not reset it. */ -}}
+{{- if .Values.agent.enabled }}
+{{- $cap := required "agent.maxUsd is required: the draft budget of the session (a string, e.g. \"0.50\")" .Values.agent.maxUsd }}
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent                 # Pod Identity (infra/terraform/envs/scale/iam.tf, service_accounts.agent)
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent
+spec:
+  replicas: 1
+  strategy: {type: Recreate}  # never two workers on one budget
+  selector:
+    matchLabels: {app.kubernetes.io/name: agent}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: agent
+        aml/metrics: apps
+    spec:
+      serviceAccountName: agent
+      {{- include "apps.placement" . | nindent 6 }}
+      containers:
+        - name: agent
+          image: {{ include "apps.image" (dict "root" . "name" "agent") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            - python
+            - -m
+            - services.agent.worker
+            - --enable            # config/agent.yaml says `enabled: false` for every other run
+            - --spend
+            - --follow
+            - --workers
+            - "1"                 # the in-flight call finishes past the cap: at most one case over
+            - --max-usd
+            - {{ $cap | quote }}
+            - --count-stored-spend
+            - --ds
+            - {{ .Values.agent.dataset | quote }}
+            - --metrics-port
+            - "9102"
+          env:
+            {{- include "apps.dbenv" . | nindent 12 }}
+            - {name: AML_CATALOG, value: {{ .Values.agent.catalog | quote }}}
+            - {name: AWS_REGION, value: {{ .Values.region | quote }}}
+            - name: AML_ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.agent.keySecret }}, key: AML_ANTHROPIC_API_KEY}
+          ports: [{name: metrics, containerPort: 9102}]
+          readinessProbe:
+            httpGet: {path: /metrics, port: metrics}
+            periodSeconds: 10
+            failureThreshold: 30
+          resources: {{ toYaml .Values.agent.resources | nindent 12 }}
+{{- end }}

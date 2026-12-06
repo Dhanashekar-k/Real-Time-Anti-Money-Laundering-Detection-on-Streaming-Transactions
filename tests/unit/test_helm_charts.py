@@ -161,7 +161,10 @@ def test_the_apps_use_the_services_pod_identity_and_mount_the_attestation() -> N
     (rel,) = [r for r in _local("min12") if r["name"] == "apps"]
     docs = _docs(_template_args(rel, "min12"))
     deployments = {d["metadata"]["name"]: d for d in docs if d["kind"] == "Deployment"}
-    assert set(deployments) == {"connector-a", "connector-b", "scorer", "alerts"}
+    # M14 added the case-draft worker and the drift monitor to this release
+    assert set(deployments) == {
+        "connector-a", "connector-b", "scorer", "alerts", "agent", "drift",
+    }  # fmt: skip
     scorer = deployments["scorer"]["spec"]["template"]["spec"]
     c = scorer["containers"][0]
     assert "--attestation" in c["args"] and "--allow-unattested" not in c["args"]
@@ -209,7 +212,10 @@ def test_replay_is_not_installed_by_deploy() -> None:
     names = [r["name"] for r in cs.load_releases(profile="min12", stage="deploy")]
     assert "replayer" not in names and "apps" in names
     assert [r["name"] for r in cs.load_releases(profile="min12", stage="replay")] == ["replayer"]
-    assert "monitoring" not in [r["name"] for r in cs.load_releases(profile="kind")]
+    # M14: the whole system runs on kind too, with monitoring (a small Prometheus and Grafana)
+    assert {"monitoring", "dashboards", "review"} <= {
+        r["name"] for r in cs.load_releases(profile="kind")
+    }
     assert "storage" not in [r["name"] for r in cs.load_releases(profile="kind")]
 
 

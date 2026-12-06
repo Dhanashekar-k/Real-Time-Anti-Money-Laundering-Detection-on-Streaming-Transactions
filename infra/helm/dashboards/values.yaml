@@ -1,0 +1,5 @@
+# One entry per dashboard: the JSON text. releases.yaml fills them with --set-file from
+# infra/compose/grafana/dashboards/*.json, so the local stack and the cluster show the same
+# dashboards from one source (no copy in the chart). Their datasource is `uid: prometheus`, which
+# is kube-prometheus-stack's default Prometheus datasource uid (common/monitoring.yaml pins it).
+dashboards: {}

@@ -38,6 +38,7 @@ prometheusOperator:
   tls:
     enabled: false
 grafana:
+  defaultDashboardsEnabled: false   # only the repo's two dashboards (the `dashboards` release)
   resources:
     requests:
       cpu: 50m
@@ -45,6 +46,12 @@ grafana:
     limits:
       memory: 200Mi
   sidecar:
+    datasources:
+      uid: prometheus               # the dashboards' datasource uid (build_dashboard.py)
+    dashboards:
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
     resources:
       requests:
         cpu: 10m

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: review
+description: The review API (FastAPI, as aml_api through tenant_tx) and the review UI (the Vite build served by nginx) - ClusterIP only, reached by `make cloud-port-forward`
+version: 0.1.0
+appVersion: "1"

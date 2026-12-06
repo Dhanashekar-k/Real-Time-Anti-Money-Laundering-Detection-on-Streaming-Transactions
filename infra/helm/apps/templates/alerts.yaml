@@ -28,6 +28,8 @@ spec:
             failureThreshold: 30
           resources: {{ toYaml .Values.alerts.resources | nindent 12 }}
 {{- if .Values.monitoring.podMonitor }}
+{{- /* The dashboards (infra/compose/grafana/dashboards, one source) select on `job`: scorer, alerts,
+       drift, agent, flink, connectors (all banks). A PodMonitor's job would be `aml/<name>`. */}}
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
@@ -37,7 +39,11 @@ spec:
   selector:
     matchLabels: {aml/metrics: apps}
   podMetricsEndpoints:
-    - {port: metrics, interval: 15s}
+    - port: metrics
+      interval: 15s
+      relabelings:
+        - {sourceLabels: [__meta_kubernetes_pod_label_app_kubernetes_io_name], targetLabel: job}
+        - {sourceLabels: [job], regex: "connector-.*", targetLabel: job, replacement: connectors}
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
@@ -47,5 +53,8 @@ spec:
   selector:
     matchLabels: {aml/metrics: flink}
   podMetricsEndpoints:
-    - {port: metrics, interval: 15s}
+    - port: metrics
+      interval: 15s
+      relabelings:
+        - {targetLabel: job, replacement: flink}
 {{- end }}

@@ -752,7 +752,9 @@ def test_the_replay_overrides_name_the_local_catalog_and_the_exact_slice(tmp_pat
 
 
 def test_session_a_and_the_kind_rehearsal_install_the_same_releases_in_the_same_order() -> None:
-    kind_only_skips = {"storage", "monitoring"}  # skip_profiles: [kind]: no EBS, no Prometheus
+    kind_only_skips = {
+        "storage"
+    }  # skip_profiles: [kind]: no EBS (monitoring runs on kind too, M14)
     for stage in ("deploy", "replay"):
         eks = [r["name"] for r in cs.load_releases(profile="min12", stage=stage)]
         kind = [r["name"] for r in cs.load_releases(profile="kind", stage=stage)]

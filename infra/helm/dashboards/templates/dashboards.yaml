@@ -1,0 +1,13 @@
+{{- if not .Values.dashboards }}{{ fail "dashboards is empty: releases.yaml passes the JSON files with --set-file" }}{{ end }}
+{{- range $name, $json := .Values.dashboards }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aml-dashboard-{{ $name }}
+  labels:
+    grafana_dashboard: "1"      # the Grafana sidecar's label (kube-prometheus-stack default)
+data:
+  {{ $name }}.json: |-
+    {{- $json | nindent 4 }}
+{{- end }}

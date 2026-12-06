@@ -13,6 +13,7 @@
 !results/M02/hi_small/baseline_dist.json
 !results/M08/hi_small/drift_alert_rate_baseline.json
 !web
+!infra/docker/ui/default.conf.template
 !connectors
 !contracts/canonical_tx.avsc
 !contracts/feature_vector.avsc

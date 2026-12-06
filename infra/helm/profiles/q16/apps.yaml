@@ -1,3 +1,5 @@
 # Session B: 8 nodes (system 1, kafka 3, flink 2, apps 2), the whole 16-vCPU quota; RF 3, min.insync 2.
 nodeSelector:
   group: apps
+agent:
+  enabled: true            # still waits for `make cloud-llm-secret` (the Pod cannot start without the key)

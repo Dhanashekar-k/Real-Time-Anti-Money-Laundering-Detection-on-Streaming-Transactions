@@ -34,3 +34,25 @@ alerts:
   resources:
     requests: {cpu: 150m, memory: 256Mi}
     limits: {memory: 384Mi}
+# The case-draft worker (M14). The ONLY spender: it stays in CreateContainerConfigError until the
+# Secret `keySecret` exists (`make cloud-llm-secret`, from the operator's shell; the key is never in
+# git, a file, a manifest or a log). `maxUsd` is the session's draft budget (D98): the worker counts
+# what case_drafts already holds, so a restart does not reset it. Off on kind (no Glue, no key).
+region: us-east-2
+agent:
+  enabled: false
+  maxUsd: "0.50"
+  dataset: hi_small
+  catalog: glue
+  keySecret: anthropic-api-key
+  resources:
+    requests: {cpu: 100m, memory: 384Mi}
+    limits: {memory: 512Mi}
+# The drift monitor (M14): a consumer group on tx.features and tx.scores. Requests are ESTIMATES (the
+# monitor has not been measured in a Pod).
+drift:
+  enabled: true
+  dataset: hi_small
+  resources:
+    requests: {cpu: 100m, memory: 384Mi}
+    limits: {memory: 512Mi}

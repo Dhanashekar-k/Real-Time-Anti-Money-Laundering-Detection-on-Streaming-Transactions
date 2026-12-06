@@ -20,7 +20,7 @@ next revision of this file should take its numbers from there.
 |---|---|---|
 | Tree clean, HEAD is the commit you want to run | `git status --short` prints nothing; `git rev-parse HEAD` | image tags are HEAD's full SHA; `cloud-images-build` and `cloud-images` both refuse a dirty tree, and an image built at another commit is refused at push |
 | Sign-in fresh | `aws login --profile stream-aml`, then `aws sts get-caller-identity --profile stream-aml` | every `cloud-*` target uses the profile `stream-aml`; the sign-in can expire during a session (its lifetime is `TBD (not measured)`), so log in right before `cloud-up` |
-| At least 30 GB free on this machine | `df -h .` | the six linux/amd64 images are 2.59 GB as Docker reports them (`results/M09/image_sizes_amd64.json`); Docker's build cache and the kind images need the rest. If you are short: `docker system prune` (you choose what to delete) |
+| At least 30 GB free on this machine | `df -h .` | the six linux/amd64 images of Session A are 2.59 GB as Docker reports them (`results/M09/image_sizes_amd64.json`; the four M14 images are not measured); Docker's build cache and the kind images need the rest. If you are short: `docker system prune` (you choose what to delete) |
 | Docker running with buildx | `docker buildx version` | `cloud-images-build` cross-builds linux/amd64 on this arm64 machine |
 | `uv sync` done | `uv run python -m ops.aws_crt` exits 0 | an `aws login` profile needs `awscrt` in the Python environment (D84); `cloud-preflight` checks it too |
 | The local stack is up, for `cloud-model-publish` | `make up` | `ops.model_publish` copies model v3 out of the **local** registry: it reads the `postgres` container (localhost:5432, database `mlflow`, password `AML_PG_PASSWORD` or the compose default) and the `mlflow` container (http://localhost:5001). No other compose service is used (not Redpanda, not Flink). `docker compose ps` must show both healthy |
@@ -107,7 +107,7 @@ Duration: `TBD (not measured)`; it is bound by upload speed (2.59 GB before comp
 ```
 make cloud-deploy
 ```
-Expected: banner, `yes`; `all 6 images are tagged <sha12> in ECR`; then `helm: <release>` in this
+Expected: banner, `yes`; `all 10 images are tagged <sha12> in ECR` (6 at Session A; M14 added the draft worker, the review API, the review UI and the drift monitor, which are not built or measured yet); then `helm: <release>` in this
 order, each returning before the next starts: `storage`, `cert-manager`, `strimzi`,
 `flink-operator`, `monitoring`, `postgres`, `kafka`, `schema-registry`, `mlflow`, `flink-job`,
 `apps`. The limits (from `infra/helm/releases.yaml`): a release with `--wait` gives up after 15 min

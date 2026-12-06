@@ -1,3 +1,5 @@
 # Session A: 6 nodes (system 1, kafka 1, flink 2, apps 2); Kafka without replication (RF 1).
 nodeSelector:
   group: apps
+agent:
+  enabled: true            # still waits for `make cloud-llm-secret` (the Pod cannot start without the key)

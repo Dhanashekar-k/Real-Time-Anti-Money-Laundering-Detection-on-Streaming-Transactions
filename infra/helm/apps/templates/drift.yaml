@@ -1,0 +1,35 @@
+{{- /* The drift monitor (M14; services/drift/main.py): consumer group `drift` on tx.features and
+       tx.scores. It never retrains (D85) and reads no label. It re-reads the topics from the start
+       after a restart (a day's counts live in memory), so the topics must still hold the run. */ -}}
+{{- if .Values.drift.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: drift
+spec:
+  replicas: 1
+  strategy: {type: Recreate}  # one monitor per group: a second would split the partitions
+  selector:
+    matchLabels: {app.kubernetes.io/name: drift}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: drift
+        aml/metrics: apps
+    spec:
+      {{- include "apps.placement" . | nindent 6 }}
+      containers:
+        - name: drift
+          image: {{ include "apps.image" (dict "root" . "name" "drift") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["python", "-m", "services.drift.main", "--ds", {{ .Values.drift.dataset | quote }}, "--metrics-port", "9103"]
+          env:
+            {{- include "apps.env" . | nindent 12 }}
+            {{- include "apps.dbenv" . | nindent 12 }}
+          ports: [{name: metrics, containerPort: 9103}]
+          readinessProbe:
+            httpGet: {path: /metrics, port: metrics}
+            periodSeconds: 10
+            failureThreshold: 30
+          resources: {{ toYaml .Values.drift.resources | nindent 12 }}
+{{- end }}

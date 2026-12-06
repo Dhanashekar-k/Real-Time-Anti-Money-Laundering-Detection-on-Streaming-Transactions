@@ -1,3 +1,5 @@
 # 12 nodes, 24 vCPUs (needs a quota increase or Spot): parallelism 8.
 nodeSelector:
   group: apps
+agent:
+  enabled: true            # still waits for `make cloud-llm-secret` (the Pod cannot start without the key)

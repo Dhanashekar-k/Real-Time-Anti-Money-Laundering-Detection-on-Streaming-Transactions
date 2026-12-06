@@ -1,6 +1,7 @@
-# kind rehearsal: one node, native-arch images loaded into it, the local catalog; no S3, no monitoring.
-monitoring:
-  podMonitor: false
+# kind rehearsal: one node, native-arch images loaded into it, the local catalog; no S3. The case-draft
+# worker is OFF here: it reads the lake through Glue and spends (kind has no Glue and no key by default).
+agent:
+  enabled: false
 connector:
   resources:
     requests:

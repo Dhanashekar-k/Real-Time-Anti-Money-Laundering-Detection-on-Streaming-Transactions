@@ -27,7 +27,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
 	agent agent-cases agent-truth agent-eval api ui retrain chaos golden-run reconcile drift-experiment results demo demo-stop demo-full \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay \
-	guard-crt cloud-images-build cloud-report cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down \
+	guard-crt cloud-images-build cloud-report cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-llm-secret cloud-port-forward kind-llm-secret kind-port-forward cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down \
 	sagemaker-export sagemaker-plan sagemaker-match m13-search m13-confirm m13-t-thresholds m13-t-final m13-t-export m13-t-eval cloud-sagemaker-score-t cloud-sagemaker-fetch-t sagemaker-export-champion sagemaker-diagnose sagemaker-s-thresholds sagemaker-s-final cloud-sagemaker-up cloud-sagemaker-upload cloud-sagemaker-train cloud-sagemaker-score-large cloud-sagemaker-eval cloud-sagemaker-down
 
 help: ## list targets
@@ -538,6 +538,21 @@ cloud-report: ## [AWS, read-only] wait until the pipeline has drained, then comp
 	$(cloud_scale_guard)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner report --profile $(NODE_PROFILE)
 	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_report $(if $(RUN),--run $(RUN)) $(if $(TIMEOUT),--timeout $(TIMEOUT))
+
+# ---- M14: the draft worker's key and the way into the ClusterIP services
+cloud-llm-secret: ## [AWS] put AML_ANTHROPIC_API_KEY from THIS shell into the cluster as Secret anthropic-api-key (sent on stdin, never written anywhere); the draft worker starts once it exists, budget $0.50 per session
+	$(cloud_scale_guard)
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.cloud_scale banner llm-secret
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.llm_secret --target eks
+
+cloud-port-forward: ## [AWS, read only] forward the review UI (18080), API (18000), Grafana (13000) and the Flink UI (18081) of the EKS cluster to 127.0.0.1; Ctrl-C stops: make cloud-port-forward [ONLY=ui,api]
+	AWS_PROFILE=$(AML_AWS_PROFILE) uv run python -m ops.port_forward --target eks $(if $(ONLY),--only $(ONLY))
+
+kind-llm-secret: ## free: the same Secret on the local kind cluster (AML_ANTHROPIC_API_KEY from this shell, sent on stdin)
+	uv run python -m ops.llm_secret --target kind
+
+kind-port-forward: ## free: the same four forwards to the local kind cluster
+	uv run python -m ops.port_forward --target kind $(if $(ONLY),--only $(ONLY))
 
 # ---- the free rehearsal: a kind cluster on this machine, no AWS call (ops/kind_rehearsal.py)
 kind-rehearsal: ## free: the whole chain on a local kind cluster, hi_small slice vs the local run: make kind-rehearsal [STEP=all|up|images|deploy|publish|replay|report|down] (needs make up, the SSD; stops the local Flink and Redpanda meanwhile)

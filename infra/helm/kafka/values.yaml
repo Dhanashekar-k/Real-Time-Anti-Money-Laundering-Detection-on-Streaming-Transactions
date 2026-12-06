@@ -39,6 +39,8 @@ retention:
     scores: -1
     late: -1
     dlq: -1
+# needs the Prometheus Operator's CRDs (the `monitoring` release, installed before this one)
+monitoring: {podMonitor: true}
 exporter:
   enabled: true
   resources:

@@ -1,0 +1,21 @@
+{{- if and .Values.exporter.enabled .Values.monitoring.podMonitor }}
+{{- /* Strimzi's Kafka exporter (consumer-group lag, topic offsets) for Prometheus. Its series are
+       `kafka_consumergroup_lag{consumergroup=...}`; the dashboards (infra/compose/grafana) group by
+       `group`, the label of the repo's own lag exporter, so it is copied. */ -}}
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: aml-kafka-exporter
+spec:
+  selector:
+    matchLabels:
+      strimzi.io/cluster: {{ .Values.clusterName }}
+      strimzi.io/name: {{ .Values.clusterName }}-kafka-exporter
+  podMetricsEndpoints:
+    - port: tcp-prometheus
+      interval: 15s
+      relabelings:
+        - {targetLabel: job, replacement: kafka-exporter}
+      metricRelabelings:
+        - {sourceLabels: [consumergroup], targetLabel: group}
+{{- end }}

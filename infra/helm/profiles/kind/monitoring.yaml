@@ -1,0 +1,15 @@
+# kind rehearsal: the same stack, small. No node-exporter (it wants host mounts Docker Desktop's
+# nodes do not give), no volume, 6 h in memory. Sizes are a first guess for a 12 GiB Docker VM that
+# also holds the rest of the system: the first thing the rehearsal checks (ESTIMATES, not measured).
+prometheus:
+  prometheusSpec:
+    retention: 6h
+    resources:
+      requests: {cpu: 100m, memory: 512Mi}
+      limits: {memory: 512Mi}
+grafana:
+  resources:
+    requests: {cpu: 25m, memory: 160Mi}
+    limits: {memory: 160Mi}
+nodeExporter:
+  enabled: false

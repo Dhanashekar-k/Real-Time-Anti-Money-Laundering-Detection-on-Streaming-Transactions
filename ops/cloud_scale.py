@@ -1374,6 +1374,13 @@ def banner_lines_free_of_cluster(action: str) -> list[str]:
             "reads 1,000 rows of the raw-transactions table through the Glue catalog; no Kafka",
             "cost: a handful of requests and under 100 MB of S3 reads; not measured, under a cent",
         ],
+        "llm-secret": [
+            "needs the cluster up (cloud-deploy): one `kubectl apply` of the Secret",
+            "anthropic-api-key in namespace aml, the key read from AML_ANTHROPIC_API_KEY",
+            "in this shell and sent on stdin",
+            "(never an argument, a file or a log). The draft worker then starts and CALLS THE PAID",
+            "Claude API on queued cases, up to $0.50 per session (apps chart, agent.maxUsd)",
+        ],
         "model-publish": [
             "needs the cluster up (cloud-up, cloud-deploy): runs a kubectl port-forward to the",
             "in-cluster MLflow, registers champion v3 with its attestation, writes under models/",
@@ -1428,7 +1435,7 @@ def cost_table() -> dict[str, Any]:
 def confirm_action(action: str, profile: str) -> None:
     from ops import cloud_glue
 
-    if action in ("readcheck", "model-publish"):
+    if action in ("readcheck", "model-publish", "llm-secret"):
         cloud_glue.confirm(banner_lines_free_of_cluster(action))
     else:
         cloud_glue.confirm(banner_lines(action, profile))
@@ -1452,6 +1459,7 @@ def main(argv: list[str] | None = None) -> int:
             "down",
             "readcheck",
             "model-publish",
+            "llm-secret",
         ],
     )
     bn.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(NODE_PROFILES))
