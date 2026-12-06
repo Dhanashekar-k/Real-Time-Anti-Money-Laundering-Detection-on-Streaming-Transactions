@@ -306,7 +306,11 @@ def test_addons_are_the_five_named_ones_and_ebs_csi_tags_its_volumes() -> None:
 
 def test_ecr_repositories_force_delete_immutable_and_keep_ten() -> None:
     ecr = _code(_read("ecr.tf"))
-    assert '["replayer", "connector", "flink-features", "scorer", "alerts", "mlflow"]' in ecr
+    repos = (
+        '["replayer", "connector", "flink-features", "scorer", "alerts", "mlflow", '
+        '"agent", "api", "drift", "ui"]'
+    )
+    assert repos in ecr
     assert 'name = "stream-aml/${each.key}"' in ecr
     assert re.search(r"force_delete\s*=\s*true", ecr)
     assert 'image_tag_mutability = "IMMUTABLE"' in ecr
@@ -404,9 +408,9 @@ def test_pod_identity_trust_policy_is_the_documented_one() -> None:
     assert '"eks.amazonaws.com"' in iam and '"ec2.amazonaws.com"' in iam
 
 
-def test_service_account_defaults_are_aml_flink_replayer_mlflow() -> None:
+def test_service_account_defaults_are_aml_flink_replayer_mlflow_agent() -> None:
     (body,) = _blocks(_read("variables.tf"), r'variable "service_accounts"')
-    for sa in ("flink", "replayer", "mlflow"):
+    for sa in ("flink", "replayer", "mlflow", "agent"):
         assert re.search(rf'{sa}\s*=\s*\{{\s*namespace = "aml", name = "{sa}"\s*\}}', body)
 
 
@@ -425,6 +429,17 @@ def test_workload_policies_are_scoped_to_their_prefixes() -> None:
         assert f'"{action}"' in replayer
     assert not re.search(r'"glue:(Create|Update|Delete|Batch)', replayer)
     assert "database/${d}" in replayer and "table/${d}/*" in replayer
+
+
+def test_the_case_draft_worker_reads_the_warehouse_with_the_replayers_policy_and_nothing_else() -> (
+    None
+):
+    iam = _code(_read("iam.tf"))
+    (agent,) = _blocks(iam, r'resource "aws_iam_role_policy" "agent"')
+    assert "data.aws_iam_policy_document.replayer.json" in agent
+    assert (
+        'aws_iam_role.pod["agent"].id' in agent
+    )  # its own role, pinned to aml/agent by the trust policy
 
 
 def test_admin_principal_is_required_validated_and_not_derived_from_the_session() -> None:

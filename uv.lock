@@ -2374,6 +2374,9 @@ version = "0.1.0"
 source = { virtual = "." }
 
 [package.dev-dependencies]
+agent = [
+    { name = "jinja2" },
+]
 cloud = [
     { name = "botocore", extra = ["crt"] },
 ]
@@ -2398,6 +2401,9 @@ dev = [
     { name = "pytest" },
     { name = "pytest-xdist" },
     { name = "ruff" },
+]
+drift = [
+    { name = "numpy" },
 ]
 kafka = [
     { name = "confluent-kafka", extra = ["schemaregistry"] },
@@ -2432,6 +2438,7 @@ svc = [
 [package.metadata]
 
 [package.metadata.requires-dev]
+agent = [{ name = "jinja2" }]
 cloud = [{ name = "botocore", extras = ["crt"] }]
 connector = [
     { name = "confluent-kafka", extras = ["schemaregistry"] },
@@ -2455,6 +2462,7 @@ dev = [
     { name = "pytest-xdist" },
     { name = "ruff" },
 ]
+drift = [{ name = "numpy" }]
 kafka = [
     { name = "confluent-kafka", extras = ["schemaregistry"] },
     { name = "fastavro" },

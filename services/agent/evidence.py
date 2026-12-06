@@ -15,7 +15,7 @@ holds the edges of the first two expansions.
 from __future__ import annotations
 
 import os
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from typing import Any, NamedTuple, Protocol
 
@@ -164,13 +164,34 @@ class IcebergDayLoader:
         return scan.to_arrow().select(list(EVIDENCE_COLUMNS))
 
 
-def open_lake_table(ds: str) -> Any:
-    """The `aml_<ds>.raw_transactions` table through the JDBC catalog the Spark jobs wrote (D10).
+def glue_catalog_properties(env: Mapping[str, str]) -> dict[str, str]:
+    """PyIceberg properties of the Glue catalog (EKS, `AML_CATALOG=glue`): the region from
+    `AWS_REGION`, credentials from the default chain (EKS Pod Identity in a Pod), files through
+    fsspec/s3fs so botocore refreshes them. The same setting as `stream/replayer/catalog.py` (kept
+    in step by hand: a service does not import the replayer)."""
+    region = env.get("AWS_REGION") or env.get("AWS_DEFAULT_REGION") or "us-east-2"
+    return {
+        "type": "glue",
+        "glue.region": region,
+        "s3.region": region,
+        "py-io-impl": "pyiceberg.io.fsspec.FsspecFileIO",
+    }
 
-    Same location and catalog database as `batch/spark/common.py` (kept in step by hand: a service
-    does not import the Spark package). The catalog database is the lake's, not the `aml` case
-    store.
+
+def open_lake_table(ds: str) -> Any:
+    """The `aml_<ds>.raw_transactions` table. By default through the JDBC catalog the Spark jobs
+    wrote (D10); with `AML_CATALOG=glue` (the EKS worker, M14) through the Glue catalog.
+
+    The jdbc setting has the same location and catalog database as `batch/spark/common.py` (kept in
+    step by hand: a service does not import the Spark package). The catalog database is the lake's,
+    not the `aml` case store.
     """
+    if os.environ.get("AML_CATALOG") == "glue":
+        from pyiceberg.catalog import load_catalog
+
+        return load_catalog("lake", **glue_catalog_properties(os.environ)).load_table(
+            f"aml_{ds}.raw_transactions"
+        )
     from pyiceberg.catalog.sql import SqlCatalog
 
     root = os.environ.get("AML_DATA_ROOT") or "/Volumes/Shekar_ssd/project_2"

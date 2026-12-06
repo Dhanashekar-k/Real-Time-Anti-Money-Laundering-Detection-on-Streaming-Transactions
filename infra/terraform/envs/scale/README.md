@@ -54,6 +54,7 @@ types are allowed (CLAUDE.md rule 10): a precondition on every node group reject
 |---|---|---|
 | Flink | `aml` / `flink` | list the scale bucket; read, write, delete `checkpoints/*` |
 | replayer | `aml` / `replayer` | list the Glue bucket; read `warehouse/*`; Glue `GetDatabase/GetTable/GetTables/GetPartitions` on `aml_hi_small`, `aml_hi_large` (and their tables) |
+| case-draft worker (M14) | `aml` / `agent` | the replayer's policy: list the Glue bucket; read `warehouse/*`; Glue `Get*` on the same databases (the worker reads transactions around a case) |
 | MLflow server | `aml` / `mlflow` | list the scale bucket; read, write, delete `models/*` (the scorer has no AWS role: it loads models through the server) |
 | EBS CSI controller | `kube-system` / `ebs-csi-controller-sa` | `AmazonEBSCSIDriverPolicyV2` |
 

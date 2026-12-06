@@ -56,11 +56,13 @@ class SpendCap:
 
     Every stored attempt adds its cost; once the total has reached the cap no worker claims
     another job. A call already in flight finishes, so the overshoot is at most one case per
-    worker (the demo runs one worker)."""
+    worker (the demo runs one worker). `spent` may start above zero: the cluster worker (M14,
+    `--count-stored-spend`) starts from what `case_drafts` already holds, so a restarted Pod does
+    not get a fresh allowance."""
 
-    def __init__(self, max_usd: Decimal) -> None:
+    def __init__(self, max_usd: Decimal, spent: Decimal = Decimal(0)) -> None:
         self.max_usd = max_usd
-        self.spent = Decimal(0)
+        self.spent = spent
         self._lock = threading.Lock()
 
     def add(self, usd: Decimal) -> None:
@@ -80,6 +82,12 @@ class WorkerDeps:
     prices: client.Prices
     cfg: client.AgentConfig
     cap: SpendCap | None = None
+
+
+def stored_spend(conn: Any) -> Decimal:
+    """What every attempt already stored in this database cost (`case_drafts.cost_usd`)."""
+    row = conn.execute("SELECT COALESCE(SUM(cost_usd), 0) FROM case_drafts").fetchone()
+    return Decimal(row[0])
 
 
 def sampled(case_id: int, rate: float) -> bool:
@@ -370,6 +378,12 @@ def main(argv: list[str] | None = None) -> int:
         "--enable", action="store_true", help="act as `enabled: true` for this process only"
     )
     p.add_argument("--max-usd", type=Decimal, default=None, help="stop claiming at this spend")
+    p.add_argument(
+        "--count-stored-spend",
+        action="store_true",
+        help="start --max-usd from the cost already stored in case_drafts (a session's cap that a "
+        "restart does not reset)",
+    )
     args = p.parse_args(argv)
     if args.metrics_port:
         serve_metrics(args.metrics_port)
@@ -394,7 +408,12 @@ def main(argv: list[str] | None = None) -> int:
         source = evidence.ArrowTxSource(
             evidence.IcebergDayLoader(evidence.open_lake_table(args.ds))
         )
-        cap = None if args.max_usd is None else SpendCap(args.max_usd)
+        cap = None
+        if args.max_usd is not None:
+            with pool.connection() as conn:
+                already = stored_spend(conn) if args.count_stored_spend else Decimal(0)
+            cap = SpendCap(args.max_usd, already)
+            print(f"spend cap ${args.max_usd}, already spent ${already}", flush=True)
         deps = WorkerDeps(pool, source, client.transport_from_env(), client.load_prices(), cfg, cap)
         t0 = time.monotonic()
         try:

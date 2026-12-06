@@ -25,3 +25,22 @@ def test_an_exhausted_cap_claims_no_job_and_touches_no_database() -> None:
     # `pool` would raise if the worker so much as looked at the database
     deps = SimpleNamespace(pool=None, cap=cap, cfg=None)
     assert worker.work_once(deps, "w0") is False  # type: ignore[arg-type]
+
+
+def test_a_cap_that_counts_what_is_stored_starts_there() -> None:
+    """M14: a restarted Pod must not get a fresh $0.50 (the session's cap is on the database)."""
+    cap = worker.SpendCap(Decimal("0.50"), Decimal("0.50"))
+    assert cap.exhausted()
+    assert not worker.SpendCap(Decimal("0.50"), Decimal("0.49")).exhausted()
+
+
+def test_stored_spend_sums_every_attempt_row() -> None:
+    class Conn:
+        def execute(self, sql: str) -> "Conn":
+            assert "SUM(cost_usd)" in sql and "case_drafts" in sql
+            return self
+
+        def fetchone(self) -> tuple[Decimal]:
+            return (Decimal("0.123456"),)
+
+    assert worker.stored_spend(Conn()) == Decimal("0.123456")

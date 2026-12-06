@@ -1,6 +1,6 @@
 # One repository per image (built for linux/amd64, tag = git SHA). Names match infra/docker/<name>/.
 locals {
-  ecr_repositories = toset(["replayer", "connector", "flink-features", "scorer", "alerts", "mlflow"])
+  ecr_repositories = toset(["replayer", "connector", "flink-features", "scorer", "alerts", "mlflow", "agent", "api", "drift", "ui"])
 }
 
 resource "aws_ecr_repository" "image" {

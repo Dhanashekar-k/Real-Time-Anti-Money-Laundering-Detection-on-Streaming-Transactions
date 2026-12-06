@@ -42,3 +42,24 @@ images:
     context: .
     cmd: ["mlflow", "server"]
     ports: [5000]
+  # M14 (the whole system on EKS). Added to the list; NOT built yet (no Docker in that step).
+  - name: agent
+    dockerfile: infra/docker/agent/Dockerfile
+    context: .
+    cmd: ["python", "-m", "services.agent.worker"]
+    ports: [9102]
+  - name: api
+    dockerfile: infra/docker/api/Dockerfile
+    context: .
+    cmd: ["python", "-m", "services.api.main", "--host", "0.0.0.0"]
+    ports: [8000]
+  - name: drift
+    dockerfile: infra/docker/drift/Dockerfile
+    context: .
+    cmd: ["python", "-m", "services.drift.main"]
+    ports: [9103]
+  - name: ui
+    dockerfile: infra/docker/ui/Dockerfile
+    context: .
+    cmd: ["nginx", "-g", "daemon off;"]
+    ports: [8080]

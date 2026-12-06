@@ -37,6 +37,10 @@ svc = [
   "anthropic",
   "rapidfuzz",
 ]
+# What the M14 images add to `svc`: the draft worker renders its prompt with jinja2 (services/agent/
+# prompt.py), the drift monitor bins with numpy (services/drift/core.py). Nothing else is added.
+agent = ["jinja2"]
+drift = ["numpy"]
 dev = ["pytest", "pytest-xdist", "ruff", "mypy", "hypothesis", "jsonschema"]
 
 [tool.pytest.ini_options]

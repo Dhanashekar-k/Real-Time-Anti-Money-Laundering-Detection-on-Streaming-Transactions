@@ -212,3 +212,14 @@ resource "aws_iam_role_policy" "replayer" {
   role   = aws_iam_role.pod["replayer"].id
   policy = data.aws_iam_policy_document.replayer.json
 }
+
+# --- case-draft worker (M14): the same read-only view of the warehouse as the replayer -----------------
+# The worker reads the transactions around a case from `aml_<ds>.raw_transactions` (services/agent/
+# evidence.py, AML_CATALOG=glue). Its own role and ServiceAccount (`agent`), the SAME policy document:
+# S3 read of warehouse/*, Glue Get* on the named databases; no write, no landing/, no Claude key (that
+# is a Kubernetes Secret, never an AWS permission).
+resource "aws_iam_role_policy" "agent" {
+  name   = "warehouse-read"
+  role   = aws_iam_role.pod["agent"].id
+  policy = data.aws_iam_policy_document.replayer.json
+}

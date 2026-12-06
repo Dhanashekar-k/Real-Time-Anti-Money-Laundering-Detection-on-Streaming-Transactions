@@ -6,10 +6,18 @@
 !pyproject.toml
 !uv.lock
 !features
+!config/agent.yaml
+!config/prices.yaml
+!config/thresholds_hi_small.yaml
+!config/drift_rule_exclusions.yaml
+!results/M02/hi_small/baseline_dist.json
+!results/M08/hi_small/drift_alert_rate_baseline.json
+!web
 !connectors
 !contracts/canonical_tx.avsc
 !contracts/feature_vector.avsc
 !contracts/score.avsc
+!contracts/agent_output.schema.json
 !stream/__init__.py
 !stream/settings.py
 !stream/connectors
@@ -25,5 +33,11 @@
 !services/common
 !services/scorer
 !services/alerts
+!services/agent
+!services/api
+!services/drift
+# the UI's node_modules and dist are rebuilt in the image
+web/node_modules
+web/dist
 **/__pycache__
 **/*.pyc
