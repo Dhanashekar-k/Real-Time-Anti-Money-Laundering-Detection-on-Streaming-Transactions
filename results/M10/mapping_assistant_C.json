@@ -1,0 +1,252 @@
+{
+  "bank": "C",
+  "check": "M10 LLM mapping assistant: a proposed bank YAML, dry-run on the full sample file",
+  "config": {
+    "bank": "C",
+    "columns": null,
+    "delimiter": ";",
+    "drop_columns": [
+      "concepto"
+    ],
+    "fmt": "csv",
+    "mask_columns": [
+      "cuenta_origen",
+      "cuenta_destino"
+    ],
+    "mask_paths": [],
+    "max_rounds": 3,
+    "max_usd": "0.50",
+    "rows": 50,
+    "sample": "data/samples/bank_c_sample.csv",
+    "score_against": "connectors/banks/bank_c.yaml",
+    "scratch_dir": "var/m10/proposals",
+    "seed": 7,
+    "skip_header": true,
+    "topic": null
+  },
+  "dataset": "none (a sample file)",
+  "dropped_columns": [
+    "concepto"
+  ],
+  "effort": "medium",
+  "examples_used": [
+    "bank_a.yaml",
+    "bank_b.yaml"
+  ],
+  "final_yaml_scratch_path": "/Users/shekar/code/stream-aml/var/m10/proposals/C_round1.yaml",
+  "git_dirty": false,
+  "git_sha": "92bfa11621f01cdcfbec704e4bcce58a66c6ff95",
+  "masked_columns": [
+    "cuenta_origen",
+    "cuenta_destino"
+  ],
+  "max_usd": 0.5,
+  "model": "claude-sonnet-5-5",
+  "passed": true,
+  "rounds": [
+    {
+      "cache_creation_tokens": 6144,
+      "cache_read_tokens": 0,
+      "config_error": null,
+      "cost_usd": 0.041664,
+      "coverage": {
+        "amount_paid_minor": 100.0,
+        "amount_paid_usd_cents": 100.0,
+        "amount_received_minor": 100.0,
+        "amount_received_usd_cents": 100.0,
+        "event_ts_ms": 100.0,
+        "payment_currency": 100.0,
+        "payment_format": 100.0,
+        "receiver_account": 100.0,
+        "receiver_bank": 100.0,
+        "receiver_key": 100.0,
+        "receiving_currency": 100.0,
+        "sender_account": 100.0,
+        "sender_bank": 100.0,
+        "sender_key": 100.0,
+        "tx_id": 100.0
+      },
+      "dlq": {
+        "by_code": {},
+        "count": 0,
+        "rate": 0.0
+      },
+      "extra_fields": [],
+      "input_tokens": 3847,
+      "missing_fields": [],
+      "notes": "Header row is not in the stream, so header is false. Empty moneda_recibida is filled from payment_currency via default_from (the sample shows it equals the paid currency when blank). Amounts use Spanish locale (1.234,56); group-only values like 102.210.362 (JPY) should parse as integers. The ISO currency codes are only upper-cased and checked by allowed_currencies, with no value map. Payment method words (REINVERSION, TARJETA, CRIPTO, EFECTIVO, TRANSFERENCIA) are mapped by guess; TARJETA->CREDIT_CARD and TRANSFERENCIA->WIRE are the least certain. A blank importe_recibido would be MISSING_FIELD, because it cannot safely default to the paid amount when the currencies differ. Method words not in the sample will be UNKNOWN_VALUE. Time range is copied from banks A and B.",
+      "output_tokens": 1861,
+      "passed": true,
+      "round": 1,
+      "scratch_path": "/Users/shekar/code/stream-aml/var/m10/proposals/C_round1.yaml",
+      "stop_reason": "end_turn"
+    }
+  ],
+  "rounds_used": 1,
+  "rows_in_sample_file": 1000,
+  "rows_not_sent_unparseable": 0,
+  "rows_requested": 50,
+  "rows_sent": 50,
+  "sample": {
+    "bytes": 130002,
+    "path": "data/samples/bank_c_sample.csv",
+    "sha256": "d8959be2c3d5e3cfb76b3d960505f60074b79c77ebba905418599f6d6643d493"
+  },
+  "seed": 7,
+  "stopped_because": "passed",
+  "timestamp": "2026-12-06T05:51:02+00:00",
+  "total_tokens": {
+    "cache_creation_tokens": 6144,
+    "cache_read_tokens": 0,
+    "input_tokens": 3847,
+    "output_tokens": 1861
+  },
+  "total_usd": 0.041664,
+  "vs_real_yaml": {
+    "final_proposal": {
+      "behavioral": {
+        "fields_all_equal": 11,
+        "fields_right_on_every_record": [
+          "tx_id",
+          "event_ts_ms",
+          "sender_bank",
+          "receiver_bank",
+          "payment_currency",
+          "amount_paid_minor",
+          "receiving_currency",
+          "amount_received_minor",
+          "amount_paid_usd_cents",
+          "amount_received_usd_cents",
+          "payment_format"
+        ],
+        "per_field_equal_records": {
+          "amount_paid_minor": 1000,
+          "amount_paid_usd_cents": 1000,
+          "amount_received_minor": 1000,
+          "amount_received_usd_cents": 1000,
+          "event_ts_ms": 1000,
+          "payment_currency": 1000,
+          "payment_format": 1000,
+          "receiver_account": 0,
+          "receiver_bank": 1000,
+          "receiver_key": 0,
+          "receiving_currency": 1000,
+          "sender_account": 0,
+          "sender_bank": 1000,
+          "sender_key": 0,
+          "tx_id": 1000
+        },
+        "records": 1000,
+        "records_with_every_field_equal": 0
+      },
+      "canonical_fields": 15,
+      "proposal_config_error": null,
+      "proposal_loads": true,
+      "real_yaml": "connectors/banks/bank_c.yaml",
+      "structural": {
+        "fields_equal": 9,
+        "fields_right": [
+          "sender_bank",
+          "sender_key",
+          "receiver_bank",
+          "receiver_key",
+          "payment_currency",
+          "receiving_currency",
+          "amount_paid_usd_cents",
+          "amount_received_usd_cents",
+          "payment_format"
+        ],
+        "per_field": {
+          "amount_paid_minor": false,
+          "amount_paid_usd_cents": true,
+          "amount_received_minor": false,
+          "amount_received_usd_cents": true,
+          "event_ts_ms": false,
+          "payment_currency": true,
+          "payment_format": true,
+          "receiver_account": false,
+          "receiver_bank": true,
+          "receiver_key": true,
+          "receiving_currency": true,
+          "sender_account": false,
+          "sender_bank": true,
+          "sender_key": true,
+          "tx_id": false
+        }
+      }
+    },
+    "first_proposal": {
+      "behavioral": {
+        "fields_all_equal": 11,
+        "fields_right_on_every_record": [
+          "tx_id",
+          "event_ts_ms",
+          "sender_bank",
+          "receiver_bank",
+          "payment_currency",
+          "amount_paid_minor",
+          "receiving_currency",
+          "amount_received_minor",
+          "amount_paid_usd_cents",
+          "amount_received_usd_cents",
+          "payment_format"
+        ],
+        "per_field_equal_records": {
+          "amount_paid_minor": 1000,
+          "amount_paid_usd_cents": 1000,
+          "amount_received_minor": 1000,
+          "amount_received_usd_cents": 1000,
+          "event_ts_ms": 1000,
+          "payment_currency": 1000,
+          "payment_format": 1000,
+          "receiver_account": 0,
+          "receiver_bank": 1000,
+          "receiver_key": 0,
+          "receiving_currency": 1000,
+          "sender_account": 0,
+          "sender_bank": 1000,
+          "sender_key": 0,
+          "tx_id": 1000
+        },
+        "records": 1000,
+        "records_with_every_field_equal": 0
+      },
+      "canonical_fields": 15,
+      "proposal_config_error": null,
+      "proposal_loads": true,
+      "real_yaml": "connectors/banks/bank_c.yaml",
+      "structural": {
+        "fields_equal": 9,
+        "fields_right": [
+          "sender_bank",
+          "sender_key",
+          "receiver_bank",
+          "receiver_key",
+          "payment_currency",
+          "receiving_currency",
+          "amount_paid_usd_cents",
+          "amount_received_usd_cents",
+          "payment_format"
+        ],
+        "per_field": {
+          "amount_paid_minor": false,
+          "amount_paid_usd_cents": true,
+          "amount_received_minor": false,
+          "amount_received_usd_cents": true,
+          "event_ts_ms": false,
+          "payment_currency": true,
+          "payment_format": true,
+          "receiver_account": false,
+          "receiver_bank": true,
+          "receiver_key": true,
+          "receiving_currency": true,
+          "sender_account": false,
+          "sender_bank": true,
+          "sender_key": true,
+          "tx_id": false
+        }
+      }
+    }
+  },
+  "wall_clock_minutes": 0.21044623611572508
+}
