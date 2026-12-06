@@ -39,12 +39,14 @@ prometheusOperator:
     enabled: false
 grafana:
   defaultDashboardsEnabled: false   # only the repo's two dashboards (the `dashboards` release)
+  # Peak 292.5 MiB on kind (results/M14/kind_full.json, 3 h window, 2026-12-06): it was OOMKilled at
+  # 160 Mi there, and 200 Mi would have been killed too. Limit = request = peak + 30 % (D103).
   resources:
     requests:
       cpu: 50m
-      memory: 200Mi
+      memory: 384Mi
     limits:
-      memory: 200Mi
+      memory: 384Mi
   sidecar:
     datasources:
       uid: prometheus               # the dashboards' datasource uid (build_dashboard.py)
@@ -52,12 +54,12 @@ grafana:
       label: grafana_dashboard
       labelValue: "1"
       searchNamespace: ALL
-    resources:
+    resources:     # peaks 77.8 and 77.3 MiB on kind; they were OOMKilled at 48 Mi
       requests:
         cpu: 10m
-        memory: 48Mi
+        memory: 104Mi
       limits:
-        memory: 48Mi
+        memory: 104Mi
 kube-state-metrics:
   resources:
     requests:

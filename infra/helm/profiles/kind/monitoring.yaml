@@ -7,15 +7,6 @@ prometheus:
     resources:
       requests: {cpu: 100m, memory: 512Mi}
       limits: {memory: 512Mi}
-# Grafana 13 was OOMKilled at 160Mi (all three containers of the Pod, 2026-12-06): the limit below is
-# a MEASUREMENT limit (generous, to see the peak); the number it settles at is in D103.
-grafana:
-  resources:
-    requests: {cpu: 25m, memory: 160Mi}
-    limits: {memory: 768Mi}
-  sidecar:
-    resources:
-      requests: {cpu: 10m, memory: 48Mi}
-      limits: {memory: 256Mi}
+# Grafana 13 was OOMKilled at 160Mi here; its sizes are the common ones (peak 292.5 MiB, D103).
 nodeExporter:
   enabled: false

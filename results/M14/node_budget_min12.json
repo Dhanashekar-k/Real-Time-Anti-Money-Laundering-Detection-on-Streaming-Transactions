@@ -1,6 +1,6 @@
 {
-  "git_sha": "914691240296a998328c3a176284778c257e21bd",
-  "timestamp": "2026-12-06T04:02:53+00:00",
+  "git_sha": "48cbae50d5dd02c4cb97d4a5f2c0e43c2efa17c5",
+  "timestamp": "2026-12-06T04:47:54+00:00",
   "profile": "min12",
   "banks": [
     "A",
@@ -47,11 +47,11 @@
       },
       "pod_requests": {
         "cpu_m": 1540,
-        "memory_mi": 5368
+        "memory_mi": 5664
       },
       "requests_with_daemonsets": {
         "cpu_m": 1705,
-        "memory_mi": 5520
+        "memory_mi": 5816
       },
       "allocatable_total": {
         "cpu_m": 1930,
@@ -59,15 +59,15 @@
       },
       "committed_percent": {
         "cpu": 88.3,
-        "memory": 77.7
+        "memory": 81.8
       },
       "headroom_percent": {
         "cpu": 11.7,
-        "memory": 22.3
+        "memory": 18.2
       },
       "tightest_node_headroom_percent": {
         "cpu": 11.7,
-        "memory": 22.3
+        "memory": 18.2
       },
       "pods_per_node_max": 23,
       "pod_count_ok": true,
@@ -76,7 +76,7 @@
         {
           "node": "system-0",
           "free_cpu_m": 225,
-          "free_memory_mi": 1588,
+          "free_memory_mi": 1292,
           "pods": [
             {
               "pod": "cert-manager",
@@ -129,19 +129,19 @@
             {
               "pod": "grafana",
               "cpu_m": 50.0,
-              "memory_mi": 200.0,
+              "memory_mi": 384.0,
               "source": "values file"
             },
             {
               "pod": "grafana sidecar dashboards",
               "cpu_m": 10.0,
-              "memory_mi": 48.0,
+              "memory_mi": 104.0,
               "source": "values file"
             },
             {
               "pod": "grafana sidecar datasources",
               "cpu_m": 10.0,
-              "memory_mi": 48.0,
+              "memory_mi": 104.0,
               "source": "values file"
             },
             {
@@ -485,41 +485,5 @@
     "requests of the M14 services and of kind's monitoring are first guesses",
     "no CPU limits exist, so a busy Pod can starve a neighbour"
   ],
-  "pods_total": 34,
-  "with_one_replayer_job_per_bank": {
-    "banks": [
-      "A",
-      "B",
-      "C"
-    ],
-    "verdict": "DOES NOT FIT",
-    "every_pod_placed": false,
-    "every_group_has_headroom": false,
-    "headroom_percent": {
-      "system": {
-        "cpu": 11.7,
-        "memory": 22.3
-      },
-      "kafka": {
-        "cpu": 12.7,
-        "memory": 24.5
-      },
-      "flink": {
-        "cpu": 12.4,
-        "memory": 18.6
-      },
-      "apps": {
-        "cpu": 18.4,
-        "memory": 3.3
-      }
-    },
-    "unplaced_pods": [
-      {
-        "pod": "review/api",
-        "cpu_m": 100.0,
-        "memory_mi": 192.0,
-        "wanted_group": "apps"
-      }
-    ]
-  }
+  "pods_total": 34
 }

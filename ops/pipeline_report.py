@@ -88,8 +88,11 @@ def expected_counts(reference: Mapping[str, Any]) -> dict[str, int | None]:
     after, drain = reference["pipeline"]["after_1"], reference["pipeline"]["drain_1"]
     return {
         "canonical": int(drain["canonical"]),
-        # the record has no count of tx.features: None means "no local figure", never "equal"
-        "features": int(drain["features"]) if "features" in drain else None,
+        # tx.features is never compared: a local run's figure is a sum of END offsets, which
+        # includes the transaction control records, and how many of those there are depends on the
+        # checkpoint cadence (768 locally at 5 s, 52 on kind in M14). None = "no local figure".
+        # What is checked instead is that its committed data records equal the scores (the record).
+        "features": None,
         "scores": int(drain["scores"]),
         "alerts": int(after["alerts"]),
         "cases": int(after["cases"]),

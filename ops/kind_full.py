@@ -278,15 +278,19 @@ def check_drift() -> dict[str, Any]:
         r["metric"].get("topic"): float(r["value"][1])
         for r in prom('records_in_total{topic=~"tx.features|tx.scores"}')
     }
-    topics = {t: kr.topic_total(t) for t in ("tx.features", "tx.scores")}
+    # committed DATA records (read_committed, what the monitor reads), not end offsets: those also
+    # count the transaction control records of the exactly-once Flink sink
+    committed = {t: kr.committed_counts(t) for t in ("tx.features", "tx.scores")}
+    topics = {t: int(c["records"]) for t, c in committed.items()}
     log = kr._text(kr.kubectl("-n", "aml", "logs", "deploy/drift", "--tail", "40",
                               capture_output=True, text=True))  # fmt: skip
     return {
         "records_in_total": in_total,
-        "topic_totals": topics,
+        "topic_committed_records": topics,
+        "topic_end_offsets": {t: int(c["end_offsets"]) for t, c in committed.items()},
         "read_from_the_start": {t: (in_total.get(t) == topics[t]) for t in topics},
         "note": "the monitor commits no offsets and starts at `earliest`: equal totals mean it "
-        "has read every record the topic holds (read_committed)",
+        "has read every committed record the topic holds (read_committed)",
         "log_tail": log.splitlines()[-10:],
     }
 

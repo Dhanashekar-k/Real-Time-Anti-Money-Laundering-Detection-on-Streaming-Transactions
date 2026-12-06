@@ -435,3 +435,10 @@ def test_three_registered_banks_compare_with_the_three_bank_record(monkeypatch) 
     assert pr.reference_path() == want
     assert "local_reference_owners3" in str(pr.REFERENCE_OWNERS3)
     assert pr.reference_label(pr.REFERENCE).startswith("results/M05/hi_small/idempotency.json")
+
+
+def test_features_is_never_compared_to_the_local_end_offsets() -> None:
+    """End offsets include transaction markers, whose number follows the checkpoint cadence."""
+    ref = {"pipeline": {"after_1": {"alerts": 1, "cases": 1, "case_jobs": 1, "audit_log": 1},
+                        "drain_1": {"canonical": 5, "features": 119785, "scores": 4}}}  # fmt: skip
+    assert pr.expected_counts(ref)["features"] is None

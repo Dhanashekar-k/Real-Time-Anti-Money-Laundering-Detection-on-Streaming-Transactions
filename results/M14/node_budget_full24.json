@@ -1,6 +1,6 @@
 {
-  "git_sha": "914691240296a998328c3a176284778c257e21bd",
-  "timestamp": "2026-12-06T04:02:55+00:00",
+  "git_sha": "48cbae50d5dd02c4cb97d4a5f2c0e43c2efa17c5",
+  "timestamp": "2026-12-06T04:47:55+00:00",
   "profile": "full24",
   "banks": [
     "A",
@@ -47,11 +47,11 @@
       },
       "pod_requests": {
         "cpu_m": 1540,
-        "memory_mi": 5368
+        "memory_mi": 5664
       },
       "requests_with_daemonsets": {
         "cpu_m": 1870,
-        "memory_mi": 5672
+        "memory_mi": 5968
       },
       "allocatable_total": {
         "cpu_m": 3860,
@@ -59,59 +59,65 @@
       },
       "committed_percent": {
         "cpu": 48.4,
-        "memory": 39.9
+        "memory": 42.0
       },
       "headroom_percent": {
         "cpu": 51.6,
-        "memory": 60.1
+        "memory": 58.0
       },
       "tightest_node_headroom_percent": {
-        "cpu": 45.3,
-        "memory": 59.8
+        "cpu": 49.5,
+        "memory": 58.0
       },
-      "pods_per_node_max": 15,
+      "pods_per_node_max": 14,
       "pod_count_ok": true,
       "headroom_ok": true,
       "per_node": [
         {
           "node": "system-0",
-          "free_cpu_m": 1115,
-          "free_memory_mi": 4292,
+          "free_cpu_m": 1035,
+          "free_memory_mi": 4122,
           "pods": [
             {
-              "pod": "cert-manager-cainjector",
+              "pod": "cert-manager",
               "cpu_m": 10.0,
               "memory_mi": 64.0,
               "source": "values file"
             },
             {
-              "pod": "ebs-csi-controller-1",
-              "cpu_m": 60.0,
-              "memory_mi": 240.0,
+              "pod": "cert-manager-webhook",
+              "cpu_m": 10.0,
+              "memory_mi": 64.0,
+              "source": "values file"
+            },
+            {
+              "pod": "coredns-2",
+              "cpu_m": 100.0,
+              "memory_mi": 70.0,
               "source": "ESTIMATE"
             },
             {
               "pod": "grafana",
               "cpu_m": 50.0,
-              "memory_mi": 200.0,
+              "memory_mi": 384.0,
               "source": "values file"
             },
             {
               "pod": "grafana sidecar dashboards",
               "cpu_m": 10.0,
-              "memory_mi": 48.0,
-              "source": "values file"
-            },
-            {
-              "pod": "kube-state-metrics",
-              "cpu_m": 20.0,
-              "memory_mi": 64.0,
+              "memory_mi": 104.0,
               "source": "values file"
             },
             {
               "pod": "prometheus",
               "cpu_m": 200.0,
               "memory_mi": 1024.0,
+              "source": "values file"
+            },
+            {
+              "pod": "prometheus operator",
+              "cpu_m": 50.0,
+              "memory_mi": 100.0,
               "source": "values file"
             },
             {
@@ -130,17 +136,11 @@
         },
         {
           "node": "system-1",
-          "free_cpu_m": 875,
-          "free_memory_mi": 4252,
+          "free_cpu_m": 955,
+          "free_memory_mi": 4126,
           "pods": [
             {
-              "pod": "cert-manager",
-              "cpu_m": 10.0,
-              "memory_mi": 64.0,
-              "source": "values file"
-            },
-            {
-              "pod": "cert-manager-webhook",
+              "pod": "cert-manager-cainjector",
               "cpu_m": 10.0,
               "memory_mi": 64.0,
               "source": "values file"
@@ -152,9 +152,9 @@
               "source": "ESTIMATE"
             },
             {
-              "pod": "coredns-2",
-              "cpu_m": 100.0,
-              "memory_mi": 70.0,
+              "pod": "ebs-csi-controller-1",
+              "cpu_m": 60.0,
+              "memory_mi": 240.0,
               "source": "ESTIMATE"
             },
             {
@@ -172,7 +172,13 @@
             {
               "pod": "grafana sidecar datasources",
               "cpu_m": 10.0,
-              "memory_mi": 48.0,
+              "memory_mi": 104.0,
+              "source": "values file"
+            },
+            {
+              "pod": "kube-state-metrics",
+              "cpu_m": 20.0,
+              "memory_mi": 64.0,
               "source": "values file"
             },
             {
@@ -186,12 +192,6 @@
               "cpu_m": 250.0,
               "memory_mi": 512.0,
               "source": "rendered chart"
-            },
-            {
-              "pod": "prometheus operator",
-              "cpu_m": 50.0,
-              "memory_mi": 100.0,
-              "source": "values file"
             }
           ]
         }
@@ -551,34 +551,5 @@
     "requests of the M14 services and of kind's monitoring are first guesses",
     "no CPU limits exist, so a busy Pod can starve a neighbour"
   ],
-  "pods_total": 38,
-  "with_one_replayer_job_per_bank": {
-    "banks": [
-      "A",
-      "B",
-      "C"
-    ],
-    "verdict": "OVER THE vCPU QUOTA",
-    "every_pod_placed": true,
-    "every_group_has_headroom": true,
-    "headroom_percent": {
-      "system": {
-        "cpu": 51.6,
-        "memory": 60.1
-      },
-      "kafka": {
-        "cpu": 13.4,
-        "memory": 25.4
-      },
-      "flink": {
-        "cpu": 15.7,
-        "memory": 22.2
-      },
-      "apps": {
-        "cpu": 41.0,
-        "memory": 31.9
-      }
-    },
-    "unplaced_pods": []
-  }
+  "pods_total": 38
 }
