@@ -20,10 +20,12 @@ kind: ConfigMap
 metadata:
   name: postgres-seed
 data:
+  {{- /* the file is chosen by `seed.file`; it is mounted under the name seed.sh reads, and its
+         checksum line is renamed to match (M14: three banks need Bank C's row) */}}
   bank_thresholds.csv: |
-{{ .Files.Get "files/bank_thresholds.csv" | indent 4 }}
+{{ .Files.Get (printf "files/%s" .Values.seed.file) | indent 4 }}
   bank_thresholds.csv.sha256: |
-{{ .Files.Get "files/bank_thresholds.csv.sha256" | indent 4 }}
+{{ .Files.Get (printf "files/%s.sha256" .Values.seed.file) | replace .Values.seed.file "bank_thresholds.csv" | indent 4 }}
   seed.sh: |
     #!/bin/sh
     set -eu

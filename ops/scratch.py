@@ -26,13 +26,23 @@ CANONICAL_PARTITIONS = 12
 CONNECTOR_IDLE_EXIT_S = 30
 
 
-def input_topics(prefix: str) -> dict[str, int]:
+def input_topics(prefix: str, banks: tuple[str, ...] = ("A", "B")) -> dict[str, int]:
+    """The scratch input topics. Two banks (A, B) is the layout of every M04 to M08 harness; three
+    adds `bank_c.raw` and grows `tx.canonical` to the end of C's range (M14, D57)."""
+    topics = {f"{prefix}bank_{bank.lower()}.raw": RAW_PARTITIONS for bank in banks}
     return {
-        f"{prefix}bank_a.raw": RAW_PARTITIONS,
-        f"{prefix}bank_b.raw": RAW_PARTITIONS,
-        f"{prefix}tx.canonical": CANONICAL_PARTITIONS,
+        **topics,
+        f"{prefix}tx.canonical": canonical_partitions(banks),
         f"{prefix}tx.dlq": 1,
     }
+
+
+def canonical_partitions(banks: tuple[str, ...] = ("A", "B")) -> int:
+    """12 for A and B; 18 once bank C's range (12 to 17) is in."""
+    from stream import banks as registry_mod
+
+    reg = registry_mod.load()
+    return max(CANONICAL_PARTITIONS, *(reg.banks[b].canonical_end for b in banks))
 
 
 def output_topics(prefix: str) -> dict[str, int]:

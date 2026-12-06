@@ -45,11 +45,18 @@ class Cell:
     warm_messages: int | None = None
     warm_rate: int | None = None
     parallelism: int | None = None
+    owners: int = 2  # 3 = banks A, B and C (D87 b); `thresholds` then names the owners-3 file
+    thresholds: str | None = None  # a thresholds JSON/YAML (relative to the repo) to seed instead
+    thresholds_mode: str = "f1_optimal"
+    thresholds_version: str | None = None
 
 
 class Session:
     def __init__(self, cell: Cell, work: Path, version: str) -> None:
         self.cell, self.work, self.version = cell, work, version
+        from stream.replayer import owners as owners_mod
+
+        self.banks = owners_mod.bank_names(cell.owners)
         self.prefix = f"m5{int(time.time())}."
         self.dbname = ""
         self.pool: Any = None
@@ -67,7 +74,7 @@ class Session:
         att = provenance.attest("hi_small", self.version, settings.MLFLOW_URI)
         (self.work / "attestation.json").write_text(json.dumps({"versions": [att]}))
         self.topics = {
-            **scratch.input_topics(self.prefix),
+            **scratch.input_topics(self.prefix, self.banks),
             **scratch.output_topics(self.prefix),
             f"{self.prefix}tx.scores": 12,
         }
@@ -76,7 +83,11 @@ class Session:
             with pipeline.scratch_database() as dbname:
                 self.dbname = dbname
                 self.pool = db.service_pool(dbname=dbname)
-                thresholds.seed_from_yaml(self.pool, "hi_small", mode="f1_optimal")
+                c = self.cell
+                thresholds.seed_from_yaml(
+                    self.pool, "hi_small", mode=c.thresholds_mode, version=c.thresholds_version,
+                    path=ROOT / c.thresholds if c.thresholds else None,
+                )  # fmt: skip
                 self._start_services()
                 self._start_job()
                 yield self
@@ -124,7 +135,7 @@ class Session:
         self.poller = flink_job.MetricsPoller(
             self.job_id, ("late_legs", "orphan_halves", "duplicates_dropped")
         ).start()
-        self.conns = realtime.start_connectors(self.prefix, self.work / "connectors")
+        self.conns = realtime.start_connectors(self.prefix, self.work / "connectors", self.banks)
 
     def _teardown(self) -> None:
         if self.poller:
@@ -149,8 +160,9 @@ class Session:
                sample: bool = True) -> dict[str, Any]:  # fmt: skip
         """Run the replayer to completion; sample the backlog every 5 s while it runs."""
         proc = realtime.start_replayer(
-            self.prefix, first_day, last_day, pacing, self.work / f"replay_{tag}", tag, max_messages
-        )
+            self.prefix, first_day, last_day, pacing, self.work / f"replay_{tag}", tag,
+            max_messages, owners=self.cell.owners,
+        )  # fmt: skip
         started_wall_ms = int(time.time() * 1000)
         t0 = time.monotonic()
         try:
