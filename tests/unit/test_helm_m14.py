@@ -26,14 +26,18 @@ ALL = [*EKS, "kind"]
 DASHBOARDS = cs.ROOT / "infra" / "compose" / "grafana" / "dashboards"
 
 
-def _render(name: str, profile: str, *sets: str) -> list[dict]:
+def _helm_args(name: str, profile: str, *sets: str) -> list[str]:
     (rel,) = [r for r in cs.load_releases(profile=profile) if r["name"] == name]
     if profile == "kind" and name == "replayer":
         sets = (*sets, "icebergUri=postgresql+psycopg2://u@h/db", "warehouse=file:///w")
-    args = cs.helm_template_args(
+    return cs.helm_template_args(
         rel, sha=SHA, registry="" if profile == "kind" else "reg.example", profile=profile,
         outputs=None if profile == "kind" else {"bucket": "b"}, extra_set=list(sets),
     )  # fmt: skip
+
+
+def _render(name: str, profile: str, *sets: str) -> list[dict]:
+    args = _helm_args(name, profile, *sets)
     done = subprocess.run(args, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     return [d for d in yaml.safe_load_all(done.stdout) if d]
@@ -101,8 +105,38 @@ def test_the_worker_reads_glue_with_its_own_service_account() -> None:
     assert 'agent    = { namespace = "aml", name = "agent" }' in tf
 
 
-def test_kind_has_no_worker() -> None:
-    assert "agent" not in _by(_render("apps", "kind"), "Deployment")
+def test_kind_runs_the_worker_on_the_local_catalog_and_still_waits_for_the_key() -> None:
+    """Owner's decision 2026-12-06: the worker is on in the rehearsal. It reads the lake through the
+    local Postgres catalog (not Glue), and its key is the same non-optional Secret as on EKS."""
+    agent = _by(_render("apps", "kind"), "Deployment")["agent"]
+    spec = agent["spec"]["template"]["spec"]
+    c = spec["containers"][0]
+    env = {e["name"]: e for e in c["env"]}
+    assert env["AML_CATALOG"]["value"] == "jdbc"
+    assert env["AML_ICEBERG_URI"]["value"].startswith("postgresql+psycopg2://")
+    assert env["AML_WAREHOUSE"]["value"].startswith("file://")
+    ref = env["AML_ANTHROPIC_API_KEY"]["valueFrom"]["secretKeyRef"]
+    assert ref == {"name": "anthropic-api-key", "key": "AML_ANTHROPIC_API_KEY"}  # not optional
+    assert [v["name"] for v in spec["volumes"]] == ["warehouse"]
+    assert c["volumeMounts"][0]["readOnly"] is True
+    assert c["args"][c["args"].index("--max-usd") + 1] == "0.50"
+    assert agent["spec"]["replicas"] == 1
+
+
+@pytest.mark.parametrize("profile", ["min12", "q16", "full24"])
+def test_the_eks_worker_has_no_host_path_and_reads_glue(profile) -> None:
+    spec = _by(_render("apps", profile), "Deployment")["agent"]["spec"]["template"]["spec"]
+    assert "volumes" not in spec and "volumeMounts" not in spec["containers"][0]
+    env = {e["name"]: e.get("value") for e in spec["containers"][0]["env"]}
+    assert env["AML_CATALOG"] == "glue" and "AML_ICEBERG_URI" not in env
+
+
+@pytest.mark.parametrize("profile", ALL)
+@pytest.mark.parametrize("replicas", [0, 2, 3])
+def test_the_chart_refuses_any_worker_count_but_one(profile, replicas) -> None:
+    args = _helm_args("apps", profile) + ["--set", f"agent.replicas={replicas}"]
+    done = subprocess.run(args, capture_output=True, text=True)
+    assert done.returncode != 0 and "agent.replicas" in done.stderr and "ONE Pod" in done.stderr
 
 
 # --- the drift monitor ------------------------------------------------------

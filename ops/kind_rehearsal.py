@@ -221,12 +221,26 @@ def step_images() -> dict[str, str]:
     return sizes
 
 
+def agent_sets(*, warehouse: Path, pg_password: str) -> list[str]:
+    """`--set` of the apps chart for the draft worker on kind: the local Postgres catalog and the
+    warehouse copy that is mounted at the same path the table metadata holds."""
+    return [
+        f"agent.icebergUri=postgresql+psycopg2://postgres:{pg_password}@host.docker.internal:5432/iceberg_catalog",
+        f"agent.warehouse=file://{warehouse}",
+        "agent.hostPaths[0].name=warehouse",
+        f"agent.hostPaths[0].path={warehouse}",
+    ]
+
+
 def step_deploy() -> None:
     guard_cluster()
     releases = cs.load_releases(profile=PROFILE, stage="deploy")
+    pw = os.environ.get("AML_PG_PASSWORD", "postgres")
     cs.install_releases(
         releases, sha=_image_tag(), registry="", kubeconfig=KUBECONFIG, profile=PROFILE,
-        outputs=None, run_id=cs.new_run_id(), helm_flags=HELM_FLAGS,
+        outputs=None, run_id=cs.new_run_id(),
+        extra_set=agent_sets(warehouse=DATA_ROOT / "warehouse", pg_password=pw),
+        helm_flags=HELM_FLAGS,
     )  # fmt: skip
 
 

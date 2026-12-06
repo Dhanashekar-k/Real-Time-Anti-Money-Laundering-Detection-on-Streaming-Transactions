@@ -1,7 +1,16 @@
 # kind rehearsal: one node, native-arch images loaded into it, the local catalog; no S3. The case-draft
-# worker is OFF here: it reads the lake through Glue and spends (kind has no Glue and no key by default).
+# worker is ON (owner's decision 2026-12-06): it reads the lake through the local Postgres catalog (the
+# rehearsal passes icebergUri, warehouse and hostPaths, as it does for the replayer) and its Pod waits in
+# CreateContainerConfigError until `make kind-llm-secret` has created the key's Secret.
 agent:
-  enabled: false
+  enabled: true
+  catalog: jdbc
+  # the rehearsal's defaults (the compose Postgres on this machine, the warehouse copy the kind node
+  # mounts); `ops.kind_rehearsal` overrides them with AML_PG_PASSWORD and AML_DATA_ROOT
+  icebergUri: postgresql+psycopg2://postgres:postgres@host.docker.internal:5432/iceberg_catalog
+  warehouse: file:///Volumes/Shekar_ssd/project_2/warehouse
+  hostPaths:
+    - {name: warehouse, path: /Volumes/Shekar_ssd/project_2/warehouse}
 connector:
   resources:
     requests:

@@ -4,6 +4,7 @@
        the Pod stays in CreateContainerConfigError: it cannot run without the key. The session's cap
        ($ agent.maxUsd) counts what case_drafts already holds, so a restart does not reset it. */ -}}
 {{- if .Values.agent.enabled }}
+{{- if ne (int .Values.agent.replicas) 1 }}{{ fail (printf "agent.replicas is %v: the draft worker is ONE Pod. Its $ cap is read once at start and counted in memory, so a second Pod would spend the budget twice (D100)" .Values.agent.replicas) }}{{ end }}
 {{- $cap := required "agent.maxUsd is required: the draft budget of the session (a string, e.g. \"0.50\")" .Values.agent.maxUsd }}
 apiVersion: v1
 kind: ServiceAccount
@@ -51,6 +52,11 @@ spec:
             {{- include "apps.dbenv" . | nindent 12 }}
             - {name: AML_CATALOG, value: {{ .Values.agent.catalog | quote }}}
             - {name: AWS_REGION, value: {{ .Values.region | quote }}}
+            {{- if eq .Values.agent.catalog "jdbc" }}
+            {{- /* kind: the Postgres catalog on this machine and the warehouse copy mounted below */}}
+            - {name: AML_ICEBERG_URI, value: {{ required "agent.icebergUri is required for the jdbc catalog" .Values.agent.icebergUri | quote }}}
+            - {name: AML_WAREHOUSE, value: {{ required "agent.warehouse is required for the jdbc catalog" .Values.agent.warehouse | quote }}}
+            {{- end }}
             - name: AML_ANTHROPIC_API_KEY
               valueFrom:
                 secretKeyRef: {name: {{ .Values.agent.keySecret }}, key: AML_ANTHROPIC_API_KEY}
@@ -60,4 +66,15 @@ spec:
             periodSeconds: 10
             failureThreshold: 30
           resources: {{ toYaml .Values.agent.resources | nindent 12 }}
+          {{- with .Values.agent.hostPaths }}
+          volumeMounts:
+            {{- range . }}
+            - {name: {{ .name }}, mountPath: {{ .path }}, readOnly: true}
+            {{- end }}
+      volumes:
+        {{- range . }}
+        - name: {{ .name }}
+          hostPath: {path: {{ .path }}, type: Directory}
+        {{- end }}
+          {{- end }}
 {{- end }}

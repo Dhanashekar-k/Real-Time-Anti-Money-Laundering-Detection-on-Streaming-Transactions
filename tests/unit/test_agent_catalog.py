@@ -41,3 +41,26 @@ def test_the_default_is_the_local_jdbc_catalog(monkeypatch: pytest.MonkeyPatch) 
     assert seen["uri"].startswith("postgresql+psycopg2://") and seen["warehouse"].startswith(
         "file://"
     )
+
+
+def test_a_pod_can_name_the_catalog_database_and_the_warehouse(monkeypatch) -> None:
+    monkeypatch.delenv("AML_CATALOG", raising=False)
+    monkeypatch.setenv("AML_ICEBERG_URI", "postgresql+psycopg2://u:p@host.docker.internal:5432/c")
+    monkeypatch.setenv("AML_WAREHOUSE", "file:///warehouse")
+    seen = {}
+
+    class FakeSql:
+        def __init__(self, name: str, **kw: str) -> None:
+            seen.update(kw)
+
+        def load_table(self, name: str) -> str:
+            return name
+
+    import pyiceberg.catalog.sql as sql
+
+    monkeypatch.setattr(sql, "SqlCatalog", FakeSql)
+    evidence.open_lake_table("hi_small")
+    assert seen == {
+        "uri": "postgresql+psycopg2://u:p@host.docker.internal:5432/c",
+        "warehouse": "file:///warehouse",
+    }

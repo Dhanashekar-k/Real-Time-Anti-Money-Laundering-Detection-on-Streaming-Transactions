@@ -196,11 +196,13 @@ def open_lake_table(ds: str) -> Any:
 
     root = os.environ.get("AML_DATA_ROOT") or "/Volumes/Shekar_ssd/project_2"
     password = os.environ.get("AML_PG_PASSWORD", "postgres")
-    catalog = SqlCatalog(
-        "lake",
-        uri=f"postgresql+psycopg2://postgres:{password}@localhost:5432/iceberg_catalog",
-        warehouse=f"file://{root}/warehouse",
+    # a Pod has neither this machine's localhost nor its SSD: the kind rehearsal's worker is given
+    # the catalog database and the warehouse path (the replayer's AML_ICEBERG_URI, M14)
+    uri = os.environ.get("AML_ICEBERG_URI") or (
+        f"postgresql+psycopg2://postgres:{password}@localhost:5432/iceberg_catalog"
     )
+    warehouse = os.environ.get("AML_WAREHOUSE") or f"file://{root}/warehouse"
+    catalog = SqlCatalog("lake", uri=uri, warehouse=warehouse)
     return catalog.load_table(f"aml_{ds}.raw_transactions")
 
 

@@ -41,9 +41,13 @@ alerts:
 region: us-east-2
 agent:
   enabled: false
+  replicas: 1                 # the chart REFUSES any other number (see templates/agent.yaml)
   maxUsd: "0.50"
   dataset: hi_small
-  catalog: glue
+  catalog: glue               # glue (EKS) or jdbc (kind: icebergUri, warehouse and hostPaths below)
+  icebergUri: ""              # jdbc only
+  warehouse: ""               # jdbc only: file:// URI of the warehouse mounted from the host
+  hostPaths: []               # kind only: [{name, path}] mounted read-only at the same path
   keySecret: anthropic-api-key
   resources:
     requests: {cpu: 100m, memory: 384Mi}

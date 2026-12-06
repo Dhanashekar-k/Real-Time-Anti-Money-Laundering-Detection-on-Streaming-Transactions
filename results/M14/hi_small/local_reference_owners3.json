@@ -1,0 +1,73 @@
+{
+  "dataset": "hi_small",
+  "git_dirty": true,
+  "git_sha": "f1fc93399c4cc9e67d84d77b278758d3152da399",
+  "model_version": "3",
+  "passed": true,
+  "pipeline": {
+    "after_1": {
+      "alerts": 65,
+      "audit_log": 65,
+      "case_jobs": 64,
+      "cases": 64,
+      "duplicates_dropped": 0,
+      "late_legs": 0,
+      "orphan_halves": 0
+    },
+    "drain_1": {
+      "canonical": 120000,
+      "drained": true,
+      "features": 119785,
+      "scores": 119017,
+      "seconds": 46.8
+    },
+    "flink": {
+      "checkpoints": {
+        "completed": 19,
+        "failed": 0,
+        "restored": 0,
+        "total": 19
+      },
+      "counters": {
+        "duplicates_dropped": 0,
+        "late_legs": 0,
+        "orphan_halves": 0
+      },
+      "job_state": "RUNNING",
+      "tx_late_messages": 0
+    },
+    "pacing": "rate:3000",
+    "passed": true,
+    "per_bank_canonical_partitions": {
+      "A": 39554,
+      "B": 30133,
+      "C": 50313
+    },
+    "replay_1": {
+      "achieved_msgs_per_s": 2973.6,
+      "ended_wall_ms": 1796530413735,
+      "first_tx_id": {
+        "A": 2284182,
+        "B": 2284186,
+        "C": 2284184
+      },
+      "last_tx_id": {
+        "A": 2404179,
+        "B": 2404172,
+        "C": 2404181
+      },
+      "messages": 120000,
+      "seconds": 40.355,
+      "started_wall_ms": 1796530368730,
+      "tag": "r1"
+    },
+    "slice": "the first 120000 messages of 2022-09-05, banks A, B and C (--owners 3)",
+    "thresholds": {
+      "file": "results/M10/hi_small/thresholds_owners3.json",
+      "mode": "budget",
+      "version": "m10-owners3"
+    },
+    "vacuous": false
+  },
+  "timestamp": "2026-12-06T04:14:24+00:00"
+}
