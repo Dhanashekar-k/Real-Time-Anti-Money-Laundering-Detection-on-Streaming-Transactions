@@ -112,3 +112,16 @@ def test_publish_refuses_when_the_attested_run_is_not_the_local_champions(
     )  # fmt: skip
     with pytest.raises(mp.PublishError, match="alias champion is v5"):
         mp.publish("kind", "3", att, tmp_path)
+
+
+def test_the_record_goes_to_this_sessions_directory_never_over_session_as(
+    monkeypatch, tmp_path
+) -> None:
+    """M15: the EKS publish used to write results/M09/model_publish_eks.json, Session A's file."""
+    assert mp.RECORD_DIR == mp.ROOT / "results" / "M14"
+    seen = []
+    monkeypatch.setattr(mp, "publish", lambda *a: seen.append(a[3]))
+    assert mp.main(["--target", "eks"]) == 0
+    assert mp.main(["--target", "eks", "--out-dir", str(tmp_path)]) == 0
+    assert seen == [mp.RECORD_DIR, tmp_path]
+    assert mp.ROOT / "results" / "M09" not in seen

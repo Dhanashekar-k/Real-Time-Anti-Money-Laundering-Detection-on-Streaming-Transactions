@@ -19,7 +19,10 @@ What it does, in order (and refuses before the first write if any check fails):
   5. the attestation file goes into the ConfigMap `scorer-attestation` byte for byte and is read
      back and hashed;
   6. the check the scorer makes (alias -> version -> run id == the attested one) is repeated here.
-The record `results/M09/model_publish_<target>.json` has every hash.
+The record `results/M14/model_publish_<target>.json` has every hash. Records are kept per session:
+Session A's (two banks) is `results/M09/model_publish_eks.json`; this layout (three banks, M14)
+writes to RECORD_DIR, so a later publish cannot overwrite it. A later session changes RECORD_DIR
+(or passes --out-dir) and leaves the earlier directory alone.
 """
 
 from __future__ import annotations
@@ -41,6 +44,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_NAME = "aml-xgb"
 ALIAS = "champion"
+RECORD_DIR = ROOT / "results" / "M14"  # this layout's session; M09 holds Session A's record
 DEFAULT_ATTESTATION = ROOT / "results" / "M05" / "hi_small" / "attestation.json"
 KUBECONFIGS = {
     "eks": ROOT / "var" / "kube" / "scale.config",
@@ -446,7 +450,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--target", required=True, choices=sorted(KUBECONFIGS))
     p.add_argument("--version", default="3")
     p.add_argument("--attestation", type=Path, default=DEFAULT_ATTESTATION)
-    p.add_argument("--out-dir", type=Path, default=ROOT / "results" / "M09")
+    p.add_argument("--out-dir", type=Path, default=RECORD_DIR)
     p.add_argument(
         "--configmap", default=CONFIGMAP, help="TEST ONLY: another name keeps the scorer unblocked"
     )
