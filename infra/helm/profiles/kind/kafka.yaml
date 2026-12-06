@@ -14,7 +14,7 @@ jvm:
   xms: 512m
   xmx: 768m
 exporter:
-  enabled: false
+  enabled: true    # M14: the consumer-group lag the dashboards plot; it is a Prometheus target on kind too
 partitions:
   raw: 2
   canonical: 12

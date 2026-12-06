@@ -1,0 +1,170 @@
+{
+  "dashboards": {
+    "both_loaded": true,
+    "checked": {
+      "drift": {
+        "loaded": true,
+        "panels": 6,
+        "panels_in_source": 6,
+        "same_panel_count": true,
+        "title": "Drift"
+      },
+      "pipeline": {
+        "loaded": true,
+        "panels": 16,
+        "panels_in_source": 16,
+        "same_panel_count": true,
+        "title": "Pipeline"
+      }
+    },
+    "dashboards_in_grafana": [
+      "Drift",
+      "Pipeline"
+    ],
+    "datasource_answers_a_query": true,
+    "datasource_prometheus_health": {
+      "details": {
+        "application": "Prometheus",
+        "features": {
+          "rulerApiEnabled": false
+        }
+      },
+      "message": "Successfully queried the Prometheus API.",
+      "status": "OK"
+    }
+  },
+  "forwards": {
+    "all_answer": true,
+    "api": {
+      "answers": true,
+      "status": 200,
+      "url": "http://127.0.0.1:18000/healthz"
+    },
+    "flink": {
+      "answers": true,
+      "status": 200,
+      "url": "http://127.0.0.1:18081/overview"
+    },
+    "forwards": [
+      "ui",
+      "api",
+      "grafana",
+      "flink"
+    ],
+    "grafana": {
+      "answers": true,
+      "status": 200,
+      "url": "http://127.0.0.1:13000/api/health"
+    },
+    "prometheus": {
+      "answers": true,
+      "status": 200,
+      "url": "http://127.0.0.1:19090/-/ready"
+    },
+    "ui": {
+      "answers": true,
+      "status": 200,
+      "url": "http://127.0.0.1:18080/healthz"
+    },
+    "ui_index": {
+      "answers": true,
+      "status": 200,
+      "url": "http://127.0.0.1:18080/"
+    },
+    "ui_through_to_api": {
+      "answers": true,
+      "status": 200,
+      "url": "http://127.0.0.1:18080/api/healthz"
+    }
+  },
+  "git_dirty": false,
+  "git_sha": "1d2da2c3fe0e99e1b42c598061359e0af7608e15",
+  "monitoring": {
+    "active_targets": 19,
+    "kafka_consumergroup_lag_series": 0,
+    "kafka_exporter_is_a_target": false,
+    "kafka_exporter_targets": [],
+    "monitoring_pods_now": [
+      {
+        "container": "grafana",
+        "limit_mi": 768.0,
+        "namespace": "monitoring",
+        "over_request": true,
+        "peak_mi": 271.8,
+        "pod": "monitoring-grafana-76457b77c9-4gmbx",
+        "request_mi": 160.0,
+        "share_of_limit": 0.354
+      },
+      {
+        "container": "grafana-sc-dashboard",
+        "limit_mi": 256.0,
+        "namespace": "monitoring",
+        "over_request": true,
+        "peak_mi": 77.7,
+        "pod": "monitoring-grafana-76457b77c9-4gmbx",
+        "request_mi": 48.0,
+        "share_of_limit": 0.303
+      },
+      {
+        "container": "grafana-sc-datasources",
+        "limit_mi": 256.0,
+        "namespace": "monitoring",
+        "over_request": true,
+        "peak_mi": 77.2,
+        "pod": "monitoring-grafana-76457b77c9-4gmbx",
+        "request_mi": 48.0,
+        "share_of_limit": 0.302
+      },
+      {
+        "container": "kube-prometheus-stack",
+        "limit_mi": 100.0,
+        "namespace": "monitoring",
+        "over_request": false,
+        "peak_mi": 24.8,
+        "pod": "monitoring-kube-prometheus-operator-79dc95967c-8dlx8",
+        "request_mi": 100.0,
+        "share_of_limit": 0.248
+      },
+      {
+        "container": "kube-state-metrics",
+        "limit_mi": 64.0,
+        "namespace": "monitoring",
+        "over_request": false,
+        "peak_mi": 29.6,
+        "pod": "monitoring-kube-state-metrics-55757f5bc4-hnkcn",
+        "request_mi": 64.0,
+        "share_of_limit": 0.463
+      },
+      {
+        "container": "config-reloader",
+        "limit_mi": null,
+        "namespace": "monitoring",
+        "over_request": true,
+        "peak_mi": 19.7,
+        "pod": "prometheus-monitoring-kube-prometheus-prometheus-0",
+        "request_mi": 0.0,
+        "share_of_limit": null
+      },
+      {
+        "container": "prometheus",
+        "limit_mi": 512.0,
+        "namespace": "monitoring",
+        "over_request": false,
+        "peak_mi": 210.7,
+        "pod": "prometheus-monitoring-kube-prometheus-prometheus-0",
+        "request_mi": 512.0,
+        "share_of_limit": 0.412
+      }
+    ],
+    "monitoring_sum_now_mi": 711.5,
+    "monitoring_sum_requests_mi": 932.0,
+    "targets_not_up": [
+      {
+        "error": "Get \"http://10.244.0.32:9102/metrics\": dial tcp 10.244.0.32:9102: connect: connection refused",
+        "pool": "podMonitor/aml/aml-apps/0"
+      }
+    ]
+  },
+  "timestamp": "2026-12-06T04:37:48+00:00",
+  "what": "the whole system on a local kind cluster (M14 part 2); no AWS call"
+}
