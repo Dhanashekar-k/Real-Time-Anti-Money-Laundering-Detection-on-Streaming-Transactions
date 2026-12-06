@@ -1,0 +1,71 @@
+{
+  "all_amd64": true,
+  "built_at_git_sha": "6de838b83b65329207c08ab67c5cc97ff485bc28",
+  "git_dirty": true,
+  "git_sha": "158abb8ce98104985617659e59318e9374cfdfd6",
+  "images": {
+    "agent": {
+      "architecture": "amd64",
+      "inspect_size_bytes": 240097614,
+      "os": "linux",
+      "revision_label": "6de838b83b65329207c08ab67c5cc97ff485bc28"
+    },
+    "alerts": {
+      "architecture": "amd64",
+      "inspect_size_bytes": 105609603,
+      "os": "linux",
+      "revision_label": "6de838b83b65329207c08ab67c5cc97ff485bc28"
+    },
+    "api": {
+      "architecture": "amd64",
+      "inspect_size_bytes": 88447505,
+      "os": "linux",
+      "revision_label": "6de838b83b65329207c08ab67c5cc97ff485bc28"
+    },
+    "connector": {
+      "architecture": "amd64",
+      "inspect_size_bytes": 89144013,
+      "os": "linux",
+      "revision_label": "6de838b83b65329207c08ab67c5cc97ff485bc28"
+    },
+    "drift": {
+      "architecture": "amd64",
+      "inspect_size_bytes": 449454232,
+      "os": "linux",
+      "revision_label": "6de838b83b65329207c08ab67c5cc97ff485bc28"
+    },
+    "flink-features": {
+      "architecture": "amd64",
+      "inspect_size_bytes": 694780764,
+      "os": "linux",
+      "revision_label": "6de838b83b65329207c08ab67c5cc97ff485bc28"
+    },
+    "mlflow": {
+      "architecture": "amd64",
+      "inspect_size_bytes": 324912943,
+      "os": "linux",
+      "revision_label": "6de838b83b65329207c08ab67c5cc97ff485bc28"
+    },
+    "replayer": {
+      "architecture": "amd64",
+      "inspect_size_bytes": 549660038,
+      "os": "linux",
+      "revision_label": "6de838b83b65329207c08ab67c5cc97ff485bc28"
+    },
+    "scorer": {
+      "architecture": "amd64",
+      "inspect_size_bytes": 823608132,
+      "os": "linux",
+      "revision_label": "6de838b83b65329207c08ab67c5cc97ff485bc28"
+    },
+    "ui": {
+      "architecture": "amd64",
+      "inspect_size_bytes": 23335757,
+      "os": "linux",
+      "revision_label": "6de838b83b65329207c08ab67c5cc97ff485bc28"
+    }
+  },
+  "timestamp": "2026-12-06T04:19:34+00:00",
+  "total_bytes": 3389050601,
+  "what": "linux/amd64 cross-builds (docker buildx --platform linux/amd64) of every image in infra/docker/images.yaml; sizes as Docker reports them (not a registry's compressed size)"
+}
