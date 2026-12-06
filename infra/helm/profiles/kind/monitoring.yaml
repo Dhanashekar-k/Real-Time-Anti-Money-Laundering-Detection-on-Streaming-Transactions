@@ -7,6 +7,16 @@ prometheus:
     resources:
       requests: {cpu: 100m, memory: 512Mi}
       limits: {memory: 512Mi}
-# Grafana 13 was OOMKilled at 160Mi here; its sizes are the common ones (peak 292.5 MiB, D103).
+# Grafana 13 was OOMKilled at 160Mi here. The LIMITS are the common ones (peaks 313.6 MiB for Grafana,
+# about 78 MiB per sidecar, D103); the REQUESTS stay small because on kind they only decide scheduling
+# and the node is nearly full (the memory table flags them over request, on purpose).
+grafana:
+  resources:
+    requests: {cpu: 25m, memory: 160Mi}
+    limits: {memory: 384Mi}
+  sidecar:
+    resources:
+      requests: {cpu: 10m, memory: 48Mi}
+      limits: {memory: 256Mi}
 nodeExporter:
   enabled: false
