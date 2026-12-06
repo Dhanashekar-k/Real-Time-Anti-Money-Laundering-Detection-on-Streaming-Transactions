@@ -149,9 +149,9 @@ def attestation_check(kubectl: pr.Kubectl, local: Path = ATTESTATION) -> dict[st
     have = local.read_bytes() if local.is_file() else None
     cluster_sha = hashlib.sha256(cluster.encode()).hexdigest() if cluster else None
     local_sha = hashlib.sha256(have).hexdigest() if have is not None else None
-    versions = []
-    if have is not None:
-        versions = [v.get("version") for v in json.loads(have).get("versions", [])]
+    versions: list[str] = []
+    if have is not None:  # the key the scorer reads (services/common/provenance.attested_versions)
+        versions = sorted(str(v["model_version"]) for v in json.loads(have).get("versions", []))
     return {
         "configmap": ATTESTATION_CONFIGMAP,
         "local_file": str(local.relative_to(ROOT)) if local.is_relative_to(ROOT) else str(local),

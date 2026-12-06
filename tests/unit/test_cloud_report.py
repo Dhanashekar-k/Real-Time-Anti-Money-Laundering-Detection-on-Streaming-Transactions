@@ -26,7 +26,7 @@ def _two_bank_reference(monkeypatch: pytest.MonkeyPatch) -> None:
 ROOT = Path(__file__).resolve().parents[2]
 pytestmark = pytest.mark.unit
 
-ATTESTATION_TEXT = '{"versions": [{"version": "3", "run_id": "abc"}]}\n'
+ATTESTATION_TEXT = '{"versions": [{"model_version": "3", "run_id": "abc"}]}\n'
 LAG_TEXT = """
 GROUP        TOPIC        PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG  CONSUMER-ID  HOST
 scorer-r1    tx.features  0          100             101             1    c            /h    id
@@ -184,6 +184,17 @@ def test_a_matching_drained_run_passes_and_records_every_count(cluster, tmp_path
     assert record["consumer_lag"] == {"scorer-r1": {"tx.features": 1}, "alerts": {"tx.scores": 0}}
     assert record["drained"]["drained"] is True and record["kubernetes_server"] == "v1.36.4-eks"
     assert said[0].startswith("DRAINED, as this report defines it: drained = every replayer Job")
+
+
+def test_the_attested_versions_are_read_with_the_key_the_scorer_reads() -> None:
+    """D105: the report read `version`, the file says `model_version`, so it recorded [None]
+    (Session A's record too) while the hashes matched. The real file, not a made-up one."""
+    from services.common import provenance
+
+    real = cr.ATTESTATION
+    got = cr.attestation_check(lambda *a, **k: SimpleNamespace(stdout="", stderr=""), real)
+    assert got["attested_versions"] == sorted(provenance.attested_versions(real))
+    assert got["attested_versions"] and None not in got["attested_versions"]
 
 
 def test_the_draft_workers_audit_rows_are_reported_not_compared(cluster, tmp_path) -> None:
