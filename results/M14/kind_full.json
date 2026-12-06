@@ -49,7 +49,7 @@
       "tx.scores": 119017
     },
     "topic_end_offsets": {
-      "tx.features": 119069,
+      "tx.features": 143298,
       "tx.scores": 119017
     }
   },
@@ -97,8 +97,8 @@
       "url": "http://127.0.0.1:18080/api/healthz"
     }
   },
-  "git_dirty": true,
-  "git_sha": "48cbae50d5dd02c4cb97d4a5f2c0e43c2efa17c5",
+  "git_dirty": false,
+  "git_sha": "9a8fb50ef6f2352a3f4bb7c3f4326a400478e328",
   "memory": {
     "containers": [
       {
@@ -166,20 +166,20 @@
         "limit_mi": 768.0,
         "namespace": "aml",
         "over_request": false,
-        "peak_mi": 363.7,
-        "pod": "features-5ccc84b9d8-dv4xr",
+        "peak_mi": 366.1,
+        "pod": "features-6cd9fbdc58-zfzk2",
         "request_mi": 768.0,
-        "share_of_limit": 0.474
+        "share_of_limit": 0.477
       },
       {
         "container": "flink-main-container",
         "limit_mi": 2048.0,
         "namespace": "aml",
         "over_request": false,
-        "peak_mi": 869.3,
+        "peak_mi": 851.6,
         "pod": "features-taskmanager-1-1",
         "request_mi": 2048.0,
-        "share_of_limit": 0.424
+        "share_of_limit": 0.416
       },
       {
         "container": "flink-kubernetes-operator",
@@ -196,7 +196,7 @@
         "limit_mi": null,
         "namespace": "aml",
         "over_request": true,
-        "peak_mi": 442.6,
+        "peak_mi": 461.4,
         "pod": "flink-kubernetes-operator-7d9f89df58-nwdm2",
         "request_mi": 0.0,
         "share_of_limit": null
@@ -236,10 +236,10 @@
         "limit_mi": 640.0,
         "namespace": "aml",
         "over_request": false,
-        "peak_mi": 369.1,
+        "peak_mi": 371.4,
         "pod": "schema-registry-57c85886f9-s5jzf",
         "request_mi": 640.0,
-        "share_of_limit": 0.577
+        "share_of_limit": 0.58
       },
       {
         "container": "scorer",
@@ -266,7 +266,7 @@
         "limit_mi": null,
         "namespace": "cert-manager",
         "over_request": true,
-        "peak_mi": 38.9,
+        "peak_mi": 40.9,
         "pod": "cert-manager-55bb6b47cf-p8r9m",
         "request_mi": 0.0,
         "share_of_limit": null
@@ -276,7 +276,7 @@
         "limit_mi": null,
         "namespace": "cert-manager",
         "over_request": true,
-        "peak_mi": 57.6,
+        "peak_mi": 59.1,
         "pod": "cert-manager-cainjector-7c84589448-7ghl6",
         "request_mi": 0.0,
         "share_of_limit": null
@@ -286,7 +286,7 @@
         "limit_mi": null,
         "namespace": "cert-manager",
         "over_request": true,
-        "peak_mi": 27.0,
+        "peak_mi": 33.6,
         "pod": "cert-manager-webhook-7949787cd9-8bw4s",
         "request_mi": 0.0,
         "share_of_limit": null
@@ -306,7 +306,7 @@
         "limit_mi": null,
         "namespace": "kafka",
         "over_request": true,
-        "peak_mi": 188.8,
+        "peak_mi": 190.6,
         "pod": "aml-entity-operator-7c6dcf465d-gnfhs",
         "request_mi": 0.0,
         "share_of_limit": null
@@ -316,10 +316,10 @@
         "limit_mi": 128.0,
         "namespace": "kafka",
         "over_request": false,
-        "peak_mi": 15.4,
+        "peak_mi": 15.9,
         "pod": "aml-kafka-exporter-777bc65494-gk42d",
         "request_mi": 96.0,
-        "share_of_limit": 0.12
+        "share_of_limit": 0.124
       },
       {
         "container": "strimzi-cluster-operator",
@@ -356,7 +356,7 @@
         "limit_mi": null,
         "namespace": "kube-system",
         "over_request": true,
-        "peak_mi": 139.7,
+        "peak_mi": 148.0,
         "pod": "etcd-stream-aml-control-plane",
         "request_mi": 100.0,
         "share_of_limit": null
@@ -376,7 +376,7 @@
         "limit_mi": null,
         "namespace": "kube-system",
         "over_request": true,
-        "peak_mi": 1047.3,
+        "peak_mi": 1065.9,
         "pod": "kube-apiserver-stream-aml-control-plane",
         "request_mi": 0.0,
         "share_of_limit": null
@@ -423,53 +423,53 @@
       },
       {
         "container": "grafana",
-        "limit_mi": 768.0,
+        "limit_mi": 384.0,
         "namespace": "monitoring",
-        "over_request": true,
-        "peak_mi": 292.5,
-        "pod": "monitoring-grafana-76457b77c9-4gmbx",
-        "request_mi": 160.0,
-        "share_of_limit": 0.381
+        "over_request": false,
+        "peak_mi": 313.6,
+        "pod": "monitoring-grafana-86b6d5f96c-gbmnh",
+        "request_mi": 384.0,
+        "share_of_limit": 0.817
       },
       {
         "container": "grafana-sc-dashboard",
         "limit_mi": 256.0,
         "namespace": "monitoring",
-        "over_request": true,
-        "peak_mi": 77.8,
-        "pod": "monitoring-grafana-76457b77c9-4gmbx",
-        "request_mi": 48.0,
-        "share_of_limit": 0.304
+        "over_request": false,
+        "peak_mi": 79.1,
+        "pod": "monitoring-grafana-86b6d5f96c-gbmnh",
+        "request_mi": 104.0,
+        "share_of_limit": 0.309
       },
       {
         "container": "grafana-sc-datasources",
         "limit_mi": 256.0,
         "namespace": "monitoring",
-        "over_request": true,
-        "peak_mi": 77.3,
-        "pod": "monitoring-grafana-76457b77c9-4gmbx",
-        "request_mi": 48.0,
-        "share_of_limit": 0.302
+        "over_request": false,
+        "peak_mi": 78.5,
+        "pod": "monitoring-grafana-86b6d5f96c-gbmnh",
+        "request_mi": 104.0,
+        "share_of_limit": 0.307
       },
       {
         "container": "kube-prometheus-stack",
         "limit_mi": 100.0,
         "namespace": "monitoring",
         "over_request": false,
-        "peak_mi": 29.9,
+        "peak_mi": 31.7,
         "pod": "monitoring-kube-prometheus-operator-79dc95967c-8dlx8",
         "request_mi": 100.0,
-        "share_of_limit": 0.299
+        "share_of_limit": 0.317
       },
       {
         "container": "kube-state-metrics",
         "limit_mi": 64.0,
         "namespace": "monitoring",
         "over_request": false,
-        "peak_mi": 34.5,
+        "peak_mi": 42.8,
         "pod": "monitoring-kube-state-metrics-55757f5bc4-hnkcn",
         "request_mi": 64.0,
-        "share_of_limit": 0.54
+        "share_of_limit": 0.669
       },
       {
         "container": "config-reloader",
@@ -486,15 +486,15 @@
         "limit_mi": 512.0,
         "namespace": "monitoring",
         "over_request": false,
-        "peak_mi": 251.1,
+        "peak_mi": 302.0,
         "pod": "prometheus-monitoring-kube-prometheus-prometheus-0",
         "request_mi": 512.0,
-        "share_of_limit": 0.49
+        "share_of_limit": 0.59
       }
     ],
     "containers_without_a_peak": [
       "aml/agent-76fb5b9586-gm7ss/agent",
-      "aml/postgres-seed-thresholds-czjss/seed"
+      "aml/postgres-seed-thresholds-5gmsj/seed"
     ],
     "over_request": [
       {
@@ -502,7 +502,7 @@
         "limit_mi": null,
         "namespace": "aml",
         "over_request": true,
-        "peak_mi": 442.6,
+        "peak_mi": 461.4,
         "pod": "flink-kubernetes-operator-7d9f89df58-nwdm2",
         "request_mi": 0.0,
         "share_of_limit": null
@@ -512,7 +512,7 @@
         "limit_mi": null,
         "namespace": "cert-manager",
         "over_request": true,
-        "peak_mi": 38.9,
+        "peak_mi": 40.9,
         "pod": "cert-manager-55bb6b47cf-p8r9m",
         "request_mi": 0.0,
         "share_of_limit": null
@@ -522,7 +522,7 @@
         "limit_mi": null,
         "namespace": "cert-manager",
         "over_request": true,
-        "peak_mi": 57.6,
+        "peak_mi": 59.1,
         "pod": "cert-manager-cainjector-7c84589448-7ghl6",
         "request_mi": 0.0,
         "share_of_limit": null
@@ -532,7 +532,7 @@
         "limit_mi": null,
         "namespace": "cert-manager",
         "over_request": true,
-        "peak_mi": 27.0,
+        "peak_mi": 33.6,
         "pod": "cert-manager-webhook-7949787cd9-8bw4s",
         "request_mi": 0.0,
         "share_of_limit": null
@@ -542,7 +542,7 @@
         "limit_mi": null,
         "namespace": "kafka",
         "over_request": true,
-        "peak_mi": 188.8,
+        "peak_mi": 190.6,
         "pod": "aml-entity-operator-7c6dcf465d-gnfhs",
         "request_mi": 0.0,
         "share_of_limit": null
@@ -552,7 +552,7 @@
         "limit_mi": null,
         "namespace": "kube-system",
         "over_request": true,
-        "peak_mi": 139.7,
+        "peak_mi": 148.0,
         "pod": "etcd-stream-aml-control-plane",
         "request_mi": 100.0,
         "share_of_limit": null
@@ -562,7 +562,7 @@
         "limit_mi": null,
         "namespace": "kube-system",
         "over_request": true,
-        "peak_mi": 1047.3,
+        "peak_mi": 1065.9,
         "pod": "kube-apiserver-stream-aml-control-plane",
         "request_mi": 0.0,
         "share_of_limit": null
@@ -606,36 +606,6 @@
         "pod": "local-path-provisioner-56c4685b7c-m5td9",
         "request_mi": 0.0,
         "share_of_limit": null
-      },
-      {
-        "container": "grafana",
-        "limit_mi": 768.0,
-        "namespace": "monitoring",
-        "over_request": true,
-        "peak_mi": 292.5,
-        "pod": "monitoring-grafana-76457b77c9-4gmbx",
-        "request_mi": 160.0,
-        "share_of_limit": 0.381
-      },
-      {
-        "container": "grafana-sc-dashboard",
-        "limit_mi": 256.0,
-        "namespace": "monitoring",
-        "over_request": true,
-        "peak_mi": 77.8,
-        "pod": "monitoring-grafana-76457b77c9-4gmbx",
-        "request_mi": 48.0,
-        "share_of_limit": 0.304
-      },
-      {
-        "container": "grafana-sc-datasources",
-        "limit_mi": 256.0,
-        "namespace": "monitoring",
-        "over_request": true,
-        "peak_mi": 77.3,
-        "pod": "monitoring-grafana-76457b77c9-4gmbx",
-        "request_mi": 48.0,
-        "share_of_limit": 0.302
       },
       {
         "container": "config-reloader",
@@ -694,22 +664,22 @@
       {
         "namespace": "aml",
         "over_request": false,
-        "pod": "features-5ccc84b9d8-dv4xr",
-        "sum_of_peaks_mi": 363.7,
+        "pod": "features-6cd9fbdc58-zfzk2",
+        "sum_of_peaks_mi": 366.1,
         "sum_of_requests_mi": 768.0
       },
       {
         "namespace": "aml",
         "over_request": false,
         "pod": "features-taskmanager-1-1",
-        "sum_of_peaks_mi": 869.3,
+        "sum_of_peaks_mi": 851.6,
         "sum_of_requests_mi": 2048.0
       },
       {
         "namespace": "aml",
         "over_request": true,
         "pod": "flink-kubernetes-operator-7d9f89df58-nwdm2",
-        "sum_of_peaks_mi": 1122.0,
+        "sum_of_peaks_mi": 1140.8,
         "sum_of_requests_mi": 768.0
       },
       {
@@ -737,7 +707,7 @@
         "namespace": "aml",
         "over_request": false,
         "pod": "schema-registry-57c85886f9-s5jzf",
-        "sum_of_peaks_mi": 369.1,
+        "sum_of_peaks_mi": 371.4,
         "sum_of_requests_mi": 640.0
       },
       {
@@ -758,21 +728,21 @@
         "namespace": "cert-manager",
         "over_request": true,
         "pod": "cert-manager-55bb6b47cf-p8r9m",
-        "sum_of_peaks_mi": 38.9,
+        "sum_of_peaks_mi": 40.9,
         "sum_of_requests_mi": 0.0
       },
       {
         "namespace": "cert-manager",
         "over_request": true,
         "pod": "cert-manager-cainjector-7c84589448-7ghl6",
-        "sum_of_peaks_mi": 57.6,
+        "sum_of_peaks_mi": 59.1,
         "sum_of_requests_mi": 0.0
       },
       {
         "namespace": "cert-manager",
         "over_request": true,
         "pod": "cert-manager-webhook-7949787cd9-8bw4s",
-        "sum_of_peaks_mi": 27.0,
+        "sum_of_peaks_mi": 33.6,
         "sum_of_requests_mi": 0.0
       },
       {
@@ -786,14 +756,14 @@
         "namespace": "kafka",
         "over_request": true,
         "pod": "aml-entity-operator-7c6dcf465d-gnfhs",
-        "sum_of_peaks_mi": 188.8,
+        "sum_of_peaks_mi": 190.6,
         "sum_of_requests_mi": 0.0
       },
       {
         "namespace": "kafka",
         "over_request": false,
         "pod": "aml-kafka-exporter-777bc65494-gk42d",
-        "sum_of_peaks_mi": 15.4,
+        "sum_of_peaks_mi": 15.9,
         "sum_of_requests_mi": 96.0
       },
       {
@@ -821,7 +791,7 @@
         "namespace": "kube-system",
         "over_request": true,
         "pod": "etcd-stream-aml-control-plane",
-        "sum_of_peaks_mi": 139.7,
+        "sum_of_peaks_mi": 148.0,
         "sum_of_requests_mi": 100.0
       },
       {
@@ -835,7 +805,7 @@
         "namespace": "kube-system",
         "over_request": true,
         "pod": "kube-apiserver-stream-aml-control-plane",
-        "sum_of_peaks_mi": 1047.3,
+        "sum_of_peaks_mi": 1065.9,
         "sum_of_requests_mi": 0.0
       },
       {
@@ -868,30 +838,30 @@
       },
       {
         "namespace": "monitoring",
-        "over_request": true,
-        "pod": "monitoring-grafana-76457b77c9-4gmbx",
-        "sum_of_peaks_mi": 447.6,
-        "sum_of_requests_mi": 256.0
+        "over_request": false,
+        "pod": "monitoring-grafana-86b6d5f96c-gbmnh",
+        "sum_of_peaks_mi": 471.2,
+        "sum_of_requests_mi": 592.0
       },
       {
         "namespace": "monitoring",
         "over_request": false,
         "pod": "monitoring-kube-prometheus-operator-79dc95967c-8dlx8",
-        "sum_of_peaks_mi": 29.9,
+        "sum_of_peaks_mi": 31.7,
         "sum_of_requests_mi": 100.0
       },
       {
         "namespace": "monitoring",
         "over_request": false,
         "pod": "monitoring-kube-state-metrics-55757f5bc4-hnkcn",
-        "sum_of_peaks_mi": 34.5,
+        "sum_of_peaks_mi": 42.8,
         "sum_of_requests_mi": 64.0
       },
       {
         "namespace": "monitoring",
         "over_request": false,
         "pod": "prometheus-monitoring-kube-prometheus-prometheus-0",
-        "sum_of_peaks_mi": 272.8,
+        "sum_of_peaks_mi": 323.7,
         "sum_of_requests_mi": 512.0
       }
     ],
@@ -900,49 +870,49 @@
         "namespace": "aml",
         "over_request": true,
         "pod": "flink-kubernetes-operator-7d9f89df58-nwdm2",
-        "sum_of_peaks_mi": 1122.0,
+        "sum_of_peaks_mi": 1140.8,
         "sum_of_requests_mi": 768.0
       },
       {
         "namespace": "cert-manager",
         "over_request": true,
         "pod": "cert-manager-55bb6b47cf-p8r9m",
-        "sum_of_peaks_mi": 38.9,
+        "sum_of_peaks_mi": 40.9,
         "sum_of_requests_mi": 0.0
       },
       {
         "namespace": "cert-manager",
         "over_request": true,
         "pod": "cert-manager-cainjector-7c84589448-7ghl6",
-        "sum_of_peaks_mi": 57.6,
+        "sum_of_peaks_mi": 59.1,
         "sum_of_requests_mi": 0.0
       },
       {
         "namespace": "cert-manager",
         "over_request": true,
         "pod": "cert-manager-webhook-7949787cd9-8bw4s",
-        "sum_of_peaks_mi": 27.0,
+        "sum_of_peaks_mi": 33.6,
         "sum_of_requests_mi": 0.0
       },
       {
         "namespace": "kafka",
         "over_request": true,
         "pod": "aml-entity-operator-7c6dcf465d-gnfhs",
-        "sum_of_peaks_mi": 188.8,
+        "sum_of_peaks_mi": 190.6,
         "sum_of_requests_mi": 0.0
       },
       {
         "namespace": "kube-system",
         "over_request": true,
         "pod": "etcd-stream-aml-control-plane",
-        "sum_of_peaks_mi": 139.7,
+        "sum_of_peaks_mi": 148.0,
         "sum_of_requests_mi": 100.0
       },
       {
         "namespace": "kube-system",
         "over_request": true,
         "pod": "kube-apiserver-stream-aml-control-plane",
-        "sum_of_peaks_mi": 1047.3,
+        "sum_of_peaks_mi": 1065.9,
         "sum_of_requests_mi": 0.0
       },
       {
@@ -972,13 +942,6 @@
         "pod": "local-path-provisioner-56c4685b7c-m5td9",
         "sum_of_peaks_mi": 26.8,
         "sum_of_requests_mi": 0.0
-      },
-      {
-        "namespace": "monitoring",
-        "over_request": true,
-        "pod": "monitoring-grafana-76457b77c9-4gmbx",
-        "sum_of_peaks_mi": 447.6,
-        "sum_of_requests_mi": 256.0
       }
     ],
     "source": "prometheus max_over_time(container_working_set) over the window; scrape 30 s",
@@ -986,7 +949,7 @@
   },
   "monitoring": {
     "active_targets": 20,
-    "kafka_consumergroup_lag_series": 0,
+    "kafka_consumergroup_lag_series": 64,
     "kafka_exporter_is_a_target": true,
     "kafka_exporter_targets": [
       {
@@ -1000,60 +963,60 @@
     "monitoring_pods_now": [
       {
         "container": "grafana",
-        "limit_mi": 768.0,
+        "limit_mi": 384.0,
         "namespace": "monitoring",
-        "over_request": true,
-        "peak_mi": 263.6,
-        "pod": "monitoring-grafana-76457b77c9-4gmbx",
-        "request_mi": 160.0,
-        "share_of_limit": 0.343
+        "over_request": false,
+        "peak_mi": 313.6,
+        "pod": "monitoring-grafana-86b6d5f96c-gbmnh",
+        "request_mi": 384.0,
+        "share_of_limit": 0.817
       },
       {
         "container": "grafana-sc-dashboard",
         "limit_mi": 256.0,
         "namespace": "monitoring",
-        "over_request": true,
-        "peak_mi": 77.7,
-        "pod": "monitoring-grafana-76457b77c9-4gmbx",
-        "request_mi": 48.0,
-        "share_of_limit": 0.304
+        "over_request": false,
+        "peak_mi": 79.1,
+        "pod": "monitoring-grafana-86b6d5f96c-gbmnh",
+        "request_mi": 104.0,
+        "share_of_limit": 0.309
       },
       {
         "container": "grafana-sc-datasources",
         "limit_mi": 256.0,
         "namespace": "monitoring",
-        "over_request": true,
-        "peak_mi": 77.2,
-        "pod": "monitoring-grafana-76457b77c9-4gmbx",
-        "request_mi": 48.0,
-        "share_of_limit": 0.302
+        "over_request": false,
+        "peak_mi": 78.5,
+        "pod": "monitoring-grafana-86b6d5f96c-gbmnh",
+        "request_mi": 104.0,
+        "share_of_limit": 0.307
       },
       {
         "container": "kube-prometheus-stack",
         "limit_mi": 100.0,
         "namespace": "monitoring",
         "over_request": false,
-        "peak_mi": 25.2,
+        "peak_mi": 31.4,
         "pod": "monitoring-kube-prometheus-operator-79dc95967c-8dlx8",
         "request_mi": 100.0,
-        "share_of_limit": 0.252
+        "share_of_limit": 0.314
       },
       {
         "container": "kube-state-metrics",
         "limit_mi": 64.0,
         "namespace": "monitoring",
         "over_request": false,
-        "peak_mi": 26.1,
+        "peak_mi": 38.0,
         "pod": "monitoring-kube-state-metrics-55757f5bc4-hnkcn",
         "request_mi": 64.0,
-        "share_of_limit": 0.408
+        "share_of_limit": 0.594
       },
       {
         "container": "config-reloader",
         "limit_mi": null,
         "namespace": "monitoring",
         "over_request": true,
-        "peak_mi": 20.0,
+        "peak_mi": 21.3,
         "pod": "prometheus-monitoring-kube-prometheus-prometheus-0",
         "request_mi": 0.0,
         "share_of_limit": null
@@ -1063,14 +1026,14 @@
         "limit_mi": 512.0,
         "namespace": "monitoring",
         "over_request": false,
-        "peak_mi": 233.5,
+        "peak_mi": 302.0,
         "pod": "prometheus-monitoring-kube-prometheus-prometheus-0",
         "request_mi": 512.0,
-        "share_of_limit": 0.456
+        "share_of_limit": 0.59
       }
     ],
-    "monitoring_sum_now_mi": 723.3,
-    "monitoring_sum_requests_mi": 932.0,
+    "monitoring_sum_now_mi": 863.9,
+    "monitoring_sum_requests_mi": 1268.0,
     "targets_not_up": [
       {
         "error": "Get \"http://10.244.0.32:9102/metrics\": dial tcp 10.244.0.32:9102: connect: connection refused",
@@ -1078,6 +1041,6 @@
       }
     ]
   },
-  "timestamp": "2026-12-06T04:46:17+00:00",
+  "timestamp": "2026-12-06T04:52:08+00:00",
   "what": "the whole system on a local kind cluster (M14 part 2); no AWS call"
 }

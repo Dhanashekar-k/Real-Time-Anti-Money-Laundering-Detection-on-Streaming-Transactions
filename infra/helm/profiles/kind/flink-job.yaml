@@ -12,4 +12,4 @@ taskManager:
   memory: 2g
 managedMemory: 256m
 metrics:
-  enabled: false
+  enabled: true    # M14: the dashboards' Flink panels read it (the reporter jar is in the image's plugins/)

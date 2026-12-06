@@ -302,3 +302,32 @@ def test_the_dockerfiles_copy_only_what_the_dockerignore_allows() -> None:
 
 def test_the_banks_the_charts_get_are_the_registrys() -> None:
     assert [b["id"] for b in helm_banks.bank_values()] == list(registry_mod.load().banks)
+
+
+@pytest.mark.parametrize("profile", ALL)
+def test_the_chart_refuses_a_worker_budget_above_one_dollar(profile) -> None:
+    args = _helm_args("apps", profile) + ["--set-string", "agent.maxUsd=1.50"]
+    done = subprocess.run(args, capture_output=True, text=True)
+    assert done.returncode != 0 and "agent.maxUsd" in done.stderr and "1.00" in done.stderr
+    ok = subprocess.run(_helm_args("apps", profile) + ["--set-string", "agent.maxUsd=1.00"],
+                        capture_output=True, text=True)  # fmt: skip
+    assert ok.returncode == 0, ok.stderr
+
+
+def test_the_flink_operator_webhook_has_a_request_and_the_capacity_check_counts_it() -> None:
+    from ops import capacity
+
+    op = capacity.upstream_pods("min12")
+    (flink,) = [p for p in op if p.name == "flink operator"]
+    assert flink.memory_mi == 768 + 448  # the operator container plus the webhook (D103)
+
+
+@pytest.mark.parametrize("profile", ["min12", "q16"])
+def test_grafana_is_not_on_the_system_node_of_the_small_profiles(profile) -> None:
+    import yaml as _y
+
+    vals = _y.safe_load(
+        (cs.ROOT / "infra" / "helm" / "profiles" / profile / "monitoring.yaml").read_text()
+    )
+    assert vals["grafana"]["nodeSelector"] == {"group": "apps"}
+    assert vals["prometheus"]["prometheusSpec"]["nodeSelector"] == {"group": "system"}

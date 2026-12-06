@@ -267,7 +267,13 @@ def upstream_pods(profile: str) -> list[Pod]:
     sz = nb._values("strimzi", profile)
     add("strimzi operator", sz, sz.get("resources"))
     fo = nb._values("flink-operator", profile).get("operatorPod", {})
-    add("flink operator", fo, fo.get("resources"))
+    # the operator Pod has two containers; the chart gives the webhook one NO resources by default
+    # and we set a request (D103), so the Pod's request is the sum of the two
+    webhook = fo.get("webhook", {}).get("resources")
+    cpu_a, mem_a = nb._req(fo.get("resources"))
+    cpu_b, mem_b = nb._req(webhook)
+    pods.append(Pod("flink operator", cpu_a + cpu_b, mem_a + mem_b,
+                    (fo.get("nodeSelector") or {}).get("group"), "values file"))  # fmt: skip
     mon = nb._values("monitoring", profile)
     spec = mon["prometheus"]["prometheusSpec"]
     add("prometheus", spec, spec.get("resources"))
@@ -511,9 +517,11 @@ def capacity(
         "caveats": [
             "headroom is judged per GROUP; the tightest single node is in each group's "
             "tightest_node_headroom_percent (flink-0 holds the 1.4-CPU TaskManager)",
-            "containers with no requests count 0: the Strimzi entity operator and Prometheus's "
-            "config-reloader (rendered by the operator with --config-reloader-cpu-request=0, "
-            "checked against the kube-prometheus-stack 94.4.1 chart)",
+            "containers with no requests count 0: the Strimzi entity operator (its topic-operator "
+            "peaked at 188.8 MiB on kind), cert-manager's three Pods (123 MiB together on kind) "
+            "and Prometheus's config-reloader (21.7 MiB; rendered by the operator with "
+            "--config-reloader-cpu-request=0, checked against the kube-prometheus-stack 94.4.1 "
+            "chart); the Flink operator's webhook container is counted since D103 (442.6 MiB peak)",
             "one-off Jobs (the Postgres seed) are not counted; init containers are (the larger "
             "of init and container sum, as the scheduler does)",
             "requests, not use: nothing here is measured on a running cluster",

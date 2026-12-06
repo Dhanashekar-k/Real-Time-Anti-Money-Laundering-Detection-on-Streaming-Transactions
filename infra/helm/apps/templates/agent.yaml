@@ -6,6 +6,7 @@
 {{- if .Values.agent.enabled }}
 {{- if ne (int .Values.agent.replicas) 1 }}{{ fail (printf "agent.replicas is %v: the draft worker is ONE Pod. Its $ cap is read once at start and counted in memory, so a second Pod would spend the budget twice (D100)" .Values.agent.replicas) }}{{ end }}
 {{- $cap := required "agent.maxUsd is required: the draft budget of the session (a string, e.g. \"0.50\")" .Values.agent.maxUsd }}
+{{- if gt (float64 $cap) 1.0 }}{{ fail (printf "agent.maxUsd is %v: the chart refuses more than 1.00 (the cap is soft, the stored spend restarts at 0 with a new database, and the Anthropic console limit is the hard one: D100)" $cap) }}{{ end }}
 apiVersion: v1
 kind: ServiceAccount
 metadata:

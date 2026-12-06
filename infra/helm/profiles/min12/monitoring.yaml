@@ -5,7 +5,11 @@ prometheus:
       group: system
 prometheusOperator:
   nodeSelector: *id001
+# Grafana (592 Mi of requests with its two sidecars) is on the apps nodes, not the system node: with
+# the Flink operator's webhook counted (D103) the system node was at 11.9 % memory headroom, under
+# the 15 % rule, and the apps group has 32 %. Prometheus stays on system (it stores nothing else there).
 grafana:
-  nodeSelector: *id001
+  nodeSelector:
+    group: apps
 kube-state-metrics:
   nodeSelector: *id001
