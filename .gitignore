@@ -51,3 +51,6 @@ data/samples/
 
 # private notes (resume bullets, drafts); never published
 private/
+
+# B01 audit scripts (throwaway, not lint-maintained)
+planning/v2/evidence/*.py
