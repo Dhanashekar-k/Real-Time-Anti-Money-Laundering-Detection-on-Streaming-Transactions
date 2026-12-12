@@ -7,10 +7,10 @@ sample_rate: 1.0         # share of cases that get a draft (hash of the case id;
 workers: 4
 policy: sonnet_only      # single_haiku_retry | sonnet_only | cascade; chosen after the M06 eval (D66)
 prompt_version: v1       # services/agent/prompts/{system,user}_<version>
-# Whether a reviewer is shown the draft's pattern_type (the typology label). Hidden by default (P2-B00):
-# Sonnet names the planted pattern in 26.0% of laundering cases (results/M06/hi_small/agent_eval.json).
-# The API and the UI do not read this key yet; until they do, the label is still displayed.
-show_pattern_label: false
+# Whether a reviewer is shown the draft's typology suggestion. Hidden by default (P2-B00): Sonnet names
+# the planted typology in 26.0% of laundering cases (results/M06/hi_small/agent_eval.json). The API and
+# the UI do not read this key yet; until they do, the suggestion is still displayed.
+show_typology: false
 # FROZEN 2026-11-25 by the owner's pre-registered rule (D65): the git blob sha of system_v1.md
 # (`git hash-object`; the text at 6d1ff4a). No further prompt rounds. The eval must refuse to read
 # the test period unless the file's sha equals it (D61); a unit test already pins the two together.

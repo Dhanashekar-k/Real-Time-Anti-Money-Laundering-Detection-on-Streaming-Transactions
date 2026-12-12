@@ -94,7 +94,7 @@ Before:
 After:
 > **The LLM's pattern label is unreliable.** Sonnet names the planted pattern in 39 of 150 laundering cases (26.0%), in 27 of 55 well-covered ones (49.1%; 35.8% macro over pattern types), and asserts a pattern in 16 of 50 false positives (32%). The validator checks that cited items exist; it cannot catch a vague claim …
 
-Apply the clause "and the review UI hides it by default" only after the API and UI read `show_pattern_label`. B00.5 added the key (default `false`) and its test, but nothing reads it yet: the label is still displayed (see the report).
+Apply the clause "and the review UI hides it by default" only after the API and UI read `show_typology`. B00.5 added the key (default `false`) and its test, but nothing reads it yet: the label is still displayed (see the report).
 
 ### A8. Doc pointer (line 153)  `[ ]`
 

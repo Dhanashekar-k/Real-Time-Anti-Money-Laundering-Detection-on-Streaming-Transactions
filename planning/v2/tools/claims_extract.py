@@ -998,10 +998,15 @@ def llm2(store: Store, c: Claim) -> None:
     c.recompute("false-pattern rate", fp["k"] / fp["n"], fp["rate"])
     c.printed(store, f"Sonnet {pct(wc['macro'])} / {pct(fp['rate'])} ({fp['k']}/{fp['n']})")
     cfg = store.text("config/agent.yaml") or ""
-    if "show_pattern_label" not in cfg:
+    if "show_typology" in cfg:
         c.notes.append(
-            "config/agent.yaml has no key controlling label display at this commit (B00.5 adds one); "
-            "the API returns pattern_type and web/src/components/DraftPane.tsx always renders it"
+            "config/agent.yaml has show_typology (B00.5, default false), but nothing reads it yet: "
+            "the API still returns the suggestion and the review UI still renders it"
+        )
+    else:
+        c.notes.append(
+            "config/agent.yaml has no key controlling whether the typology suggestion is displayed; "
+            "the API returns it and the review UI always renders it"
         )
 
 
