@@ -14,6 +14,13 @@ Pacing: `--speedup S` (wall time = start + (event time - first event time) / S, 
 per minute), `--rate R` (a fixed messages per second), or `--asap`. `--bank A|B` shards the stream
 for throughput (M9): each process then still emits in `tx_id` order for its bank.
 
+`--jitter-seed N` (P2-B01, off by default) spreads the EMISSION of the records of each event minute
+deterministically over that minute: every record gets an offset in [0, 60 s) from a hash of
+(seed, tx_id), the minute's records are emitted in offset order and paced as if they were due at
+minute start + offset. Event times, payloads and the set of records do not change, only the order
+and the wall-clock time they leave in. `make parity` and `make restart-test` never pass it (their
+parsers refuse it), so parity stays exact.
+
 The range is half open at UTC midnight: `--from 2022-09-01 --to 2022-09-02` is one day.
 Writes `results/M03/<ds>/replay_<run>.json`.
 """
@@ -21,6 +28,7 @@ Writes `results/M03/<ds>/replay_<run>.json`.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -153,6 +161,35 @@ class Pacer:
         delay = due - self._clock()
         if delay > 0:
             self._sleep(delay)
+
+
+# --- jitter (P2-B01) -----------------------------------------------------------------------------
+
+JITTER_WINDOW_MS = 60_000
+
+
+def jitter_offset_ms(seed: int, tx_id: int) -> int:
+    """The record's emission offset inside its event minute: a pure function of (seed, tx_id).
+
+    blake2b, not `hash()`: Python's string hash is salted per process, and a seed must give the
+    same spread in every process and on every machine."""
+    digest = hashlib.blake2b(f"{seed}:{tx_id}".encode(), digest_size=8).digest()
+    return int.from_bytes(digest, "big") % JITTER_WINDOW_MS
+
+
+def jitter_plan(
+    event_ts_ms: Sequence[int], tx_ids: Sequence[int], seed: int
+) -> tuple[list[int], list[int]]:
+    """(emission order as indexes, the time each record is paced at), for one sorted day.
+
+    A record is paced at its event minute's start plus its offset, so no record leaves its minute
+    and the pacing times along the emission order never decrease. Equal offsets go by tx_id."""
+    paced = [
+        (t // JITTER_WINDOW_MS) * JITTER_WINDOW_MS + jitter_offset_ms(seed, i)
+        for t, i in zip(event_ts_ms, tx_ids, strict=True)
+    ]
+    order = sorted(range(len(paced)), key=lambda k: (paced[k], tx_ids[k]))
+    return order, paced
 
 
 # --- date range and ordering ----------------------------------------------------------------------
@@ -314,6 +351,7 @@ def replay(
     on_emit: Callable[[str, int], None] | None = None,
     shift: Shift | None = None,
     owners: int = 2,
+    jitter_seed: int | None = None,
 ) -> dict[str, Any]:
     """Emit [lo, hi) from `table` (a PyIceberg table or anything with its `scan` call).
 
@@ -322,6 +360,10 @@ def replay(
     `max_messages` stops after exactly that many messages in total order (a deterministic slice for
     benchmarks and repeat-replay tests); later days are then not scanned. `on_emit(bank,
     event_ts_ms)` is called after each message is handed to the sink (metrics).
+
+    `jitter_seed` (None = off, the default and the only mode parity uses) spreads the emission
+    inside each event minute, see the module docstring; `max_messages` then takes a prefix of the
+    spread order.
     """
     if max_messages is not None and max_messages <= 0:
         raise ValueError("max_messages must be positive")
@@ -377,19 +419,30 @@ def replay(
                 continue
         columns = {name: day.column(name).to_pylist() for name in SELECTED_FIELDS}
         row_owners = columns["owner_bank_id"]
-        for i in range(day.num_rows):
+        if jitter_seed is None:
+            emit_order: Sequence[int] = range(day.num_rows)
+            paced_at = None
+        else:  # the strictly-increasing check above ran on the sorted day, before any spreading
+            emit_order, paced_at = jitter_plan(
+                columns["event_ts_ms"], columns["tx_id"], jitter_seed
+            )
+        for i in emit_order:
             row = {name: values[i] for name, values in columns.items()}
             bank = row_owners[i]
             tx_id = row["tx_id"]
-            if bank in last and tx_id <= last[bank]:
-                raise OrderError(
-                    f"bank {bank}: tx_id {tx_id} follows {last[bank]} (not strictly increasing)"
-                )
-            last[bank] = tx_id
-            first.setdefault(bank, tx_id)
+            if jitter_seed is None:
+                if bank in last and tx_id <= last[bank]:
+                    raise OrderError(
+                        f"bank {bank}: tx_id {tx_id} follows {last[bank]} (not strictly increasing)"
+                    )
+                last[bank] = tx_id
+                first.setdefault(bank, tx_id)
+            else:  # emitted out of tx_id order on purpose: first and last are the min and max
+                last[bank] = max(last.get(bank, tx_id), tx_id)
+                first[bank] = min(first.get(bank, tx_id), tx_id)
             if shift is not None:
                 row = dict(shift.apply(bank, row))
-            pacer.wait(row["event_ts_ms"])
+            pacer.wait(row["event_ts_ms"] if paced_at is None else paced_at[i])
             sink.produce(
                 topics[bank],
                 f"{row['sender_bank']}:{row['sender_account']}".encode(),
@@ -470,6 +523,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="2 (default): the lake's owner (A or B). 3: owner by md5(sender_bank) mod 3, adding "
         "Bank C (M10, D87); the lake is not rewritten",
     )
+    parser.add_argument(
+        "--jitter-seed",
+        type=int,
+        help="spread each event minute's emission deterministically over the minute (P2-B01); "
+        "off by default. Never use it for parity: make parity and restart-test do not accept it",
+    )
     parser.add_argument("--run", default=datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ"))
     parser.add_argument("--brokers", default=BROKERS)
     parser.add_argument("--dry-run", action="store_true", help="render only; no Kafka")
@@ -522,6 +581,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         summary = replay(
             table, sink, pacer, lo_ms=lo, hi_ms=hi, banks=banks, topics=topics,
             max_messages=args.max_messages, on_emit=on_emit, shift=shift, owners=args.owners,
+            jitter_seed=args.jitter_seed,
         )  # fmt: skip
     except Exception as exc:
         _count_error(type(exc).__name__)
@@ -539,6 +599,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "dry_run": args.dry_run,
             "shift": args.shift,
             "owners": args.owners,
+            "jitter_seed": args.jitter_seed,
             "brokers": None if args.dry_run else args.brokers,
             "producer": PRODUCER_CONFIG,
             "selected_fields": list(SELECTED_FIELDS),
