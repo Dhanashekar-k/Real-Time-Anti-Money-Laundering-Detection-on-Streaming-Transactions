@@ -22,7 +22,7 @@ from planbook section 3.3. "Actual h" is filled by the owner.
 
 | Batch | Release | Scope | Status | Started | Signed | Est. owner h (low / base / high) | Actual h | Unattended runtime h (est.) | Direct cost est. (low / base / high) | Cost actual | Gate result | Checkpoint commit | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| P2-B00 | V1.1 | Truth-up, freeze, visibility decision, leakage-free detection headline | implementing | 2026-12-11 | | 9 / 11.5 / 18 | | 0.5 | $0 / $0 / $0 | | J2 (decision) | | Claude Code part done when `reports/P2-B00.md` exists; owner follow-ups open |
+| P2-B00 | V1.1 | Truth-up, freeze, visibility decision, leakage-free detection headline | verifying | 2026-12-11 | | 9 / 11.5 / 18 | | 0.5 | $0 / $0 / $0 | | J2 open; `make test` 2542 passed, `make results` unchanged | 118b0a0 | Claude Code part done; see `reports/P2-B00.md`; owner follow-ups open |
 | P2-B01 | V1.1 | Stage timestamps, latency model, per-partition record accounting (local) | not started | | | 27 / 35.5 / 54.5 | | 8 | $0 / $0 / $0 | | | | |
 | P2-B02 | V1.1 | Identity, authorization and visibility: OIDC, RBAC, tenant propagation, scoped evidence; V1.1 release | not started | | | 24.5 / 32.5 / 50 | | 0.5 | $0 / $0 / $0 | | | | Depends on the visibility decision |
 | P2-B03 | V2 | Streaming depth (local): real-time replay, controlled disorder, load ladder, long outage, service-level statement | not started | | | 20.5 / 27 / 41 | | 14 | $0 / $0 / $0 | | | | |
