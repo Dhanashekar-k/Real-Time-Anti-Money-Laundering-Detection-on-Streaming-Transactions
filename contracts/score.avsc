@@ -25,6 +25,7 @@
     {"name": "replay_emit_ts_ms", "type": ["null", "long"], "default": null},
     {"name": "connector_ts_ms", "type": "long"},
     {"name": "features_ts_ms", "type": "long"},
+    {"name": "scorer_recv_ts_ms", "type": ["null", "long"], "default": null, "doc": "When the scorer's consume() call returned this record's batch (contracts/timestamps.md); null for records written before P2-B01"},
     {"name": "scored_ts_ms", "type": "long"}
   ]
 }

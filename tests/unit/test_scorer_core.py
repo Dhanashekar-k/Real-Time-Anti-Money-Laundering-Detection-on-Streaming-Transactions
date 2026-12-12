@@ -216,3 +216,29 @@ def test_pinning_inference_threads_sets_the_boosters_nthread_and_nothing_else():
 def test_inference_threads_must_be_positive():
     with pytest.raises(ValueError, match="at least 1"):
         core.pin_inference_threads(object(), 0)
+
+
+def test_scorer_recv_ts_ms_is_written_and_is_not_after_scored_ts_ms(bundle):
+    """P2-B01.2: the receive time the service captured is stamped next to `scored_ts_ms`."""
+    got = core.score_batch(
+        bundle, rows(4), {"A": 0.5, "B": 0.5}, now_ms=1_700_000_005_000,
+        recv_ms=1_700_000_004_900,
+    )  # fmt: skip
+    assert got
+    for s in got:
+        assert s["scorer_recv_ts_ms"] == 1_700_000_004_900
+        assert s["scorer_recv_ts_ms"] <= s["scored_ts_ms"]
+        fastavro.validation.validate(s, SCORE_SCHEMA)
+
+
+def test_scorer_recv_ts_ms_is_null_when_the_caller_gives_none(bundle):
+    """Callers that never had a receive time (offline scripts) keep working, with a null."""
+    got = core.score_batch(bundle, rows(2), {"A": 0.5, "B": 0.5}, now_ms=5)
+    assert [s["scorer_recv_ts_ms"] for s in got] == [None, None]
+    for s in got:
+        fastavro.validation.validate(s, SCORE_SCHEMA)
+
+
+def test_a_receive_time_after_the_scored_time_is_refused(bundle):
+    with pytest.raises(ValueError, match="recv_ms"):
+        core.score_batch(bundle, rows(2), {"A": 0.5}, now_ms=5, recv_ms=6)

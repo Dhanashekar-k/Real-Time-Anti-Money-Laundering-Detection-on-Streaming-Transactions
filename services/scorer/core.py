@@ -108,8 +108,13 @@ def score_batch(
     rows: Sequence[dict[str, Any]],
     thresholds: Mapping[str, float],
     now_ms: int,
+    recv_ms: int | None = None,
 ) -> list[dict[str, Any]]:
     """Score `rows` (all of the model's spec version) into `Score` records, in the same order.
+
+    `recv_ms` is when the service's `consume()` call returned the batch (P2-B01, contracts/
+    timestamps.md); it is stamped as `scorer_recv_ts_ms` and must not be after `now_ms`
+    (`scored_ts_ms`). `None` (offline callers) stamps null.
 
     Candidates are the rows with `score >= min(bank thresholds)`; only they carry the feature values
     and the SHAP top-5. The alert service applies each bank's own threshold.
@@ -118,6 +123,10 @@ def score_batch(
 
     if not thresholds:
         raise ValueError("no bank threshold: the candidate rule needs at least one")
+    if recv_ms is not None and recv_ms > now_ms:
+        raise ValueError(
+            f"recv_ms {recv_ms} is after now_ms {now_ms}: a record cannot be scored first"
+        )
     if not rows:
         return []
     ok, bad = partition_by_spec(bundle, rows)
@@ -175,6 +184,7 @@ def score_batch(
                 "replay_emit_ts_ms": r.get("replay_emit_ts_ms"),
                 "connector_ts_ms": r["connector_ts_ms"],
                 "features_ts_ms": r["features_ts_ms"],
+                "scorer_recv_ts_ms": recv_ms,
                 "scored_ts_ms": now_ms,
             }
         )

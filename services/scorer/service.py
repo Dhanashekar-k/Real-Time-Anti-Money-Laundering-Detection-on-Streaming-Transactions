@@ -104,6 +104,7 @@ def run_once(
             raise RuntimeError(f"consumer error: {err}")
     if not msgs:
         return None
+    recv_ms = now_ms()  # P2-B01: when consume() returned this batch, before decode and scoring
     to_score: list[dict[str, Any]] = []
     mismatched: list[tuple[Any, dict[str, Any]]] = []
     for m in msgs:
@@ -113,8 +114,9 @@ def run_once(
         else:
             to_score.append(row)
     scores = core.score_batch(
-        bundle, to_score, {bank: t.value for bank, t in thresholds().items()}, now_ms()
-    )
+        bundle, to_score, {bank: t.value for bank, t in thresholds().items()}, now_ms(),
+        recv_ms=recv_ms,
+    )  # fmt: skip
     # the DLQ records are produced only after scoring succeeded: a scoring crash must not leave
     # duplicates in the DLQ when the batch is read again
     for m, row in mismatched:

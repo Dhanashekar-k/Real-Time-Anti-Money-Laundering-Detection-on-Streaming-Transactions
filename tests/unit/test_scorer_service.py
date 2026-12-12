@@ -234,3 +234,20 @@ def test_the_scorer_refuses_a_swap_until_bank_thresholds_names_the_new_model():
     current `bank_thresholds` row has `model_version` equal to the new version, and swaps at the
     first poll after one does. Needs the `thresholds` argument of `ModelWatcher` (not written)."""
     raise AssertionError("write the body with the implementation, M07")
+
+
+def test_every_score_carries_the_time_the_batch_was_received_not_after_scored_ts_ms():
+    """P2-B01.2: `scorer_recv_ts_ms` is taken when `consume()` returns, before scoring."""
+    ticks = iter(range(1000, 1100))
+    w = watcher(FakeRegistry(), Clock())
+    consumer = FakeConsumer([[Msg(i, row(i)) for i in range(5)]])
+    producer = FakeProducer()
+    service.run_once(
+        consumer, producer, w, lambda: THR, decode=lambda m: m.value(), now_ms=lambda: next(ticks)
+    )
+    assert len(producer.scores) == 5
+    recv = {s["scorer_recv_ts_ms"] for s in producer.scores}
+    assert recv == {1000}  # one value per polled batch, the first clock read after the poll
+    for s in producer.scores:
+        assert s["scorer_recv_ts_ms"] <= s["scored_ts_ms"]
+    assert {s["scored_ts_ms"] for s in producer.scores} == {1001}
