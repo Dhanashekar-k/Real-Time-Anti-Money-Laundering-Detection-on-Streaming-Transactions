@@ -71,6 +71,10 @@ class AgentConfig:
     max_attempts: int
     backoff_base_s: int
     stale_after_s: int
+    # P2-B00: whether a reviewer is shown the draft's pattern_type (the typology label). It is a
+    # low-confidence suggestion (D66), so the default is hidden. The key is read here; the API and
+    # the UI do not consume it yet.
+    show_pattern_label: bool = False
 
     @classmethod
     def from_dict(cls, doc: Mapping[str, Any]) -> AgentConfig:
@@ -89,6 +93,7 @@ class AgentConfig:
             max_attempts=int(job["max_attempts"]),
             backoff_base_s=int(job["backoff_base_s"]),
             stale_after_s=int(job["stale_after_s"]),
+            show_pattern_label=bool(doc.get("show_pattern_label", False)),
         )
 
     @classmethod
