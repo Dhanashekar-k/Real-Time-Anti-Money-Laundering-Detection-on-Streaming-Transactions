@@ -37,14 +37,15 @@ Which side of a published baseline we fall on changes with the convention: on HI
 every GFP baseline and the all-test number sits between GFP+LightGBM and GFP+XGBoost. Neither convention is endorsed
 here: the all-test numbers are inflated by an artifact (D36), and the tail-free numbers are not like-for-like.
 Thresholds are also chosen differently (ours: per-bank F1-optimal on validation; the papers': not stated), and the
-splits differ (60/20/20 and 64/19/17 against ours).
+splits differ (the file lists 60/20/20 for Egressy et al. and 64/19/17, 61/17/22 for MEGA-GNN; `docs/results.md` calls
+the comparison "not like-for-like (different split, threshold rule and metric definition)").
 
 **Change.** State both rows and the convention in the same sentence, as above, and drop "the fair comparison" until the
 papers' convention is checked. The earlier sentence, "Our all-test F1-optimal numbers (63.09%, 73.72%) ... must not
 be read as beating these baselines", stays true.
 
 Why it matters: a reader who sees 48.77% below 63.23% concludes the model is far behind the published gradient-boosting
-baseline; under the other convention it is within half a point.
+baseline; on HI-Small the all-test number is within 0.14 points of it (63.09 against 63.23).
 
 ## E2. `docs/results.md` row "Illicit F1, HI-Small test" prints an all-test value under a tail-free rule
 
