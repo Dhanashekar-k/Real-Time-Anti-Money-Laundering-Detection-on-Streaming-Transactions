@@ -24,7 +24,7 @@ stub = @echo "make $@: not implemented yet (added in $(1))" >&2; exit 1
 
 .PHONY: help up up-all rebuild down ps logs nuke-local dirs bootstrap fmt lint tf-check test itest test-rls topics \
 	iceberg fx fx-freeze fx-check money-check eda split golden features rules train eval replay connectors onboard-check register-schemas connector-local ingest-bench bank-c-sample budget-threshold study-seed study-reset triage-export triage-summary \
-	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds \
+	flink-build flink-test flink-deploy flink-stop parity restart-test apps apps-stop latency-matrix seed-thresholds latency-table latency-fit accounting \
 	agent agent-cases agent-truth agent-eval api ui retrain chaos golden-run reconcile drift-experiment results demo demo-stop demo-full \
 	teardown-check cloud-bootstrap cloud-up cloud-images cloud-deploy cloud-replay cloud-throughput kind-throughput \
 	guard-crt cloud-images-build cloud-report cloud-preflight cloud-down cloud-model-publish cloud-replayer-readcheck kind-rehearsal cloud-glue-package cloud-llm-secret cloud-port-forward kind-llm-secret kind-port-forward cloud-glue-up cloud-glue-run cloud-glue-validate cloud-glue-spotcheck cloud-glue-down \
@@ -236,6 +236,18 @@ restart-test: ## kill the TaskManager mid-job, 5 EOS runs + ALO -> results/M04/<
 	$(require_ds)
 	$(ssd_check)
 	uv run python tests/parity/run_restart.py --ds $(DS) $(if $(PACING),--pacing $(PACING)) $(if $(RUNS),--runs $(RUNS))
+
+latency-table: ## P2-B01: results/V2/b01/<RUN>/latency.parquet, one row per tx.scores record (RUN= [PREFIX= DB=]; needs make up and a finished run's topics)
+	@test -n "$(RUN)" || { echo "usage: make latency-table RUN=<id> [PREFIX=<topic prefix> DB=<alerts database>]" >&2; exit 2; }
+	uv run python -m ops.latency_table --run $(RUN) $(if $(PREFIX),--prefix $(PREFIX)) $(if $(DB),--db $(DB))
+
+latency-fit: ## P2-B01: model error and the two unpredicted gaps -> results/V2/b01/<RUN>/latency_fit.json (RUN=; needs latency-table first)
+	@test -n "$(RUN)" || { echo "usage: make latency-fit RUN=<id>" >&2; exit 2; }
+	uv run python -m ops.latency_fit --run $(RUN)
+
+accounting: ## P2-B01: per-partition record accounting -> results/V2/b01/<RUN>/accounting.json (RUN=; reads accounting_inputs.json; conservation is OWNER: human)
+	@test -n "$(RUN)" || { echo "usage: make accounting RUN=<id>" >&2; exit 2; }
+	uv run python -m ops.accounting --run $(RUN)
 
 flink-build: ## build the Flink feature job's fat jar (skips the human-tagged tests; see the pom)
 	mvn -B -f stream/flink-features/pom.xml package

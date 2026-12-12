@@ -9,9 +9,17 @@ reads them and turns green when the body is implemented.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+import argparse
+import json
+import sys
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "results" / "V2" / "b01"
+INPUTS = "accounting_inputs.json"
 
 # The keys of `PartitionAccount.out`. A boundary uses `canonical` (raw -> tx.canonical, the
 # connectors) or `scored` (tx.features -> tx.scores, the scorer), not both.
@@ -82,3 +90,79 @@ def conservation(  # OWNER: human
     Pure: no I/O. `residual == 0` for every account is the pass condition of a run.
     """
     raise NotImplementedError("owner")
+
+
+# --- the plumbing around the owner's body (not owner code) --------------------------------------
+
+
+def load_inputs(
+    path: Path,
+) -> tuple[dict[Key, tuple[int, int]], dict[Key, int], dict[Key, dict[str, int]]]:
+    """`accounting_inputs.json` -> the three mappings `conservation` takes.
+
+    The file is `{"offsets": [[boundary, partition, low, high], ...], "consumed": [[boundary,
+    partition, next_offset], ...], "categories": [[boundary, partition, {category: n}], ...]}`,
+    the same lists `planning/v2/b01_cases.md` uses. Who writes it for a live run (the collector of
+    end-of-run offsets and counters) is not decided yet, see planning/v2/reports/P2-B01.md."""
+    doc = json.loads(path.read_text())
+    return (
+        {(b, int(p)): (int(lo), int(hi)) for b, p, lo, hi in doc["offsets"]},
+        {(b, int(p)): int(n) for b, p, n in doc["consumed"]},
+        {(b, int(p)): {k: int(v) for k, v in c.items()} for b, p, c in doc["categories"]},
+    )
+
+
+def run_accounting(
+    run: str,
+    results_dir: Path = RESULTS,
+    conservation: Callable[..., list[PartitionAccount]] = conservation,
+) -> dict[str, Any]:
+    """Read the run's inputs, call `conservation`, write `accounting.json` next to them."""
+    directory = results_dir / run
+    offsets, consumed, categories = load_inputs(directory / INPUTS)
+    accounts = conservation(offsets, consumed, categories)
+    if not accounts:
+        raise ValueError(f"{run}: conservation returned no partition account; that is not a pass")
+    nonzero = [
+        {"boundary": a.boundary, "partition": a.partition, "residual": a.residual}
+        for a in accounts
+        if a.residual != 0
+    ]
+    doc = {
+        "run": run,
+        "accounts": [a.to_dict() for a in accounts],
+        "all_residual_zero": not nonzero,
+        "nonzero_residual": nonzero,
+    }
+    (directory / "accounting.json").write_text(json.dumps(doc, indent=1) + "\n")
+    return doc
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description="per-partition record accounting of one run")
+    p.add_argument("--run", required=True)
+    p.add_argument("--results-dir", type=Path, default=RESULTS)
+    args = p.parse_args(argv)
+    if not (args.results_dir / args.run / INPUTS).is_file():
+        print(f"{args.results_dir / args.run / INPUTS} does not exist", file=sys.stderr)
+        return 2
+    try:
+        doc = run_accounting(args.run, args.results_dir)
+    except NotImplementedError as exc:
+        print(f"conservation is not implemented yet: {exc} (OWNER: human)", file=sys.stderr)
+        return 3
+    from batch.spark import common
+
+    path = args.results_dir / args.run / "accounting.json"
+    path.write_text(json.dumps({**doc, **common.provenance()}, indent=1) + "\n")
+    print(
+        f"{len(doc['accounts'])} partition accounts, all residual zero: {doc['all_residual_zero']}"
+    )
+    for row in doc["nonzero_residual"]:
+        print(f"  RESIDUAL {row['residual']} at {row['boundary']}[{row['partition']}]")
+    print(f"-> {path}")
+    return 0 if doc["all_residual_zero"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
